@@ -159,7 +159,8 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
     if (mode === "video" && !c) return fail(reply, 400, "bad_request", "A video call needs a character.");
     if (backend.get().mode === "cloud") {
       registry.assertFree();
-      const grant = await cloudCalls.start(mode, c?.id ?? null, c?.persona ?? MIRLI_PERSONA, c?.voice_id ?? null);
+      // Built-in Santa speaks with the Santa voice baked into the cloud call workers (voice id "santa").
+      const grant = await cloudCalls.start(mode, c?.id ?? null, c?.persona ?? MIRLI_PERSONA, c?.voice_id ?? (c?.id === "santa" ? "santa" : null));
       const call = registry.create(mode, c?.id ?? null, grant.call_id);
       onCloud.set(call.id, grant);
       try {

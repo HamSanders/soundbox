@@ -157,6 +157,12 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
     const charId: string | null = typeof req.body?.character === "string" && req.body.character ? req.body.character : null;
     const c = charId ? await store.get(charId) : null;
     if (mode === "video" && !c) return fail(reply, 400, "bad_request", "A video call needs a character.");
+    // One person, one call: pressing Call again ends whatever call is still open here (a dropped page,
+    // a phone that went to sleep) instead of refusing with "already running".
+    for (const old of registry.active()) {
+      try { registry.end(old.id, "replaced"); } catch { /* already gone */ }
+      await endAnywhere(old.id).catch(() => {});
+    }
     if (backend.get().mode === "cloud") {
       registry.assertFree();
       // Built-in Santa speaks with the Santa voice baked into the cloud call workers (voice id "santa").

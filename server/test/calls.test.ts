@@ -148,13 +148,22 @@ describe("/api/calls and /api/characters", () => {
     expect(verifyCallToken(g.token, SECRET, "face").call).toBe(g.call_id);
     expect(w.seen.some((s) => s.path === "/faces" && s.method === "POST" && s.auth?.startsWith("Bearer "))).toBe(true);
 
-    expect((await app.inject({ method: "POST", url: "/api/calls", payload: { mode: "voice" } })).statusCode).toBe(409);
     const beat = await app.inject({ method: "POST", url: `/api/calls/${g.call_id}/heartbeat`, headers: { "x-soundbox": "1" } });
     expect(beat.json(), beat.body).toHaveProperty("token");
     const end = await app.inject({ method: "DELETE", url: `/api/calls/${g.call_id}`, headers: { "x-soundbox": "1" } });
     expect(end.json()).toMatchObject({ call: g.call_id, character: "santa", reason: "hangup" });
     expect(w.seen.filter((s) => s.path === `/internal/calls/${g.call_id}/end`)).toHaveLength(2);
     expect((await app.inject({ method: "DELETE", url: `/api/calls/${g.call_id}`, headers: { "x-soundbox": "1" } })).statusCode).toBe(404);
+  });
+
+  it("calling again ends a call that was left open (a dropped page) instead of refusing", async () => {
+    const first = (await app.inject({ method: "POST", url: "/api/calls", payload: { mode: "voice" } })).json();
+    const second = await app.inject({ method: "POST", url: "/api/calls", payload: { mode: "voice" } });
+    expect(second.statusCode).toBe(201);
+    expect(w.seen.some((s) => s.path === `/internal/calls/${first.call_id}/end`)).toBe(true);
+    const oldBeat = await app.inject({ method: "POST", url: `/api/calls/${first.call_id}/heartbeat`, headers: { "x-soundbox": "1" } });
+    expect(oldBeat.statusCode).toBe(404);
+    await app.inject({ method: "DELETE", url: `/api/calls/${second.json().call_id}`, headers: { "x-soundbox": "1" } });
   });
 
   it("creates a character from an upload, calls it by voice with its persona, and uses a pack's talk-still crop for video", async () => {

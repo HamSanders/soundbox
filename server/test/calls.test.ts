@@ -197,6 +197,11 @@ describe("/api/calls and /api/characters", () => {
     expect(l.json().error.message).toMatch(/ComfyUI/);
   });
 
+  it("warming is a no-op on this computer", async () => {
+    const r = await app.inject({ method: "POST", url: "/api/calls/warm", headers: { "x-soundbox": "1" }, payload: { mode: "voice" } });
+    expect(r.json()).toEqual({ mode: "voice", line: "local" });
+  });
+
   it("hides the face model alias", async () => {
     const m = (await app.inject({ method: "GET", url: "/api/calls/face-models" })).json();
     expect(m.available.map((x: { id: string }) => x.id)).toEqual(["musetalk"]);
@@ -221,6 +226,7 @@ describe("calls on Mirli Cloud (stand-in gateway and pod)", () => {
         call_id: "c_cloud1", mode: body.mode, ws_url: `ws://127.0.0.1:${port}/ws`, face_ws_url: body.mode === "video" ? `ws://127.0.0.1:${port}/facesrv/ws` : null,
         token: "pod-call-token", expires: 0, heartbeat_s: 10, persona: body.persona, voice_id: body.voice_id,
       });
+      if (req.url === "/v1/calls/warm" && req.method === "POST") return json(200, { mode: body.mode, line: "warming" });
       if (req.url === "/v1/calls/c_cloud1/heartbeat") return json(200, { expires: 1, token: "pod-call-token-2", minutes_left_s: 240 });
       if (req.url === "/v1/calls/c_cloud1" && req.method === "DELETE") return json(200, { minutes: 1, credits: 2 });
       if (req.url === "/facesrv/faces") return json(200, { id: "santa-x" });
@@ -249,6 +255,12 @@ describe("calls on Mirli Cloud (stand-in gateway and pod)", () => {
     expect(JSON.stringify((await app.inject({ method: "GET", url: "/api/calls/backend" })).json())).not.toContain("dev-token");
     const s = (await app.inject({ method: "GET", url: "/api/calls/status" })).json();
     expect(s).toMatchObject({ mode: "cloud", voice: true, face: { engine: "musetalk" } });
+  });
+
+  it("opening a call screen warms the cloud line", async () => {
+    const r = await app.inject({ method: "POST", url: "/api/calls/warm", headers: h, payload: { mode: "video" } });
+    expect(r.json()).toEqual({ mode: "video", line: "warming" });
+    expect(seen.find((x) => x.path === "/v1/calls/warm")).toMatchObject({ auth: "Bearer dev-token", body: { mode: "video" } });
   });
 
   it("a video call with Santa goes through the gateway, his portrait goes to the pod, and hang-up ends it there", async () => {

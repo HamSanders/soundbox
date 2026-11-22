@@ -138,6 +138,8 @@ export function createCallsClient(baseUrl = "/api", opts: { authToken?: () => st
     importPack: (id: string, dir: string) => req<Character>("POST", `/characters/${encodeURIComponent(id)}/pack/import`, { dir }),
 
     startCall: (mode: CallMode, character?: string | null) => req<CallGrant>("POST", "/calls", { mode, character: character ?? null }),
+    /** A call screen opened: start the line now (Mirli Cloud boots a worker), so pressing Call doesn't wait. */
+    warm: (mode: CallMode) => req<{ line: "ready" | "warming" | "busy" | "local" }>("POST", "/calls/warm", { mode }),
     heartbeat: (id: string) => req<{ expires: number; token: string }>("POST", `/calls/${id}/heartbeat`, {}),
     setCharacter: (id: string, character: string) => req<{ character: string; name: string; persona: string; voice_id: string | null }>("POST", `/calls/${id}/character`, { character }),
     endCall: (id: string) => req<{ seconds: number }>("DELETE", `/calls/${id}`),

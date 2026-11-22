@@ -109,6 +109,8 @@ export function useCall(mode: CallMode, handlers: CallHandlers & { persona?: () 
   /** After "call again": a fresh call number for the next one. */
   const reset = useCallback(() => { setEnded(null); setError(null); setState("off"); setSession(null); sRef.current = null; setCallNo(nextCallNo()); }, []);
 
+  // Opening the screen starts the line warming (a cloud worker can take a minute or two from cold).
+  useEffect(() => { void live.warm(mode).catch(() => {}); }, [live, mode]);
   // Leaving the screen ends the call.
   useEffect(() => () => { gen.current++; void sRef.current?.hangUp("left"); }, []);
   // Closing the tab: tell the API (keepalive survives the unload).

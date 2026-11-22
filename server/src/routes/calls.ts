@@ -152,6 +152,13 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
   app.get("/api/calls/face-models", handle(async () => workers.faceModels()));
   app.post("/api/calls/face-models", handle(async (req, reply) => reply.code(202).send(await workers.switchFaceModel(String(req.body?.name ?? "")))));
 
+  // A call screen opened: on Mirli Cloud, boot the line now. Locally the workers are already up.
+  app.post("/api/calls/warm", handle(async (req) => {
+    const mode: CallMode = req.body?.mode === "voice" ? "voice" : "video";
+    if (backend.get().mode !== "cloud") return { mode, line: "local" };
+    return await cloudCalls.warm(mode);
+  }));
+
   app.post("/api/calls", handle(async (req, reply) => {
     const mode: CallMode = req.body?.mode === "voice" ? "voice" : "video";
     const charId: string | null = typeof req.body?.character === "string" && req.body.character ? req.body.character : null;

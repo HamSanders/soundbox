@@ -102,6 +102,10 @@ export class CloudCalls {
   start(mode: "video" | "voice", character: string | null, persona: string, voiceId: string | null) {
     return this.#req<CloudGrant>("POST", "/v1/calls", { mode, character, persona, voice_id: voiceId });
   }
+  /** Boot the cloud line ahead of a call (the gateway starts a worker if none is up). */
+  warm(mode: "video" | "voice") {
+    return this.#req<{ mode: string; line: "ready" | "warming" | "busy" }>("POST", "/v1/calls/warm", { mode });
+  }
   heartbeat(id: string) {
     return this.#req<{ expires: number; token: string; minutes_left_s?: number | null }>("POST", `/v1/calls/${id}/heartbeat`, {});
   }

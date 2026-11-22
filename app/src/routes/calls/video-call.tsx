@@ -124,6 +124,12 @@ export function VideoCallPage() {
     void call.begin(character.id).then((ok) => { if (!ok) { ring.current?.stop(); setPhase("ready"); } });
   }
   function cancel() { ring.current?.stop(); call.hangUp("cancelled"); setPhase("ready"); }
+  // A long wait for the line: the bells stop after 20 s, the joining note stays.
+  useEffect(() => {
+    if (!call.waiting) return;
+    const t = setTimeout(() => ring.current?.stop(), 20_000);
+    return () => clearTimeout(t);
+  }, [call.waiting]);
   // A call cancelled while ringing never happened: straight back to the call button.
   useEffect(() => { if (call.ended?.reason === "cancelled") call.reset(); }, [call.ended]); // eslint-disable-line react-hooks/exhaustive-deps
   function hangUp() { ring.current?.stop(); call.hangUp(); }
@@ -182,7 +188,8 @@ export function VideoCallPage() {
               </div>
             ) : photo ? <img alt="" src={photo} className="mx-auto mb-5 size-28 rounded-full object-cover ring-1 ring-white/15" /> : null}
             <h2 className="mb-1.5 text-[34px] leading-tight font-semibold tracking-tight">{character?.builtin && isSanta ? "Santa Claus" : who}</h2>
-            <p className="text-[17px] text-[#f4f1ea]/65 after:inline-block after:w-4 after:text-left after:content-['…'] motion-safe:after:animate-pulse">{isSanta ? "calling the North Pole" : "calling"}</p>
+            <p className="text-[17px] text-[#f4f1ea]/65 after:inline-block after:w-4 after:text-left after:content-['…'] motion-safe:after:animate-pulse">{call.waiting ? (isSanta ? "Santa's on his way from the North Pole" : `${who} is joining`) : isSanta ? "calling the North Pole" : "calling"}</p>
+            {call.waiting ? <p className="mx-auto mt-3 max-w-[34ch] text-sm text-[#f4f1ea]/45" data-testid="joining">{call.waiting === "busy" ? "Every line is busy right now. Stay on and you'll be connected as soon as one frees up." : "The first call in a while takes a few minutes to connect. Stay on, it picks up by itself."}</p> : null}
           </div>
           <RoundButton label="Cancel call" hang onClick={cancel}><Phone className="rotate-[135deg]" /></RoundButton>
         </section>

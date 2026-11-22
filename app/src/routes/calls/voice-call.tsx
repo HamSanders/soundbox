@@ -99,6 +99,12 @@ export function VoiceCallPage() {
                 <VoicePicker value={voice || character?.voice_id || session?.grant.voice_id || ""} onChange={setVoice} />
                 {character ? <img alt="" src={calls.url(character.portrait_url)} className="size-10 rounded-full border border-border object-cover" /> : null}
               </div>
+              {call.waiting ? (
+                <div className="flex items-center gap-3 text-sm text-muted-foreground" data-testid="joining">
+                  <span>{call.waiting === "busy" ? `Every line is busy. Stay here and ${character ? who : "Mirli"} joins as soon as one frees up.` : `${character ? who : "Mirli"} is joining. The first call in a while takes a few minutes; it picks up by itself.`}</span>
+                  <Button variant="ghost" size="sm" onClick={() => call.hangUp("cancelled")}>Cancel</Button>
+                </div>
+              ) : null}
               {call.error ? <p className="text-sm text-danger" role="alert">{call.error}</p> : null}
             </div>
           )}

@@ -58,6 +58,8 @@ import type {
 } from "./llm/assistant.js";
 import { ImageService, type ImageStatus } from "./image/service.js";
 import { EndpointService } from "./endpoints/service.js";
+import { EndpointSource } from "./endpoints/source.js";
+import { type Capabilities, capabilitiesFromEnv, withSetup } from "./capabilities.js";
 
 /**
  * What `GET /api/models/audiocpp/runtime` answers. Shaped like `LlmStatus`'s
@@ -124,6 +126,7 @@ import { StoryHub } from "./story-hub.js";
 import { McpTelemetry } from "./telemetry.js";
 import { UpdateChecker } from "./updateCheck.js";
 import { envVar } from "./env.js";
+import { InstrumentLibrary, instrumentManifest } from "./instruments/index.js";
 
 const log = getLogger("mirli.service");
 
@@ -229,6 +232,8 @@ export class MirliService {
    *  call time, so the reassignment is the whole of it. */
   db: Database;
   readonly models: ModelManager;
+  /** What this server allows, from its environment at start; see capabilities.ts. */
+  readonly serverCapabilities: Capabilities;
   readonly jobs: JobManager;
   readonly llm: LlmService;
   readonly image: ImageService;
@@ -237,6 +242,9 @@ export class MirliService {
   readonly telemetry: McpTelemetry;
   /** Live story activity — see story-hub.ts. */
   readonly stories = new StoryHub();
+  /** Sampled instruments for the MIDI dry render — see instruments/index.ts.
+   *  Reads the models directory at call time, like everything under `paths`. */
+  readonly instruments = new InstrumentLibrary(() => this.config.paths.models);
 
   /** The daily "is there a newer version?" question — see updateCheck.ts. */
   readonly updates: UpdateChecker;
@@ -244,14 +252,24 @@ export class MirliService {
   constructor(config: Config) {
     this.config = config;
     this.db = openDatabase(config.paths.db, true);
+    this.serverCapabilities = capabilitiesFromEnv();
+    const endpointSource = new EndpointSource(
+      this.serverCapabilities.custom_endpoints ? config.settings.audio_endpoints : [],
+    );
     this.models = new ModelManager(
       config.paths.models,
       config.settings.effectiveHfToken(),
       config.settings.enabled_audiocpp_models,
       config.settings.effectiveAudiocppModelsDir(config.paths),
-      config.settings.audio_endpoints,
+      [endpointSource],
+      this.serverCapabilities.local_models,
     );
-    this.endpoints = new EndpointService(config, this.models);
+    this.endpoints = new EndpointService(
+      config,
+      this.models,
+      endpointSource,
+      this.serverCapabilities.custom_endpoints,
+    );
     this.jobs = new JobManager();
     this.llm = new LlmService(config);
     this.image = new ImageService(config);
@@ -265,7 +283,7 @@ export class MirliService {
     this.jobs.start();
     // Tests and the dev server must not phone anyone: the endpoint counts
     // requests, and a contributor's restarts are not installs.
-    if (!process.env.VITEST) this.updates.start();
+    if (!process.env.VITEST && this.serverCapabilities.updates) this.updates.start();
   }
 
   async close(): Promise<void> {
@@ -288,7 +306,8 @@ export class MirliService {
     // so `device` comes from the same ggml backend detection the model uses,
     // and the hardware detail comes from nvidia-smi (see gpu.ts). Without it
     // (Metal, AMD, Intel, CPU) those fields stay null rather than being guessed.
-    const gpu = pickGpu(await listGpus());
+    // A server that doesn't show its hardware doesn't run nvidia-smi for it.
+    const gpu = this.capabilities.gpu_status ? pickGpu(await listGpus()) : null;
     return {
       status: "ok",
       version: VERSION,
@@ -303,8 +322,16 @@ export class MirliService {
 
   /* -------------------------------------------------------------- models */
 
+  /** What the profile may do now: the server's capabilities, narrowed by its setup. */
+  get capabilities(): Capabilities {
+    return withSetup(this.serverCapabilities, this.config.settings);
+  }
+
   async listModels(): Promise<ModelInfo[]> {
-    const infos = await this.models.listInfo();
+    // The simple setup lists only models that run elsewhere, unless the
+    // profile asked to keep the ones installed here.
+    const local = this.capabilities.local_models;
+    const infos = (await this.models.listInfo()).filter((m) => local || m.provider !== "local");
     for (const info of infos) {
       info.avg_duration_s = this.jobs.avgDuration("generate", info.id);
       this.overlayActiveDownload(info);
@@ -1154,6 +1181,11 @@ export class MirliService {
       duration_s: head.duration_s,
       trim_start_s: 0,
       fade_out_s: 0,
+      // A half is no longer the take its notes describe: re-rendering them
+      // would put the whole phrase back into half the space. So the cut
+      // leaves two audio clips, and the notes stay on whichever of the
+      // take's other clip (its cover, or its dry render) was not cut.
+      ...(segment.midi ? { midi: null } : {}),
     });
     const tail = this.db.createSegment(randomUUID(), segment.story_id, now(), {
       speaker: segment.speaker,
@@ -1976,6 +2008,63 @@ export class MirliService {
       // The stem's own name is the parenthesised suffix the separation gave
       // it ("Take 3 (vocals)"), which is what a selection is matched against.
       .map((c) => ({ id: c.id, stemName: /\(([^()]*)\)\s*$/.exec(c.name)?.[1] ?? c.name }));
+  }
+
+  /* ----------------------------------------------------------- transcribe */
+
+  /** A ready speech-recognition model, preferring one already loaded. */
+  async pickTranscriber(): Promise<string> {
+    const ready = (await this.listModels()).filter(
+      (m) => m.task === "asr" && (m.status === "loaded" || m.status === "installed"),
+    );
+    if (!ready.length) {
+      throw new ModelError(
+        "No transcription model is installed. Download one (e.g. Qwen3-ASR) from the Models tab.",
+      );
+    }
+    return (ready.find((m) => m.status === "loaded") ?? ready[0]).id;
+  }
+
+  /**
+   * Turn a voice clip into its words. Queued like any other GPU job, so it
+   * waits its turn and loads through the manager, which keeps one model
+   * resident at a time.
+   *
+   * The clip is converted to 16 kHz mono first — what speech recognisers are
+   * trained on — so an uploaded 48 kHz stereo file transcribes the same.
+   */
+  submitTranscribe(clip: { audio: dsp.Audio; sampleRate: number }, modelId: string, language: string | null): Job {
+    const model = this.models.get(modelId); // throws ModelError on unknown id
+    const info = model.describe();
+    if (info.task !== "asr" || !model.transcribe) {
+      throw new ModelError(`${info.name} does not transcribe speech.`);
+    }
+    const runner = async (handle: JobHandle): Promise<Record<string, unknown>> => {
+      if (!model.loaded) {
+        handle.phase("loading", `Loading ${info.name}`);
+        await this.models.load(modelId, (f, m) => handle.progress(f * 0.4, m, "loading"));
+      }
+      this.models.touch();
+      handle.checkCancelled();
+      const tmp = await mkdtemp(join(tmpdir(), "soundbox-asr-"));
+      try {
+        const path = join(tmp, "clip.wav");
+        const mono =
+          clip.audio.length > 1
+            ? [clip.audio[0]!.map((_, i) => clip.audio.reduce((t, ch) => t + ch[i]!, 0) / clip.audio.length)]
+            : clip.audio;
+        dsp.writeWav(path, dsp.resampleAudio(mono, clip.sampleRate, 16000), 16000);
+        handle.phase("generating", "Transcribing");
+        const out = await model.transcribe!(path, {
+          language,
+          progress: reporter(handle, 0.4, 0.55, "Transcribing"),
+        });
+        return { text: out.text, language: out.language, model: modelId };
+      } finally {
+        await rm(tmp, { recursive: true, force: true }).catch(() => {});
+      }
+    };
+    return this.jobs.submit("transcribe", { model: modelId, language }, runner);
   }
 
   /** A ready stem-separation model, preferring one already loaded. Named
@@ -2886,6 +2975,11 @@ export class MirliService {
     if (previousSounds !== null && previousSounds !== this.config.paths.sounds) {
       await this.moveSounds(previousSounds, this.config.paths.sounds);
     }
+    if (("setup" in patch || "setup_include_local" in patch) && !this.capabilities.local_models) {
+      // The simple setup hides local models and refuses to load or unload
+      // them, so one left resident would hold VRAM nobody can free from here.
+      await this.unloadResidentLocal();
+    }
     if ("hf_token" in patch) this.models.setHfToken(this.config.settings.effectiveHfToken());
     if ("otel_endpoint" in patch) this.telemetry.otel.reconfigure();
     if ("enabled_audiocpp_models" in patch) {
@@ -2913,6 +3007,13 @@ export class MirliService {
       await this.image.onSettingsChanged();
     }
     return this.getSettings();
+  }
+
+  private async unloadResidentLocal(): Promise<void> {
+    const resident = this.models.resident;
+    if (resident === null) return;
+    const info = await this.models.get(resident).status();
+    if (info.provider === "local") await this.models.unload(resident);
   }
 
   /**
@@ -3350,6 +3451,24 @@ export class MirliService {
 
   async deleteLlmModel(modelId: string): Promise<void> {
     await this.llm.deleteModel(modelId);
+  }
+
+  /* ------------------------------------------------------------ instruments */
+
+  submitInstrumentDownload(id: string): Job {
+    const manifest = instrumentManifest(id);
+    if (!manifest) throw new ModelError(`Unknown instrument '${id}'.`);
+    const jobModel = `instrument:${id}`;
+    const active = this.jobs.findActive("download", jobModel);
+    if (active !== null) return active;
+    const runner = async (handle: JobHandle): Promise<Record<string, unknown>> => {
+      handle.phase("downloading", `Downloading ${manifest.label} samples`);
+      await this.instruments.install(id, (fraction, message) =>
+        handle.progress(fraction, message, "downloading"),
+      );
+      return { model: jobModel };
+    };
+    return this.jobs.submit("download", { model: jobModel }, runner);
   }
 
   /* ------------------------------------------------------------------ image */

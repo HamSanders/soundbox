@@ -165,7 +165,7 @@ rather than failing the import.
 | PATCH | `/api/stories/{id}/tracks/{track_index}` | Body `{ name?, muted?, soloed?, gain_db?, devices? }`. `devices` replaces the lane's chain (`[{ kind, id?, bypassed?, params? }]`); unknown knobs are dropped, values are clamped to range and missing knobs take defaults |
 | DELETE | `/api/stories/{id}/tracks/{track_index}` | Delete the lane and everything on it |
 | GET | `/api/stories/{id}/segments` | Lines and clips |
-| POST | `/api/stories/{id}/segments` | Add one. Body `{ text?, kind?: "line" \| "pause", speaker?, voice_id?, track_index?, start_s?, position?, sound_id?, duration_s?, trim_start_s?, fade_in_s?, fade_out_s?, gain_db?, muted? }` |
+| POST | `/api/stories/{id}/segments` | Add one. Body `{ text?, kind?: "line" \| "pause", speaker?, voice_id?, track_index?, start_s?, position?, sound_id?, duration_s?, trim_start_s?, fade_in_s?, fade_out_s?, gain_db?, muted?, midi? }`. `midi` is a MIDI take's notes: `{ notes: [{ note, velocity, start_s, duration_s }], bpm?, instrument, cover?: { prompt, strength }, role: "dry" \| "cover", take_id }`; a PATCH with `midi: null` forgets them |
 | PUT | `/api/stories/{id}/segments/reorder` | Body `{ segment_ids }` |
 | PATCH / DELETE | `/api/stories/{id}/segments/{segment_id}` | Update (same fields as POST) or delete |
 | POST | `/api/stories/{id}/segments/{segment_id}/generate` | Voice one line. Body `{ model, seed?, steps?, cfg? }` → job |
@@ -198,11 +198,23 @@ rather than failing the import.
 | GET / PATCH / DELETE | `/api/conversations/{id}` | Read, rename (`{ title }`), delete |
 | GET / POST | `/api/conversations/{id}/entries` | Read or append (`{ entries: [{ role, content?, actions?, sound_ids?, job_id? }] }`) |
 
+**Sampled instruments** (`routes/instruments.ts`): the VSCO 2 CE samples the
+Studio's MIDI dry render can play. See `docs/STUDIO.md`.
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/api/instruments` | The eight instruments: label, family, size, whether installed |
+| GET | `/api/instruments/{id}` | An installed instrument's SFZ regions (404 if not installed) |
+| POST | `/api/instruments/{id}/download` | Download its samples → job |
+| DELETE | `/api/instruments/{id}` | Delete its samples |
+| GET | `/api/instruments/{id}/files/{path}` | One sample file, by its path in the instrument's manifest |
+
 **Settings, logs, profiles** (`routes/settings.ts`, `routes/fs.ts`, `routes/profiles.ts`)
 
 | Method | Path | What it does |
 |---|---|---|
 | GET / PATCH | `/api/settings` | Read or change settings |
+| GET | `/api/capabilities` | What this server lets its user do (see [Capabilities](#capabilities)) |
 | GET | `/api/update` | What the daily update check last learned: `enabled`, `current`, `latest`, `available`, `url`, `checked_at` |
 | POST | `/api/update/check` | Ask now (the Settings button). Does nothing when the check is off |
 | GET | `/api/logs` | Tail of the server log (`?lines`) |
@@ -238,6 +250,24 @@ otherwise a JSON stub saying it has not.
 hardware `gpu_name` and the `vram_*` fields come from `nvidia-smi`, for the
 first GPU in `CUDA_VISIBLE_DEVICES` or GPU 0 when that is unset. Without
 `nvidia-smi` (Metal, AMD, Intel, CPU) they are `null`.
+
+## Capabilities
+
+`GET /api/capabilities`
+```json
+{ "sandboxed": false, "settings_locked": [],
+  "filesystem": true, "reveal": true, "downloads": true, "local_models": true,
+  "custom_endpoints": true, "updates": true, "gpu_status": true,
+  "agent_connect": true, "skills_install": true, "logs": true, "setup_wizard": true }
+```
+Each flag says whether the server allows something, and the UI shows only what
+is allowed. On a desktop everything is `true`. With `MIRLI_SANDBOXED=1` every
+flag is `false`. `settings_locked` lists the settings that need a flag that is
+off (a path on the host, a local engine, or a URL the server would fetch), which
+`PATCH /api/settings` then ignores. A request a flag turns off gets **403**
+`{"detail": "This server doesn't allow that."}`; without `gpu_status`,
+`/api/health` reports the GPU fields as `null`. See
+[INSTALL.md](./INSTALL.md#running-mirli-for-someone-else).
 
 ## Models
 

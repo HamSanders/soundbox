@@ -14,7 +14,9 @@ import { forgetStoryDevices } from "@/hooks/use-track-devices";
 import { followPlacement } from "@/lib/reading-order";
 import {
   api,
+  NO_CAPABILITIES,
   errorMessage,
+  type Capabilities,
   type AssistantChatRequest,
   type AssistantChatResponse,
   type AssistantOpenersRequest,
@@ -38,6 +40,7 @@ import {
   type Job,
   type JobRef,
   type ImageStatus,
+  type InstrumentInfo,
   type LlmStatus,
   type McpCallQuery,
   type McpStatus,
@@ -91,6 +94,7 @@ export const qk = {
   tracks: (storyId: string) => ["story", storyId, "tracks"] as const,
   voices: ["voices"] as const,
   settings: ["settings"] as const,
+  capabilities: ["capabilities"] as const,
   fsDirs: (path: string | null) => ["fs-dirs", path] as const,
   profiles: ["profiles"] as const,
   llmStatus: ["llm-status"] as const,
@@ -98,6 +102,7 @@ export const qk = {
   storyConversation: (storyId: string) => ["conversation", "story", storyId] as const,
   historyEntries: (id: string) => ["conversation", id, "entries"] as const,
   imageStatus: ["image-status"] as const,
+  instruments: ["instruments"] as const,
   endpoints: ["endpoints"] as const,
   mcpStatus: ["mcp-status"] as const,
   mcpCalls: (query: McpCallQuery) => ["mcp-calls", query] as const,
@@ -365,6 +370,30 @@ export function useLlmModelDelete() {
   });
 }
 
+/* ---------------------------------------------------- sampled instruments */
+
+/** The VSCO 2 CE instruments and which are installed. Download progress comes
+ *  from `useJobStream`; the row invalidates this when its job finishes. */
+export function useInstruments(): UseQueryResult<InstrumentInfo[]> {
+  return useQuery({ queryKey: qk.instruments, queryFn: () => api.listInstruments() });
+}
+
+export function useInstrumentDownload() {
+  return useMutation<JobRef, Error, string>({
+    mutationFn: (id) => api.downloadInstrument(id),
+    onError: fail("Download failed to start"),
+  });
+}
+
+export function useInstrumentDelete() {
+  const qc = useQueryClient();
+  return useMutation<void, Error, string>({
+    mutationFn: (id) => api.deleteInstrument(id),
+    onError: fail("Could not delete the samples"),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: qk.instruments }),
+  });
+}
+
 /* ------------------------------------------------------------------ artwork */
 
 export function useImageStatus(): UseQueryResult<ImageStatus> {
@@ -489,6 +518,31 @@ export function useSound(id: string | null): UseQueryResult<Sound> {
 
 export function useTags(): UseQueryResult<TagCount[]> {
   return useQuery({ queryKey: qk.tags, queryFn: () => api.listTags() });
+}
+
+/** What this server allows. Fixed for the server's lifetime, so fetched once.
+ *  The shell waits for it (see App.tsx), so `useCan()` below never guesses. */
+export function useCapabilities(): UseQueryResult<Capabilities> {
+  return useQuery({
+    queryKey: qk.capabilities,
+    queryFn: () => api.getCapabilities(),
+    staleTime: Infinity,
+    // The shell waits on this, so give up fast and say so (App.tsx) rather
+    // than hold a blank window through the default three slow retries.
+    retry: 1,
+    retryDelay: 500,
+  });
+}
+
+/**
+ * The capabilities, for gating UI: `const can = useCan(); can.reveal && …`.
+ *
+ * Fails closed: until the server has answered, and if it never does, nothing
+ * that touches the host is offered. (An older server without the route
+ * answers 404, which `getCapabilities` turns into the desktop defaults.)
+ */
+export function useCan(): Capabilities {
+  return useCapabilities().data ?? NO_CAPABILITIES;
 }
 
 export function useSettings(): UseQueryResult<Settings> {
@@ -1301,15 +1355,24 @@ export function useActivateProfile() {
   });
 }
 
+/** After a settings save: the setup decides capabilities and which models list. */
+export function afterSettingsSaved(qc: ReturnType<typeof useQueryClient>, patch: SettingsPatch): void {
+  void qc.invalidateQueries({ queryKey: qk.update });
+  if ("setup" in patch || "setup_include_local" in patch) {
+    void qc.invalidateQueries({ queryKey: qk.capabilities });
+    void qc.invalidateQueries({ queryKey: qk.models });
+  }
+}
+
 export function useUpdateSettings() {
   const qc = useQueryClient();
   return useMutation<Settings, Error, SettingsPatch>({
     mutationFn: (patch) => api.updateSettings(patch),
     onError: fail("Could not save settings"),
-    onSuccess: (next) => {
+    onSuccess: (next, patch) => {
       qc.setQueryData(qk.settings, next);
       // Turning the check on or off changes what the update row may show.
-      void qc.invalidateQueries({ queryKey: qk.update });
+      afterSettingsSaved(qc, patch);
       toast.success("Settings saved");
     },
   });

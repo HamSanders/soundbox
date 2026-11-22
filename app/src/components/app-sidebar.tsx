@@ -6,12 +6,12 @@
  */
 
 import { BrandMark, Wordmark } from "@/components/brand-mark";
+import { ProfileSwitcher } from "@/components/profile-switcher";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "next-themes";
 import {
   ActivityIcon,
-  AudioLinesIcon,
   BotIcon,
   ChevronDownIcon,
   CpuIcon,
@@ -19,13 +19,10 @@ import {
   FolderIcon,
   InfoIcon,
   LibraryIcon,
-  MessageSquareTextIcon,
   MessagesSquareIcon,
   MicIcon,
   PhoneIcon,
   MoonIcon,
-  MusicIcon,
-  PanelLeftIcon,
   PlusIcon,
   SearchIcon,
   SettingsIcon,
@@ -38,10 +35,10 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarHeader,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
-  SidebarHeader,
   SidebarMenu,
   SidebarMenuAction,
   SidebarMenuButton,
@@ -71,13 +68,13 @@ import {
   useModels,
   useSessions,
   useUpdateStatus,
+  useCan,
 } from "@/lib/queries";
 import { useUiPrefs, wantsRail } from "@/lib/ui-prefs";
 import { formatMb, formatRelative } from "@/lib/format";
 import { SITE_URL } from "@/lib/marketing-links";
-import { useNewStudioPicker } from "@/components/new-studio-dialog";
 import { useSessionStore } from "@/lib/session-store";
-import { api, IS_MOCK, type Session } from "@/lib/api";
+import { api, type Session } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 /**
@@ -132,9 +129,17 @@ const NAV_STUDIO: NavItem[] = [
  *  turns up a music track or a spoken read. Browsing, not doing — which is why
  *  it is a group of its own rather than more entries under Studio. */
 const NAV_SAMPLES: NavItem[] = [
-  { to: "/library/speech", label: "Text to Speech", icon: MessageSquareTextIcon, end: false, hue: "voice" },
-  { to: "/library/sfx", label: "SFX", icon: AudioLinesIcon, end: false, hue: "sfx" },
-  { to: "/library/music", label: "Music", icon: MusicIcon, end: false, hue: "music" },
+  // Create is the create panel beside one kind's list (Music / SFX / Speech
+  // are tabs in that panel); Library is everything made, in one list.
+  {
+    to: "/create",
+    label: "Create",
+    icon: PlusIcon,
+    end: false,
+    hue: "sfx",
+    match: /^\/(create|library\/(music|sfx|speech))(\/|$)/,
+  },
+  { to: "/library", label: "Library", icon: LibraryIcon, end: true, hue: "sfx" },
 ];
 
 /** App-level nav — not content you're working in, so it lives in the sticky
@@ -394,6 +399,9 @@ interface NavItem {
   except?: string;
   /** Area tint for the icon. Omitted for the neutral footer utilities. */
   hue?: NavHue;
+  /** Lit by any path this matches, for an item that stands for several
+   *  routes (Create covers the three kind pages). */
+  match?: RegExp;
 }
 
 /**
@@ -461,7 +469,7 @@ function NavGroup({
               <NavLink to={item.to} end={item.end} onClick={onNavigate}>
                 {({ isActive }) => (
                   <SidebarMenuButton
-                    isActive={isActive && !matchesExcept(item, pathname)}
+                    isActive={item.match ? item.match.test(pathname) : isActive && !matchesExcept(item, pathname)}
                     tooltip={item.label}
                     className={cn(
                       "transition-colors duration-(--duration-fast)",
@@ -650,34 +658,6 @@ function DeviceStatus() {
   );
 }
 
-/** The "keep expanded" switch, in the sidebar itself so it can be found from
- *  the thing it changes. Only shown on a page that would otherwise fold. */
-function KeepExpandedRow() {
-  const { pathname } = useLocation();
-  const keep = useUiPrefs((s) => s.sidebarKeepExpanded);
-  const set = useUiPrefs((s) => s.set);
-  if (!wantsRail(pathname)) return null;
-  return (
-    <SidebarMenuItem>
-      <SidebarMenuButton
-        tooltip={keep ? "Fold to a rail on studio pages" : "Keep the sidebar open on studio pages"}
-        onClick={() => set({ sidebarKeepExpanded: !keep })}
-        aria-pressed={keep}
-      >
-        <PanelLeftIcon />
-        <span className="flex-1">Keep expanded here</span>
-        <span
-          className={cn(
-            "readout text-xs group-data-[collapsible=icon]:hidden",
-            keep ? "text-sidebar-primary" : "text-muted-foreground",
-          )}
-        >
-          {keep ? "On" : "Off"}
-        </span>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-  );
-}
 
 function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -696,64 +676,35 @@ function ThemeToggle() {
 
 export function AppSidebar() {
   const { setOpenMobile } = useSidebar();
-  const picker = useNewStudioPicker();
+  const can = useCan();
   useRailOnImmersivePages();
 
   return (
-    // The picker is a sibling of the sidebar, not a child of it. On a narrow
-    // window `Sidebar` is a Sheet, and "New sound" closes it on the way to
-    // asking the question — a dialog mounted inside would go with it.
     <>
-      {picker.dialog}
-      <Sidebar collapsible="icon">
-        <SidebarHeader>
+      {/* pr-2.5: panels sit 8px apart, the same as their margin from the
+          window edges. */}
+      <Sidebar collapsible="icon" variant="inset" className="pr-2.5">
+        {/* The logo, top left, on the same line as the header bar beside it. */}
+        <SidebarHeader className="h-14 justify-center">
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton size="lg" asChild>
-                {/* Home, not the composer. `/app` used to redirect here to
-                    /chat, which made the logo a second door into a page that
-                    is now one conversation among many; `/` lands on the
-                    dashboard through the catch-all. */}
+              <SidebarMenuButton size="lg" asChild tooltip="Mirli home">
                 <NavLink to="/" end onClick={() => setOpenMobile(false)}>
-                  <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-sm">
+                  <span className="bg-sidebar-primary text-sidebar-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-sm">
                     <BrandMark inset={0.04} className="size-6" />
-                  </div>
-                  <div className="grid flex-1 text-left text-sm leading-tight">
-                    <Wordmark className="truncate text-lg leading-none font-extrabold" />
-                    <span className="text-muted-foreground truncate text-xs">
-                      {IS_MOCK ? "mock backend" : "sound, music and voice"}
-                    </span>
-                  </div>
+                  </span>
+                  <Wordmark className="truncate text-lg leading-none font-extrabold" />
                 </NavLink>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip="New sound"
-                onClick={() => {
-                  // The one door, and the one place the question is asked.
-                  //
-                  // This used to create a story and go, which meant every new
-                  // thread landed in the same studio whatever it turned out to
-                  // be for — and that studio then had to guess, from an empty
-                  // timeline, whether you were writing a script or arranging a
-                  // track. There is nothing to guess from at that moment, which
-                  // is why the picker exists: two cards, one click, and the
-                  // answer is stored on the story.
-                  setOpenMobile(false);
-                  picker.open();
-                }}
-              >
-                <PlusIcon />
-                <span>New sound</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarHeader>
 
         <SidebarContent>
+          {/* Create and Library first: making a sound and finding one are
+              the two things you open the app to do. */}
+          <NavGroup items={NAV_SAMPLES} onNavigate={() => setOpenMobile(false)} className="mt-3" />
           <NavGroup label="Studio" items={NAV_STUDIO} onNavigate={() => setOpenMobile(false)} />
-          <NavGroup label="Samples" items={NAV_SAMPLES} onNavigate={() => setOpenMobile(false)} />
 
           <RecentSessions />
 
@@ -776,13 +727,18 @@ export function AppSidebar() {
                 </a>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            <UpdateNotice />
+            {can.updates && <UpdateNotice />}
             <SidebarMenuItem>
               <ThemeToggle />
             </SidebarMenuItem>
-            <KeepExpandedRow />
+            {can.gpu_status && (
+              <SidebarMenuItem>
+                <DeviceStatus />
+              </SidebarMenuItem>
+            )}
+            {/* The profile, last, like an account: whose library this is. */}
             <SidebarMenuItem>
-              <DeviceStatus />
+              <ProfileSwitcher />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>

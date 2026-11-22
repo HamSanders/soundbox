@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
-import { Suspense, lazy, useEffect } from "react";
+import { Suspense, lazy, useEffect, type CSSProperties } from "react";
 import {
   Navigate,
   Route,
@@ -16,7 +16,15 @@ import { HeaderSlotProvider } from "@/components/header-slot";
 import { AppSidebar } from "@/components/app-sidebar";
 import { OnboardingDialog } from "@/components/onboarding/onboarding-dialog";
 import { NowPlayingBar } from "@/components/now-playing-bar";
+import { CreatePanel, CreateRedirect } from "@/components/create-panel";
+import { SoundDetailPanel } from "@/components/sound-detail-panel";
+import { VoiceDetailPanel } from "@/components/voice-detail-panel";
+import { ModelDetailPanel } from "@/components/model-detail-panel";
+import { Button } from "@/components/ui/button";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { PLAYER_DOCK_HEIGHT_PX } from "@/components/player-dock";
+import { usePlayerStore } from "@/lib/player-store";
+import { useCapabilities } from "@/lib/queries";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { DashboardPage } from "@/routes/dashboard";
@@ -32,10 +40,12 @@ const ConsolePage = lazy(() => import("@/routes/console").then((m) => ({ default
 const LibraryPage = lazy(() => import("@/routes/library").then((m) => ({ default: m.LibraryPage })));
 const SfxLibraryPage = lazy(() => import("@/routes/sfx-library").then((m) => ({ default: m.SfxLibraryPage })));
 const SpeechLibraryPage = lazy(() => import("@/routes/speech-library").then((m) => ({ default: m.SpeechLibraryPage })));
-const MusicStudioPage = lazy(() => import("@/routes/music-studio").then((m) => ({ default: m.MusicStudioPage })));
 const ProjectsPage = lazy(() => import("@/routes/projects").then((m) => ({ default: m.ProjectsPage })));
 const StudioIndexPage = lazy(() => import("@/routes/studio-index").then((m) => ({ default: m.StudioIndexPage })));
 const StudioPage = lazy(() => import("@/routes/studio").then((m) => ({ default: m.StudioPage })));
+const VoiceCreatePage = lazy(() => import("@/routes/voice-create").then((m) => ({ default: m.VoiceCreatePage })));
+const VoiceCloneCreatePage = lazy(() => import("@/routes/voice-create").then((m) => ({ default: m.VoiceCloneCreatePage })));
+const VoiceBuiltinCreatePage = lazy(() => import("@/routes/voice-create").then((m) => ({ default: m.VoiceBuiltinCreatePage })));
 const VoiceLabPage = lazy(() => import("@/routes/voice-lab").then((m) => ({ default: m.VoiceLabPage })));
 const ModelsPage = lazy(() => import("@/routes/models").then((m) => ({ default: m.ModelsPage })));
 const AgentsPage = lazy(() => import("@/routes/agents").then((m) => ({ default: m.AgentsPage })));
@@ -64,6 +74,8 @@ function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
+    // On desktop the page scrolls inside its panel, not the window.
+    document.querySelector('[data-slot="sidebar-inset"]')?.scrollTo(0, 0);
   }, [pathname]);
   return null;
 }
@@ -73,19 +85,61 @@ function ScrollToTop() {
  *  every pixel — capping it at 1152px wastes half a wide monitor. */
 function isFullBleed(pathname: string): boolean {
   // A call fills the window: the face and the log want every pixel.
-  return pathname.startsWith("/studio/") || pathname === "/library/music" || pathname.startsWith("/calls/video") || pathname.startsWith("/calls/voice");
+  return pathname.startsWith("/studio/") || pathname.startsWith("/calls/video") || pathname.startsWith("/calls/voice");
 }
 
 /** The app shell: sidebar, header, and the routes that live inside them. */
 function AppShell() {
+  // What this server allows decides what the shell draws: wait for it (one
+  // small request) rather than flash controls that are about to disappear.
+  const capabilities = useCapabilities();
+  if (capabilities.isPending) return null;
+  if (capabilities.isError) {
+    return (
+      <div className="flex h-dvh flex-col items-center justify-center gap-3 p-6 text-center">
+        <p className="text-sm">Mirli can't reach its server.</p>
+        <p className="text-muted-foreground max-w-sm text-xs">
+          {capabilities.error instanceof Error ? capabilities.error.message : String(capabilities.error)}
+        </p>
+        <Button size="sm" variant="outline" onClick={() => void capabilities.refetch()}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
+  return <AppShellReady />;
+}
+
+function AppShellReady() {
   const { pathname } = useLocation();
   const fullBleed = isFullBleed(pathname);
+  const nowPlaying = usePlayerStore((s) => s.sound !== null);
   return (
-    <SidebarProvider defaultOpen={false}>
-      <AppSidebar />
-      {/* The header and the page it belongs to share a provider so a page can
-          render controls into the bar above it — see `header-slot`. */}
+    // Floating shell: the sidebar and the page are two panels on the
+    // sidebar's ground (the `inset` variant), and the player runs full width
+    // along the bottom under both, outside either panel. `--dock-h` is how
+    // much room that strip takes, so both panels stop above it.
+    <SidebarProvider
+      defaultOpen={false}
+      // --top-h: the slim header bar above every panel. --panel-h: what is
+      // left for a panel between that bar and the player, less the panels'
+      // own 8px margins. Every panel's height reads it.
+      className="pt-(--top-h) pb-(--dock-h)"
+      style={
+        {
+          "--dock-h": nowPlaying ? `${PLAYER_DOCK_HEIGHT_PX}px` : "0px",
+          "--top-h": "0px",
+          "--panel-h": `calc(100svh - 1rem - ${nowPlaying ? PLAYER_DOCK_HEIGHT_PX : 0}px)`,
+        } as CSSProperties
+      }
+    >
+      {/* The header and the page share a provider so a page can render its
+          own controls into the bar above it — see `header-slot`. The bar is a
+          slim strip across the window, above the panels, not inside one. */}
       <HeaderSlotProvider>
+      <AppSidebar />
+      {/* Between the sidebar and the page on the kind pages: see create-panel.tsx. */}
+      <CreatePanel />
       {/* Capped at the viewport for full-bleed pages, and only for them.
           The wrapper above is `min-h-svh` — a floor, not a ceiling — so
           without this nothing stops a studio frame from growing with its
@@ -96,8 +150,14 @@ function AppShell() {
           pages keep their natural height and the document scroll they
           have always had. */}
       <SidebarInset
-        className={`bg-background text-foreground min-w-0${
-          fullBleed ? " h-svh overflow-hidden" : ""
+        // On desktop the panel is exactly the window less its 8px margins and
+        // the player strip, and the page scrolls inside it, so the panel's
+        // rounded bottom edge always sits just above the player.
+        className={`bg-background text-foreground min-w-0 md:h-(--panel-h)${
+          fullBleed
+            ? // The Studio's own panels are the shell's panels here: the page
+              // panel has no fill, frame or padding of its own around them.
+              " max-md:h-[calc(100svh-var(--dock-h,0px))] overflow-hidden md:bg-transparent! md:ring-0!" : " md:overflow-y-auto"
         }`}
       >
         <AppHeader />
@@ -111,8 +171,8 @@ function AppShell() {
         <main
           className={
             fullBleed
-              ? "flex w-full min-h-0 min-w-0 flex-1 flex-col px-4 py-6"
-              : "mx-auto w-full max-w-6xl flex-1 px-4 py-6"
+              ? "flex w-full min-h-0 min-w-0 flex-1 flex-col px-4 py-6 md:p-0"
+              : "w-full flex-1 px-6 py-6 [&_p]:max-w-prose"
           }
         >
           <Suspense fallback={null}>
@@ -148,10 +208,14 @@ function AppShell() {
                 what comes out of it is an input to the Script Builder rather
                 than a piece of work in it. */}
             <Route path="/voice/lab" element={<VoiceLabPage />} />
+            <Route path="/voice/new" element={<VoiceCreatePage />} />
+            <Route path="/voice/new/clone" element={<VoiceCloneCreatePage />} />
+            <Route path="/voice/new/builtin" element={<VoiceBuiltinCreatePage />} />
             {/* The unfiltered library still exists, unlinked from the nav —
                 it's where a Projects sidebar/list entry deep-links to
                 (`/library?project=…`), spanning every category rather than
                 just one. */}
+            <Route path="/create" element={<CreateRedirect />} />
             {/* Calls: real-time voice and video calls with characters
                 (Santa built in, your own from /calls/new). The call
                 workers are separate processes; see routes/calls.ts on the
@@ -164,7 +228,7 @@ function AppShell() {
             <Route path="/calls/voice/:characterId" element={<VoiceCallPage />} />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/library/sfx" element={<SfxLibraryPage />} />
-            <Route path="/library/music" element={<MusicStudioPage />} />
+            <Route path="/library/music" element={<LibraryPage category="music" />} />
             <Route path="/library/speech" element={<SpeechLibraryPage />} />
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/sounds/:id" element={<SoundDetailPage />} />
@@ -181,6 +245,10 @@ function AppShell() {
             draws over the sidebar the way a viewport-`fixed` dock would. */}
         <NowPlayingBar />
       </SidebarInset>
+      {/* Docked beside the page, in the shell's row: see sound-detail-panel.tsx. */}
+      <SoundDetailPanel />
+      <VoiceDetailPanel />
+      <ModelDetailPanel />
       {/* Inside the shell, not the app root: it offers the shell's pages and
           reads the route to know when to stand down. */}
       <AppCommandPalette />

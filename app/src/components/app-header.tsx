@@ -3,12 +3,13 @@
  * Navigation, device status and theme live in the sidebar now.
  */
 
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 
 import { HeaderSlot } from "@/components/header-slot";
-import { ProfileSwitcher } from "@/components/profile-switcher";
 import { QueueIndicator } from "@/components/queue-indicator";
-import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useSound } from "@/lib/queries";
 
@@ -23,6 +24,9 @@ const TITLES: Record<string, string> = {
   "/library/speech": "Text to Speech",
   "/studio": "Studio",
   "/voice/lab": "Voice Lab",
+  "/voice/new": "Voice Creation",
+  "/voice/new/clone": "Clone a Voice",
+  "/voice/new/builtin": "Built-in Voice",
   "/projects": "Projects",
   "/models": "Models",
   "/activity": "Activity",
@@ -60,9 +64,13 @@ export function AppHeader() {
   const builder = /^\/studio\/(script|music)\//.exec(pathname)?.[1] ?? null;
 
   return (
-    <header className="bg-background/85 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-30 flex h-12 shrink-0 items-center gap-2 border-b px-3 backdrop-blur">
-      <SidebarTrigger className="-ml-1" />
-      <Separator orientation="vertical" className="mr-1 !h-4" />
+    // The first row of the page panel, not a bar across the window: the
+    // sidebar keeps the logo, and each panel carries its own controls.
+    <header className="bg-background/90 supports-[backdrop-filter]:bg-background/70 sticky top-0 z-30 flex h-12 shrink-0 items-center gap-2 px-3 backdrop-blur">
+      <div className="-ml-1 flex items-center">
+        <SidebarTrigger />
+        <HistoryButtons />
+      </div>
       <nav aria-label="Breadcrumb" className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-sm">
         <span>Mirli</span>
         {soundId ? (
@@ -92,13 +100,35 @@ export function AppHeader() {
           from — see `queue-indicator.tsx`. */}
       <QueueIndicator />
 
-      {/* Last in the bar, after whatever the page put in the slot — which
-          already takes the free space with `flex-1`. Which library you are
-          generating into is context for the whole window, not a control
-          belonging to the page in front of you. */}
-      <div className="flex shrink-0 items-center">
-        <ProfileSwitcher />
-      </div>
     </header>
+  );
+}
+
+/**
+ * Back and forward, between the sidebar toggle and the breadcrumb, the way a
+ * browser or a music app puts them. The desktop app has no browser chrome, so
+ * without these the only way back from a sound or a story is the crumb.
+ *
+ * Whether there is somewhere to go comes from the Navigation API where the
+ * webview has it (WebView2 and WebKitGTK do), and from React Router's own
+ * history index otherwise. Re-read on every location change.
+ */
+function HistoryButtons() {
+  const navigate = useNavigate();
+  useLocation();
+  const nav = (window as unknown as { navigation?: { canGoBack: boolean; canGoForward: boolean } })
+    .navigation;
+  const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+  const canBack = nav ? nav.canGoBack && idx > 0 : idx > 0;
+  const canForward = nav ? nav.canGoForward : true;
+  return (
+    <div className="flex items-center">
+      <Button variant="ghost" size="icon-sm" aria-label="Back" disabled={!canBack} onClick={() => navigate(-1)}>
+        <ChevronLeftIcon />
+      </Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Forward" disabled={!canForward} onClick={() => navigate(1)}>
+        <ChevronRightIcon />
+      </Button>
+    </div>
   );
 }

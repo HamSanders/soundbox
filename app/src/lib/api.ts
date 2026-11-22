@@ -26,6 +26,62 @@ export type ModelStatus =
  *  endpoint someone else's server answers ("endpoint"). */
 export type ModelProvider = "local" | "endpoint";
 
+/**
+ * GET /api/capabilities: what this server lets its user do. The UI shows only
+ * what is allowed; the server refuses the rest with 403. On a desktop every
+ * flag is true; a sandboxed server (MIRLI_SANDBOXED=1) turns them all off.
+ */
+export interface Capabilities {
+  sandboxed: boolean;
+  /** Settings keys the server ignores on PATCH. */
+  settings_locked: string[];
+  filesystem: boolean;
+  reveal: boolean;
+  downloads: boolean;
+  local_models: boolean;
+  custom_endpoints: boolean;
+  updates: boolean;
+  gpu_status: boolean;
+  agent_connect: boolean;
+  skills_install: boolean;
+  logs: boolean;
+  setup_wizard: boolean;
+  /** Which path is in force: models on this computer ("full"), or only
+   *  models that run elsewhere ("simple"). See Settings → Setup. */
+  setup: SetupMode;
+  /** The server can't run models itself, so the setup is always "simple". */
+  setup_locked: boolean;
+}
+
+export type SetupMode = "full" | "simple";
+
+export type CapabilityKey = Exclude<keyof Capabilities, "sandboxed" | "settings_locked" | "setup" | "setup_locked">;
+
+export const DESKTOP_CAPABILITIES: Capabilities = {
+  sandboxed: false,
+  settings_locked: [],
+  filesystem: true,
+  reveal: true,
+  downloads: true,
+  local_models: true,
+  custom_endpoints: true,
+  updates: true,
+  gpu_status: true,
+  agent_connect: true,
+  skills_install: true,
+  logs: true,
+  setup_wizard: true,
+  setup: "full",
+  setup_locked: false,
+};
+
+/** What the UI assumes before the server has said, or when it can't be asked:
+ *  nothing that touches the host. Failing closed means a sandboxed server's
+ *  controls never flash on while the answer is on its way. */
+export const NO_CAPABILITIES: Capabilities = Object.fromEntries(
+  Object.entries(DESKTOP_CAPABILITIES).map(([k, v]) => [k, typeof v === "boolean" ? false : v]),
+) as unknown as Capabilities;
+
 /** `commercial` drives the licence badge colour on the Models screen. */
 export interface LicenseInfo {
   name: string;
@@ -109,7 +165,7 @@ export interface Model {
    *    "vc"  — existing audio re-voiced; the Voice studio's convert action.
    *
    *  Only "gen" appears in the Generate composer's model picker. */
-  task: "gen" | "sep" | "tts" | "vc";
+  task: "gen" | "sep" | "tts" | "vc" | "asr";
   /** Built-in voice names this model ships (for a "tts" model that has them),
    *  or empty when a reference clip is the only way to pick a voice. */
   voice_ids: string[];
@@ -138,6 +194,12 @@ export interface Model {
   /** Where this model runs. Absent from an older server, which only had local
    *  ones — treat a missing value as "local". */
   provider?: ModelProvider;
+  /** Each render may cost the user money; never picked by default. Absent
+   *  from an older server: treat as false. */
+  metered?: boolean;
+  /** Has weights to download, load and delete. Absent from an older server:
+   *  treat as true for local models. */
+  downloadable?: boolean;
   /** Whether the engine that runs this model is installed. False with
    *  weights present is exactly the "needs_runtime" case. */
   installed_deps: boolean;
@@ -345,6 +407,42 @@ export interface AudioCppCatalogEntry {
    *  `<data dir>/models/custom.json`. Optional so a stale server (or the mock)
    *  that predates the field still typechecks. */
   source?: "builtin" | "custom";
+}
+
+/** One row of GET /api/instruments: a sampled instrument for the MIDI dry
+ *  render, from VSCO 2 Community Edition (CC0). Opt-in downloads. */
+export interface InstrumentInfo {
+  id: string;
+  label: string;
+  family: "strings" | "woodwinds" | "brass";
+  library: string;
+  license: string;
+  size_bytes: number;
+  installed: boolean;
+}
+
+/** One SFZ region, as the server parsed it. See server/src/instruments/sfz.ts. */
+export interface SfzRegion {
+  /** Relative to `files_url`, forward slashes. */
+  sample: string;
+  lokey: number;
+  hikey: number;
+  pitchKeycenter: number;
+  lovel: number;
+  hivel: number;
+  /** dB. */
+  volume: number;
+  /** Cents. */
+  tune: number;
+  ampegAttack: number;
+  ampegRelease: number;
+}
+
+/** GET /api/instruments/:id — what the browser needs to play an instrument. */
+export interface InstrumentRegions {
+  id: string;
+  files_url: string;
+  regions: SfzRegion[];
 }
 
 /** One row of GET /api/llm/status's `catalog` — a curated GGUF chat model for
@@ -938,11 +1036,36 @@ export interface StorySegment {
   /** This line's own delivery knobs, by the model family's option names.
    *  Empty means it follows the story's default. */
   request_options: Record<string, string>;
+  /** The notes a MIDI take was rendered from, so the clip can be reopened in
+   *  the piano roll and rendered again. Null (or absent, from an older
+   *  server) for every clip that is only audio. */
+  midi?: ClipMidi | null;
   /** Left out of both playback and the export mixdown. */
   muted: boolean;
   gain_db: number;
   created_at: string;
   updated_at: string;
+}
+
+/**
+ * The notes behind a MIDI take, kept on the clip it became — see the server's
+ * `clipMidiSchema`.
+ *
+ * A take places as two clips, the dry synth render and the ACE-Step cover of
+ * it, and both carry this. `take_id` is what ties them together: not a
+ * segment id, because undo and redo recreate clips under new ids.
+ */
+export interface ClipMidi {
+  /** Seconds from the start of the take. */
+  notes: { note: number; velocity: number; start_s: number; duration_s: number }[];
+  /** The roll's tempo, for its bar grid. */
+  bpm?: number;
+  /** The dry synth preset (lib/midi `INSTRUMENTS`). */
+  instrument: string;
+  /** What the cover asked for; null on a take only placed dry. */
+  cover?: { prompt: string; strength: number } | null;
+  role: "dry" | "cover";
+  take_id: string;
 }
 
 /**
@@ -1001,6 +1124,8 @@ export interface SegmentCreate {
   fade_out_s?: number;
   gain_db?: number;
   muted?: boolean;
+  /** A MIDI take's notes. */
+  midi?: ClipMidi | null;
 }
 
 export interface SegmentPatch {
@@ -1022,6 +1147,8 @@ export interface SegmentPatch {
   fade_out_s?: number;
   /** `{}` clears the override and puts the line back on the story default. */
   request_options?: Record<string, string>;
+  /** New notes for a re-rendered take; null forgets them. */
+  midi?: ClipMidi | null;
 }
 
 /** Model and tuning for one take. Lives on the request rather than the segment
@@ -1046,7 +1173,17 @@ export type JobKind =
   | "segment"
   | "export"
   /** A model self-test: one short render, timed, nothing saved. */
-  | "selftest";
+  | "selftest"
+  /** Speech to text for a voice clip's transcript. */
+  | "transcribe";
+/** What `POST /api/transcribe` answers. */
+export interface Transcription {
+  text: string;
+  /** As the model names it ("English"), or null when it did not say. */
+  language: string | null;
+  model: string;
+}
+
 export type JobStatus = "queued" | "running" | "done" | "error" | "cancelled";
 export type JobPhase =
   | "queued"
@@ -1196,6 +1333,9 @@ export interface Settings {
   onboarded_at: string | null;
   /** Ask once a day whether a newer version exists. See Settings → Updates. */
   update_check: boolean;
+  /** Absent from an older server, which only had the full setup. */
+  setup?: SetupMode;
+  setup_include_local?: boolean;
 }
 
 /** What the daily update check knows. See Settings → Updates. */
@@ -1252,6 +1392,8 @@ export interface SettingsPatch {
    *  wizard opens again. */
   onboarded_at?: string;
   update_check?: boolean;
+  setup?: SetupMode;
+  setup_include_local?: boolean;
 }
 
 /**
@@ -1656,6 +1798,13 @@ export interface MirliApi {
     tidy?: boolean,
     referenceText?: string | null,
   ): Promise<Voice>;
+  /** The words in a clip, from a ready speech-recognition ("asr") model: a
+   *  WAV from disk or the mic, or a library sound by id. Throws an ApiError
+   *  with status 409 when no transcription model is installed. */
+  transcribe(
+    source: { file: Blob } | { soundId: string },
+    language?: string | null,
+  ): Promise<Transcription>;
   /** Remove one clip. The server refuses to remove a voice's last one. */
   deleteVoiceSample(voiceId: string, sampleId: string): Promise<Voice>;
   /** The voice as a portable file, for the app to save to disk. */
@@ -1678,6 +1827,8 @@ export interface MirliApi {
    *  pickers. Omit `path` to start at the server user's home directory. */
   browseDirectories(path?: string | null): Promise<DirectoryListing>;
   getSettings(): Promise<Settings>;
+  /** What this server lets its user do. See `Capabilities`. */
+  getCapabilities(): Promise<Capabilities>;
   updateSettings(patch: SettingsPatch): Promise<Settings>;
   getUpdateStatus(): Promise<UpdateStatus>;
   /** Ask now, whatever the once-a-day throttle says. A no-op when the check is off. */
@@ -1723,6 +1874,13 @@ export interface MirliApi {
   generateVoiceArtwork(id: string): Promise<Voice>;
   clearVoiceArtwork(id: string): Promise<void>;
   deleteLlmModel(id: string): Promise<void>;
+  listInstruments(): Promise<InstrumentInfo[]>;
+  /** Rejects with a 404 when the instrument is not installed. */
+  getInstrument(id: string): Promise<InstrumentRegions>;
+  downloadInstrument(id: string): Promise<JobRef>;
+  deleteInstrument(id: string): Promise<void>;
+  /** One sample file's bytes, for decoding in the browser. */
+  fetchInstrumentFile(filesUrl: string, sample: string): Promise<ArrayBuffer>;
   getMcpStatus(): Promise<McpStatus>;
   listMcpCalls(query?: McpCallQuery): Promise<McpCall[]>;
   installSkills(req: SkillInstallRequest): Promise<SkillInstallResult>;
@@ -2158,6 +2316,18 @@ export const httpApi: MirliApi = {
       },
     ),
 
+  transcribe: (source, language) =>
+    "file" in source
+      ? request<Transcription>(`/api/transcribe${qs({ language: language ?? undefined })}`, {
+          method: "POST",
+          body: source.file,
+          headers: { "Content-Type": "audio/wav" },
+        })
+      : request<Transcription>(
+          `/api/transcribe${qs({ sound_id: source.soundId, language: language ?? undefined })}`,
+          { method: "POST" },
+        ),
+
   // Same shape as uploadVoice: the WAV is the whole body, so the name rides as
   // a query param and the Content-Type override stops `request` from
   // labelling the bytes as JSON.
@@ -2219,6 +2389,13 @@ export const httpApi: MirliApi = {
     ),
 
   getSettings: () => request<Settings>("/api/settings"),
+
+  // A server from before capabilities existed allows everything.
+  getCapabilities: () =>
+    request<Capabilities>("/api/capabilities").catch((e: unknown) => {
+      if (e instanceof ApiError && e.status === 404) return DESKTOP_CAPABILITIES;
+      throw e;
+    }),
 
   updateSettings: (patch) =>
     request<Settings>("/api/settings", {
@@ -2306,6 +2483,24 @@ export const httpApi: MirliApi = {
 
   deleteLlmModel: (id) =>
     request<void>(`/api/llm/models/${encodeURIComponent(id)}`, { method: "DELETE" }),
+
+  listInstruments: () => request<InstrumentInfo[]>("/api/instruments"),
+
+  getInstrument: (id) => request<InstrumentRegions>(`/api/instruments/${encodeURIComponent(id)}`),
+
+  downloadInstrument: (id) =>
+    request<JobRef>(`/api/instruments/${encodeURIComponent(id)}/download`, { method: "POST" }),
+
+  deleteInstrument: (id) =>
+    request<void>(`/api/instruments/${encodeURIComponent(id)}`, { method: "DELETE" }),
+
+  fetchInstrumentFile: async (filesUrl, sample) => {
+    // Per segment: VSCO's file names carry `#` and spaces.
+    const url = `${filesUrl}/${sample.split("/").map(encodeURIComponent).join("/")}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new ApiError(`Could not load the sample ${sample}`, res.status);
+    return await res.arrayBuffer();
+  },
 
   getMcpStatus: () => request<McpStatus>("/api/mcp/status"),
 

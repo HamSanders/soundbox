@@ -7,6 +7,8 @@
  */
 
 import type {
+  InstrumentInfo,
+  InstrumentRegions,
   Failure,
   AssistantChatRequest,
   AssistantOpenersRequest,
@@ -61,8 +63,13 @@ import type {
   SoundsPage,
   StemSelection,
   TagCount,
+  Transcription,
   Unsubscribe,
 } from "./api";
+import { ApiError, DESKTOP_CAPABILITIES } from "./api";
+
+/** `npm run dev:mock:sandboxed`: play a sandboxed server (MIRLI_SANDBOXED=1). */
+const MOCK_SANDBOXED = import.meta.env.VITE_MOCK_SANDBOXED === "1";
 import { clampDeviceParams, createDevice } from "./devices";
 import { followPlacement } from "./reading-order";
 
@@ -637,7 +644,53 @@ const models: Model[] = [
         default: 1.2, minimum: 1, maximum: 2, step: 0.01 },
     ],
   },
+  {
+    id: "audiocpp-qwen3-asr-0-6b",
+    family: "qwen3_asr",
+    name: "Qwen3-ASR 0.6B transcription (audio.cpp)",
+    vendor: "Qwen (Alibaba)",
+    description:
+      "Speech to text: fills in a voice clip's transcript on the clone page.",
+    license: {
+      name: "Apache License 2.0",
+      commercial: "yes",
+      url: "https://huggingface.co/Qwen/Qwen3-ASR-0.6B",
+      note: null,
+    },
+    hf_repo: "audio-cpp/audio.cpp-gguf",
+    gated: false,
+    task: "asr",
+    voice_ids: [],
+    requires_voice_reference: false,
+    category: "utility",
+    max_duration_s: 600,
+    sample_rate: 16000,
+    channels: 1,
+    supports: {
+      negative_prompt: false, seed: false, steps: false, cfg: false, lyrics: false,
+      text: false, voice_reference: false, extend: false, cover: false, repaint: false,
+    },
+    defaults: { duration_s: 0 },
+    vram_estimate_mb: 2000,
+    extras: ["audio-cpp"],
+    // Installed, so the clone page's auto-transcribe shows in a mock build.
+    status: "installed",
+    installed_deps: true,
+    auto_installable: false,
+    manual_install_reason:
+      "This model runs on audio.cpp, a native binary rather than a Python package.",
+    error: null,
+    params: [],
+  },
 ];
+
+/** Canned transcripts for the mock recogniser, picked in turn. */
+const MOCK_TRANSCRIPTS = [
+  "The quick brown fox jumps over the lazy dog.",
+  "Every voice tells a story, if you listen closely enough.",
+  "Welcome back. Let's pick up where we left off.",
+];
+let mockTranscriptSeq = 0;
 
 /** Builds a placeholder Model row for an enabled-but-unverified catalog
  *  entry — same shape a real audio.cpp model reports before its binary is
@@ -1008,6 +1061,8 @@ let settings: Settings = {
   image_auto_artwork: false,
   onboarded_at: null,
   update_check: true,
+  setup: "full",
+  setup_include_local: false,
 };
 
 function mockUpdateStatus(): UpdateStatus {
@@ -1392,6 +1447,29 @@ function imageStatusSnapshot(): ImageStatus {
 /* -------------------------------------------------------- prompt assistant */
 
 let llmEngineInstalled = false;
+/** The server's VSCO 2 CE subset (server/src/instruments/vsco2ce.ts), sizes
+ *  rounded. None installed, as on a fresh install. */
+const mockInstruments: InstrumentInfo[] = (
+  [
+    ["violin", "Solo violin", "strings", 74.4],
+    ["violins", "Violin section", "strings", 46.0],
+    ["cellos", "Cello section", "strings", 72.6],
+    ["harp", "Harp", "strings", 35.3],
+    ["flute", "Flute", "woodwinds", 25.2],
+    ["clarinet", "Clarinet", "woodwinds", 59.4],
+    ["trumpet", "Trumpet", "brass", 40.5],
+    ["horn", "French horn", "brass", 50.6],
+  ] as const
+).map(([id, label, family, mb]) => ({
+  id,
+  label,
+  family,
+  library: "VSCO 2 CE",
+  license: "CC0-1.0",
+  size_bytes: Math.round(mb * 1e6),
+  installed: false,
+}));
+
 const llmModels: (Omit<LlmModelEntry, "installed"> & { installed: boolean })[] = [
   {
     id: "qwen3-0.6b",
@@ -2238,7 +2316,11 @@ export const mockApi: MirliApi = {
     const extra = AUDIOCPP_CATALOG_EXTRA.filter(
       (e) => settings.enabled_audiocpp_models.includes(e.id) || DOWNLOADED_EXTRAS.has(e.id),
     ).map(audioCppModelFromCatalog);
-    return [...models, ...extra].map((e) => ({ ...e }));
+    // A sandboxed server registers no local models, and the simple setup
+    // lists them only when asked: only ones from elsewhere.
+    const local = !MOCK_SANDBOXED && (settings.setup !== "simple" || settings.setup_include_local);
+    const all = local ? [...models, ...extra] : models.filter((m) => m.provider && m.provider !== "local");
+    return all.map((e) => ({ ...e }));
   },
 
   async getAudioCppRuntime() {
@@ -2878,6 +2960,7 @@ export const mockApi: MirliApi = {
       fade_in_s: req.fade_in_s ?? 0,
       fade_out_s: req.fade_out_s ?? 0,
       request_options: req.request_options ?? {},
+      midi: req.midi ?? null,
       sound: null,
       start_s:
         req.start_s ??
@@ -2992,6 +3075,9 @@ export const mockApi: MirliApi = {
     };
     segment.duration_s = atS;
     segment.fade_out_s = 0;
+    // As the server does: half a take no longer matches its notes.
+    segment.midi = null;
+    tail.midi = null;
     segments.push(tail);
     return [{ ...segment }, { ...tail }];
   },
@@ -3185,6 +3271,21 @@ export const mockApi: MirliApi = {
     return withVoiceCounts(voice);
   },
 
+  async transcribe(_source, _language): Promise<Transcription> {
+    const asr = models.find(
+      (m) => m.task === "asr" && (m.status === "installed" || m.status === "loaded"),
+    );
+    if (!asr) {
+      throw new ApiError(
+        "No transcription model is installed. Download one (e.g. Qwen3-ASR) from the Models tab.",
+        409,
+      );
+    }
+    await wait(900);
+    const text = MOCK_TRANSCRIPTS[mockTranscriptSeq++ % MOCK_TRANSCRIPTS.length]!;
+    return { text, language: "English", model: asr.id };
+  },
+
   async addVoiceSample(voiceId, source, _tidy, referenceText): Promise<Voice> {
     await wait(140);
     const voice = voices.find((v) => v.id === voiceId);
@@ -3347,6 +3448,38 @@ export const mockApi: MirliApi = {
   async getSettings() {
     await wait(60);
     return { ...settings };
+  },
+
+  async getCapabilities() {
+    await wait(20);
+    if (!MOCK_SANDBOXED) {
+      // The server's withSetup(): the simple setup switches the local half off.
+      if (settings.setup !== "simple") return { ...DESKTOP_CAPABILITIES };
+      return {
+        ...DESKTOP_CAPABILITIES,
+        setup: "simple" as const,
+        downloads: false,
+        gpu_status: false,
+        local_models: settings.setup_include_local ?? false,
+      };
+    }
+    return {
+      sandboxed: true,
+      settings_locked: ["sounds_dir", "audiocpp_mode", "audiocpp_models_dir", "hf_token", "device"],
+      filesystem: false,
+      reveal: false,
+      downloads: false,
+      local_models: false,
+      custom_endpoints: false,
+      updates: false,
+      gpu_status: false,
+      agent_connect: false,
+      skills_install: false,
+      logs: false,
+      setup_wizard: false,
+      setup: "simple" as const,
+      setup_locked: true,
+    };
   },
 
   async getUpdateStatus() {
@@ -3624,6 +3757,55 @@ export const mockApi: MirliApi = {
     const model = llmModels.find((m) => m.id === id);
     if (model) model.installed = false;
   },
+  async listInstruments(): Promise<InstrumentInfo[]> {
+    await wait(60);
+    return mockInstruments.map((i) => ({ ...i }));
+  },
+
+  async getInstrument(id: string): Promise<InstrumentRegions> {
+    await wait(60);
+    // The demo ships no samples, so an "installed" instrument still has none
+    // to play; the dry render falls back to the synth and says so.
+    throw new Error(`The ${id} samples need the Mirli server; the demo has none to play.`);
+  },
+
+  async downloadInstrument(id: string): Promise<JobRef> {
+    await wait(60);
+    const inst = mockInstruments.find((i) => i.id === id);
+    if (!inst) throw new Error(`Unknown instrument '${id}'.`);
+    const job = newJob("download", { model: `instrument:${id}` });
+    void (async () => {
+      job.status = "running";
+      job.phase = "downloading";
+      job.started_at = new Date().toISOString();
+      for (let i = 1; i <= 10; i++) {
+        await wait(150);
+        if (cancelled.has(job.id)) return;
+        job.progress = i / 10;
+        job.message = `${Math.round((i / 10) * (inst.size_bytes / 1e6))} MB / ${Math.round(inst.size_bytes / 1e6)} MB`;
+        emit(job);
+      }
+      inst.installed = true;
+      job.status = "done";
+      job.phase = "done";
+      job.progress = 1;
+      job.message = "Download complete";
+      job.finished_at = new Date().toISOString();
+      emit(job);
+    })();
+    return { job_id: job.id };
+  },
+
+  async deleteInstrument(id: string): Promise<void> {
+    await wait(100);
+    const inst = mockInstruments.find((i) => i.id === id);
+    if (inst) inst.installed = false;
+  },
+
+  async fetchInstrumentFile(): Promise<ArrayBuffer> {
+    throw new Error("The demo has no samples.");
+  },
+
   async getImageStatus(): Promise<ImageStatus> {
     await wait(60);
     return imageStatusSnapshot();

@@ -76,7 +76,8 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
   const cloud = new CloudPackRenderer();
   const ws = (u: string) => u.replace(/^http/, "ws");
   // Local GPU or Mirli Cloud: the app's client and these routes are the same either way.
-  const backend = deps.backend ?? new BackendStore(svc.config.paths.root);
+  // Signed in to Mirli Cloud in Settings? Calls use that sign-in too, so nobody pastes a second token.
+  const backend = deps.backend ?? new BackendStore(svc.config.paths.root, process.env, () => svc.config.settings.cloud_token ?? null);
   const cloudCalls = deps.cloudCalls ?? new CloudCalls(() => backend.get());
   const onCloud = new Map<string, CloudGrant>(); // calls running on Mirli Cloud, by id
 

@@ -24,7 +24,8 @@ export const DEFAULT_CLOUD_URL = "https://api.mirli.app";
 
 export class BackendStore {
   #file: string;
-  constructor(root: string, private env: NodeJS.ProcessEnv = process.env) {
+  /** `signedIn`: the token from signing in to Mirli Cloud elsewhere in the app (Settings), used when calls have none of their own. */
+  constructor(root: string, private env: NodeJS.ProcessEnv = process.env, private signedIn: () => string | null = () => null) {
     this.#file = join(root, "calls-backend.json");
   }
   get(): BackendChoice {
@@ -38,7 +39,7 @@ export class BackendStore {
     return {
       mode: saved.mode === "cloud" || saved.mode === "local" ? saved.mode : hosted ? "cloud" : "local",
       url: (this.env.MIRLI_CLOUD_URL || saved.url || DEFAULT_CLOUD_URL).replace(/\/$/, ""),
-      token: this.env.MIRLI_CLOUD_TOKEN || saved.token || null,
+      token: this.env.MIRLI_CLOUD_TOKEN || saved.token || this.signedIn() || null,
     };
   }
   set(patch: Partial<BackendChoice>): BackendChoice {

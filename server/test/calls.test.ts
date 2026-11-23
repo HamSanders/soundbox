@@ -15,7 +15,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp } from "../src/app.js";
 import { CharacterStore, SANTA_PERSONA } from "../src/calls/characters.js";
-import { BackendStore } from "../src/calls/cloud.js";
+import { BackendStore, callVoiceClip, CALL_VOICE_MAX_S } from "../src/calls/cloud.js";
+import * as dsp from "../src/audio/dsp.js";
 import { packSpec } from "../src/calls/packs.js";
 import { CallBusyError, CallRegistry } from "../src/calls/registry.js";
 import { signCallToken, verifyCallToken } from "../src/calls/token.js";
@@ -313,6 +314,18 @@ describe("call back end default", () => {
     expect(hosted.get()).toEqual({ mode: "cloud", url: "https://api.example", token: "t" });
     hosted.set({ mode: "local" });
     expect(hosted.get().mode).toBe("local"); // a choice sticks
+    await rm(dir, { recursive: true, force: true });
+  });
+});
+
+describe("a voice clip for a cloud call", () => {
+  it("is mono and at most CALL_VOICE_MAX_S long (a 25 s clip overflows the worker's VoxCPM2)", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "mirli-callvoice-"));
+    const sr = 48000, long = Float32Array.from({ length: sr * 20 }, (_, i) => 0.2 * Math.sin(i / 7));
+    dsp.writeWav(join(dir, "v.wav"), [long, long], sr);
+    const out = dsp.decodeWav(callVoiceClip(join(dir, "v.wav")));
+    expect(out.audio.length).toBe(1);
+    expect(out.audio[0]!.length / out.sampleRate).toBeCloseTo(CALL_VOICE_MAX_S, 2);
     await rm(dir, { recursive: true, force: true });
   });
 });

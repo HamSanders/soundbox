@@ -8,6 +8,7 @@
  * token from signing in to Mirli Cloud. MIRLI_CLOUD_URL / MIRLI_CLOUD_TOKEN override the file.
  */
 
+import * as dsp from "../audio/dsp.js";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -119,7 +120,7 @@ export class CloudCalls {
     const r = await this.fetchImpl(`${base}/voices`, {
       method: "POST",
       headers: { Authorization: `Bearer ${grant.token}`, "Content-Type": "audio/wav", "X-Voice-Id": v.id, "X-Name": encodeURIComponent(v.name) },
-      body: await readFile(v.path),
+      body: callVoiceClip(v.path),
       signal: AbortSignal.timeout(30_000),
     });
     if (!r.ok) throw new CloudError(502, "pod", `The call worker didn't take the voice (HTTP ${r.status}).`);
@@ -138,4 +139,16 @@ export class CloudCalls {
     const pick = await this.fetchImpl(`${base}/face`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ id }), signal: AbortSignal.timeout(10_000) });
     if (!pick.ok) throw new CloudError(502, "pod", `The call pod couldn't switch to the portrait (HTTP ${pick.status}).`);
   }
+}
+
+/** The longest reference the call worker's VoxCPM2 takes: a 25 s clip overflows its encoder ("sample capacity exceeded"). */
+export const CALL_VOICE_MAX_S = 12;
+
+/** A voice's clip as the call worker wants it: mono, the first CALL_VOICE_MAX_S seconds. */
+export function callVoiceClip(path: string): Buffer {
+  const { audio, sampleRate } = dsp.readWav(path);
+  const n = Math.min(audio[0]?.length ?? 0, Math.round(CALL_VOICE_MAX_S * sampleRate));
+  const mono = new Float32Array(n);
+  for (const ch of audio) for (let i = 0; i < n; i++) mono[i] += ch[i]! / audio.length;
+  return dsp.encodeWav24([mono], sampleRate);
 }

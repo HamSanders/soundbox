@@ -10,8 +10,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 import { VoicePicker } from "@/calls/components/call-bits";
+import { MakeCallVoice } from "@/calls/components/make-call-voice";
 import { calls, CallApiError, fileToDataUrl, type Character } from "@/calls/live-client";
-import { callKeys, useCharacter } from "@/calls/queries";
+import { callKeys, useCallStatus, useCharacter } from "@/calls/queries";
 
 const PERSONA_HINT = `Who they are, how they talk, what they ask about. Everything they say is spoken aloud, so ask for plain spoken sentences: no lists, no emoji, nothing in brackets.`;
 
@@ -28,6 +29,8 @@ export function CharacterEditorPage() {
   const c = existing.data;
   const nav = useNavigate();
   const qc = useQueryClient();
+  // Presets reach a call as a clip only on Mirli Cloud; a local voice worker has its own voices.
+  const cloud = useCallStatus().data?.mode === "cloud";
 
   const [name, setName] = useState("");
   const [persona, setPersona] = useState("");
@@ -143,6 +146,7 @@ export function CharacterEditorPage() {
           <div className="grid gap-1.5">
             <Label>Voice</Label>
             <VoicePicker value={voice} onChange={setVoice} className="w-fit" />
+            {cloud ? <MakeCallVoice name={name} onMade={setVoice} /> : null}
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Button onClick={() => void save()} disabled={busy} data-testid="save-character">

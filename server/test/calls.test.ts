@@ -211,16 +211,16 @@ describe("/api/calls and /api/characters", () => {
 describe("calls on Mirli Cloud (stand-in gateway and pod)", () => {
   let app: FastifyInstance;
   let dataDir: string;
-  const seen: { method: string; path: string; auth?: string; crop?: string; body?: any }[] = [];
+  const seen: { method: string; path: string; auth?: string; crop?: string; body?: any; voice?: string; bytes?: number }[] = [];
   const gw = http.createServer((req, res) => {
     let raw = "";
     req.on("data", (d) => (raw += d));
     req.on("end", () => {
       const body = req.headers["content-type"]?.includes("json") && raw ? JSON.parse(raw) : undefined;
-      seen.push({ method: req.method!, path: req.url!, auth: req.headers.authorization, crop: req.headers["x-crop"] as string | undefined, body });
+      seen.push({ method: req.method!, path: req.url!, auth: req.headers.authorization, crop: req.headers["x-crop"] as string | undefined, body, voice: req.headers["x-voice-id"] as string | undefined, bytes: raw.length });
       const port = (gw.address() as AddressInfo).port;
       const json = (s: number, b: unknown) => res.writeHead(s, { "Content-Type": "application/json" }).end(JSON.stringify(b));
-      if (req.headers.authorization !== "Bearer dev-token" && !req.url!.startsWith("/facesrv") && req.url !== "/v1/health") return json(401, { error: { code: "unauthorized", message: "Sign in" } });
+      if (req.headers.authorization !== "Bearer dev-token" && !req.url!.startsWith("/facesrv") && req.url !== "/voices" && req.url !== "/v1/health") return json(401, { error: { code: "unauthorized", message: "Sign in" } });
       if (req.url === "/v1/health") return json(200, { ok: true });
       if (req.url === "/v1/calls" && req.method === "POST") return json(201, {
         call_id: "c_cloud1", mode: body.mode, ws_url: `ws://127.0.0.1:${port}/ws`, face_ws_url: body.mode === "video" ? `ws://127.0.0.1:${port}/facesrv/ws` : null,
@@ -229,6 +229,7 @@ describe("calls on Mirli Cloud (stand-in gateway and pod)", () => {
       if (req.url === "/v1/calls/warm" && req.method === "POST") return json(200, { mode: body.mode, line: "warming" });
       if (req.url === "/v1/calls/c_cloud1/heartbeat") return json(200, { expires: 1, token: "pod-call-token-2", minutes_left_s: 240 });
       if (req.url === "/v1/calls/c_cloud1" && req.method === "DELETE") return json(200, { minutes: 1, credits: 2 });
+      if (req.url === "/voices" && req.method === "POST") return json(200, { id: req.headers["x-voice-id"], name: "x" });
       if (req.url === "/facesrv/faces") return json(200, { id: "santa-x" });
       if (req.url === "/facesrv/face") return json(200, { current: "santa-x" });
       json(404, {});
@@ -274,6 +275,25 @@ describe("calls on Mirli Cloud (stand-in gateway and pod)", () => {
     expect(beat).toMatchObject({ token: "pod-call-token-2", minutes_left_s: 240 });
     expect((await app.inject({ method: "DELETE", url: "/api/calls/c_cloud1", headers: h })).statusCode).toBe(200);
     expect(seen.some((x) => x.method === "DELETE" && x.path === "/v1/calls/c_cloud1")).toBe(true);
+  });
+
+  it("offers your saved voices (and Santa), and picking one sends its clip to the call's worker", async () => {
+    const SR = 24000;
+    const v = (app as any).soundbox.createVoice({ name: "Nora", kind: "clone" },
+      { audio: [Float32Array.from({ length: SR }, (_, i) => 0.3 * Math.sin(i / 10))], sampleRate: SR });
+    const list = (await app.inject({ method: "GET", url: "/api/calls/voices" })).json().voices;
+    expect(list).toEqual([{ id: v.id, name: "Nora" }, { id: "santa", name: "Santa" }]);
+    expect((await app.inject({ method: "POST", url: "/api/calls", headers: h, payload: { mode: "voice" } })).statusCode).toBe(201);
+    const r = await app.inject({ method: "POST", url: "/api/calls/c_cloud1/voice", headers: h, payload: { voice_id: v.id } });
+    expect(r.json()).toEqual({ voice_id: v.id });
+    const up = seen.find((x) => x.path === "/voices");
+    expect(up).toMatchObject({ method: "POST", auth: "Bearer pod-call-token", voice: v.id });
+    expect(up!.bytes).toBeGreaterThan(1000);
+    // Santa is baked into the worker: nothing to send.
+    const before = seen.length;
+    await app.inject({ method: "POST", url: "/api/calls/c_cloud1/voice", headers: h, payload: { voice_id: "santa" } });
+    expect(seen.slice(before).some((x) => x.path === "/voices")).toBe(false);
+    await app.inject({ method: "DELETE", url: "/api/calls/c_cloud1", headers: h });
   });
 
   it("says so when not signed in to Mirli Cloud", async () => {

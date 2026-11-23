@@ -74,7 +74,15 @@ export function useCall(mode: CallMode, handlers: CallHandlers & { persona?: () 
       void live.endCall?.(grant.call_id).catch(() => {});
       return false;
     }
-    const s: CallSession = new CallSession(live, grant, { persona: h.current.persona?.() ?? grant.persona, voiceId: h.current.voiceId?.() || grant.voice_id || undefined }, {
+    const voiceId = h.current.voiceId?.() || grant.voice_id || undefined;
+    // A voice from your library has to reach a cloud worker before the call asks for it.
+    if (voiceId) await live.useVoice(grant.call_id, voiceId).catch((e) => h.current.note?.(`Couldn't use that voice: ${e instanceof Error ? e.message : e}`, true));
+    if (gen.current !== my) {
+      void ctx.close();
+      void live.endCall?.(grant.call_id).catch(() => {});
+      return false;
+    }
+    const s: CallSession = new CallSession(live, grant, { persona: h.current.persona?.() ?? grant.persona, voiceId }, {
       ...h.current,
       state: (st) => { setState(st); h.current.state?.(st); },
       note: (t, err) => { if (err && !s.startedAt) setError(t); h.current.note?.(t, err); },

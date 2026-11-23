@@ -21,7 +21,7 @@
 
 import { createReadStream, existsSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
-import { extname, join } from "node:path";
+import { basename, extname, join } from "node:path";
 
 import type { FastifyInstance, FastifyReply } from "fastify";
 
@@ -147,7 +147,28 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
     });
     return backend.view();
   });
-  app.get("/api/calls/voices", handle(async () => ({ voices: backend.get().mode === "cloud" ? [] : await workers.voices() })));
+  /** Your saved clone voices, with the clip each clones from (a cloud worker gets the clip when you pick one). */
+  function libraryVoices() {
+    return svc.listVoices()
+      .filter((v) => v.kind === "clone" && v.reference_file)
+      .map((v) => ({ id: v.id, name: v.name, path: join(svc.config.paths.sounds, basename(v.reference_file!)) }))
+      .filter((v) => existsSync(v.path));
+  }
+  // On Mirli Cloud the worker has only Santa baked in; your own voices come from this Mirli's library.
+  app.get("/api/calls/voices", handle(async () => ({
+    voices: backend.get().mode === "cloud"
+      ? [...libraryVoices().map(({ id, name }) => ({ id, name })), { id: "santa", name: "Santa" }]
+      : await workers.voices(),
+  })));
+  // Before a call switches voice: on Mirli Cloud, send that voice's clip to the call's worker first.
+  app.post("/api/calls/:id/voice", handle(async (req) => {
+    const voiceId = String(req.body?.voice_id ?? "");
+    const call = registry.get(req.params.id);
+    const g = onCloud.get(call.id);
+    const v = g ? libraryVoices().find((x) => x.id === voiceId) : undefined;
+    if (g && v) await cloudCalls.sendVoice(g, { id: v.id, name: v.name, path: v.path });
+    return { voice_id: voiceId };
+  }));
   app.get("/api/calls/history", async () => ({ unlimited: true, used_seconds: registry.secondsUsed(), recent_calls: registry.ledger().slice(-20).reverse() }));
   app.get("/api/calls/face-models", handle(async () => workers.faceModels()));
   app.post("/api/calls/face-models", handle(async (req, reply) => reply.code(202).send(await workers.switchFaceModel(String(req.body?.name ?? "")))));

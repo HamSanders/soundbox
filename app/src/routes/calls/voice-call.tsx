@@ -38,7 +38,7 @@ export function VoiceCallPage() {
   const [typed, setTyped] = useState("");
 
   const call = useCall("voice", {
-    voiceId: () => voice || character?.voice_id || undefined,
+    voiceId: () => voice || character?.voice_id || prefs.get("call-voice") || undefined,
     partial: (t) => setYou({ text: t, live: true }),
     final: (t) => { setYou((y) => ({ text: t || y.text, live: false })); setReply(""); },
     replyDelta: (d) => setReply((r) => r + d),
@@ -70,7 +70,14 @@ export function VoiceCallPage() {
   useEffect(() => { addEventListener("resize", fit); return () => removeEventListener("resize", fit); }, [fit]);
   const setTextScale = (v: number) => { const s = Math.min(1, Math.max(0.5, +v.toFixed(2))); setScale(s); prefs.set("voice-text", String(s)); };
 
-  function setVoice(id: string) { setVoiceState(id); session?.setVoice(id); }
+  function setVoice(id: string) {
+    setVoiceState(id);
+    prefs.set("call-voice", id);
+    const s = session;
+    if (!s) return;
+    // On Mirli Cloud the worker needs the voice's clip before it can switch.
+    void calls.useVoice(s.grant.call_id, id).then(() => s.setVoice(id), () => s.setVoice(id));
+  }
   const words = tailWords(reply);
 
   return (
@@ -96,7 +103,7 @@ export function VoiceCallPage() {
                 <Button size="lg" className="h-12 px-7 text-base" data-testid="call-button" disabled={state === "starting"} onClick={() => void call.begin(character?.id ?? null)}>
                   <Phone /> {state === "starting" ? "Connecting…" : "Start voice call"}
                 </Button>
-                <VoicePicker value={voice || character?.voice_id || session?.grant.voice_id || ""} onChange={setVoice} />
+                <VoicePicker value={voice || character?.voice_id || prefs.get("call-voice") || ""} onChange={setVoice} />
                 {character ? <img alt="" src={calls.url(character.portrait_url)} className="size-10 rounded-full border border-border object-cover" /> : null}
               </div>
               {call.waiting ? (
@@ -119,7 +126,7 @@ export function VoiceCallPage() {
         <Button variant="outline" size="lg" aria-pressed={typing} disabled={!liveCall} onClick={() => setTyping(!typing)}><Keyboard /> Type</Button>
         <Button variant="outline" size="icon-lg" aria-label="Smaller text" onClick={() => setTextScale(scale - 0.1)}><AArrowDown /></Button>
         <Button variant="outline" size="icon-lg" aria-label="Bigger text" onClick={() => setTextScale(scale + 0.1)}><AArrowUp /></Button>
-        {liveCall ? <VoicePicker value={voice || character?.voice_id || session?.grant.voice_id || ""} onChange={setVoice} /> : null}
+        {liveCall ? <VoicePicker value={voice || character?.voice_id || prefs.get("call-voice") || ""} onChange={setVoice} /> : null}
         <Button variant="destructive" size="lg" disabled={!liveCall} onClick={() => call.hangUp()} data-testid="end-button"><PhoneOff /> End</Button>
       </footer>
 

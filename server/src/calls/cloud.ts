@@ -113,6 +113,18 @@ export class CloudCalls {
     return this.#req<{ minutes: number; credits: number }>("DELETE", `/v1/calls/${id}`);
   }
 
+  /** Give the call's worker one of your voices (it has no library of its own): the clip it clones from. */
+  async sendVoice(grant: CloudGrant, v: { id: string; name: string; path: string }): Promise<void> {
+    const base = grant.ws_url.replace(/^ws/, "http").replace(/\/ws$/, "");
+    const r = await this.fetchImpl(`${base}/voices`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${grant.token}`, "Content-Type": "audio/wav", "X-Voice-Id": v.id, "X-Name": encodeURIComponent(v.name) },
+      body: await readFile(v.path),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!r.ok) throw new CloudError(502, "pod", `The call worker didn't take the voice (HTTP ${r.status}).`);
+  }
+
   /** Put the portrait on the call's pod (face worker behind /facesrv), with the call's own token. */
   async showPortrait(grant: CloudGrant, src: PortraitSource): Promise<void> {
     if (!grant.face_ws_url) return;

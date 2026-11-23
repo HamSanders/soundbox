@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -62,14 +62,19 @@ export function useCallLog() {
 
 export function VoicePicker({ value, onChange, className }: { value: string; onChange: (id: string) => void; className?: string }) {
   const { data: voices } = useCallVoices();
+  // No "default voice": the model's own unguided voice isn't one anyone should get. Nothing picked yet
+  // (or a voice that's gone) means the first of yours.
+  const first = voices?.[0]?.id;
+  const known = !!voices?.some((v) => v.id === value);
+  useEffect(() => { if (first && !known) onChange(first); }, [first, known]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <select
       aria-label="Voice"
-      value={value}
+      value={known ? value : first ?? ""}
       onChange={(e) => onChange(e.target.value)}
       className={cn("h-8 rounded-full border border-input bg-card px-3 text-sm", className)}
     >
-      <option value="">Default voice</option>
+      {voices?.length ? null : <option value="">No voices yet</option>}
       {(voices ?? []).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
     </select>
   );

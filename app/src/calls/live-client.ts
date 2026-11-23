@@ -126,6 +126,8 @@ export function createCallsClient(baseUrl = "/api", opts: { authToken?: () => st
     setBackend: (b: { mode?: "local" | "cloud"; url?: string; token?: string }) => req<CallBackend>("PUT", "/calls/backend", b),
     history: () => req<CallHistory>("GET", "/calls/history"),
     voices: () => req<{ voices: CallVoice[] }>("GET", "/calls/voices").then((d) => d.voices),
+    /** Before a call uses a voice: on Mirli Cloud this hands the worker that voice's clip. */
+    useVoice: (callId: string, voiceId: string) => req<{ voice_id: string }>("POST", `/calls/${encodeURIComponent(callId)}/voice`, { voice_id: voiceId }),
     faceModels: () => req<FaceModels>("GET", "/calls/face-models"),
     switchFaceModel: (name: string) => req<FaceModels>("POST", "/calls/face-models", { name }),
 

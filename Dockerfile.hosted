@@ -48,6 +48,8 @@ COPY server/skills ./server/skills
 COPY LICENSE ./
 COPY santa-clips ./santa-clips
 ENV MIRLI_SANTA_PACK=/opt/mirli/santa-clips
+COPY rosa-clips ./rosa-clips
+ENV MIRLI_ROSA_PACK=/opt/mirli/rosa-clips
 
 # Runs as root on purpose: a per-user microVM is the boundary, and volume
 # mounts arrive root-owned, which an unprivileged user could not write.

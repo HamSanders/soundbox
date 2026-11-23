@@ -278,12 +278,12 @@ describe("calls on Mirli Cloud (stand-in gateway and pod)", () => {
     expect(seen.some((x) => x.method === "DELETE" && x.path === "/v1/calls/c_cloud1")).toBe(true);
   });
 
-  it("offers your saved voices (and Santa), and picking one sends its clip to the call's worker", async () => {
+  it("offers your saved voices (and the shipped ones), and picking one sends its clip to the call's worker", async () => {
     const SR = 24000;
     const v = (app as any).soundbox.createVoice({ name: "Nora", kind: "clone" },
       { audio: [Float32Array.from({ length: SR }, (_, i) => 0.3 * Math.sin(i / 10))], sampleRate: SR });
     const list = (await app.inject({ method: "GET", url: "/api/calls/voices" })).json().voices;
-    expect(list).toEqual([{ id: v.id, name: "Nora" }, { id: "santa", name: "Santa" }]);
+    expect(list).toEqual([{ id: v.id, name: "Nora" }, { id: "builtin-brit", name: "Brit" }, { id: "santa", name: "Santa" }]);
     expect((await app.inject({ method: "POST", url: "/api/calls", headers: h, payload: { mode: "voice" } })).statusCode).toBe(201);
     const r = await app.inject({ method: "POST", url: "/api/calls/c_cloud1/voice", headers: h, payload: { voice_id: v.id } });
     expect(r.json()).toEqual({ voice_id: v.id });
@@ -294,6 +294,9 @@ describe("calls on Mirli Cloud (stand-in gateway and pod)", () => {
     const before = seen.length;
     await app.inject({ method: "POST", url: "/api/calls/c_cloud1/voice", headers: h, payload: { voice_id: "santa" } });
     expect(seen.slice(before).some((x) => x.path === "/voices")).toBe(false);
+    // Rosa's shipped voice goes to the worker like any of yours.
+    await app.inject({ method: "POST", url: "/api/calls/c_cloud1/voice", headers: h, payload: { voice_id: "builtin-brit" } });
+    expect(seen.slice(before).find((x) => x.path === "/voices")).toMatchObject({ voice: "builtin-brit" });
     await app.inject({ method: "DELETE", url: "/api/calls/c_cloud1", headers: h });
   });
 

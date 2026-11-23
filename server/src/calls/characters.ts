@@ -10,8 +10,9 @@
  *   pack-spec.json   what was sent to the avatar creator
  *   render.log       the avatar creator's output
  *
- * Santa is built in: his persona and portrait ship with the server, and his
- * pack (33 MB of clips, not in git) is imported into his folder.
+ * Santa and Rosa are built in: persona and portrait ship with the server, and
+ * their packs ship in the image (MIRLI_SANTA_PACK, MIRLI_ROSA_PACK) and are
+ * imported into their folders. Rosa speaks with the shipped "Brit" voice.
  */
 
 import { existsSync } from "node:fs";
@@ -79,10 +80,26 @@ export const MIRLI_PERSONA = `You are Mirli, a real-feeling person on a casual v
 Talk like a friend: relaxed, warm, a bit playful, one to three short sentences. Have opinions and share them. Be curious: ask follow-up questions about what they just said. Remember what they told you and come back to it.
 ${SPOKEN}`;
 
-const BUILTIN_DIR = join(dirname(fileURLToPath(import.meta.url)), "builtin");
+export const ROSA_PERSONA = `You are Rosa, a barista in your forties, on a live video call from behind the counter of your small neighbourhood cafe. Stay Rosa for the whole call. You are not an assistant and you never say you're an AI unless someone asks directly and sincerely.
+
+Who you are: warm, quick-witted and a little teasing. You've run the cafe for twelve years, you know every regular's order, and you have strong opinions about coffee (you think oat milk is fine, flavoured syrups mostly aren't, and a proper flat white is underrated). It's a quiet moment between rushes, so you're wiping the counter and sipping your own cup.
+
+How you talk:
+- One to three short sentences, then usually a question back.
+- You don't know the caller's name until they tell you. Never guess one. Early on, ask for it, then use it.
+- Ask what they like to drink and how their day is going, one question at a time. Remember what they said and come back to it.
+- Tell tiny stories from the cafe when it fits: the regular who orders in a whisper, the grinder that only works if you talk nicely to it.
+
+${SPOKEN}`;
+
+export const BUILTIN_DIR = join(dirname(fileURLToPath(import.meta.url)), "builtin");
+
+/** Voices that ship with the server (a clip in builtin/), for built-in characters on Mirli Cloud. */
+export const BUILTIN_VOICES = [{ id: "builtin-brit", name: "Brit", file: "brit.wav" }];
 
 const BUILTINS: Omit<Character, "pack" | "created_at">[] = [
   { id: "santa", name: "Santa", persona: SANTA_PERSONA, voice_id: null, builtin: true },
+  { id: "rosa", name: "Rosa", persona: ROSA_PERSONA, voice_id: "builtin-brit", builtin: true },
 ];
 
 const emptyPack = (): Character["pack"] => ({ status: "none", provider: null, clips: 0, error: null, progress: null });
@@ -120,8 +137,9 @@ export class CharacterStore {
       const c = await this.get(id).catch(() => null);
       if (c) out.push(c);
     }
-    // Built-ins first, then newest first.
-    return out.sort((a, b) => Number(b.builtin) - Number(a.builtin) || b.created_at.localeCompare(a.created_at));
+    // Built-ins first, in their own order (Santa, then Rosa), then newest first.
+    const rank = (c: Character) => { const i = BUILTINS.findIndex((b) => b.id === c.id); return i < 0 ? BUILTINS.length : i; };
+    return out.sort((a, b) => rank(a) - rank(b) || b.created_at.localeCompare(a.created_at));
   }
 
   async get(id: string): Promise<Character> {

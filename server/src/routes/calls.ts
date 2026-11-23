@@ -25,7 +25,7 @@ import { basename, extname, join } from "node:path";
 
 import type { FastifyInstance, FastifyReply } from "fastify";
 
-import { CharacterNotFound, CharacterStore, MIRLI_PERSONA, type Character } from "../calls/characters.js";
+import { BUILTIN_DIR, BUILTIN_VOICES, CharacterNotFound, CharacterStore, MIRLI_PERSONA, type Character } from "../calls/characters.js";
 import { CloudPackRenderer, PackError, PackRenderer, packSettingsFromEnv } from "../calls/packs.js";
 import { BackendStore, CloudCalls, CloudError, type CloudGrant } from "../calls/cloud.js";
 import { CallBusyError, CallNotFoundError, CallRegistry, type CallMode } from "../calls/registry.js";
@@ -63,15 +63,16 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
   const hb = deps.heartbeatS ?? Number(process.env.MIRLI_CALL_HEARTBEAT_S || 10);
   const registry = deps.registry ?? new CallRegistry({ heartbeatTimeoutS: hb * 3 });
   const packs = deps.packs ?? new PackRenderer(store, packSettingsFromEnv());
-  // Santa's animated pack ships in the image at MIRLI_SANTA_PACK (or the repo's santa-clips/ in a checkout):
-  // import it once, so every new workspace gets the full clip flow, not just his portrait.
+  // The built-ins' animated packs ship in the image (MIRLI_SANTA_PACK, MIRLI_ROSA_PACK): import each once,
+  // so every new workspace gets the full clip flow, not just the portrait.
   void (async () => {
-    const dir = process.env.MIRLI_SANTA_PACK;
-    if (!dir) return;
-    try {
-      const santa = await store.get("santa");
-      if (santa.pack.status !== "ready" && existsSync(join(dir, "manifest.json"))) await packs.importFolder("santa", dir);
-    } catch (e) { console.error("santa pack import", e); }
+    for (const [id, dir] of [["santa", process.env.MIRLI_SANTA_PACK], ["rosa", process.env.MIRLI_ROSA_PACK]] as const) {
+      if (!dir) continue;
+      try {
+        const c = await store.get(id);
+        if (c.pack.status !== "ready" && existsSync(join(dir, "manifest.json"))) await packs.importFolder(id, dir);
+      } catch (e) { console.error(`${id} pack import`, e); }
+    }
   })();
   const cloud = new CloudPackRenderer();
   const ws = (u: string) => u.replace(/^http/, "ws");
@@ -147,12 +148,14 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
     });
     return backend.view();
   });
-  /** Your saved clone voices, with the clip each clones from (a cloud worker gets the clip when you pick one). */
+  /** Your saved clone voices, then the shipped ones, with the clip each clones from (a cloud worker gets the clip when you pick one). */
   function libraryVoices() {
-    return svc.listVoices()
-      .filter((v) => v.kind === "clone" && v.reference_file)
-      .map((v) => ({ id: v.id, name: v.name, path: join(svc.config.paths.sounds, basename(v.reference_file!)) }))
-      .filter((v) => existsSync(v.path));
+    return [
+      ...svc.listVoices()
+        .filter((v) => v.kind === "clone" && v.reference_file)
+        .map((v) => ({ id: v.id, name: v.name, path: join(svc.config.paths.sounds, basename(v.reference_file!)) })),
+      ...BUILTIN_VOICES.map((v) => ({ id: v.id, name: v.name, path: join(BUILTIN_DIR, v.file) })),
+    ].filter((v) => existsSync(v.path));
   }
   // On Mirli Cloud the worker has only Santa baked in; your own voices come from this Mirli's library.
   app.get("/api/calls/voices", handle(async () => ({

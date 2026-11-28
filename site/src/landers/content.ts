@@ -39,6 +39,13 @@ export interface Lander {
   tricks: Trick[];
   /** A real screenshot under the tricks. */
   shot: { src: string; alt: string };
+  /**
+   * Lead with the headline across the full width, the lede and download on
+   * the left and the sample on the right, instead of the centred hero.
+   */
+  heroWide?: boolean;
+  /** In the wide hero, the read-along scene in place of the sample. */
+  readAlong?: boolean;
   /** Show the README's comparison table, headed by this sentence. */
   compare?: string;
   faq: Faq[];
@@ -339,16 +346,18 @@ export const LANDERS: Lander[] = [
     // Every line is from docs/AUDIOBOOKS.md or the /audiobooks page.
     slug: "audiobooks",
     path: "make/audiobooks",
-    seoTitle: "Make an audiobook from an EPUB or PDF | Mirli",
+    seoTitle: "Free multi-voice audiobook maker from EPUB or PDF | Mirli",
     seoDescription:
-      "Import a manuscript, cast a narrator and a voice per character, check each chapter against ACX's published numbers and export MP3, M4B, FLAC or WAV. MIT licensed.",
+      "Make an audiobook from an EPUB, PDF or Word manuscript with AI narration: a narrator and a text-to-speech voice for each character, ACX checks and MP3, M4B, FLAC or WAV export. Free and MIT licensed.",
     eyebrow: "Make · Audiobooks",
-    headline: "Make an audiobook from a manuscript",
-    lede: "Import an EPUB, PDF or Word file, give the narrator and each character a voice, and export MP3, M4B, FLAC or WAV. Any text-to-speech model Mirli runs can read the book, local or through an endpoint you add.",
+    headline: "Give every character in your audiobook their own voice",
+    lede: "Mirli is a free audiobook maker. Import an EPUB, PDF or Word manuscript, cast a narrator and a voice for each character, and export MP3, M4B, FLAC or WAV.",
     hero: "voice-intro",
+    heroWide: true,
+    readAlong: true,
     shot: {
       src: "/product/app-audiobook-cast.webp",
-      alt: "The Mirli audiobook editor: chapters, paragraphs tagged with who reads each one, the cast and the chapter's timeline.",
+      alt: "The Mirli audiobook editor: a chapter list, the chapter's paragraphs tagged with who reads each one (Narrator, Tomas, Mara), the Cast tab with a voice and model for the narrator and each character, and the chapter's timeline.",
     },
     tricksTitle: "From a manuscript to finished files",
     tricks: [

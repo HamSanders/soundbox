@@ -624,13 +624,6 @@ export function MusicHubPage() {
                 aria-hidden="true"
               />
               <div className="flex flex-col gap-6 px-5 pt-24 pb-6 sm:px-8 sm:pt-36 sm:pb-8 md:flex-row md:items-end">
-                {featured ? (
-                  <MusicCover
-                    track={featured}
-                    className="hidden size-44 shrink-0 rounded-sm object-cover shadow-2xl md:block lg:size-52"
-                    fallbackTextClassName="text-5xl"
-                  />
-                ) : null}
                 <div className="min-w-0">
                   <p className="label-caps text-white/80">
                     Generated locally · {MUSIC_TRACKS.length} tracks · 2 models

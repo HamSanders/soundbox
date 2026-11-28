@@ -147,6 +147,14 @@ export const EXAMPLES = {
     model: "audiocpp-chatterbox",
     file: "/examples/voice-intro.mp3",
   },
+  "audiobook-carol": {
+    origin: "render",
+    kind: "voice",
+    title: "A Christmas Carol, Stave One",
+    text: "“A merry Christmas, uncle! God save you!” cried a cheerful voice. It was the voice of Scrooge’s nephew, who came upon him so quickly that this was the first intimation he had of his approach.\n\n“Bah!” said Scrooge. “Humbug!”\n\nHe had so heated himself with rapid walking in the fog and frost, this nephew of Scrooge’s, that he was all in a glow; his face was ruddy and handsome; his eyes sparkled, and his breath smoked again.\n\n“Christmas a humbug, uncle!” said Scrooge’s nephew. “You don’t mean that, I am sure?”\n\n“I do,” said Scrooge. “Merry Christmas! What right have you to be merry? What reason have you to be merry? You’re poor enough.”\n\n“Come, then,” returned the nephew gaily. “What right have you to be dismal? What reason have you to be morose? You’re rich enough.”",
+    model: "audiocpp-kokoro",
+    file: "/examples/audiobook-carol.mp3",
+  },
 } as const satisfies Record<string, Example>;
 
 export type ExampleId = keyof typeof EXAMPLES;

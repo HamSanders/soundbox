@@ -196,5 +196,23 @@
    "lufs": -18.0,
    "true_peak_dbtp": -2.0
   }
+ },
+ "audiobook-carol": {
+  "model": "audiocpp-kokoro",
+  "prompt": null,
+  "lyrics": null,
+  "text": "“A merry Christmas, uncle! God save you!” cried a cheerful voice. It was the voice of Scrooge’s nephew, who came upon him so quickly that this was the first intimation he had of his approach.\n\n“Bah!” said Scrooge. “Humbug!”\n\nHe had so heated himself with rapid walking in the fog and frost, this nephew of Scrooge’s, that he was all in a glow; his face was ruddy and handsome; his eyes sparkled, and his breath smoked again.\n\n“Christmas a humbug, uncle!” said Scrooge’s nephew. “You don’t mean that, I am sure?”\n\n“I do,” said Scrooge. “Merry Christmas! What right have you to be merry? What reason have you to be merry? You’re poor enough.”\n\n“Come, then,” returned the nephew gaily. “What right have you to be dismal? What reason have you to be morose? You’re rich enough.”",
+  "voice": "Kokoro bf_emma (narrator), bm_george (Scrooge), bm_fable (Fred); one take per line, silence trimmed, joined with 0.22 s gaps inside a paragraph and 0.65 s between paragraphs",
+  "seed": 7,
+  "duration_s": 49.41,
+  "chosen_take": "1 of 1",
+  "source": {
+   "lufs": -23.6,
+   "peak_db": -3.8
+  },
+  "served": {
+   "lufs": -18.7,
+   "true_peak_dbtp": -2.2
+  }
  }
 }

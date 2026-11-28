@@ -12,6 +12,10 @@
 import { Link } from "react-router-dom";
 
 import { DownloadButton, PlatformPicker } from "@/components/download-cta";
+import { PlayIcon } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { ReadAlong } from "../components/read-along";
 import { SamplePlay } from "@/components/sample-play";
 import { faqJsonLd, breadcrumbJsonLd, SeoHead } from "@/components/seo-head";
 import { COMPARISON, COMPARISON_HEAD } from "@/content/comparison";
@@ -47,6 +51,96 @@ function Block({
   );
 }
 
+function SourceLink({ className }: { className?: string }) {
+  return (
+    <p className={className}>
+      <a
+        href={REPO_URL}
+        target="_blank"
+        rel="noreferrer noopener"
+        className="text-muted-foreground hover:text-foreground underline underline-offset-4"
+      >
+        Read the source
+      </a>
+    </p>
+  );
+}
+
+/** The default hero: centred text, the download button and one sample. */
+function TextHero({ lander }: { lander: Lander }) {
+  return (
+    <section aria-labelledby="lander-h1" className="px-4">
+      <div className="mx-auto w-full max-w-3xl py-16 text-center sm:py-24">
+        <p className="label-caps text-muted-foreground">{lander.eyebrow}</p>
+        <h1 id="lander-h1" className="mt-4 text-4xl text-balance sm:text-6xl">
+          {lander.headline}
+        </h1>
+        <p className="text-muted-foreground mx-auto mt-5 max-w-xl text-base leading-relaxed text-pretty sm:text-lg">
+          {lander.lede}
+        </p>
+
+        <DownloadButton pickerHref="#download" className="mt-8" />
+        <SourceLink className="mt-3 text-xs" />
+
+        <div className="border-border mx-auto mt-10 max-w-md rounded-md border p-3 text-left">
+          <p className="label-caps text-muted-foreground mb-2">Hear one first</p>
+          <SamplePlay id={lander.hero} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The wide hero, after the audiobook pages people already know (ElevenLabs'
+ * /audiobooks, Google Play's auto-narrated audiobooks): a two-line headline
+ * with the buttons under it and a short lede beside it, then something to
+ * hear across the full width. On a phone it stacks.
+ */
+function WideHero({ lander }: { lander: Lander }) {
+  return (
+    <section aria-labelledby="lander-h1" className="px-4">
+      <div className="mx-auto w-full max-w-6xl pt-14 pb-16 sm:pt-20 sm:pb-20">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16">
+          <div>
+            <p className="label-caps text-muted-foreground flex items-center gap-2">
+              <span aria-hidden="true" className="bg-signal size-2 rounded-full" />
+              {lander.eyebrow}
+            </p>
+            <h1 id="lander-h1" className="mt-4 text-4xl leading-[0.95] text-balance sm:text-5xl lg:text-6xl">
+              {lander.headline}
+            </h1>
+          </div>
+          <p className="text-muted-foreground text-base leading-relaxed text-pretty lg:pb-1">
+            {lander.lede}
+          </p>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-start gap-3">
+          <DownloadButton pickerHref="#download" className="items-start" />
+          {lander.readAlong ? (
+            <Button size="lg" variant="outline" asChild>
+              <a href="#scene">
+                <PlayIcon aria-hidden="true" />
+                Listen to a scene
+              </a>
+            </Button>
+          ) : null}
+        </div>
+
+        {lander.readAlong ? (
+          <ReadAlong id="scene" className="mt-12" />
+        ) : (
+          <div className="border-border mt-12 max-w-md rounded-md border p-3">
+            <p className="label-caps text-muted-foreground mb-2">Hear one first</p>
+            <SamplePlay id={lander.hero} />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function LanderPage({ lander }: { lander: Lander }) {
   const related = lander.related
     .map((path) => getLander(path))
@@ -68,34 +162,7 @@ function LanderPage({ lander }: { lander: Lander }) {
       />
 
       {/* ------------------------------------------------------------ hero */}
-      <section aria-labelledby="lander-h1" className="px-4">
-        <div className="mx-auto w-full max-w-3xl py-16 text-center sm:py-24">
-          <p className="label-caps text-muted-foreground">{lander.eyebrow}</p>
-          <h1 id="lander-h1" className="mt-4 text-4xl text-balance sm:text-6xl">
-            {lander.headline}
-          </h1>
-          <p className="text-muted-foreground mx-auto mt-5 max-w-xl text-base leading-relaxed text-pretty sm:text-lg">
-            {lander.lede}
-          </p>
-
-          <DownloadButton pickerHref="#download" className="mt-8" />
-          <p className="mt-3 text-xs">
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="text-muted-foreground hover:text-foreground underline underline-offset-4"
-            >
-              Read the source
-            </a>
-          </p>
-
-          <div className="border-border mx-auto mt-10 max-w-md rounded-md border p-3 text-left">
-            <p className="label-caps text-muted-foreground mb-2">Hear one first</p>
-            <SamplePlay id={lander.hero} />
-          </div>
-        </div>
-      </section>
+      {lander.heroWide ? <WideHero lander={lander} /> : <TextHero lander={lander} />}
 
       {/* ---------------------------------------------------------- tricks */}
       <Block id="what" label="What it does" title={lander.tricksTitle}>

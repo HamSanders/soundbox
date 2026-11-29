@@ -9,6 +9,9 @@ around it, with no second copy of the UI and no separate API.
    [download page](https://mirli.app/download/), which picks the right one for your system:
    - Windows: `Soundbox_<version>_x64-setup.exe`
    - macOS: the `.dmg`, `aarch64` for Apple silicon or `x64` for Intel
+   - Linux (x64): `Soundbox_<version>_amd64.AppImage`, or the `.deb` for
+     Debian and Ubuntu, from the
+     [latest release](https://github.com/HamSanders/soundbox/releases/latest)
 2. Run it. The app carries its own Node and server, so nothing else needs
    installing.
 3. Download model weights from the Models screen on first use.
@@ -24,6 +27,69 @@ confirm:
   **Open Anyway**. If macOS says the app is
   "damaged", the download's quarantine flag is the cause. Clear it with
   `xattr -dr com.apple.quarantine /Applications/Soundbox.app`.
+- **Linux:** make the AppImage executable (`chmod +x Soundbox_*.AppImage`)
+  and run it, or install the `.deb` with `sudo apt install ./Soundbox_*.deb`.
+  AppImages need FUSE 2: on Ubuntu 22.04 that is `libfuse2`, on 24.04
+  `libfuse2t64`. The packages are built on Ubuntu 22.04, so they need glibc
+  2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 and later).
+
+### Checking a download
+
+Releases after 0.6.2 carry `SHA256SUMS.txt`: the SHA-256 of each
+installer (`.exe`, `.dmg`, `.AppImage`, `.deb`), computed by the release
+workflow from the files attached to the release. To check a download, get
+`SHA256SUMS.txt` from the same
+[release](https://github.com/HamSanders/soundbox/releases/latest), put it in
+the folder with the installer, and compare.
+
+**Windows** (PowerShell). Print the installer's hash and the list's line for
+it, and check the two hashes are the same:
+
+```powershell
+(Get-FileHash .\Soundbox_<version>_x64-setup.exe -Algorithm SHA256).Hash
+Select-String -Path .\SHA256SUMS.txt -Pattern "x64-setup.exe"
+```
+
+**macOS:**
+
+```bash
+shasum -a 256 --ignore-missing -c SHA256SUMS.txt
+```
+
+**Linux:**
+
+```bash
+sha256sum --ignore-missing -c SHA256SUMS.txt
+```
+
+On macOS and Linux each installer you have is reported as `OK`, and
+`--ignore-missing` skips the ones you didn't download. A `FAILED` line, or
+hashes that differ on Windows, means the file is not the one the release
+built: delete it and download again from the release page.
+
+A matching hash shows the file arrived intact and is the one attached to the
+release. It does not replace code signing, and the list sits beside the
+installers, so it can't vouch for a file from anywhere else. In-app updates
+don't use it: they are verified against the updater key (see
+[Updates](#updates)).
+
+### Linux: blank window or crash on NVIDIA
+
+The Linux app draws its window with the system's WebKitGTK, which has known
+trouble with some NVIDIA drivers, mostly under Wayland. If the window stays
+blank, or the app exits with `Error 71` or `AcceleratedSurfaceDMABuf was
+unable to construct a complete framebuffer`, start it with one of these, in
+the order Tauri's
+[Linux graphics guide](https://v2.tauri.app/develop/debug/linux-graphics/)
+suggests:
+
+1. `__NV_DISABLE_EXPLICIT_SYNC=1 ./Soundbox_*.AppImage`. It costs nothing in speed.
+2. `WEBKIT_DISABLE_DMABUF_RENDERER=1`. This one gives up the faster rendering path.
+3. `WEBKIT_DISABLE_COMPOSITING_MODE=1` if the window dies on resize.
+
+The app does not set these itself, because most machines don't need them.
+The models run on the GPU through audio.cpp either way, so none of these
+slows generation.
 
 ## How it works
 
@@ -99,10 +165,10 @@ do not need anything staged. The output is in
 the release workflow builds each OS on its own runner.
 
 **Releases** come from `.github/workflows/release.yml`. Pushing a `v*` tag
-builds Windows (x64) and macOS (Apple silicon and Intel) installers and
-attaches them to a draft GitHub Release for a maintainer to publish. Running
-the workflow by hand builds the same installers as artifacts without touching
-Releases.
+builds Windows (x64), macOS (Apple silicon and Intel) and Linux (x64)
+installers and attaches them, with `SHA256SUMS.txt`, to a draft GitHub
+Release for a maintainer to publish. Running the workflow by hand builds the
+same installers as artifacts without touching Releases.
 
 ## What this build does and does not do
 
@@ -153,8 +219,9 @@ the web app), Rust (stable), and the platform toolchain Tauri needs:
 
 - **No code signing yet.** See [Installing](#installing) for what users see on
   first launch, and [Signing](#signing) for how to enable it.
-- **No Linux installer in releases.** `npm run desktop:build` can produce an
-  AppImage on Linux, but the release workflow does not build one yet.
+- **Linux is unverified.** Releases include an AppImage and a `.deb` for
+  x64, built on Ubuntu 22.04, but they have not been run on a real desktop
+  before release. There is no arm64 Linux build, and no Flatpak or AUR package.
 - **macOS is unverified.** Every model runs through
   [audio.cpp](./AUDIOCPP.md), which has a Metal backend, but none of the
   verified-status claims were tested on a Mac. Web MIDI is unavailable in the
@@ -163,13 +230,19 @@ the web app), Rust (stable), and the platform toolchain Tauri needs:
 ## Updates
 
 An installed copy checks the newest published GitHub Release once per launch,
-after the server is up. When a newer version exists it asks; **Install and
-restart** downloads it, stops the server, installs and restarts. **Later**
-asks again next launch. A failed check (offline, rate-limited) is logged and
-otherwise ignored. A checkout run with `npm run desktop` never checks. **Settings → Updates →
+on the splash screen, before the app window opens. When a newer version exists
+it installs right there: the splash shows the download's progress, the server
+stops, the installer runs (silently on Windows) and Mirli reopens on the new
+version. Models and projects are kept. The check waits at most 5 seconds, and a
+failed check or download (offline, rate-limited) is logged and the app opens
+as usual. A checkout run with `npm run desktop` never checks. **Settings → Updates →
 Check for updates** turns the check off, and with it off the app asks nobody,
 GitHub included. The server's own daily version check is described in
 [PRIVACY.md](./PRIVACY.md).
+
+On Linux the release carries signed update bundles for both the AppImage and
+the `.deb`. Neither path has been tried on a real install yet. If an in-app
+update fails, download the newer package from the releases page.
 
 Updates replace the app only. Models and projects live in the data directory
 and are kept.

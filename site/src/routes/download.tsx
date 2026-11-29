@@ -22,7 +22,7 @@
  * motion, where the wave is drawn once and holds still.
  */
 
-import { ArrowDownIcon, ArrowUpRightIcon, StarIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpRightIcon, CloudIcon, StarIcon } from "@/lib/icons";
 import {
   useEffect,
   useRef,
@@ -44,7 +44,7 @@ import {
   type Release,
   type ReleaseAsset,
 } from "@/lib/installers";
-import { REPO_URL } from "@/lib/marketing-links";
+import { cloudWaitlistHref, REPO_URL } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
 
 interface Repo {
@@ -65,8 +65,8 @@ const PROMPTS = [
 ];
 
 const HEADLINE = [
-  ["Every", "sound", "you", "need,"],
-  ["on", "your", "own", "machine."],
+  ["A", "free,", "open-source", "alternative"],
+  ["to", "ElevenLabs", "and", "Suno"],
 ];
 
 const INSIDE = [
@@ -442,7 +442,7 @@ export function DownloadPage() {
   );
 
   return (
-    <div className="bg-background text-foreground relative min-h-svh overflow-x-clip">
+    <div className="text-foreground relative overflow-x-clip">
       <SeoHead
         title="Download Mirli for Windows and macOS | Mirli"
         description="Download the Mirli desktop app for Windows 10/11 or macOS. Free, open source, no account. Models download from inside the app."
@@ -479,7 +479,7 @@ export function DownloadPage() {
 
           <h1
             id="download-heading"
-            className="mt-4 px-4 text-[clamp(3.1rem,11.4vw,9.25rem)] leading-[0.84] text-balance uppercase"
+            className="mt-4 px-4 text-[clamp(2.3rem,7.9vw,6.5rem)] leading-[0.84] text-balance uppercase"
           >
             {HEADLINE.map((line, l) => (
               <span key={l} className="block">
@@ -505,8 +505,7 @@ export function DownloadPage() {
             className="text-muted-foreground dl-rise mt-7 max-w-xl px-4 text-lg leading-relaxed text-pretty sm:text-xl"
             style={{ "--d": "0.8s" } as CSSProperties}
           >
-            Sound effects, music and voices from open models, generated on your
-            GPU. No account, no credits, no cloud.
+            Sound effects, music and voices.
           </p>
 
           <div
@@ -547,6 +546,13 @@ export function DownloadPage() {
               className="hover:text-foreground underline underline-offset-4"
             >
               every platform
+            </a>
+            {" · "}
+            <a
+              href={cloudWaitlistHref("download-hero")}
+              className="hover:text-foreground underline underline-offset-4"
+            >
+              no GPU? Mirli Cloud
             </a>
           </p>
         </div>
@@ -673,6 +679,34 @@ export function DownloadPage() {
             </a>
             .
           </p>
+
+          {/* No GPU, or too small a one: the hosted version, while it takes a waitlist. */}
+          <Lit className="border-border mt-10 border p-6 sm:p-7">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="max-w-xl">
+                <p className="label-caps text-muted-foreground flex items-center gap-2">
+                  <CloudIcon className="size-3.5" aria-hidden="true" />
+                  Mirli Cloud <span aria-hidden="true">/</span> Coming soon
+                </p>
+                <h3 className="font-display mt-3 text-4xl leading-[0.9] font-extrabold uppercase sm:text-5xl">
+                  No graphics card?
+                </h3>
+                <p className="text-muted-foreground mt-3 leading-relaxed">
+                  Mirli Cloud runs the models for you, from your browser or
+                  the app, and you pay only for what you make. Join the waitlist
+                  and we'll email you once, when it opens.
+                </p>
+              </div>
+              <ButtonLink
+                href={cloudWaitlistHref("download")}
+                solid
+                className="h-12 w-full shrink-0 px-7 text-base sm:w-auto"
+              >
+                Join the waitlist
+                <ArrowUpRightIcon className="size-4" aria-hidden="true" />
+              </ButtonLink>
+            </div>
+          </Lit>
         </div>
       </section>
 

@@ -29,14 +29,14 @@ import {
   Loader2Icon,
   MicIcon,
   MoreHorizontalIcon,
+  PencilIcon,
   PlusIcon,
   SquareIcon,
   Trash2Icon,
   UploadIcon,
   UserRoundIcon,
   UsersRoundIcon,
-  XIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
@@ -66,16 +66,26 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useVoiceDetailStore } from "@/lib/voice-detail-store";
 import { Textarea } from "@/components/ui/textarea";
 
 import {
   AddVoiceDialog,
   ErrorPanel,
   JobResult,
-  VoiceCard,
   isReady,
 } from "@/components/voice-shared";
+import {
+  VoiceGrid,
+  VoiceKindTabs,
+  VoiceRow,
+  VoiceTableHeader,
+  VoiceTile,
+  VoiceViewSwitch,
+  type VoiceKindTab,
+} from "@/components/voice-library";
+import { FilterMenu } from "@/components/filter-pills";
+import { useVoiceLabPrefs } from "@/lib/voice-lab-prefs";
 import { VoiceAvatar } from "@/components/voice-avatar";
 import { WaveformPlayer } from "@/components/waveform-player";
 import { VoiceClipsDialog, VoiceHistoryDialog } from "@/components/voice-clips";
@@ -103,7 +113,8 @@ import { voiceReferenceError } from "@/lib/voice-reference";
  *  at once, so filtering costs a row of UI and saves nothing. */
 const SEARCH_THRESHOLD = 6;
 
-type KindFilter = "all" | "clone" | "builtin";
+/** "all", "clone" or "builtin". */
+type KindFilter = string;
 
 /** Case-insensitive match against the two fields a voice actually carries any
  *  memorable words in. */
@@ -113,144 +124,6 @@ function matchesQuery(voice: Voice, query: string): boolean {
   return (
     voice.name.toLowerCase().includes(q) ||
     (voice.notes ?? "").toLowerCase().includes(q)
-  );
-}
-
-/** Search box + kind tabs. Deliberately a local twin of models.tsx's
- *  `SearchFilterBar` rather than an import: that one is typed to a model's
- *  `category` and lives with the model list's column geometry. Copying the
- *  20 lines keeps the two pages looking identical without coupling them. */
-function SearchFilterBar({
-  query,
-  onQueryChange,
-  kind,
-  onKindChange,
-  showKinds,
-}: {
-  query: string;
-  onQueryChange: (q: string) => void;
-  kind: KindFilter;
-  onKindChange: (k: KindFilter) => void;
-  showKinds: boolean;
-}) {
-  return (
-    <div className="flex flex-col gap-2 @sm:flex-row @sm:items-center">
-      <SearchInput value={query} onChange={onQueryChange} placeholder="Search voices…" />
-      {showKinds && (
-        <Tabs value={kind} onValueChange={(v) => onKindChange(v as KindFilter)}>
-          <TabsList>
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="clone">Cloned</TabsTrigger>
-            <TabsTrigger value="builtin">Built-in</TabsTrigger>
-          </TabsList>
-        </Tabs>
-      )}
-    </div>
-  );
-}
-
-/**
- * The test read, inline under whichever card is being auditioned.
- *
- * One panel with a single open target rather than one panel per card: the model
- * choice and the test line are the same for every voice you try (that is the
- * point — you are comparing voices, not scripts), and N mounted job streams for
- * N cards would each hold their own socket. Keeping the state here and
- * rendering into the selected card's footer means the controls sit next to the
- * voice they belong to while only one read is ever in flight.
- */
-function TryItPanel({
-  voice,
-  models,
-  line,
-  onLineChange,
-  onClose,
-}: {
-  voice: Voice;
-  models: Model[];
-  line: string;
-  onLineChange: (v: string) => void;
-  onClose: () => void;
-}) {
-  const [jobId, setJobId] = useState<string | null>(null);
-  const speak = useSpeak();
-  const { job } = useJobStream(jobId);
-  const qc = useQueryClient();
-
-  // A finished read is one more thing this voice has said: refresh the
-  // card's History count and any open history list.
-  useEffect(() => {
-    if (job?.status !== "done") return;
-    void qc.invalidateQueries({ queryKey: qk.voices });
-    void qc.invalidateQueries({ queryKey: ["sounds"] });
-  }, [job?.status, qc]);
-
-  // No model picker: a voice names the model it speaks through, so the read
-  // has nothing left to choose. The only voice that still falls back is a
-  // clone saved before voices carried a model — its clip works anywhere, so
-  // the first ready model reads it.
-  const pinned = voice.model_id ?? null;
-  const model = pinned ? models.find((m) => m.id === pinned) : models[0];
-  const referenceError = voiceReferenceError(voice, model);
-
-  const submit = () => {
-    if (!model || !line.trim() || referenceError) return;
-    speak.mutate(
-      { model: model.id, lines: [{ text: line.trim(), voice_id: voice.id }] },
-      { onSuccess: (ref) => setJobId(ref.job_id) },
-    );
-  };
-
-  return (
-    <div className="bg-muted/25 ring-border mt-2 space-y-2 rounded-lg p-2.5 ring-1 ring-inset">
-      {!model ? (
-        <p className="text-muted-foreground text-xs">
-          {pinned
-            ? `${pinned} isn't installed, so this voice can't be previewed.`
-            : "No text-to-speech model is ready."}{" "}
-          <Link to="/models" className="text-foreground underline underline-offset-4">
-            Go to Models
-          </Link>
-        </p>
-      ) : (
-        <>
-          <div className="flex items-center gap-2">
-            {/* The model is stated, not offered — it came with the voice. */}
-            <p className="text-muted-foreground flex-1 truncate text-xs">
-              Reads through {model.name}
-            </p>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={onClose}
-              aria-label="Close test read"
-            >
-              <XIcon />
-            </Button>
-          </div>
-
-          <Textarea
-            className="min-h-14 text-sm"
-            value={line}
-            placeholder="A short line to hear this voice say…"
-            onChange={(e) => onLineChange(e.target.value)}
-          />
-
-          <Button
-            size="sm"
-            className="w-full"
-            disabled={!line.trim() || speak.isPending || Boolean(referenceError)}
-            onClick={submit}
-          >
-            <MicIcon />
-            {speak.isPending ? "Starting…" : "Read it"}
-          </Button>
-
-          {referenceError && <p role="alert" className="text-destructive text-xs">{referenceError}</p>}
-          <JobResult job={job} />
-        </>
-      )}
-    </div>
   );
 }
 
@@ -729,11 +602,19 @@ export function VoiceLabPage() {
 
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<KindFilter>("all");
+  /** A model id, or null for any. */
+  const [modelFilter, setModelFilter] = useState<string | null>(null);
+  const view = useVoiceLabPrefs((st) => st.view);
+  const setView = useVoiceLabPrefs((st) => st.setView);
+  /** The voice whose details are open in the docked panel (App renders it). */
+  const detailId = useVoiceDetailStore((st) => st.voiceId);
+  const setDetailId = useVoiceDetailStore((st) => st.open);
+  const setDetailActions = useVoiceDetailStore((st) => st.setActions);
 
-  /** Which card's test read is open, plus the line shared across every
-   *  audition. No model here any more: it comes with the voice. */
-  const [trying, setTrying] = useState<string | null>(null);
-  const [tryLine, setTryLine] = useState("The quick brown fox jumps over the lazy dog.");
+  /** The line every test read and comparison says, shared with the detail
+   *  panel. No model: it comes with the voice. */
+  const tryLine = useVoiceLabPrefs((st) => st.line);
+  const setTryLine = useVoiceLabPrefs((st) => st.setLine);
 
   const ttsModels = useMemo(
     () => (models.data ?? []).filter((m) => m.task === "tts"),
@@ -745,11 +626,44 @@ export function VoiceLabPage() {
     [models.data],
   );
 
-  const all = voices.data ?? [];
-  const filtered = all.filter(
-    (v) => (kind === "all" || v.kind === kind) && matchesQuery(v, query),
+  const all = useMemo(() => voices.data ?? [], [voices.data]);
+  const modelsById = useMemo(
+    () => new Map((models.data ?? []).map((m) => [m.id, m])),
+    [models.data],
   );
-  const showFilters = all.length >= SEARCH_THRESHOLD;
+  const modelName = (voice: Voice) =>
+    voice.model_id ? (modelsById.get(voice.model_id)?.name ?? null) : null;
+
+  const tabs: VoiceKindTab[] = useMemo(
+    () => [
+      { value: "all", label: "All", count: all.length },
+      { value: "clone", label: "Cloned", count: all.filter((v) => v.kind === "clone").length },
+      { value: "builtin", label: "Built-in", count: all.filter((v) => v.kind === "builtin").length },
+    ],
+    [all],
+  );
+
+  /** The models the voices speak through, by name, for the Model filter. */
+  const modelOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const v of all) if (v.model_id) counts.set(v.model_id, (counts.get(v.model_id) ?? 0) + 1);
+    return [...counts.entries()]
+      .map(([id, count]) => ({ value: id, label: modelsById.get(id)?.name ?? id, hint: String(count) }))
+      .sort((x, y) => x.label.localeCompare(y.label));
+  }, [all, modelsById]);
+
+  /** Most-read first: the voices you actually cast lead the page, which is
+   *  what the old "Your voices" shelf was for. */
+  const filtered = all
+    .filter((v) => {
+      if (!matchesQuery(v, query)) return false;
+      if (kind !== "all" && v.kind !== kind) return false;
+      if (modelFilter && v.model_id !== modelFilter) return false;
+      return true;
+    })
+    .sort((a, b) => (b.read_count ?? 0) - (a.read_count ?? 0));
+  const showSearch = all.length >= SEARCH_THRESHOLD;
+  const narrowed = Boolean(query.trim()) || kind !== "all" || modelFilter !== null;
 
   const openEdit = (voice: Voice) => {
     setNameDraft(voice.name);
@@ -760,25 +674,80 @@ export function VoiceLabPage() {
     setEditing(voice);
   };
 
+  /** The less-used actions, as the track rows keep them: one ··· menu. */
+  const voiceMenu = (voice: Voice) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon-sm" aria-label={`More for ${voice.name}`}>
+          <MoreHorizontalIcon />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => setDetailId(voice.id)}>
+          <MicIcon />
+          Try it
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => openEdit(voice)}>
+          <PencilIcon />
+          Edit
+        </DropdownMenuItem>
+        {voice.kind === "clone" && (
+          <DropdownMenuItem onSelect={() => setClipsFor(voice.id)}>
+            <AudioLinesIcon />
+            Clips
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem onSelect={() => setHistoryFor(voice)}>
+          <HistoryIcon />
+          History{voice.read_count ? ` (${voice.read_count})` : ""}
+        </DropdownMenuItem>
+        {/* Only offered when artwork is configured — a button that always
+            fails is worse than none. The avatar is drawn from the notes. */}
+        {imageReady && (
+          <DropdownMenuItem
+            disabled={drawing.isPending}
+            onSelect={() => drawing.mutate(voice.id)}
+          >
+            {drawing.isPending && drawing.variables === voice.id ? (
+              <Loader2Icon className="animate-spin" />
+            ) : (
+              <ImageIcon />
+            )}
+            {voice.artwork ? "Redraw avatar" : "Draw avatar"}
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => exporter.mutate(voice)}>
+          <DownloadIcon />
+          Export voice file
+        </DropdownMenuItem>
+        <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(voice)}>
+          <Trash2Icon />
+          Delete
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  // The docked panel lives in the shell; it opens this page's dialogs
+  // through these. Re-registered every render so it never holds a stale
+  // closure, and dropped when the page goes.
+  useEffect(() => {
+    setDetailActions({ edit: openEdit, clips: (v) => setClipsFor(v.id), menu: voiceMenu });
+  });
+  useEffect(() => () => setDetailActions(null), [setDetailActions]);
+
+
   return (
     <div className="@container space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="max-w-2xl">
+        <div>
           <h1 className="font-heading text-2xl font-semibold tracking-tight">Voice Lab</h1>
           <p className="text-muted-foreground text-sm">
-            A voice is a speaker you can point a script at — either cloned from a
-            clip of someone talking, or one of the named voices a model already
-            ships. Make them here, hear them here, then use them in the{" "}
-            <Link
-              to="/studio?builder=script"
-              className="text-foreground underline underline-offset-4"
-            >
-              Script Builder
-            </Link>
-            .
+            {voices.data ? `${all.length} voice${all.length === 1 ? "" : "s"}` : " "}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-1.5">
           {/* A voice file from another machine, or a backup — see
               `voiceExportSchema` on the server for what one holds. */}
           <input
@@ -792,18 +761,28 @@ export function VoiceLabPage() {
               if (picked) importer.mutate(picked);
             }}
           />
-          <Button
-            variant="outline"
-            disabled={importer.isPending}
-            onClick={() => importInput.current?.click()}
-          >
-            <UploadIcon />
-            {importer.isPending ? "Importing…" : "Import"}
+          <Button asChild>
+            <Link to="/voice/new">
+              <PlusIcon />
+              New voice
+            </Link>
           </Button>
-          <Button onClick={() => setAddOpen(true)}>
-            <PlusIcon />
-            Add voice
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="More voice actions">
+                <MoreHorizontalIcon />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                disabled={importer.isPending}
+                onSelect={() => importInput.current?.click()}
+              >
+                <UploadIcon />
+                {importer.isPending ? "Importing…" : "Import a voice file"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
@@ -825,20 +804,38 @@ export function VoiceLabPage() {
         </p>
       )}
 
-      {showFilters && (
-        <SearchFilterBar
-          query={query}
-          onQueryChange={setQuery}
-          kind={kind}
-          onKindChange={setKind}
-          showKinds
-        />
+      {all.length > 0 && (
+        <>
+          <VoiceKindTabs tabs={tabs} value={kind} onChange={setKind} />
+          {/* One row, as the Library's: search, the Model pill, then the
+              grid/list switch at the far end. */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {showSearch && (
+              <div className="min-w-48 flex-1">
+                <SearchInput value={query} onChange={setQuery} placeholder="Search voices…" />
+              </div>
+            )}
+            {modelOptions.length > 1 && (
+              <FilterMenu
+                label="Model"
+                value={modelFilter}
+                valueLabel={modelOptions.find((o) => o.value === modelFilter)?.label}
+                anyLabel="Any model"
+                options={modelOptions}
+                onChange={setModelFilter}
+              />
+            )}
+            <div className="ml-auto">
+              <VoiceViewSwitch value={view} onChange={setView} />
+            </div>
+          </div>
+        </>
       )}
 
       {voices.isLoading ? (
-        <div className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
+        <div className="grid gap-2">
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <Skeleton key={i} className="h-32 w-full rounded-xl" />
+            <Skeleton key={i} className="h-12 w-full rounded-md" />
           ))}
         </div>
       ) : voices.isError ? (
@@ -848,9 +845,11 @@ export function VoiceLabPage() {
           icon={UsersRoundIcon}
           title="No voices yet"
           action={
-            <Button onClick={() => setAddOpen(true)}>
-              <PlusIcon />
-              Add your first voice
+            <Button asChild>
+              <Link to="/voice/new">
+                <PlusIcon />
+                Add your first voice
+              </Link>
             </Button>
           }
         >
@@ -869,6 +868,7 @@ export function VoiceLabPage() {
             onClick={() => {
               setQuery("");
               setKind("all");
+              setModelFilter(null);
             }}
             className="text-foreground underline underline-offset-4"
           >
@@ -877,102 +877,52 @@ export function VoiceLabPage() {
           .
         </EmptyState>
       ) : (
-        <div className="grid items-start gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
-          {filtered.map((voice) => (
-            <VoiceCard
-              key={voice.id}
-              voice={voice}
-              actions={
-                <>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    aria-expanded={trying === voice.id}
-                    onClick={() =>
-                      setTrying((current) => (current === voice.id ? null : voice.id))
-                    }
-                  >
-                    <MicIcon />
-                    Try it
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => openEdit(voice)}>
-                    Edit
-                  </Button>
-                  {voice.kind === "clone" && (
-                    <Button variant="ghost" size="sm" onClick={() => setClipsFor(voice.id)}>
-                      <AudioLinesIcon />
-                      Clips
-                    </Button>
-                  )}
-                  <Button variant="ghost" size="sm" onClick={() => setHistoryFor(voice)}>
-                    <HistoryIcon />
-                    {/* The count is the reason to click — "History (0)" saves
-                        a trip to an empty dialog. */}
-                    History{voice.read_count ? ` (${voice.read_count})` : ""}
-                  </Button>
-                  {/* Only offered when artwork is actually configured — a
-                      button that always fails is worse than no button. The
-                      avatar is drawn from the voice's notes, which is also why
-                      the empty-notes case falls back to the name. */}
-                  {imageReady && (
+        view === "grid" ? (
+          <VoiceGrid>
+            {filtered.map((voice) => (
+              <VoiceTile
+                key={voice.id}
+                voice={voice}
+                modelName={modelName(voice)}
+                selected={detailId === voice.id}
+                onOpen={() => setDetailId(voice.id)}
+                menu={voiceMenu(voice)}
+              />
+            ))}
+          </VoiceGrid>
+        ) : (
+          <section className="@container grid min-w-0 gap-1">
+            {narrowed && (
+              <h2 className="label-caps text-muted-foreground mb-1">
+                {`${filtered.length} voice${filtered.length === 1 ? "" : "s"}`}
+              </h2>
+            )}
+            <VoiceTableHeader />
+            {filtered.map((voice) => (
+              <VoiceRow
+                key={voice.id}
+                voice={voice}
+                modelName={modelName(voice)}
+                selected={detailId === voice.id}
+                onOpen={() => setDetailId(voice.id)}
+                actions={
+                  <>
                     <Button
                       variant="ghost"
                       size="sm"
-                      disabled={drawing.isPending}
-                      onClick={() => drawing.mutate(voice.id)}
+                      className="hidden @lg:inline-flex"
+                      onClick={() => setDetailId(voice.id)}
                     >
-                      {drawing.isPending && drawing.variables === voice.id ? (
-                        <Loader2Icon className="animate-spin" />
-                      ) : (
-                        <ImageIcon />
-                      )}
-                      {voice.artwork ? "Redraw" : "Avatar"}
+                      <MicIcon />
+                      Try it
                     </Button>
-                  )}
-                  {/* Export and delete are the rare, deliberate ones, so they
-                      share a menu rather than a row the card has run out of. */}
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        className="ml-auto"
-                        aria-label={`More for ${voice.name}`}
-                      >
-                        <MoreHorizontalIcon />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onSelect={() => exporter.mutate(voice)}>
-                        <DownloadIcon />
-                        Export voice file
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onSelect={() => setDeleting(voice)}
-                      >
-                        <Trash2Icon />
-                        Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </>
-              }
-              footer={
-                trying === voice.id ? (
-                  <TryItPanel
-                    voice={voice}
-                    models={readyTts}
-                    line={tryLine}
-                    onLineChange={setTryLine}
-                    onClose={() => setTrying(null)}
-                  />
-                ) : null
-              }
-            />
-          ))}
-        </div>
+                    {voiceMenu(voice)}
+                  </>
+                }
+              />
+            ))}
+          </section>
+        )
       )}
 
       {/* Conversion lives here rather than in the Studio because it is a
@@ -992,6 +942,7 @@ export function VoiceLabPage() {
       )}
 
       <VoiceConvertPanel models={vcModels} voices={all} />
+
 
       <AddVoiceDialog
         open={addOpen}

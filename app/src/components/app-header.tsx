@@ -1,16 +1,21 @@
 /**
  * Slim top bar inside the content pane: sidebar trigger + current page title.
- * Navigation, device status and theme live in the sidebar now.
+ * Navigation, device status and theme live in the sidebar now. In the desktop
+ * app the same pieces live in the window's own title bar instead
+ * (`window-title-bar.tsx`).
  */
 
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/lib/icons";
+
+import { Button } from "@/components/ui/button";
 
 import { HeaderSlot } from "@/components/header-slot";
-import { ProfileSwitcher } from "@/components/profile-switcher";
 import { QueueIndicator } from "@/components/queue-indicator";
-import { Separator } from "@/components/ui/separator";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarButton } from "@/components/sidebar-peek";
+import { YouButton } from "@/components/you-sheet";
 import { useSound } from "@/lib/queries";
+import { cn } from "@/lib/utils";
 
 const TITLES: Record<string, string> = {
   "/dashboard": "Home",
@@ -23,6 +28,9 @@ const TITLES: Record<string, string> = {
   "/library/speech": "Text to Speech",
   "/studio": "Studio",
   "/voice/lab": "Voice Lab",
+  "/voice/new": "Voice Creation",
+  "/voice/new/clone": "Clone a Voice",
+  "/voice/new/builtin": "Built-in Voice",
   "/projects": "Projects",
   "/models": "Models",
   "/activity": "Activity",
@@ -47,41 +55,67 @@ function SoundCrumb({ id }: { id: string }) {
   );
 }
 
-export function AppHeader() {
+/** Where you are: "Mirli / Library / Rain on tin". Shared by the page
+ *  header (web) and the window title bar (desktop). */
+export function Breadcrumb({ className }: { className?: string }) {
   const { pathname } = useLocation();
-  // AppHeader sits beside <Routes>, not inside the matched Route, so
+  // The header sits beside <Routes>, not inside the matched Route, so
   // useParams() can't see :id here — read it off the pathname directly.
   const soundId = pathname.startsWith("/sounds/") ? pathname.slice("/sounds/".length) : null;
   // A story drills into the Studio the way a sound drills into the Library,
-  // and it names itself: the builder puts its own title in the slot below, so
-  // the crumb stops at the shelf and doubles as the way back. Which builder
-  // you are in is worth saying — it is the difference between the two tools —
-  // and the crumb links to that half of the shelf.
+  // and it names itself: the builder puts its own title in the slot beside
+  // it, so the crumb stops at the shelf and doubles as the way back. Which
+  // builder you are in is worth saying — it is the difference between the two
+  // tools — and the crumb links to that half of the shelf.
   const builder = /^\/studio\/(script|music)\//.exec(pathname)?.[1] ?? null;
 
   return (
-    <header className="bg-background/85 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-30 flex h-12 shrink-0 items-center gap-2 border-b px-3 backdrop-blur">
-      <SidebarTrigger className="-ml-1" />
-      <Separator orientation="vertical" className="mr-1 !h-4" />
-      <nav aria-label="Breadcrumb" className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-sm">
-        <span>Mirli</span>
-        {soundId ? (
-          <SoundCrumb id={soundId} />
-        ) : builder !== null ? (
-          <>
-            <span aria-hidden="true">/</span>
-            <Link to={`/studio?builder=${builder}`} className="hover:text-foreground">
-              {builder === "script" ? "Script Builder" : "Music Builder"}
-            </Link>
-            <span aria-hidden="true">/</span>
-          </>
-        ) : (
-          <>
-            <span aria-hidden="true">/</span>
-            <span className="text-foreground font-medium">{TITLES[pathname] ?? "Mirli"}</span>
-          </>
-        )}
-      </nav>
+    <nav
+      aria-label="Breadcrumb"
+      className={cn("text-muted-foreground flex min-w-0 items-center gap-1.5 text-sm", className)}
+    >
+      <span>Mirli</span>
+      {soundId ? (
+        <SoundCrumb id={soundId} />
+      ) : builder !== null ? (
+        <>
+          <span aria-hidden="true">/</span>
+          <Link to={`/studio?builder=${builder}`} className="hover:text-foreground">
+            {builder === "script" ? "Script Builder" : "Music Builder"}
+          </Link>
+          <span aria-hidden="true">/</span>
+        </>
+      ) : (
+        <>
+          <span aria-hidden="true">/</span>
+          <span className="text-foreground font-medium">{TITLES[pathname] ?? "Mirli"}</span>
+        </>
+      )}
+    </nav>
+  );
+}
+
+/** The page panel's first row, in a browser. The desktop app draws
+ *  `WindowTitleBar` across the window instead and leaves this out. */
+export function AppHeader() {
+  return (
+    // The first row of the page panel, not a bar across the window: the
+    // sidebar keeps the logo, and each panel carries its own controls.
+    <header
+      // No fill: it sits on the page's ground like the panels do. Without a
+      // fill it can't stay pinned over content that scrolls beneath it, so it
+      // scrolls away with the page instead (in the Studio nothing scrolls, so
+      // it stays put). On a phone the tab bar is the always-there navigation.
+      className="relative z-30 flex h-12 shrink-0 items-center gap-2 px-3"
+    >
+      <div className="-ml-1 flex items-center">
+        {/* On a tablet the rail carries this button; phones and desktops keep it here. */}
+        <span className="contents medium:max-expanded:hidden">
+          <SidebarButton />
+        </span>
+        <HistoryButtons />
+      </div>
+      <Breadcrumb />
 
       {/* Whatever the open page wants in this bar: a title, the tools that act
           on it. Empty on most pages, which costs nothing. */}
@@ -92,13 +126,37 @@ export function AppHeader() {
           from — see `queue-indicator.tsx`. */}
       <QueueIndicator />
 
-      {/* Last in the bar, after whatever the page put in the slot — which
-          already takes the free space with `flex-1`. Which library you are
-          generating into is context for the whole window, not a control
-          belonging to the page in front of you. */}
-      <div className="flex shrink-0 items-center">
-        <ProfileSwitcher />
-      </div>
+      {/* Phones: the way to Projects, Models, Agents, Activity and Settings. */}
+      <YouButton />
     </header>
+  );
+}
+
+/**
+ * Back and forward, between the sidebar toggle and the breadcrumb, the way a
+ * browser or a music app puts them. The desktop app has no browser chrome, so
+ * without these the only way back from a sound or a story is the crumb.
+ *
+ * Whether there is somewhere to go comes from the Navigation API where the
+ * webview has it (WebView2 and WebKitGTK do), and from React Router's own
+ * history index otherwise. Re-read on every location change.
+ */
+export function HistoryButtons() {
+  const navigate = useNavigate();
+  useLocation();
+  const nav = (window as unknown as { navigation?: { canGoBack: boolean; canGoForward: boolean } })
+    .navigation;
+  const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+  const canBack = nav ? nav.canGoBack && idx > 0 : idx > 0;
+  const canForward = nav ? nav.canGoForward : true;
+  return (
+    <div className="flex items-center">
+      <Button variant="ghost" size="icon-sm" aria-label="Back" disabled={!canBack} onClick={() => navigate(-1)}>
+        <ChevronLeftIcon />
+      </Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Forward" disabled={!canForward} onClick={() => navigate(1)}>
+        <ChevronRightIcon />
+      </Button>
+    </div>
   );
 }

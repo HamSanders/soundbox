@@ -1,31 +1,33 @@
 /**
- * Calls: real-time voice and video calls with characters.
+ * Live calls with characters, voice and video: the Call API, served by the
+ * Mirli server. The app's Calls page and integrations (the Discord bot) both
+ * use it; the contract is documented in live/README.md. The cloud gateway
+ * serves the same contract, and with the cloud back end picked this server
+ * forwards each call to it (calls/cloud.ts).
  *
- * The Call API contract (live/README.md) served by the Mirli server itself,
- * so the app's Calls area talks to its own backend. The cloud gateway serves
- * the same contract; the app only changes its base URL.
- *
- *   POST   /api/calls                     { mode, character? } -> CallGrant
+ *   POST   /api/calls                     { mode?, character? } -> CallGrant
  *   POST   /api/calls/:id/heartbeat       -> { expires, token }
  *   POST   /api/calls/:id/character       { character } -> { character, name, persona, voice_id }
  *   DELETE /api/calls/:id                 -> ledger row
  *   GET    /api/calls/status | voices | history, GET|POST /api/calls/face-models
+ *   GET|PUT /api/calls/backend, POST /api/calls/warm, POST /api/calls/:id/voice
  *
  *   GET|POST /api/characters, GET|PATCH|DELETE /api/characters/:id,
  *   GET /api/characters/:id/portrait, GET /api/characters/:id/pack/<file>,
  *   POST /api/characters/:id/pack { provider: "local" | "cloud", comfy_url? },
  *   POST /api/characters/:id/pack/import { dir }
  *
- * Errors are `{ error: { code, message } }`, as in the contract.
+ * `character` may be an id or a name. Errors are `{ error: { code, message } }`,
+ * as in the contract.
  */
 
 import { createReadStream, existsSync } from "node:fs";
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 
 import type { FastifyInstance, FastifyReply } from "fastify";
 
-import { CharacterNotFound, CharacterStore, MIRLI_PERSONA, type Character } from "../calls/characters.js";
+import { CharacterNotFound, CharacterStore, MIRLI_PERSONA, callPersona, type Character, type Portrait } from "../calls/characters.js";
 import { CloudPackRenderer, PackError, PackRenderer, packSettingsFromEnv } from "../calls/packs.js";
 import { BackendStore, CloudCalls, CloudError, type CloudGrant } from "../calls/cloud.js";
 import { CallBusyError, CallNotFoundError, CallRegistry, type CallMode } from "../calls/registry.js";
@@ -44,12 +46,13 @@ export interface CallsDeps {
   backend?: BackendStore;
   cloudCalls?: CloudCalls;
   heartbeatS?: number;
+  secret?: string;
 }
 
 const fail = (reply: FastifyReply, status: number, code: string, message: string) => reply.code(status).send({ error: { code, message } });
 
 /** `data:image/png;base64,...` -> bytes. */
-function decodeImage(dataUrl: unknown): { bytes: Buffer; ext: "png" | "jpg" } | null {
+function decodeImage(dataUrl: unknown): Portrait | null {
   if (typeof dataUrl !== "string") return null;
   const m = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/);
   if (!m) return null;
@@ -57,7 +60,7 @@ function decodeImage(dataUrl: unknown): { bytes: Buffer; ext: "png" | "jpg" } | 
 }
 
 export function registerCalls(app: FastifyInstance, svc: MirliService, deps: CallsDeps = {}): void {
-  const secret = callSecret();
+  const secret = deps.secret ?? callSecret();
   const store = deps.store ?? new CharacterStore(svc.config.paths.root);
   const workers = deps.workers ?? new CallWorkers(workerConfigFromEnv(secret));
   const hb = deps.heartbeatS ?? Number(process.env.MIRLI_CALL_HEARTBEAT_S || 10);
@@ -90,6 +93,11 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
   reaper.unref();
   app.addHook("onClose", async () => { clearInterval(reaper); packs.stopAll(); });
 
+  /** A video call animates a face, and a character made without a portrait has none. */
+  class NoPortrait extends Error {
+    constructor(name: string) { super(`${name} has no portrait yet. Add one, or make it a voice call.`); }
+  }
+
   /** What the face worker should animate: a pack's talk-still crop, else the portrait. */
   async function portraitFor(c: Character): Promise<PortraitSource> {
     const m = c.pack.status === "ready" ? await store.packManifest(c.id) : null;
@@ -98,13 +106,17 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
       const still = store.packFile(c.id, talk.still);
       if (existsSync(still)) return { path: still, name: c.id, crop: talk.faceBox };
     }
-    return { path: store.portraitPath(c.id), name: c.id };
+    const path = store.portraitPath(c.id);
+    if (!path) throw new NoPortrait(c.name);
+    return { path, name: c.id };
   }
 
-  /** A built-in character with no voice picked uses a voice of the same name, if the user has one (a "Santa" clone). */
-  async function builtinVoice(name: string): Promise<string | null> {
+  /** A character with no voice picked uses a saved voice of the same name, if there is one (a "Santa" clone). */
+  async function voiceFor(c: Character | null): Promise<string | null> {
+    if (!c) return null;
+    if (c.voice_id) return c.voice_id;
     try {
-      return (await workers.voices()).find((v) => v.name.toLowerCase() === name.toLowerCase())?.id ?? null;
+      return (await workers.voices()).find((v) => v.name.toLowerCase() === c.name.toLowerCase())?.id ?? null;
     } catch {
       return null;
     }
@@ -117,6 +129,7 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
       if (e instanceof CallBusyError) return fail(reply, 409, "busy", e.message);
       if (e instanceof CallNotFoundError || e instanceof CharacterNotFound) return fail(reply, 404, "not_found", e.message);
       if (e instanceof WorkerError) return fail(reply, e.status, "worker", e.message);
+      if (e instanceof NoPortrait) return fail(reply, 400, "no_portrait", e.message);
       if (e instanceof PackError) return fail(reply, e.status, "pack", e.message);
       if (e instanceof CloudError) return fail(reply, e.status, e.code, e.message);
       throw e;
@@ -152,13 +165,19 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
   app.post("/api/calls/face-models", handle(async (req, reply) => reply.code(202).send(await workers.switchFaceModel(String(req.body?.name ?? "")))));
 
   app.post("/api/calls", handle(async (req, reply) => {
-    const mode: CallMode = req.body?.mode === "voice" ? "voice" : "video";
-    const charId: string | null = typeof req.body?.character === "string" && req.body.character ? req.body.character : null;
-    const c = charId ? await store.get(charId) : null;
+    // Video only when asked for: the app always says which, and an integration that sends no mode (the Discord bot) wants voice.
+    const mode: CallMode = req.body?.mode === "video" ? "video" : "voice";
+    const wanted: string | null = typeof req.body?.character === "string" && req.body.character.trim() ? req.body.character : null;
+    const c = wanted ? await store.find(wanted) : null;
     if (mode === "video" && !c) return fail(reply, 400, "bad_request", "A video call needs a character.");
-    if (backend.get().mode === "cloud") {
+    const onCloudBackend = backend.get().mode === "cloud";
+    // A local call runs on the workers on this machine; a server that may not run models here has none.
+    if (!onCloudBackend && !svc.capabilities.local_models) return reply.code(403).send({ detail: "This server doesn't allow that." });
+    const persona = callPersona(c?.persona ?? MIRLI_PERSONA);
+    const name = c?.name ?? "Mirli";
+    if (onCloudBackend) {
       registry.assertFree();
-      const grant = await cloudCalls.start(mode, c?.id ?? null, c?.persona ?? MIRLI_PERSONA, c?.voice_id ?? null);
+      const grant = await cloudCalls.start(mode, c?.id ?? null, persona, c?.voice_id ?? null);
       const call = registry.create(mode, c?.id ?? null, grant.call_id);
       onCloud.set(call.id, grant);
       try {
@@ -168,7 +187,7 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
         await endAnywhere(call.id);
         throw e;
       }
-      return reply.code(201).send({ ...grant, character: call.character });
+      return reply.code(201).send({ ...grant, character: call.character, name });
     }
     let faceUrl: string | null = null;
     if (mode === "video") {
@@ -184,12 +203,12 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
     }
     const token = signCallToken({ call: call.id, aud: mode === "video" ? ["voice", "face"] : ["voice"], mode }, secret, TOKEN_TTL_S);
     return reply.code(201).send({
-      call_id: call.id, mode, character: call.character,
+      call_id: call.id, mode, character: call.character, name,
       ws_url: `${ws(workers.voiceUrl)}/ws`,
       face_ws_url: faceUrl ? `${ws(faceUrl)}/ws` : null,
       token, expires: registry.expiresAt(call), heartbeat_s: hb,
-      persona: c?.persona ?? MIRLI_PERSONA,
-      voice_id: c?.voice_id ?? (c?.builtin ? await builtinVoice(c.name) : null),
+      persona,
+      voice_id: await voiceFor(c),
     });
   }));
 
@@ -206,15 +225,18 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
     return { call_id: call.id, expires, token };
   }));
 
-  app.post("/api/calls/:id/character", handle(async (req, reply) => {
+  // Switch character mid-call. On a video call the new face goes up first; the client then sends the persona
+  // and voice on its socket (the worker starts a fresh conversation).
+  app.post("/api/calls/:id/character", handle(async (req) => {
     const call = registry.get(req.params.id);
-    if (call.mode !== "video") return fail(reply, 409, "voice_call", "A voice call has no face.");
-    const c = await store.get(String(req.body?.character ?? ""));
+    const c = await store.find(String(req.body?.character ?? ""));
     const g = onCloud.get(call.id);
-    if (g) await cloudCalls.showPortrait(g, await portraitFor(c));
-    else await workers.showPortrait(await portraitFor(c));
+    if (call.mode === "video") {
+      if (g) await cloudCalls.showPortrait(g, await portraitFor(c));
+      else await workers.showPortrait(await portraitFor(c));
+    }
     registry.setCharacter(call.id, c.id);
-    return { character: c.id, name: c.name, persona: c.persona, voice_id: c.voice_id };
+    return { character: c.id, name: c.name, persona: callPersona(c.persona), voice_id: g ? c.voice_id : await voiceFor(c) };
   }));
 
   app.delete("/api/calls/:id", handle(async (req) => {
@@ -227,36 +249,40 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
   app.get("/api/characters", handle(async () => ({ characters: (await store.list()).map((c) => store.view(c)) })));
   app.get("/api/characters/:id", handle(async (req) => store.view(await store.get(req.params.id))));
 
+  /** An uploaded portrait, or one drawn by Mirli's image engine (Settings > Artwork) from `prompt`; null when neither was given. */
+  async function portraitFrom(body: any, reply: FastifyReply): Promise<Portrait | null | "failed"> {
+    const up = decodeImage(body?.image);
+    if (up) return up;
+    if (typeof body?.prompt !== "string" || !body.prompt.trim()) return null;
+    try {
+      const art = await svc.image.generate({ prompt: body.prompt.trim(), kind: "avatar" });
+      return { bytes: await readFile(join(svc.config.paths.artwork, art.filename)), ext: "png" };
+    } catch (e) {
+      fail(reply, 503, "image", `Couldn't draw the portrait: ${e instanceof Error ? e.message : e}. Upload a picture instead, or set up Artwork in Settings.`);
+      return "failed";
+    }
+  }
+
+  // A portrait is optional: a character without one can be called by voice, and a video call asks for one.
   app.post("/api/characters", handle(async (req, reply) => {
     const name = String(req.body?.name ?? "").trim();
     if (!name) return fail(reply, 400, "bad_request", "Give the character a name.");
-    let portrait = decodeImage(req.body?.image);
-    if (!portrait && typeof req.body?.prompt === "string" && req.body.prompt.trim()) {
-      // Drawn by Mirli's own image engine (Settings > Artwork), like voice avatars.
-      try {
-        const art = await svc.image.generate({ prompt: req.body.prompt.trim(), kind: "avatar" });
-        portrait = { bytes: await readFile(join(svc.config.paths.artwork, art.filename)), ext: "png" };
-      } catch (e) {
-        return fail(reply, 503, "image", `Couldn't draw the portrait: ${e instanceof Error ? e.message : e}. Upload a photo instead, or set up Artwork in Settings.`);
-      }
-    }
-    if (!portrait) return fail(reply, 400, "bad_request", "Upload a portrait, or describe one to draw.");
+    const portrait = await portraitFrom(req.body, reply);
+    if (portrait === "failed") return reply;
     const c = await store.create({ name, persona: req.body?.persona, voice_id: req.body?.voice_id ?? null, portrait });
     return reply.code(201).send(store.view(c));
   }));
 
-  app.patch("/api/characters/:id", handle(async (req) => {
+  app.patch("/api/characters/:id", handle(async (req, reply) => {
     const b = req.body ?? {};
     const c = await store.update(req.params.id, {
       name: typeof b.name === "string" && b.name.trim() ? b.name.trim() : undefined,
       persona: typeof b.persona === "string" ? b.persona : undefined,
       voice_id: b.voice_id === null || typeof b.voice_id === "string" ? b.voice_id : undefined,
     });
-    const portrait = decodeImage(b.image);
-    if (portrait) {
-      for (const ext of ["png", "jpg"]) await rm(join(store.folder(c.id), `portrait.${ext}`), { force: true });
-      await writeFile(join(store.folder(c.id), `portrait.${portrait.ext}`), portrait.bytes);
-    }
+    const portrait = await portraitFrom(b, reply);
+    if (portrait === "failed") return reply;
+    if (portrait) await store.setPortrait(c.id, portrait);
     return store.view(c);
   }));
 
@@ -274,7 +300,11 @@ export function registerCalls(app: FastifyInstance, svc: MirliService, deps: Cal
     if (!existsSync(path)) return fail(reply, 404, "not_found", "No such file.");
     return reply.type(MIME[extname(path).toLowerCase()] ?? "application/octet-stream").header("Cache-Control", "no-cache").send(createReadStream(path));
   };
-  app.get("/api/characters/:id/portrait", handle(async (req, reply) => sendFile(reply, store.portraitPath(req.params.id))));
+  app.get("/api/characters/:id/portrait", handle(async (req, reply) => {
+    const p = store.portraitPath(req.params.id);
+    if (!p) return fail(reply, 404, "not_found", "This character has no portrait.");
+    return sendFile(reply, p);
+  }));
   app.get("/api/characters/:id/pack/*", handle(async (req, reply) => sendFile(reply, store.packFile(req.params.id, req.params["*"]))));
 
   app.post("/api/characters/:id/pack", handle(async (req, reply) => {

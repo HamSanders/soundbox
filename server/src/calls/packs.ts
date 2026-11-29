@@ -110,7 +110,9 @@ export class PackRenderer {
       throw new PackError(503, `No ComfyUI server answers at ${comfyUrl}. Start ComfyUI with the avatar creator's models, then try again.`);
     }
     const folder = this.store.folder(id);
-    const portrait = basename(this.store.portraitPath(id));
+    const portraitPath = this.store.portraitPath(id);
+    if (!portraitPath) throw new PackError(400, "This character has no portrait yet. Add one, then make its pack.");
+    const portrait = basename(portraitPath);
     const specPath = join(folder, "pack-spec.json");
     await writeFile(specPath, JSON.stringify(packSpec(c, portrait), null, 2));
     await mkdir(join(folder, "pack"), { recursive: true });

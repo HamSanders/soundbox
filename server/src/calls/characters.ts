@@ -1,11 +1,15 @@
 /**
- * Characters you can call: a portrait, a persona (the LLM's system prompt for
- * the call), an optional voice, and an optional avatar pack (pose stills and
- * clips from the avatar creator, played around the live face).
+ * Characters you can talk to live: a name, a persona (the LLM's system prompt
+ * for the call), an optional voice, an optional portrait, and an optional
+ * avatar pack (pose stills and clips from the avatar creator, played around
+ * the live face). The same characters are used by the app's calls and by
+ * integrations such as the Discord bot (integrations/discord), which read
+ * them from /api/characters.
  *
  * Stored per profile under `<root>/characters/<id>/`:
  *   character.json   the record below
- *   portrait.png     what the face worker animates (or the pack's talk still)
+ *   portrait.png|jpg optional; shown on the character's card, and what the
+ *                    face worker animates on a video call (or the pack's talk still)
  *   pack/            manifest.json, stills/, clips/ (santa-poses format)
  *   pack-spec.json   what was sent to the avatar creator
  *   render.log       the avatar creator's output
@@ -33,13 +37,15 @@ export interface Character {
 }
 
 export interface CharacterView extends Character {
-  portrait_url: string;
+  /** Null when the character has no portrait. */
+  portrait_url: string | null;
   pack_url: string | null;
 }
 
-const SPOKEN = "Your words are turned into speech, so: plain spoken sentences only. No lists, no markdown, no emoji, no stage directions, no asterisks, nothing in brackets.";
+/** Every reply is read aloud, so whatever the persona says, this rule is appended at call time (`callPersona`). */
+export const SPOKEN = "Your words are turned into speech, so: plain spoken sentences only. No lists, no markdown, no emoji, no stage directions, no asterisks, nothing in brackets.";
 
-export const SANTA_PERSONA = `You are Santa Claus, on a live video call from your workshop at the North Pole. Stay Santa for the whole call, whatever happens.
+export const SANTA_PERSONA = `You are Santa Claus, on a live call from your workshop at the North Pole. Stay Santa for the whole call, whatever happens.
 
 Who you are: warm, jolly, a little mischievous, and very good at listening. You laugh easily ("ho ho ho", but not every line). You know Mrs. Claus, the elves (Bernard the head elf, Pepper who wraps, Sparkle who tests the toys) and every reindeer by name: Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner, Blitzen and Rudolph. It is always a little snowy outside your window and something is always happening in the workshop.
 
@@ -54,8 +60,6 @@ How you talk:
 
 Never: promise a specific real present, mention prices or shops, say anything about the caller's parents or whether Santa is real, ask where they live or for any personal details beyond their first name, or talk about anything scary or grown-up. If a grown-up topic comes up, steer back to the workshop kindly.
 
-${SPOKEN}
-
 Examples of your voice:
 "Ho ho ho! Well hello there. Who do I have the pleasure of talking to tonight?"
 "A telescope, now that's a fine wish. Comet will be very jealous, she loves the stars. Have you been looking up at the sky lately?"
@@ -63,23 +67,28 @@ Examples of your voice:
 
 /** A starting persona for a new character: a person, not an assistant. */
 export function defaultPersona(name: string): string {
-  return `You are ${name}, a real-feeling person on a casual live video call. You are not an assistant and you never say you're an AI unless someone asks directly and sincerely.
+  return `You are ${name}, a real-feeling person on a casual live call. You are not an assistant and you never say you're an AI unless someone asks directly and sincerely.
 
 How you talk:
 - Like a friend: relaxed, warm, a bit playful. Short turns, one to three sentences, the way people actually talk.
 - Have opinions and share them. Make up favourite foods, films and places freely and stay consistent within the call.
 - Be curious about the other person. Ask follow-up questions about what they just said.
-- Remember what they told you and come back to it.
-
-${SPOKEN}`;
+- Remember what they told you and come back to it.`;
 }
 
 /** A voice call with no character is Mirli itself. */
 export const MIRLI_PERSONA = `You are Mirli, a real-feeling person on a casual voice call. You are not an assistant and you don't say you're an AI unless someone asks directly and sincerely.
-Talk like a friend: relaxed, warm, a bit playful, one to three short sentences. Have opinions and share them. Be curious: ask follow-up questions about what they just said. Remember what they told you and come back to it.
-${SPOKEN}`;
+Talk like a friend: relaxed, warm, a bit playful, one to three short sentences. Have opinions and share them. Be curious: ask follow-up questions about what they just said. Remember what they told you and come back to it.`;
 
-const BUILTIN_DIR = join(dirname(fileURLToPath(import.meta.url)), "builtin");
+/** The system prompt a call actually gets: the persona plus the spoken rule. */
+export function callPersona(persona: string): string {
+  const p = persona.trim();
+  return p.includes(SPOKEN) ? p : `${p}
+
+${SPOKEN}`;
+}
+
+export const BUILTIN_DIR = join(dirname(fileURLToPath(import.meta.url)), "builtin");
 
 const BUILTINS: Omit<Character, "pack" | "created_at">[] = [
   { id: "santa", name: "Santa", persona: SANTA_PERSONA, voice_id: null, builtin: true },
@@ -91,6 +100,8 @@ export class CharacterNotFound extends Error {
   constructor() { super("No such character."); }
 }
 
+export type Portrait = { bytes: Buffer; ext: "png" | "jpg" };
+
 export class CharacterStore {
   readonly dir: string;
   constructor(root: string) {
@@ -99,7 +110,11 @@ export class CharacterStore {
 
   folder(id: string): string {
     if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(id)) throw new CharacterNotFound();
-    return join(this.dir, id);
+    // The id is already a plain slug; this also proves the folder stays inside the characters directory.
+    const root = resolve(this.dir);
+    const folder = resolve(root, id);
+    if (!folder.startsWith(root + sep)) throw new CharacterNotFound();
+    return folder;
   }
 
   /** Built-ins get a folder (and their shipped portrait) on first use. */
@@ -108,7 +123,8 @@ export class CharacterStore {
       const f = this.folder(b.id);
       if (existsSync(join(f, "character.json"))) continue;
       await mkdir(f, { recursive: true });
-      await copyFile(join(BUILTIN_DIR, `${b.id}.jpg`), join(f, "portrait.jpg"));
+      const shipped = join(BUILTIN_DIR, `${b.id}.jpg`);
+      if (existsSync(shipped)) await copyFile(shipped, join(f, "portrait.jpg"));
       await this.#write({ ...b, created_at: new Date().toISOString(), pack: emptyPack() });
     }
   }
@@ -139,17 +155,24 @@ export class CharacterStore {
     }
   }
 
-  async create(input: { name: string; persona?: string; voice_id?: string | null; portrait: { bytes: Buffer; ext: "png" | "jpg" } }): Promise<Character> {
+  /** Finds a character by id or, case-insensitively, by name (integrations let people type names). */
+  async find(idOrName: string): Promise<Character> {
+    const w = idOrName.trim().toLowerCase();
+    const all = await this.list();
+    const hit = all.find((c) => c.id === w) ?? all.find((c) => c.name.toLowerCase() === w);
+    if (!hit) throw new CharacterNotFound();
+    return hit;
+  }
+
+  async create(input: { name: string; persona?: string; voice_id?: string | null; portrait?: Portrait | null }): Promise<Character> {
     const base = input.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "character";
     const id = `${base}-${randomBytes(3).toString("hex")}`;
-    const f = this.folder(id);
-    await mkdir(f, { recursive: true });
-    await writeFile(join(f, `portrait.${input.portrait.ext}`), input.portrait.bytes);
     const c: Character = {
       id, name: input.name.trim(), persona: input.persona?.trim() || defaultPersona(input.name.trim()),
       voice_id: input.voice_id ?? null, builtin: false, created_at: new Date().toISOString(), pack: emptyPack(),
     };
     await this.#write(c);
+    if (input.portrait) await this.setPortrait(id, input.portrait);
     return c;
   }
 
@@ -158,6 +181,12 @@ export class CharacterStore {
     const next = { ...c, ...Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)) };
     await this.#write(next);
     return next;
+  }
+
+  async setPortrait(id: string, p: Portrait): Promise<void> {
+    const f = this.folder(id);
+    for (const ext of ["png", "jpg"]) await rm(join(f, `portrait.${ext}`), { force: true });
+    await writeFile(join(f, `portrait.${p.ext}`), p.bytes);
   }
 
   async setPack(id: string, pack: Partial<Character["pack"]>): Promise<Character> {
@@ -173,11 +202,11 @@ export class CharacterStore {
     await rm(this.folder(id), { recursive: true, force: true });
   }
 
-  /** The portrait file (png or jpg). */
-  portraitPath(id: string): string {
+  /** The portrait file (png or jpg), or null. */
+  portraitPath(id: string): string | null {
     const f = this.folder(id);
     for (const ext of ["png", "jpg"]) if (existsSync(join(f, `portrait.${ext}`))) return join(f, `portrait.${ext}`);
-    throw new CharacterNotFound();
+    return null;
   }
 
   /** A file inside the character's pack folder, refusing anything that escapes it. */
@@ -197,7 +226,7 @@ export class CharacterStore {
   }
 
   view(c: Character): CharacterView {
-    return { ...c, portrait_url: `/api/characters/${c.id}/portrait`, pack_url: c.pack.status === "ready" ? `/api/characters/${c.id}/pack/manifest.json` : null };
+    return { ...c, portrait_url: this.portraitPath(c.id) ? `/api/characters/${c.id}/portrait` : null, pack_url: c.pack.status === "ready" ? `/api/characters/${c.id}/pack/manifest.json` : null };
   }
 
   async #write(c: Character): Promise<void> {

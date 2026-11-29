@@ -175,11 +175,11 @@ export class RenderService {
       ? { text: opts.spoken, warnings: [] as string[], applied: [] }
       : this.pronounced(chapter.book_id, p.text, choice.model);
     // Dialogue-only casting: a character reads the quoted words, the narrator
-    // the rest ("she said"). Not for selection fragments, which are already
+    // the rest; bare "she said" tags are dropped unless narrate_tags is on. Not for selection fragments, which are already
     // a piece of one voice's take.
     const book = this.book.getBook(chapter.book_id);
     const pieces = opts.spoken === undefined && p.character_id && book?.settings.dialogue_only !== false
-      ? dialogueParts(p.text)
+      ? dialogueParts(p.text, { keepTags: book?.settings.narrate_tags === true })
       : null;
     let parts: SpokenPart[] | undefined;
     if (pieces) {

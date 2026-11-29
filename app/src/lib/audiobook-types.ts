@@ -49,6 +49,12 @@ export interface BookSettings {
    * words and the narrator reads the rest ("she said"). Default true.
    */
   dialogue_only?: boolean;
+  /**
+   * With dialogue_only: the narrator also reads tags that only say who is
+   * talking ("she said") between the character's quotes. Default false: the
+   * tags are left out and the quotes either side are read as one line.
+   */
+  narrate_tags?: boolean;
   /** Set when the book was started from a bundled classic: its catalogue id. */
   classic_id?: string | null;
 }

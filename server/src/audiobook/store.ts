@@ -183,6 +183,7 @@ export const DEFAULT_SETTINGS: BookSettings = {
   mastering: "acx",
   cast_mode: "single",
   dialogue_only: true, // [audiobooks:lead]
+  narrate_tags: false,
 };
 
 export const CHAPTER_KINDS: readonly ChapterKind[] = [

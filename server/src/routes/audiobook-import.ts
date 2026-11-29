@@ -75,6 +75,7 @@ const settingsSchema = z
     mastering: z.enum(["acx", "podcast", "none"]),
     cast_mode: z.enum(["single", "multi"]),
     dialogue_only: z.boolean(), // [audiobooks:lead]
+    narrate_tags: z.boolean(),
   })
   .partial();
 

@@ -91,6 +91,13 @@ narrator plus a voice per character) in the book's settings.
   suggest a voice for each character, which you can preview on that
   character's own lines. Assign voices on the **Cast** tab. Changing a
   character's voice changes all of their lines.
+- **Speech tags.** In a paragraph given to a character, the character reads
+  the quoted words and the narrator reads the rest. A tag that only says who
+  is talking ("she said", "said Scrooge") is left out, and the quotes either
+  side are read as one line: `"Bah!" said Scrooge. "Humbug!"` is Scrooge
+  saying "Bah! Humbug!" in one take. A tag with more in it ("said Tobias from
+  the gallery door") is still narrated. To have the narrator read every tag,
+  set `narrate_tags` to `true` in the book's settings.
 - **Models come with voices.** Each voice reads on the model it was made on,
   shown next to it in the pickers ("Brit · Chatterbox"), because a cloned
   voice read on another model stops sounding like itself. There's no

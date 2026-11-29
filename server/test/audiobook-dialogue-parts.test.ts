@@ -5,18 +5,62 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { dialogueParts, partGapS } from "../src/audiobook/dialogue-parts.js";
+import { dialogueParts, isBareTag, partGapS } from "../src/audiobook/dialogue-parts.js";
 import { RenderService } from "../src/audiobook/render.js";
 import type { Voice } from "../src/schemas.js";
 import { harness, SR, TTS, type Harness } from "./audiobook-voice-helpers.js";
 
 describe("dialogueParts", () => {
-  it("gives the attribution to the narrator and the quotes to the character", () => {
+  it("drops a bare tag and reads the speech either side as one line", () => {
     expect(dialogueParts(`"The oil delivery was late," she said. "Blame the boat, not me."`)).toEqual([
+      { text: "The oil delivery was late. Blame the boat, not me.", quote: true },
+    ]);
+    expect(dialogueParts(`“Bah!” said Scrooge. “Humbug!”`)).toEqual([{ text: "Bah! Humbug!", quote: true }]);
+    expect(dialogueParts(`“Come, then,” returned the nephew gaily. “What right have you to be dismal?”`)).toEqual([
+      { text: "Come, then. What right have you to be dismal?", quote: true },
+    ]);
+    expect(dialogueParts(`“Christmas a humbug, uncle!” said Scrooge’s nephew. “You don’t mean that, I am sure?”`)).toEqual([
+      { text: "Christmas a humbug, uncle! You don’t mean that, I am sure?", quote: true },
+    ]);
+  });
+
+  it("drops the comma when the sentence carries on past the tag", () => {
+    expect(dialogueParts(`"I think," Mara said, "that we should go."`)).toEqual([
+      { text: "I think that we should go.", quote: true },
+    ]);
+  });
+
+  it("capitalises the speech after a quote that ended a sentence", () => {
+    expect(
+      dialogueParts(`“Nephew!” returned the uncle sternly, “keep Christmas in your own way, and let me keep it in mine.”`),
+    ).toEqual([{ text: "Nephew! Keep Christmas in your own way, and let me keep it in mine.", quote: true }]);
+  });
+
+  it("drops a bare tag at either end, so the character never reads it", () => {
+    expect(dialogueParts(`"You're late," said Tobias.`)).toEqual([{ text: "You're late,", quote: true }]);
+    expect(dialogueParts(`Mara said, "Wait."`)).toEqual([{ text: "Wait.", quote: true }]);
+  });
+
+  it("keeps the tags in the narrator's voice with keepTags", () => {
+    expect(dialogueParts(`"The oil delivery was late," she said. "Blame the boat, not me."`, { keepTags: true })).toEqual([
       { text: "The oil delivery was late,", quote: true },
       { text: "she said.", quote: false },
       { text: "Blame the boat, not me.", quote: true },
     ]);
+  });
+
+  it("tells a bare tag from narration", () => {
+    for (const t of ["said Scrooge.", ", she said,", "Mara asked.", "returned the nephew gaily.", "Uncle Tom replied quietly."]) {
+      expect(isBareTag(t), t).toBe(true);
+    }
+    for (const t of [
+      "said Tobias from the gallery door.",
+      "cried a cheerful voice. It was the voice of Scrooge’s nephew.",
+      "He laughed, a short dry sound.",
+      "She turned to the window.",
+    ]) {
+      expect(isBareTag(t), t).toBe(false);
+    }
   });
 
   it("handles narration first, curly quotes and a name after the quote", () => {
@@ -76,7 +120,15 @@ describe("render with dialogue-only casting", () => {
     return speak.mock.calls.map(([text, o]) => ({ text, voice: (o as { voiceId?: string | null }).voiceId ?? null }));
   }
 
-  it("speaks the quotes in the character's voice and the attribution in the narrator's", async () => {
+  it("reads the speech in one take in the character's voice, leaving the bare tag out", async () => {
+    const seg = setup();
+    const r = await new RenderService(h.svc, h.book).voiceParagraph(seg.id);
+    expect(voicesHeard()).toEqual([{ text: "The oil delivery was late. Blame the boat, not me.", voice: "af_heart" }]);
+    expect(r.spoken_text).toBe("The oil delivery was late. Blame the boat, not me.");
+  });
+
+  it("speaks the quotes in the character's voice and the attribution in the narrator's with narrate_tags", async () => {
+    h.book.book.settings.narrate_tags = true;
     const seg = setup();
     const r = await new RenderService(h.svc, h.book).voiceParagraph(seg.id);
     expect(voicesHeard()).toEqual([

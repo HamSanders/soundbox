@@ -224,3 +224,33 @@ export function analyze(samples: Float32Array, sampleRate: number): Analysis {
     camelot,
   };
 }
+
+/**
+ * Camelot code → key, spelled as Mixed In Key's own chart spells them
+ * (https://mixedinkey.com/?p=7073, read 2026-11-21). Agrees with the
+ * CAMELOT_MAJOR / CAMELOT_MINOR tables in analyze.ts.
+ */
+export const CAMELOT_KEYS: Record<string, string> = {
+  "1A": "G♯ minor", "1B": "B major",
+  "2A": "D♯ minor", "2B": "F♯ major",
+  "3A": "B♭ minor", "3B": "D♭ major",
+  "4A": "F minor", "4B": "A♭ major",
+  "5A": "C minor", "5B": "E♭ major",
+  "6A": "G minor", "6B": "B♭ major",
+  "7A": "D minor", "7B": "F major",
+  "8A": "A minor", "8B": "C major",
+  "9A": "E minor", "9B": "G major",
+  "10A": "B minor", "10B": "D major",
+  "11A": "F♯ minor", "11B": "A major",
+  "12A": "C♯ minor", "12B": "E major",
+};
+
+/** The keys that mix cleanly with `code`: one step either way on its ring, and its relative. */
+export function camelotNeighbours(code: string): string[] {
+  const m = /^(\d{1,2})([AB])$/.exec(code);
+  if (!m) return [];
+  const n = Number(m[1]);
+  const l = m[2]!;
+  const wrap = (x: number) => ((x - 1 + 12) % 12) + 1;
+  return [`${wrap(n - 1)}${l}`, `${wrap(n + 1)}${l}`, `${n}${l === "A" ? "B" : "A"}`];
+}

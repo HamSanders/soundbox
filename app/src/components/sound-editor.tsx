@@ -251,6 +251,7 @@ export function SoundEditor({
   sound,
   ref,
   onPlayingChange,
+  onFailedChange,
   waveHeight = 128,
 }: {
   sound: Sound;
@@ -258,6 +259,9 @@ export function SoundEditor({
   /** Told whenever this transport starts or stops, so a play button outside
    *  the editor can show the same state. */
   onPlayingChange?: (playing: boolean) => void;
+  /** Told when the audio cannot be loaded or played, so that outside play
+   *  button can stop offering something that will do nothing. */
+  onFailedChange?: (failed: boolean) => void;
   waveHeight?: number;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -329,6 +333,9 @@ export function SoundEditor({
   loopRef.current = loop;
   const onPlayingChangeRef = useRef(onPlayingChange);
   onPlayingChangeRef.current = onPlayingChange;
+  useEffect(() => {
+    onFailedChange?.(failed);
+  }, [failed, onFailedChange]);
 
   const colors = () => ({
     waveColor: cssVar("--wave", "#888"),
@@ -385,10 +392,19 @@ export function SoundEditor({
     ws.on("play", () => playing(true));
     ws.on("pause", () => playing(false));
     ws.on("finish", () => {
-      // With nothing selected, Loop repeats the whole clip.
-      if (loopRef.current && !activeRegionRef.current) {
-        void ws.play();
-        return;
+      if (loopRef.current) {
+        const region = activeRegionRef.current;
+        // With nothing selected, Loop repeats the whole clip.
+        if (!region) {
+          void ws.play();
+          return;
+        }
+        // A selection that runs to the clip's end never fires region-out,
+        // because the playhead cannot get past it, so its loop restarts here.
+        if (region.end >= ws.getDuration() - 0.05) {
+          region.play();
+          return;
+        }
       }
       playing(false);
       release(sound.id);

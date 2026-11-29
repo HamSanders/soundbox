@@ -321,6 +321,10 @@ function VersionRow({ sound }: { sound: Sound }) {
 
 /** A split or a studio hand-off in flight. A plain split stays on this page;
  *  the other two end in a story to go to. */
+/** How many stems and versions the page asks for. More than anyone has made
+ *  from one sound so far; past it the page says some are not shown. */
+const CHILD_LIMIT = 200;
+
 interface Work {
   jobId: string;
   kind: "split" | "split-open" | "open";
@@ -345,7 +349,7 @@ function SoundDetail() {
   const { data: models } = useModels();
   const { data: projects } = useProjects();
   const { data: settings } = useSettings();
-  const { data: children } = useSounds({ parent_id: id ?? "", limit: 50 }, Boolean(id));
+  const { data: children } = useSounds({ parent_id: id ?? "", limit: CHILD_LIMIT }, Boolean(id));
   const update = useUpdateSound();
   const artwork = useSoundArtwork();
   const imageReady = useImageStatus().data?.ready ?? false;
@@ -358,6 +362,7 @@ function SoundDetail() {
   const editorRef = useRef<SoundEditorHandle>(null);
   const stemsRef = useRef<HTMLElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [audioFailed, setAudioFailed] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [draftName, setDraftName] = useState("");
@@ -509,7 +514,11 @@ function SoundDetail() {
   };
 
   const hasLyrics = Boolean(sound.lyrics?.trim());
-  const splitting = work?.kind === "split";
+  // A split that ends in the studio shows its progress here too, unless the
+  // stems are already on the page and only the hand-off is left.
+  const splitting =
+    work?.kind === "split" || (work?.kind === "split-open" && stems.length === 0);
+  const hiddenChildren = Math.max(0, (children?.total ?? 0) - (children?.items.length ?? 0));
   const hasMain = hasLyrics || stems.length > 0 || versions.length > 0 || splitting;
   const created = new Date(sound.created_at);
 
@@ -641,6 +650,8 @@ function SoundDetail() {
           size="icon-lg"
           className="size-12 rounded-full"
           aria-label={playing ? "Pause" : `Play ${sound.name}`}
+          // The editor below says why: "Audio unavailable".
+          disabled={audioFailed}
           onClick={() => editorRef.current?.toggle()}
         >
           {playing ? (
@@ -786,6 +797,7 @@ function SoundDetail() {
           ref={editorRef}
           sound={sound}
           onPlayingChange={setPlaying}
+          onFailedChange={setAudioFailed}
           waveHeight={144}
         />
       </section>
@@ -822,7 +834,9 @@ function SoundDetail() {
                     <div className="flex items-center justify-between gap-3 text-sm">
                       <span className="inline-flex items-center gap-2">
                         <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
-                        Splitting into stems
+                        {work?.kind === "split-open"
+                          ? "Splitting into stems, then opening the Studio"
+                          : "Splitting into stems"}
                       </span>
                       <span className="readout text-muted-foreground tabular-nums">{percent}%</span>
                     </div>
@@ -848,6 +862,12 @@ function SoundDetail() {
                     <VersionRow key={v.id} sound={v} />
                   ))}
                 </ul>
+                {hiddenChildren > 0 && (
+                  <p className="text-muted-foreground mt-2 text-sm">
+                    Showing the newest {children?.items.length}. {hiddenChildren} older{" "}
+                    {hiddenChildren === 1 ? "one is" : "ones are"} in the Library.
+                  </p>
+                )}
               </section>
             )}
           </div>
@@ -869,7 +889,11 @@ function SoundDetail() {
             startSplit(selection);
           }}
           secondaryLabel="Split and open in Studio"
-          onSecondary={(selection) => startOpen(true, selection)}
+          onSecondary={(selection) => {
+            // The same: progress on the page, then the studio opens.
+            setPickerOpen(false);
+            startOpen(true, selection);
+          }}
         />
       )}
 

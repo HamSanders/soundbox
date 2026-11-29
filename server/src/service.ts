@@ -6,7 +6,7 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { constants as fsConstants, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { constants as fsConstants, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { copyFile, mkdtemp, rename, rm, unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
@@ -2473,7 +2473,13 @@ export class MirliService {
     // removed with its sample, and a previous single-clip reference is still
     // that clip.
     if (previous && previous !== target && !files.includes(previous)) {
-      void rm(join(dir, previous), { force: true }).catch(() => {});
+      // Before returning, not in the background: a caller that looks in the
+      // folder straight after (and the test that does) must not find it.
+      try {
+        rmSync(join(dir, previous), { force: true });
+      } catch {
+        // Held open by something else: leave it, as the async delete did.
+      }
     }
   }
 

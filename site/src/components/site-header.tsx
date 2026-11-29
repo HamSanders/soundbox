@@ -1,7 +1,7 @@
 /**
- * Top nav for the public site — every route under `site/` renders this
- * (see `Layout` in `../layout.tsx`), so it lives above `<Outlet />` rather
- * than inside any one page.
+ * Top nav for the public site on a phone. From `md` up the app frame's icon
+ * rail takes its place (see `AppFrame` in `./app-frame.tsx`); below that every
+ * page renders this above it.
  *
  * The mark is the app's own (`BrandMark`, the M, and the display-face
  * `Wordmark`, as in `app/src/components/app-sidebar.tsx`) rather than a
@@ -23,18 +23,20 @@ import {
   BotIcon,
   BoxesIcon,
   ChevronDownIcon,
+  CloudIcon,
   MenuIcon,
   MicVocalIcon,
   MusicIcon,
   PlugIcon,
   XIcon,
   type LucideIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 
 import { BrandMark, Wordmark } from "@/components/brand-mark";
+import { cloudWaitlistHref } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
 
-interface NavItem {
+export interface NavItem {
   to: string;
   label: string;
   blurb: string;
@@ -46,7 +48,7 @@ interface NavGroup {
   items: NavItem[];
 }
 
-const GROUPS: NavGroup[] = [
+export const GROUPS: NavGroup[] = [
   {
     label: "Create",
     items: [
@@ -282,6 +284,13 @@ export function SiteHeader() {
                 {link.label}
               </Link>
             ))}
+            <a
+              href={cloudWaitlistHref("nav")}
+              className="label-caps border-border-strong text-foreground hover:bg-accent focus-visible:ring-ring/50 inline-flex h-9 items-center gap-1.5 rounded-full border px-4 outline-none transition-colors focus-visible:ring-3"
+            >
+              <CloudIcon className="size-3.5" aria-hidden="true" />
+              Mirli Cloud
+            </a>
             <Link
               to="/download"
               className="label-caps bg-foreground text-background hover:bg-foreground/85 focus-visible:ring-ring/50 inline-flex h-9 items-center rounded-full px-4 outline-none transition-colors focus-visible:ring-3"
@@ -351,6 +360,15 @@ export function SiteHeader() {
                 {link.label}
               </Link>
             ))}
+            <a
+              href={cloudWaitlistHref("nav")}
+              className="font-display hover:bg-accent flex items-center gap-3 rounded-sm px-3 py-2 text-3xl font-extrabold uppercase"
+            >
+              Mirli Cloud
+              <span className="text-muted-foreground font-sans text-sm font-medium normal-case">
+                Waitlist
+              </span>
+            </a>
           </div>
         </nav>
       </div>

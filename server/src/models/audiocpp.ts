@@ -21,7 +21,7 @@
 
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { mkdtemp, readdir, rm, stat, mkdir } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, stat, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,7 +35,14 @@ import {
   type TaskResult,
 } from "./audiocppRuntime.js";
 import { defaultDataDir, getConfig } from "../config.js";
-import { downloadToFile } from "../download.js";
+import {
+  assertDiskSpace,
+  DownloadError,
+  downloadToFile,
+  MODEL_HEADROOM_BYTES,
+  retryLine,
+  TransferRate,
+} from "../download.js";
 import { CancelledJob, ModelError, StreamUnsupported } from "../errors.js";
 import {
   DEFAULT_SUPPORTS,
@@ -47,6 +54,7 @@ import {
 } from "../schemas.js";
 import { BIN_ENV, detectBackend, findBinary } from "./audiocppBinary.js";
 import { knownStreamingFamilies, refreshStreamingFamilies } from "./audiocppModes.js";
+import { explainEspeakFailure, withEspeakEnv } from "./espeak.js";
 import { paramsFor } from "./params.js";
 import type { SpeakOptions, StreamChunk } from "./types.js";
 import { envVar } from "../env.js";
@@ -213,11 +221,13 @@ export interface ModelSpec {
    *            via `--voice-ref` clip or `--voice-id` built-in), speak()
    *    "vc"  — existing audio + target voice → audio in that voice
    *            (`--audio` + `--voice-ref`), convert()
+   *    "asr" — existing speech → its words (`--audio`, `--text-out`),
+   *            transcribe()
    *
    *  The gen/tts split matters beyond the flag name: a gen model reads --text
    *  as "what the sound is like" and needs a duration, while a tts model reads
    *  it as "the words", and its length falls out of the script. */
-  task: "gen" | "sep" | "tts" | "vc";
+  task: "gen" | "sep" | "tts" | "vc" | "asr";
   /**
    * The literal `--task` value to send the binary, when it differs from
    * `task` above. `task` picks the Model *method* (speak() vs convert()) and
@@ -327,7 +337,7 @@ interface RawEntry {
   supports?: Partial<ModelSupports>;
   max_cfg?: number | null;
   gated?: boolean;
-  task?: "gen" | "sep" | "tts" | "vc";
+  task?: "gen" | "sep" | "tts" | "vc" | "asr";
   cli_task?: string;
   voice_ids?: string[];
   requires_voice_reference?: boolean;
@@ -944,6 +954,8 @@ export class AudioCppModel {
       vram_estimate_mb: s.vram_estimate_mb,
       extras: [EXTRA],
       provider: "local",
+      metered: false,
+      downloadable: true,
       status: "not_installed",
       installed_deps: false,
       auto_installable: this.autoInstallable,
@@ -1155,6 +1167,10 @@ export class AudioCppModel {
       await this.fetchWeights(progress);
     } catch (exc) {
       if (exc instanceof ModelError || exc instanceof CancelledJob) throw exc;
+      // A failure this side of the HTTP status (a stall, a cut-off transfer, no
+      // room on the disk) already says what happened. `explainHfError` reads
+      // status codes out of the text, and a byte count can contain "404".
+      if (exc instanceof DownloadError && exc.status === null) throw new ModelError(exc.message);
       throw new ModelError(explainHfError(exc, this.spec));
     }
 
@@ -1191,43 +1207,89 @@ export class AudioCppModel {
     const credentials = this.hfToken ? { accessToken: this.hfToken } : undefined;
     const match = rglobMatcher(this.spec.weights_glob);
 
-    const wanted: { path: string; size: number }[] = [];
+    const root = this.weightsDir();
+    const listed: { path: string; dest: string; size: number; sha256: string | null }[] = [];
     for await (const file of listFiles({
       repo: { type: "model", name: this.spec.hf_repo },
       recursive: true,
       credentials,
     })) {
       if (file.type === "file" && match(file.path)) {
-        wanted.push({ path: file.path, size: file.lfs?.size ?? file.size ?? 0 });
+        listed.push({
+          path: file.path,
+          // Strip the package prefix on the way in, exactly as audio.cpp's own
+          // installer does, so a package fetched by this fallback path is
+          // indistinguishable on disk from one the runtime installed.
+          dest: join(root, ...this.onDisk(file.path).split("/")),
+          size: file.lfs?.size ?? file.size ?? 0,
+          // An LFS object id is the SHA-256 of the file's contents.
+          sha256: file.lfs?.oid && /^[0-9a-f]{64}$/i.test(file.lfs.oid) ? file.lfs.oid : null,
+        });
       }
     }
-    if (wanted.length === 0) return; // download() reports the empty-match case
+    if (listed.length === 0) return; // download() reports the empty-match case
 
-    const root = this.weightsDir();
-    for (const [index, { path, size }] of wanted.entries()) {
+    // A repair fetches what is missing. A file already in place at the listed
+    // size got there by the rename that follows a completed, checked transfer.
+    const wanted: typeof listed = [];
+    for (const file of listed) {
+      const onDisk = await stat(file.dest).then((s) => s.size, () => -1);
+      if (!(file.size > 0 && onDisk === file.size)) wanted.push(file);
+    }
+    if (wanted.length === 0) return;
+
+    // One check for the whole package before the first byte, so a model of
+    // five files does not fill the disk on the fourth.
+    const partial = await Promise.all(
+      wanted.map((f) => stat(`${f.dest}.part`).then((s) => Math.min(s.size, f.size), () => 0)),
+    );
+    const totalBytes = wanted.reduce((sum, f) => sum + f.size, 0);
+    const sized = wanted.every((f) => f.size > 0);
+    await assertDiskSpace({
+      path: root,
+      neededBytes: totalBytes,
+      alreadyBytes: partial.reduce((sum, n) => sum + n, 0),
+      headroomBytes: MODEL_HEADROOM_BYTES,
+    });
+
+    const rate = new TransferRate();
+    let before = 0;
+    for (const [index, { path, dest, size, sha256 }] of wanted.entries()) {
       const url = `https://huggingface.co/${this.spec.hf_repo}/resolve/main/${path}`;
-      // Strip the package prefix on the way in, exactly as audio.cpp's own
-      // installer does, so a package fetched by this fallback path is
-      // indistinguishable on disk from one the runtime installed.
-      const dest = join(root, ...this.onDisk(path).split("/"));
+      // Held inside 5%-95% so the bar never claims completion before the
+      // file is finalised on disk.
+      let fraction = 0.05 + (0.9 * index) / wanted.length;
       // Streamed to `<dest>.part` and renamed into place — a multi-gigabyte
       // GGUF never sits in memory, and `weightsFile()` never finds half of
-      // one. The size the repo listing gave is the size it has to be.
+      // one. The size the repo listing gave is the size it has to be, and the
+      // LFS digest is what it has to hash to. A `.part` from an interrupted
+      // attempt is continued rather than fetched again (see download.ts).
       await downloadToFile(url, dest, {
         headers: this.hfToken ? { Authorization: `Bearer ${this.hfToken}` } : {},
         expectedBytes: size,
+        expectedSha256: sha256,
+        // Zero here: the package as a whole was checked with headroom above,
+        // and a per-file margin would refuse the last small file of a package
+        // that fits.
+        headroomBytes: 0,
         onProgress: (done, total) => {
-          if (progress && total) {
-            // Held inside 5%-95% so the bar never claims completion before the
-            // file is finalised on disk.
-            const fileFrac = (index + Math.min(1, done / total)) / wanted.length;
-            progress(
-              0.05 + 0.9 * fileFrac,
-              `Downloading — ${fmtBytes(done)} of ${fmtBytes(total)}`,
-            );
-          }
+          if (!progress || !total) return;
+          // Weighted by bytes when every size is known, so a 4 GB transformer
+          // and a 2 MB config do not each move the bar the same distance.
+          fraction =
+            0.05 +
+            0.9 *
+              (sized
+                ? Math.min(1, (before + done) / totalBytes)
+                : (index + Math.min(1, done / total)) / wanted.length);
+          const line = sized ? rate.line(before + done, totalBytes) : rate.line(done, total);
+          progress(fraction, `Downloading — ${line}`);
         },
+        // Reported through the same callback, which is also what notices a
+        // cancelled job while the download is waiting to try again.
+        onRetry: (notice) => progress?.(fraction, retryLine(notice)),
       });
+      before += size;
     }
   }
 
@@ -1570,7 +1632,7 @@ export class AudioCppModel {
     options: GenerateOptions = {},
   ): Promise<Awaited<ReturnType<typeof readWav>>> {
     if (this.spec.task !== "gen") {
-      const method = { sep: "separate()", tts: "speak()", vc: "convert()" }[this.spec.task];
+      const method = { sep: "separate()", tts: "speak()", vc: "convert()", asr: "transcribe()" }[this.spec.task];
       throw new ModelError(
         `${this.spec.name} is a --task ${this.spec.task} model; use ${method}, not generate().`,
       );
@@ -2044,7 +2106,7 @@ export class AudioCppModel {
     options: { progress?: ProgressFn } = {},
   ): Promise<{ stemName: string; audio: Awaited<ReturnType<typeof readWav>> }[]> {
     if (this.spec.task !== "sep") {
-      const method = { gen: "generate()", tts: "speak()", vc: "convert()" }[this.spec.task];
+      const method = { gen: "generate()", tts: "speak()", vc: "convert()", asr: "transcribe()" }[this.spec.task];
       throw new ModelError(
         `${this.spec.name} is a --task ${this.spec.task} model; use ${method}, not separate().`,
       );
@@ -2114,6 +2176,77 @@ export class AudioCppModel {
   }
 
   /**
+   * Speech to text: the words in a clip, and the language they are in.
+   *
+   * Resident first, like separate(); the CLI writes the transcript with
+   * `--text-out` and the per-segment detail (where the detected language
+   * lives) with `--segments-out`.
+   */
+  async transcribe(
+    wavPath: string,
+    options: { language?: string | null; progress?: ProgressFn } = {},
+  ): Promise<Transcript> {
+    if (this.spec.task !== "asr") {
+      const method = { gen: "generate()", sep: "separate()", tts: "speak()", vc: "convert()" }[this.spec.task];
+      throw new ModelError(
+        `${this.spec.name} is a --task ${this.spec.task} model; use ${method}, not transcribe().`,
+      );
+    }
+    if (!this.loaded) await this.load();
+    const weights = this.model!;
+    const { progress } = options;
+    // The hint ends up on the audiocpp_cli command line, so what goes there is
+    // a constant from ASR_LANGUAGES, never the caller's own string.
+    const language = asrLanguage(options.language);
+
+    const body: Record<string, unknown> = { task: "asr", audio: wavPath };
+    if (language) body["language"] = language;
+    const served = await this.serverRun(body, progress);
+    if (served && typeof served.text === "string") {
+      return transcriptFrom(served.text, served.language ?? null, served.segments ?? null);
+    }
+
+    const binary = await findBinary();
+    if (binary === null) throw new ModelError("audiocpp_cli disappeared mid-transcription.");
+    const tmp = await mkdtemp(join(tmpdir(), "soundbox-audiocpp-asr-"));
+    try {
+      const textOut = join(tmp, "transcript.txt");
+      const segOut = join(tmp, "segments.json");
+      const cmd = [
+        binary,
+        "--task", "asr",
+        "--family", this.spec.family,
+        "--model", weights,
+        "--backend", backend(),
+        "--audio", wavPath,
+        "--text-out", textOut,
+        "--segments-out", segOut,
+        "--log",
+      ];
+      if (language) cmd.push("--language", language);
+      progress?.(0.05, "Starting audio.cpp");
+      const tail = await runChild(cmd, progress);
+      let text: string;
+      try {
+        text = await readFile(textOut, "utf8");
+      } catch {
+        throw new ModelError(`audio.cpp finished but wrote no transcript.
+
+${tail}`);
+      }
+      let segments: unknown = null;
+      try {
+        segments = JSON.parse(await readFile(segOut, "utf8"));
+      } catch {
+        // Optional detail; the text is the answer.
+      }
+      return transcriptFrom(text, null, segments);
+    } finally {
+      await rm(tmp, { recursive: true, force: true }).catch(() => {});
+    }
+  }
+
+  /**
    * Ask the binary what this model's loader actually accepts.
    *
    * A development aid, not part of the model contract: `request_options` is
@@ -2168,6 +2301,7 @@ export function runChild(
     const child = spawn(cmd[0]!, cmd.slice(1), {
       windowsHide: true, // keeps a console window from flashing up per generation
       stdio: ["ignore", "pipe", "pipe"],
+      env: withEspeakEnv(),
     });
 
     let failure: Error | null = null;
@@ -2244,25 +2378,13 @@ export function runChild(
       const tail = recent.slice(-20).join("\n");
       if (failure) return reject(failure);
       if (code !== 0) {
+        const espeak = explainEspeakFailure(tail);
+        if (espeak !== null) return reject(new ModelError(`${espeak}\n\n${tail}`));
         return reject(new ModelError(`audio.cpp exited with code ${code}.\n\n${tail}`));
       }
       resolve(tail);
     });
   });
-}
-
-function fmtBytes(n: number): string {
-  const units = ["B", "KB", "MB", "GB"];
-  let value = n;
-  for (const unit of units) {
-    if (Math.abs(value) < 1024 || unit === "GB") {
-      return unit === "B" || unit === "KB"
-        ? `${value.toFixed(0)} ${unit}`
-        : `${value.toFixed(1)} ${unit}`;
-    }
-    value /= 1024;
-  }
-  return `${value.toFixed(1)} GB`;
 }
 
 /** Turn Hugging Face's failures into something a user can act on. Trimmed
@@ -2310,4 +2432,85 @@ export function fromPcm16(pcm: Buffer, channels: number): Audio {
     }
   }
   return out;
+}
+
+/** What transcribe() answers: the words, and the language if the model said. */
+export interface Transcript {
+  text: string;
+  language: string | null;
+}
+
+/**
+ * Normalise a transcript. Qwen3-ASR prefixes its raw output with
+ * `language English<asr_text>`; strip that and keep the language. A language
+ * can also come from the runtime's own field or from the segments JSON.
+ *
+ * Exported for tests.
+ */
+export function transcriptFrom(raw: string, language: string | null, segments: unknown): Transcript {
+  let text = raw.trim();
+  let lang = language && language.trim() ? language.trim() : null;
+  const tagged = /^language\s+([^<\n]+?)\s*<asr_text>/i.exec(text);
+  if (tagged) {
+    lang = lang ?? tagged[1]!.trim();
+    text = text.slice(tagged[0].length).trim();
+  }
+  if (lang === null && segments && typeof segments === "object") {
+    const found = findLanguage(segments);
+    if (found) lang = found;
+  }
+  if (lang && /^none$/i.test(lang)) lang = null;
+  return { text, language: lang };
+}
+
+function findLanguage(value: unknown, depth = 0): string | null {
+  if (depth > 4 || value === null || typeof value !== "object") return null;
+  if (Array.isArray(value)) {
+    for (const v of value) {
+      const f = findLanguage(v, depth + 1);
+      if (f) return f;
+    }
+    return null;
+  }
+  const rec = value as Record<string, unknown>;
+  for (const key of ["language", "lang", "detected_language"]) {
+    const v = rec[key];
+    if (typeof v === "string" && v.trim()) return v.trim();
+  }
+  for (const v of Object.values(rec)) {
+    const f = findLanguage(v, depth + 1);
+    if (f) return f;
+  }
+  return null;
+}
+
+/**
+ * Language hints a transcription may carry, keyed by what a caller may send
+ * (an ISO 639-1 code or the English name, any case) and valued by the code
+ * passed to audio.cpp. The codes are Qwen3-ASR's own list, from audio.cpp's
+ * `model_specs/qwen3_asr.json`. A lookup table rather than a pattern so the
+ * argv only ever holds one of these literals.
+ */
+const ASR_LANGUAGES: Readonly<Record<string, string>> = Object.freeze({
+  zh: "zh", chinese: "zh", en: "en", english: "en", yue: "yue", cantonese: "yue",
+  ar: "ar", arabic: "ar", de: "de", german: "de", fr: "fr", french: "fr",
+  es: "es", spanish: "es", pt: "pt", portuguese: "pt", id: "id", indonesian: "id",
+  it: "it", italian: "it", ko: "ko", korean: "ko", ru: "ru", russian: "ru",
+  th: "th", thai: "th", vi: "vi", vietnamese: "vi", ja: "ja", japanese: "ja",
+  tr: "tr", turkish: "tr", hi: "hi", hindi: "hi", ms: "ms", malay: "ms",
+  nl: "nl", dutch: "nl", sv: "sv", swedish: "sv", da: "da", danish: "da",
+  fi: "fi", finnish: "fi", pl: "pl", polish: "pl", cs: "cs", czech: "cs",
+  fil: "fil", filipino: "fil", fa: "fa", persian: "fa", el: "el", greek: "el",
+  hu: "hu", hungarian: "hu", mk: "mk", macedonian: "mk", ro: "ro", romanian: "ro",
+});
+
+/** The audio.cpp language code for a caller's hint, or null for none.
+ *  Throws for a hint that is not on the list. Exported for tests. */
+export function asrLanguage(hint: string | null | undefined): string | null {
+  const key = hint?.trim().toLowerCase() ?? "";
+  if (key === "") return null;
+  if (!Object.prototype.hasOwnProperty.call(ASR_LANGUAGES, key)) {
+    throw new ModelError(`"${hint}" is not a supported transcription language.`);
+  }
+  return ASR_LANGUAGES[key]!;
 }

@@ -1,6 +1,6 @@
 /** One saved sound: rename, play, tag, favourite, download, reuse, delete. */
 
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   AudioLinesIcon,
@@ -14,6 +14,7 @@ import {
   MicIcon,
   MoreHorizontalIcon,
   PencilIcon,
+  PlayIcon,
   ScrollTextIcon,
   SendIcon,
   RotateCcwIcon,
@@ -22,7 +23,7 @@ import {
   StarIcon,
   Trash2Icon,
   UserRoundIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -54,8 +55,10 @@ import { StemPickerDialog } from "@/components/stem-picker";
 import { useVoice } from "@/components/voice-avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PeakGlyph } from "@/components/peak-glyph";
+import { NewProjectRow } from "@/components/new-project-row";
 import { WaveformPlayer } from "@/components/waveform-player";
-import { downloadSound, formatBytes, formatRelative } from "@/lib/format";
+import { downloadSound, formatBytes, formatDuration, formatRelative } from "@/lib/format";
+import { LicenseChip } from "@/components/license-badge";
 import {
   useStories,
   useDeleteSound,
@@ -66,9 +69,11 @@ import {
   useStoryFromSound,
   useSettings,
   useUpdateSound,
+  useCan,
 } from "@/lib/queries";
 import { api } from "@/lib/api";
 import { usePlayerStore } from "@/lib/player-store";
+import { useDetailStore } from "@/lib/detail-store";
 import { instrumentIcon } from "@/lib/instrument-icons";
 import { recipeLine } from "@/lib/recipe";
 import { cn } from "@/lib/utils";
@@ -87,6 +92,13 @@ interface SoundCardProps {
    * change to the default.
    */
   dense?: boolean;
+  /**
+   * One line of a tracklist: number, tile, subject and log line, licence,
+   * model, length, actions. No inline waveform; the row plays in the bottom
+   * player, and the playing row is marked with the beak's 2px line. The
+   * Library uses it; `dense` stays for the Generate turn.
+   */
+  track?: boolean;
   /** Offer "Extend" / "Cover" on this sound. The surface that has a
    *  composer to put the edit into (the Music studio) passes this; the menu
    *  only shows each entry when some generation model can run it. */
@@ -104,6 +116,7 @@ export function SoundCard({
   modelName,
   onReuse,
   dense,
+  track,
   onEdit,
   className,
   style,
@@ -119,6 +132,7 @@ export function SoundCard({
   const update = useUpdateSound();
   const remove = useDeleteSound();
   const reveal = useRevealSound();
+  const can = useCan();
   const { data: settings } = useSettings();
   const [downloading, setDownloading] = useState(false);
   const { data: projects } = useProjects();
@@ -147,6 +161,8 @@ export function SoundCard({
   };
   const playSound = usePlayerStore((s) => s.play);
   const setNowPlaying = usePlayerStore((s) => s.setSound);
+  const playing = usePlayerStore((s) => s.sound?.id === sound.id);
+  const openDetails = useDetailStore((s) => s.open);
   const [opening, setOpening] = useState(false);
   const navigate = useNavigate();
   const [separating, setSeparating] = useState(false);
@@ -164,6 +180,8 @@ export function SoundCard({
   const canExtend = Boolean(onEdit) && Boolean(models?.some((m) => m.task === "gen" && m.supports.extend));
   const canCover = Boolean(onEdit) && Boolean(models?.some((m) => m.task === "gen" && m.supports.cover));
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
+  /** The ··· menu, controlled so a right-click on a track row can open it. */
+  const [moreOpen, setMoreOpen] = useState(false);
   const currentProject = projects?.find((p) => p.id === sound.effective_project_id);
   // An override (sound.project_id set directly) reads the same as an
   // inherited filing — "what project is this in" — but only the override
@@ -270,6 +288,48 @@ export function SoundCard({
     </Dialog>
   );
 
+  /** "Split stems" stays on every row even before a separator model is
+   *  installed — a button that only appears after you have found and
+   *  installed the right model is one nobody finds. Without one, it says what
+   *  is missing and where to get it. */
+  const splitStems = () => {
+    if (sepModel) {
+      setStemPicker("library");
+      return;
+    }
+    toast("Splitting into stems needs a separator model", {
+      description: "Install HTDemucs from Models (a small download), then split any sound here.",
+      action: { label: "Open Models", onClick: () => navigate("/models") },
+    });
+  };
+
+  /** Open this sound whole on a fresh studio timeline, no split, and go
+   *  there once the server has laid it out. */
+  const openWholeInStudio = () => {
+    setOpening(true);
+    openInStudio.mutate(
+      { soundId: sound.id, separate: false },
+      {
+        onSuccess: ({ job_id }) => {
+          const stop = api.subscribeJob(job_id, (job) => {
+            if (job.status === "done") {
+              stop();
+              setOpening(false);
+              void qc.invalidateQueries({ queryKey: ["sounds"] });
+              const storyId = job.result?.story_id as string | undefined;
+              if (storyId) navigate(`/studio/music/${storyId}`);
+            } else if (job.status === "error" || job.status === "cancelled") {
+              stop();
+              setOpening(false);
+              toast.error(job.error || "Could not open this in the studio");
+            }
+          });
+        },
+        onError: () => setOpening(false),
+      },
+    );
+  };
+
   /**
    * The split, wherever it was asked for.
    *
@@ -369,6 +429,244 @@ export function SoundCard({
       </Tooltip>
     ) : null;
 
+  /** Move-to-project and the kebab. Shared by every layout so the track
+   *  row cannot drift from the card on what a sound can do. */
+  const actions = (
+    <>
+          <Popover open={projectMenuOpen} onOpenChange={setProjectMenuOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={
+                  currentProject
+                    ? `In project ${currentProject.name}. Move sound.`
+                    : "Add to a project"
+                }
+                aria-pressed={Boolean(currentProject)}
+                title={currentProject ? `In ${currentProject.name}` : "Add to a project"}
+              >
+                <FolderIcon className={cn(currentProject && "text-foreground")} />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-56 p-1.5">
+              <p className="text-foreground mb-2 px-1.5 text-xs font-semibold tracking-tight">
+                Project
+              </p>
+              <ul className="max-h-64 space-y-0.5 overflow-y-auto">
+                <li>
+                  <button
+                    type="button"
+                    aria-current={!currentProject}
+                    onClick={() => {
+                      update.mutate({ id: sound.id, patch: { project_id: null } });
+                      setProjectMenuOpen(false);
+                    }}
+                    className={cn(
+                      "hover:bg-muted focus-visible:ring-ring/50 w-full rounded-lg px-2 py-1.5 text-left text-sm outline-none focus-visible:ring-3",
+                      !currentProject && "bg-muted font-medium",
+                    )}
+                  >
+                    No project
+                  </button>
+                </li>
+                {(projects ?? []).map((p) => (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      aria-current={p.id === sound.effective_project_id}
+                      onClick={() => {
+                        update.mutate({ id: sound.id, patch: { project_id: p.id } });
+                        setProjectMenuOpen(false);
+                      }}
+                      className={cn(
+                        "hover:bg-muted focus-visible:ring-ring/50 w-full rounded-lg px-2 py-1.5 text-left text-sm outline-none focus-visible:ring-3",
+                        p.id === sound.effective_project_id && "bg-muted font-medium",
+                      )}
+                    >
+                      <span className="truncate">{p.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {!isOverride && currentProject && (
+                <p className="text-muted-foreground mt-1.5 px-1.5 text-xs leading-relaxed">
+                  Inherited from its session. Moving it here sets a direct override.
+                </p>
+              )}
+              <NewProjectRow
+                onCreated={(p) => {
+                  update.mutate({ id: sound.id, patch: { project_id: p.id } });
+                  setProjectMenuOpen(false);
+                }}
+              />
+            </PopoverContent>
+          </Popover>
+
+          {/* Everything less frequent — open, favourite, studio, split,
+              delete — folds behind one kebab instead of five more icons
+              fighting the waveform for width. */}
+          <DropdownMenu open={moreOpen} onOpenChange={setMoreOpen}>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon-sm" aria-label={`More actions for ${sound.name}`}>
+                <MoreHorizontalIcon />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+              {/* What you make from a sound comes first: split it, take it
+                  to the Studio, extend it. Housekeeping follows. */}
+              <DropdownMenuItem disabled={separating} onClick={splitStems}>
+                <ScissorsIcon />
+                Split into stems…
+              </DropdownMenuItem>
+              {splittable && (
+                <DropdownMenuItem disabled={opening} onClick={() => setStemPicker("studio")}>
+                  <SlidersHorizontalIcon />
+                  Split and open in Studio…
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem disabled={opening} onClick={openWholeInStudio}>
+                <SlidersHorizontalIcon />
+                Open in Studio
+              </DropdownMenuItem>
+              {canExtend && (
+                <DropdownMenuItem onClick={() => onEdit!("extend", sound)}>
+                  <ExpandIcon />
+                  Extend this track
+                </DropdownMenuItem>
+              )}
+              {canCover && (
+                <DropdownMenuItem onClick={() => onEdit!("cover", sound)}>
+                  <RepeatIcon />
+                  Cover in a new style
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={() => navigate(`/voice/new/clone?from=${sound.id}`)}>
+                <MicIcon />
+                Make a voice from this
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => openDetails(sound)}>
+                <Maximize2Icon />
+                Details
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to={`/sounds/${sound.id}`}>
+                  <ExpandIcon />
+                  Open full page
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setDraftName(sound.name);
+                  setEditing(true);
+                }}
+              >
+                <PencilIcon />
+                Rename
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => update.mutate({ id: sound.id, patch: { favorite: !sound.favorite } })}
+              >
+                <StarIcon className={cn(sound.favorite && "fill-foreground text-foreground")} />
+                {sound.favorite ? "Remove from favourites" : "Add to favourites"}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={downloading}
+                onClick={async () => {
+                  setDownloading(true);
+                  try {
+                    const delivered = await downloadSound(
+                      sound.file,
+                      sound.name,
+                      settings?.output_format,
+                    );
+                    if (settings?.output_format === "mp3" && delivered === "wav") {
+                      toast.info("Downloaded as WAV — mp3 needs ffmpeg on the server", {
+                        description: "Install ffmpeg and it'll transcode automatically next time.",
+                      });
+                    }
+                  } catch {
+                    toast.error("Download failed");
+                  } finally {
+                    setDownloading(false);
+                  }
+                }}
+              >
+                <DownloadIcon />
+                Download
+              </DropdownMenuItem>
+              {can.reveal && (
+                <DropdownMenuItem onClick={() => reveal.mutate(sound.id)}>
+                  <FolderOpenIcon />
+                  Open in Finder
+                </DropdownMenuItem>
+              )}
+              {(stories ?? []).length > 0 && (
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <SendIcon />
+                    Add to a story
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="w-56">
+                    {(stories ?? []).slice(0, 6).map((story) => (
+                      <DropdownMenuItem
+                        key={story.id}
+                        onClick={() => addToStory(story.id, story.title)}
+                      >
+                        <ScrollTextIcon />
+                        <span className="truncate">{story.title}</span>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onClick={() => setConfirmOpen(true)}>
+                <Trash2Icon />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+    </>
+  );
+
+  /** The three things people come to the Library to do with a sound, as
+   *  labelled buttons on the row itself rather than three levels into the
+   *  ··· menu. Labels show when the row is wide enough; narrower, the icon
+   *  stays with a tooltip. */
+  const quickAction = (
+    key: string,
+    label: string,
+    icon: ReactNode,
+    onClick: () => void,
+    disabled = false,
+  ) => (
+    <Tooltip key={key}>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={disabled}
+          onClick={onClick}
+          aria-label={`${label}: ${sound.name}`}
+          className="text-muted-foreground hover:text-foreground h-9 gap-1.5 px-2.5 text-sm @4xl:px-3"
+        >
+          {icon}
+          <span className="hidden @4xl:inline">{label}</span>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent className="@4xl:hidden">{label}</TooltipContent>
+    </Tooltip>
+  );
+  const quickActions = (
+    <>
+      {quickAction("stems", "Split stems", <ScissorsIcon />, splitStems, separating)}
+      {quickAction("studio", "Open in Studio", <SlidersHorizontalIcon />, openWholeInStudio, opening)}
+      {canExtend && quickAction("extend", "Extend", <ExpandIcon />, () => onEdit!("extend", sound))}
+    </>
+  );
+
   /* ---------------------------------------------------------------- row */
   /* One row: a generated cover tile, name/model/tags, the waveform, and a
    *  compact action rail. Shared by the dense (Generate-turn) rendering and
@@ -447,224 +745,106 @@ export function SoundCard({
             </Tooltip>
           )}
 
-          <Popover open={projectMenuOpen} onOpenChange={setProjectMenuOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={
-                  currentProject
-                    ? `In project ${currentProject.name}. Move sound.`
-                    : "Add to a project"
-                }
-                aria-pressed={Boolean(currentProject)}
-                title={currentProject ? `In ${currentProject.name}` : "Add to a project"}
-              >
-                <FolderIcon className={cn(currentProject && "text-foreground")} />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-56 p-1.5">
-              <p className="text-foreground mb-2 px-1.5 text-xs font-semibold tracking-tight">
-                Project
-              </p>
-              <ul className="max-h-64 space-y-0.5 overflow-y-auto">
-                <li>
-                  <button
-                    type="button"
-                    aria-current={!currentProject}
-                    onClick={() => {
-                      update.mutate({ id: sound.id, patch: { project_id: null } });
-                      setProjectMenuOpen(false);
-                    }}
-                    className={cn(
-                      "hover:bg-muted focus-visible:ring-ring/50 w-full rounded-lg px-2 py-1.5 text-left text-sm outline-none focus-visible:ring-3",
-                      !currentProject && "bg-muted font-medium",
-                    )}
-                  >
-                    No project
-                  </button>
-                </li>
-                {(projects ?? []).map((p) => (
-                  <li key={p.id}>
-                    <button
-                      type="button"
-                      aria-current={p.id === sound.effective_project_id}
-                      onClick={() => {
-                        update.mutate({ id: sound.id, patch: { project_id: p.id } });
-                        setProjectMenuOpen(false);
-                      }}
-                      className={cn(
-                        "hover:bg-muted focus-visible:ring-ring/50 w-full rounded-lg px-2 py-1.5 text-left text-sm outline-none focus-visible:ring-3",
-                        p.id === sound.effective_project_id && "bg-muted font-medium",
-                      )}
-                    >
-                      <span className="truncate">{p.name}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              {!isOverride && currentProject && (
-                <p className="text-muted-foreground mt-1.5 px-1.5 text-xs leading-relaxed">
-                  Inherited from its session. Moving it here sets a direct override.
-                </p>
-              )}
-            </PopoverContent>
-          </Popover>
-
-          {/* Everything less frequent — open, favourite, studio, split,
-              delete — folds behind one kebab instead of five more icons
-              fighting the waveform for width. */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label={`More actions for ${sound.name}`}>
-                <MoreHorizontalIcon />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem asChild>
-                <Link to={`/sounds/${sound.id}`}>
-                  <Maximize2Icon />
-                  Open details
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => {
-                  setDraftName(sound.name);
-                  setEditing(true);
-                }}
-              >
-                <PencilIcon />
-                Rename
-              </DropdownMenuItem>
-              {canExtend && (
-                <DropdownMenuItem onClick={() => onEdit!("extend", sound)}>
-                  <ExpandIcon />
-                  Extend this track
-                </DropdownMenuItem>
-              )}
-              {canCover && (
-                <DropdownMenuItem onClick={() => onEdit!("cover", sound)}>
-                  <RepeatIcon />
-                  Cover in a new style
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem
-                onClick={() => update.mutate({ id: sound.id, patch: { favorite: !sound.favorite } })}
-              >
-                <StarIcon className={cn(sound.favorite && "fill-foreground text-foreground")} />
-                {sound.favorite ? "Remove from favourites" : "Add to favourites"}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={downloading}
-                onClick={async () => {
-                  setDownloading(true);
-                  try {
-                    const delivered = await downloadSound(
-                      sound.file,
-                      sound.name,
-                      settings?.output_format,
-                    );
-                    if (settings?.output_format === "mp3" && delivered === "wav") {
-                      toast.info("Downloaded as WAV — mp3 needs ffmpeg on the server", {
-                        description: "Install ffmpeg and it'll transcode automatically next time.",
-                      });
-                    }
-                  } catch {
-                    toast.error("Download failed");
-                  } finally {
-                    setDownloading(false);
-                  }
-                }}
-              >
-                <DownloadIcon />
-                Download
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => reveal.mutate(sound.id)}>
-                <FolderOpenIcon />
-                Open in Finder
-              </DropdownMenuItem>
-              {/* Where a sound goes next. Three destinations, one verb, so the
-                  menu does not grow a row per place a sound could land. */}
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <SendIcon />
-                  Send to
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="w-56">
-                  {(stories ?? []).length > 0 && (
-                    <>
-                      {(stories ?? []).slice(0, 6).map((story) => (
-                        <DropdownMenuItem
-                          key={story.id}
-                          onClick={() => addToStory(story.id, story.title)}
-                        >
-                          <ScrollTextIcon />
-                          <span className="truncate">Add to “{story.title}”</span>
-                        </DropdownMenuItem>
-                      ))}
-                      <DropdownMenuSeparator />
-                    </>
-                  )}
-                  <DropdownMenuItem
-                    disabled={opening}
-                    onClick={() => {
-                      // Splitting is a choice — which stems, and what happens to
-                      // the rest — so it gets asked. Opening something whole has
-                      // nothing to ask about and just goes.
-                      if (splittable) {
-                        setStemPicker("studio");
-                        return;
-                      }
-                      setOpening(true);
-                      openInStudio.mutate(
-                        { soundId: sound.id, separate: splittable },
-                        {
-                          onSuccess: ({ job_id }) => {
-                            const stop = api.subscribeJob(job_id, (job) => {
-                              if (job.status === "done") {
-                                stop();
-                                setOpening(false);
-                                void qc.invalidateQueries({ queryKey: ["sounds"] });
-                                const storyId = job.result?.story_id as string | undefined;
-                                // Stems on lanes with nothing written: the Music Builder's
-                        // shape, and what the server files it as.
-                        if (storyId) navigate(`/studio/music/${storyId}`);
-                              } else if (job.status === "error" || job.status === "cancelled") {
-                                stop();
-                                setOpening(false);
-                                toast.error(job.error || "Could not open this in the studio");
-                              }
-                            });
-                          },
-                          onError: () => setOpening(false),
-                        },
-                      );
-                    }}
-                  >
-                    <SlidersHorizontalIcon />
-                    {splittable ? "Split into tracks and open in studio…" : "Open in the studio"}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => navigate(`/voice/lab?from=${sound.id}`)}>
-                    <MicIcon />
-                    Make a voice from this
-                  </DropdownMenuItem>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-              {sepModel && (
-                <DropdownMenuItem disabled={separating} onClick={() => setStemPicker("library")}>
-                  <ScissorsIcon />
-                  Split into stems…
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem variant="destructive" onClick={() => setConfirmOpen(true)}>
-                <Trash2Icon />
-                Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {actions}
         </div>
     </>
   );
+
+
+  /* ---------------------------------------------------------------- track */
+  if (track) {
+    const license = models?.find((m) => m.id === sound.model)?.license;
+    const log = [
+      sound.source === "mcp" ? `by ${sound.client ?? "agent"}` : null,
+      formatRelative(sound.created_at),
+      formatBytes(sound.size_bytes),
+      ...sound.tags,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return (
+      <li
+        data-sound-row
+        onContextMenu={(e) => {
+          // Right-click opens the row's ··· menu, as a context menu would.
+          if ((e.target as Element).closest("input, textarea, [role=menu]")) return;
+          e.preventDefault();
+          setMoreOpen(true);
+        }}
+        onClick={(e) => {
+          // Buttons and menus inside the row do their own thing.
+          if ((e.target as Element).closest("button, a, [role=menu], [role=dialog]")) return;
+          // A click on the row plays it in the bottom player; the title and
+          // the ··· menus open details.
+          playInBar();
+        }}
+        className={cn(
+          "relative grid cursor-pointer grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-x-4 rounded-lg px-3 py-2.5 transition-colors duration-(--duration-fast) hover:bg-muted/60",
+          // Narrow to wide: length, then model, then licence join the row.
+          // The labelled actions take width first, so the model column waits
+          // until the name still has room beside them.
+          "@3xl:grid-cols-[3.25rem_minmax(0,1fr)_4rem_auto]",
+          "@6xl:grid-cols-[3.25rem_minmax(0,1fr)_9rem_4rem_auto]",
+          "@7xl:grid-cols-[3.25rem_minmax(0,1fr)_8.5rem_9rem_4rem_auto]",
+          playing &&
+            "bg-muted/60 before:bg-signal before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full",
+          fresh && "sb-arrive",
+          className,
+        )}
+        style={style}
+      >
+        <button
+          type="button"
+          onClick={playInBar}
+          aria-label={`Play ${sound.name}`}
+          className="group/tile focus-visible:ring-ring/50 bg-muted text-foreground/55 ring-border relative flex size-13 items-center justify-center overflow-hidden rounded-md ring-1 ring-inset outline-none focus-visible:ring-3"
+        >
+          <SoundTileArt sound={sound} />
+          {/* On hover (or focus) the tile says what a click does: a play
+              button over a dimmed tile. */}
+          <span
+            aria-hidden="true"
+            className="bg-background/70 text-foreground absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-(--duration-fast) group-hover/tile:opacity-100 group-focus-visible/tile:opacity-100"
+          >
+            <PlayIcon className="size-5 fill-current" />
+          </span>
+        </button>
+        <div className="min-w-0">
+          <button
+            type="button"
+            onClick={() => openDetails(sound)}
+            aria-label={`Details for ${sound.name}`}
+            title="Details"
+            className="focus-visible:ring-ring/50 block max-w-full truncate rounded text-left text-base font-medium outline-none hover:underline focus-visible:ring-3"
+          >
+            {sound.name}
+          </button>
+          <p className="text-muted-foreground mt-0.5 truncate text-sm" title={log}>
+            {/* The model rides here until the row is wide enough for its own
+                column. */}
+            <span className="@6xl:hidden">{modelName ?? sound.model} · </span>
+            {log}
+          </p>
+        </div>
+        <span className="hidden min-w-0 @7xl:block">{license && <LicenseChip license={license} />}</span>
+        <span className="text-muted-foreground hidden truncate text-sm @6xl:block" title={recipeLine(sound, modelName)}>
+          {modelName ?? sound.model}
+        </span>
+        <span className="text-muted-foreground hidden text-right text-sm tabular-nums @3xl:block">
+          {formatDuration(sound.duration_s)}
+        </span>
+        <div className="flex items-center gap-0.5">
+          {/* On a phone-width list the name needs the room; the same three
+              actions head the ··· menu. */}
+          <span className="hidden @xl:contents">{quickActions}</span>
+          {actions}
+        </div>
+        {renameDialog}
+        {confirmDialog}
+        {stemDialog}
+      </li>
+    );
+  }
 
   if (dense) {
     return (
@@ -714,7 +894,7 @@ export function SoundCard({
  * "Kick (trim)", and giving those a random instrument icon would be worse than
  * giving them none.
  */
-function SoundTileArt({ sound }: { sound: Sound }) {
+export function SoundTileArt({ sound }: { sound: Sound }) {
   const [failed, setFailed] = useState(false);
   const stem = instrumentIcon(stemSuffix(sound.name) ?? "");
   // A spoken sound has no cover of its own, but the voice that read it may

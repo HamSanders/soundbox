@@ -7,26 +7,47 @@
  * once.
  *
  * It renders outside the app shell (see App.tsx) for the same reason /welcome
- * does — a marketing page has no business carrying the app's sidebar.
+ * does, but carries the public /music page's own rail (`SiteRail`): jump
+ * links, sibling collections and the "make your own" card, so the two
+ * catalogue pages read as one site.
  *
  * Section order is chosen for the reader, not the crawler: the samples are the
  * first thing on the page because "let me hear one" is the actual reason
  * somebody searched. Everything argumentative comes after they have heard it.
  */
 
+import { useMemo } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import {
   ArrowRightIcon,
+  AudioLinesIcon,
+  BookOpenIcon,
   BotIcon,
+  CircleHelpIcon,
+  LayoutGridIcon,
   ScaleIcon,
+  SparklesIcon,
   TerminalIcon,
   WifiOffIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
+import { SitePanel } from "@/components/site/site-frame";
 import { Separator } from "@/components/ui/separator";
 import { CopyButton } from "@/components/docs-primitives";
-import { SampleGrid } from "@/components/sfx/sample-grid";
+import { SampleList, modelName, sampleFact, sampleQueue, samplesModels } from "@/components/sfx/sample-list";
+import {
+  SiteCollectionHeader,
+  SiteDock,
+  SitePlayButton,
+  SiteRail,
+  SiteRailCard,
+  SiteRailLayout,
+  useSiteAudio,
+} from "@/components/site/site-tracks";
+import type { SiteRailGroup } from "@/components/site/site-tracks";
+import { ProjectThumb } from "@/components/project-thumb";
+import { formatDuration } from "@/lib/format";
 import { MarketingLink } from "@/components/marketing-link";
 import { SeoHead, breadcrumbJsonLd, faqJsonLd } from "@/components/seo-head";
 import { getCategory } from "@/content/sfx/categories";
@@ -59,10 +80,10 @@ function Section({
   className?: string;
 }) {
   return (
-    <section aria-labelledby={id} className={cn("border-border/60 border-t py-12", className)}>
+    <section aria-labelledby={id} className={cn("border-border/60 scroll-mt-20 border-t py-12", className)}>
       <h2
         id={id}
-        className="font-heading text-xl font-semibold tracking-tight text-balance sm:text-2xl"
+        className="font-display text-2xl leading-none font-extrabold text-balance uppercase sm:text-3xl"
       >
         {title}
       </h2>
@@ -94,8 +115,17 @@ function CategoryBody({ category }: { category: PublishedCategory }) {
     .map((slug) => getCategory(slug))
     .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
+  const queue = useMemo(() => sampleQueue(category.slug, content.samples), [category.slug, content.samples]);
+  const audio = useSiteAudio(queue);
+  const first = queue[0];
+  // Main takes only: a comparison take is the same sound again, not more of the collection.
+  const totalS = content.samples.reduce((n, s) => n + (sampleFact(category.slug, s.slug)?.[0] ?? 0), 0);
+  const models = samplesModels(content.samples).map(modelName);
+
   return (
     <>
+      {audio.element}
+      <SiteDock audio={audio} />
       <SeoHead
         title={category.metaTitle}
         description={category.metaDescription}
@@ -115,45 +145,49 @@ function CategoryBody({ category }: { category: PublishedCategory }) {
         ]}
       />
 
-      <nav aria-label="Breadcrumb" className="text-muted-foreground pt-8 text-sm">
-        <Link to="/sfx" className="hover:text-foreground underline-offset-4 hover:underline">
-          Sound effects
-        </Link>
-        <span aria-hidden="true"> / </span>
-        <span className="text-foreground">{category.name}</span>
-      </nav>
-
-      <header className="py-8">
-        {category.coverImage && (
-          <img
-            src={assetUrl(category.coverImage)}
-            alt=""
-            width={COVER_SIZE.width}
-            height={COVER_SIZE.height}
-            // The largest thing on the page and the first thing painted, so
-            // the browser should fetch it before anything below the fold.
-            fetchPriority="high"
-            decoding="async"
-            className="ring-border/70 mb-6 aspect-video h-auto w-full rounded-2xl object-cover ring-1"
-          />
-        )}
-        <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          {category.h1}
-        </h1>
-        <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed">
-          {category.intro}
-        </p>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <Button asChild>
-            <MarketingLink href={GENERATOR_HREF}>Download Mirli</MarketingLink>
-          </Button>
-          <Button variant="outline" asChild>
-            <a href={REPO_URL} target="_blank" rel="noreferrer noopener">
-              View on GitHub
-            </a>
-          </Button>
-        </div>
-      </header>
+      <SiteCollectionHeader
+        tile={
+          category.coverImage ? (
+            <img
+              src={assetUrl(category.coverImage)}
+              alt=""
+              width={COVER_SIZE.width}
+              height={COVER_SIZE.height}
+              // The first thing painted, so fetch it before anything below the fold.
+              fetchPriority="high"
+              decoding="async"
+              className="size-full object-cover"
+            />
+          ) : (
+            <ProjectThumb name={category.name} className="size-full [&>span]:text-4xl" />
+          )
+        }
+        kicker="Sound effect collection"
+        title={category.h1}
+        log={[
+          `${content.samples.length} sample${content.samples.length === 1 ? "" : "s"}`,
+          totalS > 0 ? `${formatDuration(totalS)} in all` : null,
+          models.join(", "),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+        lede={category.intro}
+      >
+        <SitePlayButton
+          size="icon-lg"
+          playing={Boolean(first && audio.current?.id === first.id && audio.playing)}
+          onClick={() => first && audio.toggle(audio.current?.id ?? first.id)}
+          label={category.name}
+        />
+        <Button size="sm" asChild>
+          <MarketingLink href={GENERATOR_HREF}>Download Mirli</MarketingLink>
+        </Button>
+        <Button variant="outline" size="sm" asChild>
+          <a href={REPO_URL} target="_blank" rel="noreferrer noopener">
+            View on GitHub
+          </a>
+        </Button>
+      </SiteCollectionHeader>
 
       <Section
         id="samples"
@@ -163,7 +197,7 @@ function CategoryBody({ category }: { category: PublishedCategory }) {
         title={`Listen: ${content.samples.length} samples from the ${category.name.toLowerCase()} collection`}
         lede="Every clip shows the exact prompt that produced it. The render script reads its prompts from the same file as this page. Copy one, change a word and generate your own."
       >
-        <SampleGrid categorySlug={category.slug} samples={content.samples} />
+        <SampleList categorySlug={category.slug} samples={content.samples} audio={audio} />
       </Section>
 
       <Section
@@ -284,6 +318,38 @@ function CategoryBody({ category }: { category: PublishedCategory }) {
   );
 }
 
+/**
+ * The rail beside a collection, in the music page's shape: jump links to this
+ * page's sections, then sibling collections, then the "make your own" card.
+ */
+function railGroups(category: PublishedCategory): SiteRailGroup[] {
+  const related = category.content.related
+    .map((slug) => getCategory(slug))
+    .filter((c): c is NonNullable<typeof c> => Boolean(c && isPublished(c)));
+  return [
+    {
+      heading: "Listen",
+      links: [{ href: "#samples", label: `${category.content.samples.length} samples`, icon: AudioLinesIcon }],
+    },
+    {
+      heading: "Learn",
+      links: [
+        { href: "#recipes", label: "Prompts that work", icon: SparklesIcon },
+        { href: "#craft", label: "Making them fit", icon: BookOpenIcon },
+        { href: "#why-local", label: "Why local", icon: WifiOffIcon },
+        { href: "#faq", label: "Questions", icon: CircleHelpIcon },
+      ],
+    },
+    {
+      heading: "Collections",
+      links: [
+        { href: "/sfx/", label: "All sound effects", icon: LayoutGridIcon },
+        ...related.slice(0, 6).map((c) => ({ href: `/sfx/${c.slug}/`, label: c.name, icon: AudioLinesIcon })),
+      ],
+    },
+  ];
+}
+
 export function SfxCategoryPage() {
   const { slug } = useParams();
   const category = getCategory(slug);
@@ -296,10 +362,30 @@ export function SfxCategoryPage() {
   }
 
   return (
-    <div className="bg-background text-foreground min-h-svh">
-      <div className="mx-auto w-full max-w-3xl px-4">
-        <CategoryBody category={category} />
-      </div>
+    <div className="text-foreground">
+      <SiteRailLayout>
+        <SiteRail
+          groups={railGroups(category)}
+          cta={
+            <SiteRailCard
+              title="Make your own"
+              body="Every prompt here is yours to copy, edit and generate again on your own machine."
+              action={
+                <Button size="sm" className="w-full" asChild>
+                  <MarketingLink href={GENERATOR_HREF}>Open the generator</MarketingLink>
+                </Button>
+              }
+            />
+          }
+        />
+        <SitePanel>
+        <main className="min-w-0 px-4 pb-28 md:pb-12 lg:px-8">
+          <div className="mx-auto w-full max-w-5xl">
+            <CategoryBody category={category} />
+          </div>
+        </main>
+        </SitePanel>
+      </SiteRailLayout>
     </div>
   );
 }

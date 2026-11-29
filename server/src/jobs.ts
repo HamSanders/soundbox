@@ -52,7 +52,7 @@ const DURATION_HISTORY = 8;
 const MAX_QUEUED_GENERATIONS = 10;
 
 /** Job kinds that run on the generation worker and count toward the cap. */
-const GENERATION_KINDS = new Set(["generate", "speak", "convert", "separate"]);
+const GENERATION_KINDS = new Set(["generate", "speak", "convert", "separate", "transcribe"]);
 
 export type JobRunner = (
   handle: JobHandle,
@@ -418,6 +418,14 @@ export class JobManager {
 
   get queueLength(): number {
     return this.pending.length;
+  }
+
+  /** Anything queued or running. The idle exit (idle.ts) waits while true. */
+  get busy(): boolean {
+    for (const h of this.jobs.values()) {
+      if (h.job.status === "queued" || h.job.status === "running") return true;
+    }
+    return false;
   }
 
   // ----------------------------------------------------------- pub/sub

@@ -17,34 +17,51 @@
  * keep working with no backend behind it — the static site build has none.
  */
 
-import { createContext, useContext, useMemo, useRef, useState } from "react";
+import { createContext, useContext } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRightIcon,
   BookOpenIcon,
   BotIcon,
-  ClockIcon,
   Disc3Icon,
   FlameIcon,
+  Gamepad2Icon,
   ListMusicIcon,
   MicVocalIcon,
   MusicIcon,
   PauseIcon,
   PlayIcon,
   ScaleIcon,
-  SkipBackIcon,
-  SkipForwardIcon,
   SparklesIcon,
   WifiOffIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 
-import { Badge } from "@/components/ui/badge";
+import { SitePanel } from "@/components/site/site-frame";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/docs-primitives";
 import { MarketingLink } from "@/components/marketing-link";
 import { SeoHead, breadcrumbJsonLd, faqJsonLd } from "@/components/seo-head";
 import { MusicCover } from "@/components/music-cover";
 import { RevealMusicFlow } from "@/components/reveal-music-flow";
+import {
+  SiteDock,
+  SiteRail,
+  SiteRailCard,
+  SiteRailLayout,
+  SiteShelf,
+  SiteShelfTile,
+  SiteTrackList,
+  SiteTrackRow,
+  WaveTile,
+  useSiteAudio,
+} from "@/components/site/site-tracks";
+import type { SiteAudio, SiteTrack } from "@/components/site/site-tracks";
+import { getModelByCatalogId } from "@/content/models/models";
+import { gameMusic } from "@/content/sfx/game-music";
+import type { GameMusicEntry } from "@/content/sfx/game-music";
+import { coverThumb } from "@/content/sfx/types";
+import { modelName, sampleFact } from "@/components/sfx/sample-list";
+import { sampleAudioUrl } from "@/lib/sfx-sample";
 import {
   FEATURED_SLUG,
   MUSIC_TRACKS,
@@ -53,7 +70,7 @@ import {
   tracksIn,
   trendingTracks,
 } from "@/content/music/tracks";
-import { LABEL, MUSIC_ARTISTS, catalogNumber } from "@/content/music/artists";
+import { MUSIC_ARTISTS, catalogNumber } from "@/content/music/artists";
 import type { MusicArtist } from "@/content/music/artists";
 import { MUSIC_MODEL_LICENSES, MUSIC_MODEL_NAMES } from "@/content/music/types";
 import type { MusicTrack } from "@/content/music/types";
@@ -77,12 +94,12 @@ const FAQS = [
   {
     question: "Can I use this music in a commercial game or video?",
     answer:
-      "It depends on which model rendered the track; every row names it. The instrumentals come from Stable Audio 3.0 Small Music, under the Stability AI Community License: free for commercial use below USD $1M annual revenue, Enterprise licence required above it. The sung tracks come from ACE-Step, listed as Apache 2.0 but flagged unverified in the model catalogue, so read its model card before shipping. Mirli itself is MIT and imposes no terms on what you generate.",
+      "It depends on which model rendered the track; every row names it. The instrumentals come from Stable Audio 3.0 Small Music, under the Stability AI Community License: free for commercial use below USD $1M annual revenue, Enterprise licence required above it. The sung tracks come from ACE-Step 1.5, whose LICENSE file is MIT: commercial use is permitted with no threshold. The game music comes from ACE-Step 1.5 XL Turbo (the trailer choir from ACE-Step 1.5 Turbo), under the same MIT licence. Mirli itself is MIT and imposes no terms on what you generate.",
   },
   {
     question: "How long can a generated track be?",
     answer:
-      "Stable Audio 3.0 Small Music renders up to 120 seconds in one pass and ACE-Step up to 60. Everything on this page is about 20 seconds, loop or cue length. For anything longer than the limit, generate sections and arrange them.",
+      "Stable Audio 3.0 Small Music renders up to 120 seconds in one pass and ACE-Step up to 60. The catalogue tracks are about 20 seconds and the game music runs 8 to 30, loop or cue length. For anything longer than the limit, generate sections and arrange them.",
   },
   {
     question: "Which model should I use for music with vocals?",
@@ -133,7 +150,8 @@ const RAIL = [
       { href: "#trending", label: "Popular now", icon: FlameIcon },
       { href: "#instrumental", label: "Instrumental", icon: MusicIcon },
       { href: "#vocal", label: "Sung with lyrics", icon: MicVocalIcon },
-      { href: "#artists", label: LABEL.name, icon: Disc3Icon },
+      { href: "#game-music", label: "Game music", icon: Gamepad2Icon },
+      { href: "#artists", label: "More samples", icon: Disc3Icon },
     ],
   },
   {
@@ -166,115 +184,18 @@ const STYLES = `
 
 /* ---------------------------------------------------------------- player */
 
-/** Anything the bar can play: a catalogue track or a roster act's signature. */
-interface Playable {
-  id: string;
-  title: string;
-  sub: string;
-  cover: string;
-  url: string;
+/** Anything the dock can play: a catalogue track or a roster act's signature. */
+interface Playable extends SiteTrack {
   prompt: string;
-  /** The page that explains it. Roster acts have none. */
-  href?: string;
-  meta?: MusicTrackMeta;
 }
 
-interface Player {
-  current: Playable | undefined;
-  playing: boolean;
-  time: number;
-  length: number;
-  toggle: (id: string) => void;
-  step: (dir: 1 | -1) => void;
-  seek: (ratio: number) => void;
-}
+const PlayerContext = createContext<SiteAudio | null>(null);
 
-const PlayerContext = createContext<Player | null>(null);
-
-function usePlayer(): Player {
+function usePlayer(): SiteAudio {
   const player = useContext(PlayerContext);
   if (!player) throw new Error("usePlayer outside the music page");
   return player;
 }
-
-/**
- * One `<audio>` element for the whole page, so starting a track stops the last
- * one and the bar at the bottom always knows what is playing. Nothing is
- * fetched until something is played.
- */
-function usePlayerState(queue: Playable[], firstId: string | undefined) {
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const loaded = useRef<string | null>(null);
-  const [currentId, setCurrentId] = useState(firstId);
-  const [playing, setPlaying] = useState(false);
-  const [time, setTime] = useState(0);
-  const [length, setLength] = useState(0);
-
-  const play = (id: string) => {
-    const audio = audioRef.current;
-    const item = queue.find((q) => q.id === id);
-    if (!audio || !item) return;
-    if (loaded.current !== id) {
-      audio.src = item.url;
-      loaded.current = id;
-      setCurrentId(id);
-      setTime(0);
-      setLength(0);
-    }
-    void audio.play().catch(() => setPlaying(false));
-  };
-
-  const player: Player = {
-    current: queue.find((q) => q.id === currentId),
-    playing,
-    time,
-    length,
-    toggle: (id) => {
-      const audio = audioRef.current;
-      if (audio && loaded.current === id && !audio.paused) audio.pause();
-      else play(id);
-    },
-    step: (dir) => {
-      const i = queue.findIndex((q) => q.id === currentId);
-      const next = queue[(i + dir + queue.length) % queue.length];
-      if (next) play(next.id);
-    },
-    seek: (ratio) => {
-      const audio = audioRef.current;
-      if (!audio || loaded.current !== currentId || !audio.duration) return;
-      audio.currentTime = Math.max(0, Math.min(1, ratio)) * audio.duration;
-    },
-  };
-
-  const element = (
-    <audio
-      ref={audioRef}
-      preload="none"
-      onPlay={() => setPlaying(true)}
-      onPause={() => setPlaying(false)}
-      onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
-      onLoadedMetadata={(e) => setLength(e.currentTarget.duration)}
-      onEnded={() => player.step(1)}
-    />
-  );
-
-  return { player, element };
-}
-
-/** Three bars that move while a row is the one playing. */
-function Equaliser({ className }: { className?: string }) {
-  return (
-    <span
-      className={cn("mh-eq flex h-3.5 items-end gap-0.5", className)}
-      aria-hidden="true"
-    >
-      <span className="h-full w-0.5 bg-current" />
-      <span className="h-full w-0.5 bg-current" />
-      <span className="h-full w-0.5 bg-current" />
-    </span>
-  );
-}
-
 /** The round play button. The one round thing on a square-cut page. */
 function PlayButton({
   id,
@@ -296,7 +217,7 @@ function PlayButton({
       onClick={() => toggle(id)}
       aria-label={`${active ? "Pause" : "Play"} ${title}`}
       className={cn(
-        "bg-foreground text-background focus-visible:ring-ring/50 inline-flex shrink-0 items-center justify-center rounded-full shadow-lg outline-none transition-transform hover:scale-105 focus-visible:ring-3 active:scale-95",
+        "bg-foreground text-background focus-visible:ring-ring/50 inline-flex shrink-0 items-center justify-center rounded-full outline-none transition-transform hover:scale-105 focus-visible:ring-3 active:scale-95",
         size === "sm" && "size-8",
         size === "md" && "size-11",
         size === "lg" && "size-14",
@@ -351,59 +272,45 @@ function Section({
     </section>
   );
 }
-
-/** A cover on a shelf: press the button to hear it, the title to read about it. */
+/** A cover on a shelf, its title set on the tile: press play to hear it, the
+ *  tile to read about it. */
 function CoverCard({ track }: { track: MusicTrack }) {
   const { current } = usePlayer();
   const id = `music-${track.slug}`;
   const isCurrent = current?.id === id;
   return (
-    <li className="group/card bg-card/0 hover:bg-card min-w-0 snap-start rounded-md p-2.5 transition-colors">
-      <div className="bg-muted relative aspect-square overflow-hidden rounded-sm shadow-lg">
-        <MusicCover
-          track={track}
-          className="size-full object-cover"
-          fallbackTextClassName="text-3xl"
-        />
+    <SiteShelfTile
+      name={track.title}
+      // Scene beats genre on a cover: "Corridos tumbados" is what someone
+      // would search for. Falls back for tracks written before `scene`.
+      sub={track.scene ?? track.genre}
+      to={`/music/${track.slug}`}
+      art={
+        <MusicCover track={track} className="size-full object-cover" fallbackTextClassName="text-3xl" />
+      }
+      overlay={
         <PlayButton
           id={id}
           title={track.title}
+          size="sm"
           className={cn(
-            "absolute right-2 bottom-2 transition-[opacity,transform] duration-200 group-hover/card:translate-y-0 group-hover/card:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100",
-            isCurrent ? "opacity-100" : "translate-y-1.5 opacity-0",
+            "transition-opacity group-hover/tile:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100",
+            isCurrent ? "opacity-100" : "opacity-0",
           )}
         />
-      </div>
-      <Link
-        to={`/music/${track.slug}`}
-        className="focus-visible:ring-ring/50 mt-3 block truncate rounded-sm text-sm font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3"
-      >
-        {track.title}
-      </Link>
-      {/* Scene beats genre on a cover: "Corridos tumbados" is what someone
-          would search for, where the prompt's own word for it is the broader
-          "Regional Mexican". Falls back for every track written before
-          `scene` existed. */}
-      <p className="text-muted-foreground mt-0.5 truncate text-xs">
-        {track.scene ?? track.genre}
-      </p>
-    </li>
+      }
+    />
   );
 }
 
-/** A row of covers that scrolls sideways on a phone and settles into a grid. */
-function Shelf({ tracks, wide }: { tracks: MusicTrack[]; wide?: boolean }) {
+/** A row of square tiles that scrolls sideways, as the app's shelves. */
+function Shelf({ tracks }: { tracks: MusicTrack[] }) {
   return (
-    <ul
-      className={cn(
-        "mh-shelf -mx-2.5 grid snap-x auto-cols-[9.5rem] grid-flow-col overflow-x-auto sm:auto-cols-[11rem] xl:grid-flow-row xl:auto-cols-auto xl:overflow-visible",
-        wide ? "xl:grid-cols-6" : "xl:grid-cols-5",
-      )}
-    >
+    <SiteShelf>
       {tracks.map((track) => (
         <CoverCard key={track.slug} track={track} />
       ))}
-    </ul>
+    </SiteShelf>
   );
 }
 
@@ -470,12 +377,12 @@ function ArtistCard({
 }
 
 /**
- * One row in a track table.
+ * One row in a track table, on the app's track grid.
  *
- * The number turns into a play button under the pointer and the row plays in
- * the bar; the title is still a link to `/music/:slug`, the page that carries
- * the script and the render spec. The prompt stays on the row, in the markup:
- * it is the one thing here a competitor's grid of clips does not have.
+ * The tile plays the row in the dock; the title is a link to `/music/:slug`,
+ * the page that carries the script and the render spec. The prompt stays on
+ * the row, in the markup: it is the one thing here a competitor's grid of
+ * clips does not have.
  */
 function TrackRow({
   track,
@@ -488,87 +395,79 @@ function TrackRow({
 }) {
   const { current, playing, toggle } = usePlayer();
   const id = `music-${track.slug}`;
-  const isCurrent = current?.id === id;
-  const active = isCurrent && playing;
-  const Icon = active ? PauseIcon : PlayIcon;
+  const licence = MUSIC_MODEL_LICENSES[track.model];
+  const log = [track.genre, track.lyrics ? "sung" : "instrumental", licence.name].join(" · ");
   return (
-    <li
+    <SiteTrackRow
       id={`track-${track.slug}`}
-      className={cn(
-        "group/row hover:bg-card grid scroll-mt-24 grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-md px-2 py-2 transition-colors md:grid-cols-[2rem_minmax(0,1.1fr)_minmax(0,1fr)_11rem_3rem]",
-        isCurrent && "bg-card",
-      )}
-    >
-      <button
-        type="button"
-        onClick={() => toggle(id)}
-        aria-label={`${active ? "Pause" : "Play"} ${track.title}`}
-        className="focus-visible:ring-ring/50 text-muted-foreground hover:text-foreground relative flex size-8 items-center justify-center rounded-sm outline-none focus-visible:ring-3"
-      >
-        <span
-          className={cn(
-            "readout group-hover/row:opacity-0 [@media(hover:none)]:opacity-0",
-            isCurrent && "opacity-0",
-          )}
-        >
-          {String(index + 1).padStart(2, "0")}
-        </span>
-        {active ? (
-          <Equaliser className="text-foreground absolute group-hover/row:opacity-0" />
-        ) : null}
-        <Icon
-          className={cn(
-            "text-foreground absolute size-4 fill-current opacity-0 group-hover/row:opacity-100 [@media(hover:none)]:opacity-100",
-            isCurrent && !active && "opacity-100",
-          )}
-          aria-hidden="true"
-        />
-      </button>
-
-      <div className="flex min-w-0 items-center gap-3">
-        <MusicCover
-          track={track}
-          className="bg-muted size-10 shrink-0 rounded-sm object-cover"
-          fallbackTextClassName="text-sm"
-        />
-        <div className="min-w-0">
-          <Link
-            to={`/music/${track.slug}`}
-            className="focus-visible:ring-ring/50 block truncate rounded-sm text-sm font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3"
-          >
-            {track.title}
-          </Link>
-          <p className="text-muted-foreground flex items-center gap-1.5 truncate text-xs">
-            {track.lyrics && (
-              <MicVocalIcon className="size-3 shrink-0" aria-label="Sung" />
-            )}
-            <span className="truncate">{track.genre}</span>
-          </p>
-        </div>
-      </div>
-
-      {/* The prompt: its own column on a wide screen, a line under the row on a phone. */}
-      <div className="col-span-2 col-start-2 row-start-2 mt-1.5 flex min-w-0 items-center gap-1 md:col-span-1 md:col-start-auto md:row-start-auto md:mt-0">
-        <p
-          className="text-muted-foreground min-w-0 truncate font-mono text-[11px] leading-relaxed md:line-clamp-2 md:whitespace-normal"
-          title={track.prompt}
-        >
+      no={String(index + 1).padStart(2, "0")}
+      tile={<MusicCover track={track} className="bg-muted size-full object-cover" fallbackTextClassName="text-sm" />}
+      title={track.title}
+      href={`/music/${track.slug}`}
+      log={log}
+      detail={
+        <p className="text-muted-foreground/80 truncate font-mono text-[11px] leading-relaxed" title={track.prompt}>
           {track.prompt}
         </p>
-        <CopyButton
-          value={track.prompt}
-          label="Copy prompt"
-          className="shrink-0"
-        />
-      </div>
+      }
+      license={getModelByCatalogId(track.model)?.license.commercial}
+      model={MUSIC_MODEL_NAMES[track.model]}
+      length={meta ? formatDuration(meta.durationS) : `${track.durationS}s`}
+      isCurrent={current?.id === id}
+      playing={playing}
+      onPlay={() => toggle(id)}
+      actions={<CopyButton value={track.prompt} label="Copy prompt" className="shrink-0" />}
+    />
+  );
+}
 
-      <span className="text-muted-foreground hidden truncate text-xs md:block">
-        {MUSIC_MODEL_NAMES[track.model]}
-      </span>
-      <span className="readout text-muted-foreground col-start-3 row-start-1 text-right md:col-start-auto md:row-start-auto">
-        {meta ? formatDuration(meta.durationS) : "—"}
-      </span>
-    </li>
+/** The id a game-music piece plays under in the dock. */
+function gameMusicId({ category, sample }: GameMusicEntry): string {
+  return `game-${category.slug}-${sample.slug}`;
+}
+
+/** The category's cover thumbnail, or the plain wave tile. */
+function GameMusicTile({ entry }: { entry: GameMusicEntry }) {
+  const cover = entry.category.coverImage;
+  return cover ? (
+    <img src={assetUrl(coverThumb(cover))} alt="" loading="lazy" className="bg-muted size-full object-cover" />
+  ) : (
+    <WaveTile />
+  );
+}
+
+/**
+ * A piece of game music from the /sfx pages, on the same row as a catalogue
+ * track. Its title links to the sample's own page, where the prompt and the
+ * rest of its category live; the model and licence come from the sample.
+ */
+function GameMusicRow({ entry, index }: { entry: GameMusicEntry; index: number }) {
+  const { current, playing, toggle } = usePlayer();
+  const { category, sample } = entry;
+  const id = gameMusicId(entry);
+  const model = getModelByCatalogId(sample.model);
+  const length = sampleFact(category.slug, sample.slug)?.[0];
+  return (
+    <SiteTrackRow
+      id={`game-${sample.slug}`}
+      no={String(index + 1).padStart(2, "0")}
+      tile={<GameMusicTile entry={entry} />}
+      title={sample.title}
+      href={`/sfx/${category.slug}/${sample.slug}`}
+      log={[category.name, model?.license.name].filter(Boolean).join(" · ")}
+      detail={
+        <p className="text-muted-foreground/80 truncate font-mono text-[11px] leading-relaxed" title={sample.prompt}>
+          {sample.prompt}
+        </p>
+      }
+      license={model?.license.commercial}
+      model={modelName(sample.model)}
+      length={length ? formatDuration(length) : sample.durationS ? `${sample.durationS}s` : ""}
+      isCurrent={current?.id === id}
+      playing={playing}
+      onPlay={() => toggle(id)}
+      actions={<CopyButton value={sample.prompt} label="Copy prompt" className="shrink-0" />}
+    />
   );
 }
 
@@ -587,205 +486,29 @@ function TrackTable({
 }) {
   return (
     <Section id={id} title={title} lede={lede} className="min-w-0">
-      <div className="label-caps text-muted-foreground border-border hidden grid-cols-[2rem_minmax(0,1.1fr)_minmax(0,1fr)_11rem_3rem] gap-x-3 border-b px-2 pb-2 md:grid">
-        <span className="text-center">#</span>
-        <span>Title</span>
-        <span>Prompt</span>
-        <span>Model</span>
-        <ClockIcon className="ml-auto size-3.5" aria-label="Duration" />
-      </div>
-      <ol className="mt-2">
+      <SiteTrackList>
         {tracks.map((track, i) => (
-          <TrackRow
-            key={track.slug}
-            track={track}
-            index={i}
-            meta={manifest?.[track.slug]}
-          />
+          <TrackRow key={track.slug} track={track} index={i} meta={manifest?.[track.slug]} />
         ))}
-      </ol>
+      </SiteTrackList>
     </Section>
   );
 }
 
-/** The waveform as a scrubber: the played part in ink, the rest behind it. */
-function Scrubber({ className }: { className?: string }) {
-  const { current, time, length, seek } = usePlayer();
-  const total = length || current?.meta?.durationS || 0;
-  const progress = total ? Math.min(1, time / total) : 0;
-  const peaks = current?.meta?.peaks;
-  const bars = useMemo(() => {
-    if (!peaks?.length) return null;
-    const n = 96;
-    const out: number[] = [];
-    for (let i = 0; i < n; i++) {
-      const from = Math.floor((i * peaks.length) / n);
-      const to = Math.max(from + 1, Math.floor(((i + 1) * peaks.length) / n));
-      out.push(Math.max(...peaks.slice(from, to).map(Math.abs)));
-    }
-    const top = Math.max(...out, 0.001);
-    return out.map((v) => v / top);
-  }, [peaks]);
-
+/** The prompt of whatever is playing, beside the dock's timeline. */
+function DockPrompt({ queue }: { queue: Playable[] }) {
+  const { current } = usePlayer();
+  const prompt = queue.find((q) => q.id === current?.id)?.prompt;
+  if (!prompt) return null;
   return (
-    <div
-      role="slider"
-      tabIndex={0}
-      aria-label="Seek"
-      aria-valuemin={0}
-      aria-valuemax={Math.round(total)}
-      aria-valuenow={Math.round(time)}
-      aria-valuetext={`${formatDuration(time)} of ${formatDuration(total)}`}
-      onClick={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        seek((e.clientX - r.left) / r.width);
-      }}
-      onKeyDown={(e) => {
-        if (!total) return;
-        if (e.key === "ArrowRight") seek((time + 2) / total);
-        if (e.key === "ArrowLeft") seek((time - 2) / total);
-      }}
-      className={cn(
-        "focus-visible:ring-ring/50 relative flex h-8 cursor-pointer items-center rounded-sm outline-none focus-visible:ring-3",
-        className,
-      )}
-    >
-      {bars ? (
-        <div className="flex size-full items-center gap-px">
-          {bars.map((v, i) => (
-            <span
-              key={i}
-              className={cn(
-                "min-w-0 flex-1 rounded-full",
-                (i + 0.5) / bars.length <= progress
-                  ? "bg-foreground"
-                  : "bg-foreground/25",
-              )}
-              style={{ height: `${Math.max(10, v * 100)}%` }}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="bg-foreground/25 h-0.5 w-full">
-          <div
-            className="bg-signal h-full"
-            style={{ width: `${progress * 100}%` }}
-          />
-        </div>
-      )}
-    </div>
+    <>
+      <p className="text-muted-foreground line-clamp-2 min-w-0 text-right font-mono text-[11px] leading-snug" title={prompt}>
+        {prompt}
+      </p>
+      <CopyButton value={prompt} label="Copy this track's prompt" className="shrink-0" />
+    </>
   );
 }
-
-/** What is playing, pinned to the bottom of the page while you browse it. */
-function PlayerBar() {
-  const { current, playing, time, length, toggle, step } = usePlayer();
-  if (!current) return null;
-  const total = length || current.meta?.durationS || 0;
-  const Icon = playing ? PauseIcon : PlayIcon;
-  return (
-    <div
-      role="region"
-      aria-label="Player"
-      className="border-border bg-background/90 supports-[backdrop-filter]:bg-background/75 sticky bottom-0 z-20 border-t backdrop-blur-xl"
-    >
-      {/* A phone has no room for the waveform, so progress is a hairline on top. */}
-      <div className="bg-foreground/15 h-0.5 md:hidden" aria-hidden="true">
-        <div
-          className="bg-foreground h-full"
-          style={{
-            width: `${total ? Math.min(100, (time / total) * 100) : 0}%`,
-          }}
-        />
-      </div>
-      <div className="mx-auto grid h-[4.5rem] w-full max-w-[96rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] lg:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <MusicCover
-            key={current.id}
-            track={current}
-            className="bg-muted size-12 shrink-0 rounded-sm object-cover"
-            fallbackTextClassName="text-base"
-          />
-          <div className="min-w-0">
-            {current.href ? (
-              <Link
-                to={current.href}
-                className="block truncate text-sm font-semibold underline-offset-4 hover:underline"
-              >
-                {current.title}
-              </Link>
-            ) : (
-              <p className="truncate text-sm font-semibold">{current.title}</p>
-            )}
-            <p className="text-muted-foreground truncate text-xs">
-              {current.sub}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1 md:gap-4">
-          <div className="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
-              onClick={() => step(-1)}
-              aria-label="Previous track"
-              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 hidden size-9 items-center justify-center rounded-sm outline-none focus-visible:ring-3 sm:flex"
-            >
-              <SkipBackIcon
-                className="size-4 fill-current"
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() => toggle(current.id)}
-              aria-label={`${playing ? "Pause" : "Play"} ${current.title}`}
-              className="bg-foreground text-background focus-visible:ring-ring/50 flex size-10 items-center justify-center rounded-full outline-none transition-transform hover:scale-105 focus-visible:ring-3 active:scale-95"
-            >
-              <Icon
-                className={cn("size-4 fill-current", !playing && "ml-0.5")}
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() => step(1)}
-              aria-label="Next track"
-              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex size-9 items-center justify-center rounded-sm outline-none focus-visible:ring-3"
-            >
-              <SkipForwardIcon
-                className="size-4 fill-current"
-                aria-hidden="true"
-              />
-            </button>
-          </div>
-          <span className="readout text-muted-foreground hidden w-9 text-right md:block">
-            {formatDuration(time)}
-          </span>
-          <Scrubber className="hidden min-w-0 flex-1 md:flex" />
-          <span className="readout text-muted-foreground hidden w-9 md:block">
-            {total ? formatDuration(total) : "—"}
-          </span>
-        </div>
-
-        <div className="hidden min-w-0 items-center justify-end gap-2 md:flex">
-          <p
-            className="text-muted-foreground line-clamp-2 min-w-0 text-right font-mono text-[11px] leading-snug"
-            title={current.prompt}
-          >
-            {current.prompt}
-          </p>
-          <CopyButton
-            value={current.prompt}
-            label="Copy this track's prompt"
-            className="shrink-0"
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ---------------------------------------------------------------- page */
 
 export function MusicHubPage() {
@@ -799,6 +522,7 @@ export function MusicHubPage() {
   const trending = trendingTracks();
   const instrumental = tracksIn("instrumental");
   const vocal = tracksIn("vocal");
+  const games = gameMusic();
 
   // Everything the bar can play, in the order the page lists it.
   const queue: Playable[] = [
@@ -806,32 +530,45 @@ export function MusicHubPage() {
       id: `music-${track.slug}`,
       title: track.title,
       sub: `${track.scene ?? track.genre} · ${MUSIC_MODEL_NAMES[track.model]}`,
-      cover: track.cover,
+      tile: <MusicCover track={track} className="bg-muted size-full object-cover" fallbackTextClassName="text-base" />,
       url: trackAudioUrl(track.slug),
       prompt: track.prompt,
       href: `/music/${track.slug}`,
-      meta: manifest?.[track.slug],
+      durationS: manifest?.[track.slug]?.durationS,
+    })),
+    ...games.map((entry) => ({
+      id: gameMusicId(entry),
+      title: entry.sample.title,
+      sub: `${entry.category.name} · ${modelName(entry.sample.model)}`,
+      tile: <GameMusicTile entry={entry} />,
+      url: sampleAudioUrl(entry.category.slug, entry.sample.slug),
+      prompt: entry.sample.prompt,
+      href: `/sfx/${entry.category.slug}/${entry.sample.slug}`,
+      durationS: sampleFact(entry.category.slug, entry.sample.slug)?.[0],
     })),
     ...(artistsFailed
       ? []
-      : MUSIC_ARTISTS.map((artist, i) => ({
+      : MUSIC_ARTISTS.map((artist) => ({
           id: `artist-${artist.slug}`,
           title: artist.name,
-          sub: `${LABEL.name} · ${catalogNumber(i)} · ${artist.genre}`,
-          cover: artist.cover,
+          sub: `More samples · ${artist.genre}`,
+          tile: (
+            <MusicCover
+              track={{ title: artist.name, cover: artist.cover }}
+              className="bg-muted size-full object-cover"
+              fallbackTextClassName="text-base"
+            />
+          ),
           url: artistAudioUrl(artist.slug),
           prompt: artist.sound,
-          meta: artistManifest?.[artist.slug],
+          durationS: artistManifest?.[artist.slug]?.durationS,
         }))),
   ];
-  const { player, element } = usePlayerState(
-    queue,
-    featured && `music-${featured.slug}`,
-  );
+  const player = useSiteAudio(queue, featured && `music-${featured.slug}`);
 
   return (
     <PlayerContext.Provider value={player}>
-      <div className="bg-background text-foreground min-h-svh">
+      <div className="text-foreground">
         <SeoHead
           title="AI music generated locally | Mirli"
           description="Thirty-six tracks generated on one desktop GPU, each with the exact prompt that made it: amapiano, drill, hyperpop, corridos, garage and more. Instrumental and sung, from open-weight models, with no account and no per-track billing."
@@ -854,48 +591,27 @@ export function MusicHubPage() {
           ]}
         />
         <style>{STYLES}</style>
-        {element}
+        {player.element}
 
-        <div className="mx-auto w-full max-w-[96rem] lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <SiteRailLayout>
           {/* ------------------------------------------------------ rail */}
-          <nav
-            aria-label="On this page"
-            className="border-border sticky top-14 hidden h-[calc(100svh-3.5rem-4.5rem)] flex-col gap-7 overflow-y-auto border-r px-3 py-6 lg:flex"
-          >
-            {RAIL.map((group) => (
-              <div key={group.heading}>
-                <p className="label-caps text-muted-foreground px-3">
-                  {group.heading}
-                </p>
-                <ul className="mt-2">
-                  {group.links.map(({ href, label, icon: Icon }) => (
-                    <li key={href}>
-                      <a
-                        href={href}
-                        className="text-muted-foreground hover:text-foreground hover:bg-card focus-visible:ring-ring/50 flex items-center gap-3 rounded-sm px-3 py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-3"
-                      >
-                        <Icon className="size-4 shrink-0" aria-hidden="true" />
-                        <span className="truncate">{label}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            <div className="bg-card mt-auto rounded-md p-4">
-              <p className="text-sm font-semibold">Make your own</p>
-              <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
-                Every prompt here is yours to copy, edit and render again.
-              </p>
-              <Button size="sm" className="mt-3 w-full" asChild>
-                <MarketingLink href={GENERATOR_HREF}>
-                  Open the generator
-                </MarketingLink>
-              </Button>
-            </div>
-          </nav>
+          <SiteRail
+            groups={RAIL}
+            cta={
+              <SiteRailCard
+                title="Make your own"
+                body="Every prompt here is yours to copy, edit and render again."
+                action={
+                  <Button size="sm" className="w-full" asChild>
+                    <MarketingLink href={GENERATOR_HREF}>Open the generator</MarketingLink>
+                  </Button>
+                }
+              />
+            }
+          />
 
-          <main className="min-w-0 px-4 pt-6 pb-20 lg:px-8">
+          <SitePanel>
+          <main className="min-w-0 px-4 pt-4 pb-28 md:pb-12 lg:px-8">
             {/* ---------------------------------------------------- hero */}
             <section className="relative isolate overflow-hidden rounded-md">
               <img
@@ -904,7 +620,7 @@ export function MusicHubPage() {
                 className="absolute inset-0 -z-10 size-full object-cover"
               />
               <div
-                className="absolute inset-0 -z-10 bg-gradient-to-t from-dusk via-dusk/75 to-dusk/30"
+                className="bg-dusk/70 absolute inset-0 -z-10"
                 aria-hidden="true"
               />
               <div className="flex flex-col gap-6 px-5 pt-24 pb-6 sm:px-8 sm:pt-36 sm:pb-8 md:flex-row md:items-end">
@@ -978,7 +694,7 @@ export function MusicHubPage() {
               title="Popular now"
               lede={`${trending.length} contemporary scenes, from amapiano and melodic drill to corridos tumbados, hyperpop and UK garage. Same two models, twenty-second renders and one GPU as the rest of the page.`}
             >
-              <Shelf tracks={trending} wide />
+              <Shelf tracks={trending} />
               <p className="text-muted-foreground mt-6 max-w-2xl text-sm leading-relaxed">
                 The genre list is a snapshot of current scenes. None of these
                 prompts names an artist or a record. They name instruments,
@@ -1001,6 +717,18 @@ export function MusicHubPage() {
               tracks={vocal}
               manifest={manifest}
             />
+            <Section
+              id="game-music"
+              title="Game music"
+              lede={`${games.length} themes, loops and stings from the sound-effect pages: 8-bit and chiptune scores, boss themes, fanfares and choir cues. Each links to its sample page, where its category's other sounds are.`}
+              className="min-w-0"
+            >
+              <SiteTrackList>
+                {games.map((entry, i) => (
+                  <GameMusicRow key={gameMusicId(entry)} entry={entry} index={i} />
+                ))}
+              </SiteTrackList>
+            </Section>
 
             {/* The label. A mock roster with a real point: an artist identity,
                 to a generator, is a prompt held constant — so every signed act is
@@ -1011,31 +739,16 @@ export function MusicHubPage() {
               data-section="artists"
               className="scroll-mt-20 pt-14"
             >
-              <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
-                <div className="min-w-0">
-                  <p className="label-caps text-muted-foreground">
-                    {LABEL.tagline}
-                  </p>
-                  <h2
-                    id="artists"
-                    className="font-display mt-1 text-3xl leading-none font-extrabold uppercase sm:text-4xl"
-                  >
-                    {LABEL.name}
-                  </h2>
-                </div>
-                <Badge
-                  variant="outline"
-                  className="label-caps ml-auto shrink-0"
-                >
-                  Fictional roster
-                </Badge>
-              </div>
+              <h2
+                id="artists"
+                className="font-display text-3xl leading-none font-extrabold uppercase sm:text-4xl"
+              >
+                More samples
+              </h2>
               <p className="text-muted-foreground mt-2.5 max-w-2xl text-sm leading-relaxed">
-                Twenty fictional acts, each with a house style. To a generative
-                model an artist identity is a vocabulary held constant, so every
-                act on this roster is a persona string, and its signature track
-                was rendered from that string. Press play to hear the act. Copy
-                the persona and append your own brief to render in its style.
+                Twenty more tracks, each in its own style. Press play to hear
+                one, or copy its prompt and add your own brief to make
+                something like it.
               </p>
               <ul className="-mx-2.5 mt-6 grid grid-cols-2 gap-y-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
                 {MUSIC_ARTISTS.map((artist, i) => (
@@ -1201,9 +914,10 @@ export function MusicHubPage() {
               </p>
             </footer>
           </main>
-        </div>
+          </SitePanel>
+        </SiteRailLayout>
 
-        <PlayerBar />
+        <SiteDock audio={player} trailing={<DockPrompt queue={queue} />} />
       </div>
     </PlayerContext.Provider>
   );

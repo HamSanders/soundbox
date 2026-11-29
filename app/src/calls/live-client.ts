@@ -7,11 +7,14 @@
  * Contract (live/README.md), relative to the base:
  *   POST   /calls                 { mode, character? } -> CallGrant
  *   POST   /calls/:id/heartbeat   -> { expires, token }
- *   POST   /calls/:id/character   -> { character, name, persona, voice_id }
+ *   POST   /calls/:id/character   { character } -> { character, name, persona, voice_id }
  *   DELETE /calls/:id             -> ledger row
  *   GET    /calls/status, /calls/voices, /calls/history, /calls/face-models
  *   GET|POST /characters, GET|PATCH|DELETE /characters/:id, POST /characters/:id/pack[/import]
  */
+
+import { IS_MOCK } from "@/lib/api";
+import { mockCallsFetch } from "@/lib/mock";
 
 export type CallMode = "video" | "voice";
 
@@ -19,6 +22,8 @@ export interface CallGrant {
   call_id: string;
   mode: CallMode;
   character: string | null;
+  /** Who is on the call: the character's name, or "Mirli". */
+  name: string;
   /** Voice worker WebSocket: mic in, events and speech out. */
   ws_url: string;
   /** Face worker WebSocket: audio + frames out. Null for a voice call. */
@@ -27,11 +32,14 @@ export interface CallGrant {
   token: string;
   expires: number;
   heartbeat_s: number;
-  /** The LLM's system prompt for this call. */
+  /** The LLM's system prompt for this call (the spoken-sentences rule is already on it). */
   persona: string;
   /** The character's voice, if it has one. */
   voice_id: string | null;
 }
+
+/** What switching character mid-call hands back; the persona and voice then go out on the socket. */
+export interface CallCharacter { character: string; name: string; persona: string; voice_id: string | null }
 
 export type PackStatus = "none" | "rendering" | "ready" | "failed";
 
@@ -42,7 +50,8 @@ export interface Character {
   voice_id: string | null;
   builtin: boolean;
   created_at: string;
-  portrait_url: string;
+  /** Null when the character has no portrait (it can be called by voice, not by video). */
+  portrait_url: string | null;
   /** The avatar pack's manifest, when it has one. */
   pack_url: string | null;
   pack: { status: PackStatus; provider: "local" | "cloud" | "import" | null; clips: number; error: string | null; progress: string | null };
@@ -56,7 +65,10 @@ export interface CallBackend { mode: "local" | "cloud"; url: string; signed_in: 
 export interface CallStatus {
   mode: "local" | "cloud";
   signed_in?: boolean;
+  /** The voice worker is up (on Mirli Cloud: the gateway answers and you are signed in). */
   voice: boolean;
+  /** The local voice worker's address. */
+  url?: string;
   face: { url: string; engine: string; ready: boolean } | null;
   active_calls: number;
 }
@@ -88,14 +100,15 @@ export const wsProtocols = (token: string) => ["mirli.v1", `bearer.${token}`];
 
 /** URLs from the API (portraits, pack files) resolved against the API's base. */
 export function assetUrl(base: string, path: string): string {
-  if (/^https?:/.test(path)) return path;
+  if (/^(https?|data|blob):/.test(path)) return path;
   // Absolute, so relative paths inside a pack's manifest resolve against it (new URL needs an absolute base).
   const origin = /^https?:/.test(base) ? new URL(base).origin : typeof location !== "undefined" ? location.origin : "";
   return origin + path;
 }
 
-export function createCallsClient(baseUrl = "/api", opts: { authToken?: () => string | null } = {}) {
+export function createCallsClient(baseUrl = "/api", opts: { authToken?: () => string | null; fetch?: typeof fetch } = {}) {
   const base = baseUrl.replace(/\/$/, "");
+  const send = opts.fetch ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
 
   async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
     const auth = opts.authToken?.();
@@ -105,9 +118,9 @@ export function createCallsClient(baseUrl = "/api", opts: { authToken?: () => st
     if (body !== undefined) headers["Content-Type"] = "application/json";
     let r: Response;
     try {
-      r = await fetch(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+      r = await send(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     } catch {
-      throw new CallApiError(0, "unreachable", "Can't reach the call service.");
+      throw new CallApiError(0, "unreachable", "Can't reach the Mirli server.");
     }
     if (r.status === 204) return undefined as T;
     const data = await r.json().catch(() => ({}));
@@ -118,6 +131,7 @@ export function createCallsClient(baseUrl = "/api", opts: { authToken?: () => st
     return data as T;
   }
 
+  const enc = encodeURIComponent;
   return {
     baseUrl: base,
     url: (path: string) => assetUrl(base, path),
@@ -130,24 +144,26 @@ export function createCallsClient(baseUrl = "/api", opts: { authToken?: () => st
     switchFaceModel: (name: string) => req<FaceModels>("POST", "/calls/face-models", { name }),
 
     characters: () => req<{ characters: Character[] }>("GET", "/characters").then((d) => d.characters),
-    character: (id: string) => req<Character>("GET", `/characters/${encodeURIComponent(id)}`),
+    character: (id: string) => req<Character>("GET", `/characters/${enc(id)}`),
+    /** `image` is a data URL; `prompt` has Mirli's image engine draw one. Both optional. */
     createCharacter: (c: { name: string; persona?: string; voice_id?: string | null; image?: string; prompt?: string }) => req<Character>("POST", "/characters", c),
-    updateCharacter: (id: string, c: { name?: string; persona?: string; voice_id?: string | null; image?: string }) => req<Character>("PATCH", `/characters/${encodeURIComponent(id)}`, c),
-    deleteCharacter: (id: string) => req<void>("DELETE", `/characters/${encodeURIComponent(id)}`),
-    renderPack: (id: string, provider: "local" | "cloud", comfy_url?: string) => req<Character>("POST", `/characters/${encodeURIComponent(id)}/pack`, { provider, comfy_url }),
-    importPack: (id: string, dir: string) => req<Character>("POST", `/characters/${encodeURIComponent(id)}/pack/import`, { dir }),
+    updateCharacter: (id: string, c: { name?: string; persona?: string; voice_id?: string | null; image?: string; prompt?: string }) => req<Character>("PATCH", `/characters/${enc(id)}`, c),
+    deleteCharacter: (id: string) => req<void>("DELETE", `/characters/${enc(id)}`),
+    renderPack: (id: string, provider: "local" | "cloud", comfy_url?: string) => req<Character>("POST", `/characters/${enc(id)}/pack`, { provider, comfy_url }),
+    importPack: (id: string, dir: string) => req<Character>("POST", `/characters/${enc(id)}/pack/import`, { dir }),
 
     startCall: (mode: CallMode, character?: string | null) => req<CallGrant>("POST", "/calls", { mode, character: character ?? null }),
-    heartbeat: (id: string) => req<{ expires: number; token: string }>("POST", `/calls/${id}/heartbeat`, {}),
-    setCharacter: (id: string, character: string) => req<{ character: string; name: string; persona: string; voice_id: string | null }>("POST", `/calls/${id}/character`, { character }),
-    endCall: (id: string) => req<{ seconds: number }>("DELETE", `/calls/${id}`),
+    heartbeat: (id: string) => req<{ call_id: string; expires: number; token: string }>("POST", `/calls/${enc(id)}/heartbeat`, {}),
+    /** Switch who is on the call; the session then sends the persona and voice on its socket. */
+    setCharacter: (id: string, character: string) => req<CallCharacter>("POST", `/calls/${enc(id)}/character`, { character }),
+    endCall: (id: string) => req<{ seconds: number }>("DELETE", `/calls/${enc(id)}`),
   };
 }
 
 export type CallsClient = ReturnType<typeof createCallsClient>;
 
-/** The one the app uses: the Mirli server it was served by. */
-export const calls = createCallsClient("/api");
+/** The one the app uses: the Mirli server it was served by, or the in-memory mock. */
+export const calls = createCallsClient("/api", IS_MOCK ? { fetch: mockCallsFetch } : {});
 
 /** A file to a data URL, for portrait uploads. */
 export function fileToDataUrl(file: Blob): Promise<string> {

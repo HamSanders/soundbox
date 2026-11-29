@@ -17,6 +17,9 @@ export const STATE_WORDS: Record<string, string> = {
   speaking: "speaking", error: "error", closed: "call ended",
 };
 
+/** What to do when the live voice worker isn't running. */
+export const WORKER_DOWN = "The live voice worker isn't running. Start the live voice worker: cd live/voice && npm start";
+
 export interface LogEntry { id: number; kind: "you" | "bot" | "sys"; text: string; at: number; live?: boolean; err?: boolean; no?: number }
 
 /** The call log as a small state machine: partial → final for you, deltas for the reply. */
@@ -60,6 +63,7 @@ export function useCallLog() {
   };
 }
 
+/** The voices a call can use: the live worker's list (Mirli's saved voices), or on Mirli Cloud your library's. */
 export function VoicePicker({ value, onChange, className }: { value: string; onChange: (id: string) => void; className?: string }) {
   const { data: voices } = useCallVoices();
   return (

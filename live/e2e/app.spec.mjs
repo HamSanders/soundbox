@@ -22,8 +22,8 @@ test("Calls is in the app's navigation, with Santa built in and both workers up"
   await page.getByRole("link", { name: "Calls" }).first().click();
   await expect(page).toHaveURL(/#\/calls$/);
   await expect(page.getByRole("heading", { name: "Calls", exact: true }).last()).toBeVisible();
-  await expect(page.getByTestId("call-service")).toContainText("voice server running");
-  await expect(page.getByTestId("call-service")).toContainText("face server running (fake)");
+  await expect(page.getByTestId("call-service")).toContainText("voice worker running");
+  await expect(page.getByTestId("call-service")).toContainText("face worker running (fake)");
   await expect(page.getByTestId("character-card").first()).toHaveAttribute("data-id", "santa");
 });
 
@@ -126,5 +126,5 @@ test("the back end switch: Mirli Cloud without sign-in says so, then back to thi
   await expect(page.getByLabel("Mirli Cloud device token")).toBeVisible();
   await expect(page.getByTestId("call-service")).toContainText("not reachable or not signed in", { timeout: 10_000 });
   await picker.getByRole("radio", { name: "This computer" }).click();
-  await expect(page.getByTestId("call-service")).toContainText("voice server running", { timeout: 10_000 });
+  await expect(page.getByTestId("call-service")).toContainText("voice worker running", { timeout: 10_000 });
 });

@@ -2,57 +2,90 @@
 
 # Mirli
 
-**The free, open-source, local alternative to ElevenLabs and Suno.**
+**Free, open-source, local alternative to ElevenLabs and Suno.**
 
-Sound effects, music, songs with lyrics, speech and voice cloning from
-open-weight models on your own GPU. Arrange it on a timeline, or let Claude
-Code, Cursor or any MCP agent do it. No account, no credits, works offline. MIT.
+An AI sound effects generator, AI music and song generator, text-to-speech and
+voice cloning app that runs open-weight models on your own GPU. Arrange it all
+on a multi-track timeline, stream speech into a game or a chat agent, or let
+Claude Code, Cursor or any MCP agent drive it. No account, no credits, works
+offline. MIT licensed.
 
-Mirli was formerly Soundbox. The repository, the `soundbox` command, the
-`soundbox.*` MCP tools and the installer file names keep the old name for now.
-Environment variables are `MIRLI_*`, and the old `SOUNDBOX_*` names still work
-(0.5.0 and earlier read only `SOUNDBOX_*`).
-
-[Download](#download) · [Hear it](#hear-it) · [For agents](#for-agents) · [Models](#models) · [Docs](#docs) · [Website](https://mirli.app/) · [Patreon](https://patreon.com/soundboxai)
+[Download](#download) · [Features](#features) · [For agents](#for-agents) · [Models](#models) · [Docs](#docs) · [Website](https://mirli.app/) · [Patreon](https://patreon.com/soundboxai)
 
 [![Latest release](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/HamSanders/soundbox/total?label=downloads)](https://github.com/HamSanders/soundbox/releases)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-2ea44f)](LICENSE)
-[![MCP server](https://img.shields.io/badge/MCP-24%20tools-6b4fbb)](docs/MCP.md)
+[![MCP server](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
 
-<img src="site/public/product/same-prompt-three-models.gif" alt="The same prompt and seed rendered by Stable Audio 3.0 Small Music, MiniMax Music 3 and ACE-Step 1.5 Turbo, with measured render times on an RTX 5080" width="880">
+<img src="site/public/product/app-studio.webp" alt="The Mirli studio: a script cast across three voices above a timeline with narration, dialogue, a music bed, ambience and sound effects on five lanes, and the library beside it" width="880">
 
 **Watch:** [30-second tour](https://mirli.app/media/soundbox-vibe.mp4) · [Under the hood](https://mirli.app/media/soundbox-tech.mp4) · [Agents and MCP](https://mirli.app/media/soundbox-agents.mp4)
 
 </div>
 
-## Describe it, hear it, arrange it
+> Mirli was formerly Soundbox. The repository, the `soundbox` command, the
+> `soundbox.*` MCP tools and the installer file names keep the old name for now.
+> Environment variables are `MIRLI_*`; the old `SOUNDBOX_*` names still work.
 
-| Make | Arrange | Connect |
-|---|---|---|
-| Sound effects and ambience from a description | A multi-track timeline with effects, MIDI and mixdown | An MCP server with 24 tools for Claude Code and Cursor |
-| Instrumentals, or songs from a lyric sheet | Cast saved voices onto the lines of a script | A local HTTP API on port 17494 |
-| Speech, voice cloning and voice conversion | Extend, cover, repaint, split into stems | Three agent skills, including a full sound pass |
+## Features
 
-Four models are verified end to end and on by default; 61 more can be switched
-on from the Models page. Each model's licence is shown before you download it.
-Everything stays in one SQLite file and a folder of WAVs under `~/.mirli`.
-Profiles give you several libraries in one install, one per game or client,
-switched from the header without a restart; the models are shared.
+**Sound effects and ambience.** Type the material, the action and the space,
+and get foley, game SFX, UI sounds and seamless ambience loops as WAV files.
+[Hear 600 samples](https://mirli.app/sfx/) · [Prompting guide](docs/GENERATING.md)
+
+**Music and songs.** Instrumentals and loops from a style prompt, or full songs
+with vocals from a lyric sheet. Extend a track, cover it in another style, or
+repaint a section. [Hear tracks](https://mirli.app/music/)
+
+**Text-to-speech and voice cloning.** 45 speech models, from Kokoro to
+Chatterbox, IndexTTS 2 and Fish Audio S2 Pro. Clone a voice from up to five
+clips, recorded or uploaded, and keep it in Voice Lab to reuse anywhere.
+Voice conversion turns one recording into another voice.
+
+**Streaming speech.** `POST /api/speak/stream` sends audio while the line is
+still being generated, as server-sent events or raw 16-bit PCM, for game
+dialogue and live chat agents. VoxCPM2 gets first audio out in about 0.2
+seconds on an RTX 5080. [Streaming docs](docs/STREAMING.md)
+
+**Stem separation.** Split any track into vocals, drums, bass and the rest with
+HTDemucs or RoFormer models.
+
+**Multi-track studio.** A timeline with effects racks, MIDI and a piano roll,
+mixdown and export. Paste a script, cast saved voices onto its lines, and lay
+music, ambience and effects underneath.
+[Studio docs](docs/STUDIO.md)
+
+**Agents, MCP and API.** An MCP server with 27 tools for Claude Code, Cursor
+and other clients, three agent skills including a full game sound pass, a local
+HTTP API, and OpenAI-compatible `/v1/audio/speech` and
+`/v1/audio/transcriptions` routes.
+
+**Yours, on your machine.** 65 models in the catalog, four verified and on by
+default, each with its licence shown before download. Everything lives in one
+SQLite file and a folder of WAVs under `~/.mirli`. Profiles keep a separate
+library per game or client. Bring your own ElevenLabs or fal key through custom
+endpoints if you want a hosted model too.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="site/public/product/app-dashboard-light.webp">
+  <img src="site/public/product/app-dashboard.webp" alt="The Mirli dashboard: a sidebar of icons, Studio, Music and SFX shortcuts, a shelf of tag tiles and a list of recent sounds with licence badges, models and lengths" width="880">
+</picture>
 
 <details>
-<summary><b>Screenshots</b> · studio, music, SFX, Voice Lab, models</summary>
+<summary><b>More screenshots</b> · library, music, sound effects, models, details, voices</summary>
 <br>
-
-<img src="site/public/product/studio.png" alt="The Mirli studio: a script cast across three speakers above a multi-track timeline holding the spoken lines, an ambient music bed and sound effects, with the library panel on the right" width="880">
 
 | | |
 |---|---|
-| <img src="site/public/product/music-studio.png" alt="The Music page: a request form with model, licence, styles, tempo, key and length beside a shelf of generated takes"> | <img src="site/public/product/sfx.png" alt="The SFX library with waveforms, models and seeds, and the prompt composer"> |
-| **Music.** A style prompt or a lyric sheet in, a shelf of takes out. | **Sound effects.** Every take kept with its prompt, model and seed. |
-| <img src="site/public/product/voice-lab.png" alt="The Voice Lab: saved voices as cards, cloned from a clip or built into a model"> | <img src="site/public/product/models.png" alt="The Models page: each model with its licence badge, size and install state"> |
-| **Voice Lab.** Clone a voice, then cast it onto script lines. | **Models.** Licence and VRAM shown before you download. |
+| <img src="site/public/product/app-library.webp" alt="The Library: kind tabs, a search box with filter pills, music, sound effects and speech in one list with their tags, licence and model, and the bottom player holding Low Tide"> | <img src="site/public/product/app-music.webp" alt="The Music page: the Create panel with model, lyrics switch, styles and tempo, beside seven tracks with their licence, model and length, and the main theme in the player"> |
+| **Library.** Every take in one list, with the player along the bottom. | **Music.** The Create panel beside the tracks it has made. |
+| <img src="site/public/product/app-sfx.webp" alt="The SFX page: a prompt box with duration, variations, seed, steps and CFG, beside ten sound effects from two models with their licence badges and lengths"> | <img src="site/public/product/app-models.webp" alt="The Models page: the Fast, Balanced, Quality and Max packs, each naming one model for sound effects, music and voice with its size"> |
+| **Sound effects.** Describe it, set a length, generate. | **Models.** Four packs, or pick models one at a time. |
+| <img src="site/public/product/app-details.webp" alt="The details panel docked on the right of the Library: a waveform for Rain on tin roof with trim tools and its generation settings: model, prompt, seed, steps and duration"> | <img src="site/public/product/app-voice-lab.webp" alt="Voice Lab: five voices as cards and as a table with the kind, model and number of reads of each"> |
+| **Details.** Waveform, edits and the exact settings that made it. | **Voice Lab.** Your voices, cloned or built in, and how much each has read. |
+| <img src="site/public/product/app-voice-new.webp" alt="Voice creation: three cards, Clone from clips, Built-in voice from a model, and Import a voice file"> | <img src="site/public/product/app-voice-clone.webp" alt="Clone a voice: an upload or record area for up to five clips, a clip timer, and name, model and notes fields"> |
+| **New voice.** Clone it, pick a built-in, or import one. | **Clone.** Up to five clips of one speaker, recorded or uploaded. |
 
 </details>
 
@@ -65,6 +98,7 @@ The [download page](https://mirli.app/download/) picks the installer for your sy
 | **Windows** 10 and 11 (x64) | [`Soundbox_x.y.z_x64-setup.exe`](https://mirli.app/download/) |
 | **macOS**, Apple silicon | [`Soundbox_x.y.z_aarch64.dmg`](https://mirli.app/download/) |
 | **macOS**, Intel | [`Soundbox_x.y.z_x64.dmg`](https://mirli.app/download/) |
+| **Linux** x64 (glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` or `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
 
 The installer carries its own runtime. The builds are not signed yet, so the
 first launch asks you to confirm ([where](docs/DESKTOP.md#installing)). Open
@@ -78,7 +112,7 @@ model downloads when you pick it, with its licence shown first.
 | Apple silicon | Metal. Installers exist; none of the verified models has been confirmed on a Mac yet. |
 | No dedicated GPU | Works, slowly. A clip that takes seconds on a GPU takes minutes on the CPU. |
 
-Linux, Docker and running from source are under [Run from source](#run-from-source).
+Docker and running from source (Linux arm64 included) are under [Run from source](#run-from-source).
 
 ### Install with a prompt
 
@@ -94,19 +128,6 @@ model's size and licence before downloading it, never to accept a
 non-commercial licence for you, and to finish by generating one sound and
 telling you where the WAV is.
 
-## Hear it
-
-Each clip was generated by Mirli from the prompt shown. The
-[samples site](https://mirli.app/sfx/) has around 600 more.
-
-| | Prompt | Model | |
-|---|---|---|---|
-| Glass | *large window pane breaking, cracking then collapsing inward with long shards falling and shattering on a wooden floor* | Stable Audio 3.0 SFX | [▶ Listen](https://mirli.app/sfx/glass/glass-window-pane-break) |
-| Ambience | *heavy thunderstorm, driving rain with rolling thunder and wind gusting through trees, outdoor, seamless loop* | Stable Audio 3.0 SFX | [▶ Listen](https://mirli.app/sfx/rain/rain-thunderstorm-full) |
-| Game | *plasma bolt firing, thick electric discharge with a downward pitch sweep and a crackling tail* | Stable Audio 3.0 SFX | [▶ Listen](https://mirli.app/sfx/laser/laser-plasma-bolt) |
-| Instrumental | *1980s synthwave arcade title theme, wide analog saw lead, gated reverb drum machine, pulsing sidechained bass, 110 BPM* | Stable Audio 3.0 Small Music | [▶ Listen](https://mirli.app/music/neon-arcade-nights) |
-| Song | *triumphant power pop victory anthem, bright electric guitars, punchy live drums, gang vocal chorus*, with a four-line lyric sheet | ACE-Step 1.5 | [▶ Listen](https://mirli.app/music/victory-lap) |
-
 ## For agents
 
 Start Mirli, then add it to your client.
@@ -118,11 +139,11 @@ claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp
 Cursor and other MCP clients take `{ "type": "http", "url": "http://127.0.0.1:17494/mcp" }`.
 Then ask: "add a door slam and a coin pickup to this game", "voice these three
 lines as two characters", "write a 20-second loading-screen loop". The agent
-gets 24 tools for sounds, speech and multi-track stories, and three skills:
+gets 27 tools for sounds, speech, multi-track stories and the studio you have open, and three skills:
 `soundbox-sfx`, `soundbox-sound-pass` and `soundbox-voice-story`. Every tool,
 the stdio bridge and the skills are in [docs/MCP.md](docs/MCP.md).
 
-<img src="site/public/product/agents.png" alt="The Agents page: connected MCP clients, copy-paste connection commands, and a log of recent calls" width="880">
+<img src="site/public/product/app-agents.webp" alt="The Agents page: call counts for the day, the MCP address and the Claude Code command to copy, and three agents that have connected" width="880">
 
 ## Models
 
@@ -220,6 +241,11 @@ curl -X POST http://127.0.0.1:17494/api/generate \
 Long jobs return an id with a server-sent event stream. Every route is in
 [docs/API.md](docs/API.md).
 
+Anything with an OpenAI base URL setting can use Mirli for speech: point it at
+`http://127.0.0.1:17494/v1` for `/v1/audio/speech` and
+`/v1/audio/transcriptions`. See
+[OpenAI-compatible routes](docs/API.md#openai-compatible-routes).
+
 </details>
 
 ## Docs
@@ -267,3 +293,7 @@ the model that made it. Clone only voices you have permission to use. Mirli
 downloads weights at your direction and does not redistribute them. Example
 media under `site/public/` was generated with third-party models; its
 provenance is in [ASSETS.md](ASSETS.md).
+
+The Mirli name and logo are trademarks and aren't covered by the MIT licence.
+[TRADEMARK.md](TRADEMARK.md) says how to use them; in short, talk about Mirli
+freely, and give a fork its own name.

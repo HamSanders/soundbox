@@ -1,21 +1,43 @@
-# Calls (Mirli Live)
+# Live calls (Calls)
 
-Real-time voice and video calls with characters, as part of the Mirli app.
+Talk out loud with a character, in real time: you speak, it answers in one of
+your Mirli voices, and you can interrupt it. On a video call the character also
+has a talking face. Use it from the **Calls** page in Mirli, or bring a
+character into a Discord voice channel (voice only).
+
+Calls are pulled from releases until they are ready: the app shows them when it
+is built with `VITE_CALLS=1`, and the server serves the Call API when it runs
+with `MIRLI_CALLS=1`.
 
 | Part | Where | What |
 |---|---|---|
-| App | `app/src/routes/calls/`, `app/src/calls/` | The **Calls** area in the sidebar: the hub (`/calls`), video call (`/calls/video/:id`), voice call (`/calls/voice[/:id]`), create or edit a character (`/calls/new`, `/calls/characters/:id`). Talks to the back end only through `app/src/calls/live-client.ts`. |
-| Server | `server/src/routes/calls.ts`, `server/src/calls/` | The Call API inside the Mirli server: calls, tokens, characters (Santa built in), avatar packs. |
-| Workers | `spikes/realtime-voice/` (voice, 17650), `spikes/realtime-face/` (face: 17680 MuseTalk, else 17660) | Separate processes. They accept a signed call token, CORS for our origins, and route each call's audio and frames to that call only. |
+| App | `app/src/routes/calls/`, `app/src/calls/` | **Calls** in the sidebar: the hub (`/calls`), a voice call (`/calls/voice[/:id]`), a video call (`/calls/video/:id`), make or edit a character (`/calls/new`, `/calls/characters/:id`). Talks to the server only through `app/src/calls/live-client.ts`. |
+| Server | `server/src/routes/calls.ts`, `server/src/calls/` | The Call API inside the Mirli server: characters (Santa built in), call grants, tokens, heartbeats, avatar packs, and the Mirli Cloud back end. |
+| Voice worker | `live/voice/` (17650) | The process that holds the conversation: VAD, speech-to-text, the LLM, streaming TTS. See [voice/README.md](voice/README.md). |
+| Face worker | `spikes/realtime-face/` (17680 MuseTalk, else 17660) | The talking face of a video call. A separate process, still a spike. |
+| Call pod | `spikes/realtime-pod/` | The image a Mirli Cloud call runs on (API only, same token, same routing). It is still built from `spikes/realtime-voice/`, the voice worker as it was before it moved to `live/voice/`. |
 | Avatar creator | `avatar-creator/` | ComfyUI pipeline that renders a character's pose stills and clips (an avatar pack). |
-| Shared | `live/api/token.mjs`, `live/e2e/` | The token format the voice worker verifies, and the end-to-end tests. |
+| Discord | `integrations/discord/` | A bot that joins your voice channel as one of your characters. See [its README](../integrations/discord/README.md). |
+| Shared | `live/api/token.mjs`, `live/e2e/` | The token format the spikes' tests sign with, and the end-to-end tests. |
 
-## Running it locally
+## Running it
 
-1. Start the workers as before: `spikes/realtime-voice/restart.sh`, `spikes/realtime-face/restart.sh` (or the MuseTalk command in its README).
-2. Run Mirli (`npm run dev`). Open **Calls** in the sidebar.
+1. Start Mirli with calls on (`MIRLI_CALLS=1 VITE_CALLS=1 npm run dev`). The
+   first start writes the call secret the workers check tokens with.
+2. Start the voice worker: `cd live/voice`, then `npm install`, `npm run setup`
+   once, and `npm start`. To answer with your own Claude instead of the local
+   model: `LLM_PROVIDER=claude npm start` (see the worker's README).
+3. For video calls, start the face worker too: `spikes/realtime-face/restart.sh`
+   (or the MuseTalk command in its README).
+4. Open **Calls** in Mirli. Pick a character, or **Talk to Mirli**. Use
+   headphones: with speakers it can hear itself and interrupt itself.
 
-The Mirli server finds the workers at `MIRLI_CALL_VOICE_URL` (default `http://127.0.0.1:17650`) and `MIRLI_CALL_FACE_URL` (default `17680`, then `17660`). It shares a secret with them in `~/.mirli-live/call-secret` (made on first use; `MIRLI_CALL_SECRET` overrides). Workers started after the file exists require tokens; `MIRLI_CALL_AUTH=off` on a worker runs it open, as the spike did.
+The Mirli server finds the workers at `MIRLI_CALL_VOICE_URL` (default
+`http://127.0.0.1:17650`) and `MIRLI_CALL_FACE_URL` (default `17680`, then
+`17660`). It shares a secret with them in `~/.mirli-live/call-secret` (made on
+first use; `MIRLI_CALL_SECRET` overrides). Workers started after the file exists
+require tokens; `MIRLI_CALL_AUTH=off` on a worker runs it open, as the spike did.
+One call runs at a time on a machine: the app or Discord, not both.
 
 ## Local or Mirli Cloud
 
@@ -29,11 +51,30 @@ sent back to the app.
 The cloud side: the gateway (private) hands out RunPod call pods from a warm pool, one call per pod, billed per
 minute on the credit ledger. The pod image is `spikes/realtime-pod` (API only, same token, same routing).
 
+A server that may not run models itself (`MIRLI_SANDBOXED=1`) refuses a local
+call.
+
 ## Characters
 
-- Stored per profile in `<data dir>/characters/<id>/`: `character.json` (name, persona, voice), `portrait.png|jpg`, and an optional `pack/`.
-- **Santa** is built in: persona and portrait ship with the server (`server/src/calls/builtin/`). If you have a voice called "Santa", he uses it unless you pick another.
-- **Create your own** at `/calls/new`: upload a portrait or have Mirli's image engine draw one (Settings > Artwork), write the persona, pick a voice. They can then be called by voice or video.
+A character is a name, a persona, a voice and, if you like, a portrait.
+
+- **Persona:** the LLM's instructions: who they are, how they talk, what they
+  ask about. Every reply is read aloud, so Mirli adds a rule asking for plain
+  spoken sentences (no lists, emoji or brackets) to whatever you write.
+- **Voice:** one of your saved Mirli voices. With none picked, a character uses
+  a voice with the same name if you have one (a voice called "Santa" for
+  Santa), else the worker's default. The worker clones every voice from its
+  clip; to use a preset voice, **Make a call voice from a preset** in the
+  editor reads a script in that preset and saves the take as a clone voice.
+- **Portrait:** optional. Upload a picture or have Mirli's image engine draw one
+  (Settings > Artwork). Characters without one show their initial.
+- **Santa** is built in and can't be deleted.
+
+They are stored per profile in `<data dir>/characters/<id>/` (`character.json`,
+and `portrait.png|jpg` if there is one). The app and Discord see the same list.
+
+A video call needs a portrait: a character without one can be called by voice
+only.
 
 ### Avatar packs
 
@@ -43,25 +84,28 @@ A pack is pose stills plus short clips between them (`manifest.json`, `stills/`,
 - **Render in Mirli Cloud:** stubbed; the server refuses with 501 and spends nothing.
 - **Import:** a folder that already has a `manifest.json`. Santa's clips are not in git (33 MB); paste the spike's `spikes/realtime-voice/public/santa-clips` folder into *Import a pack* on Santa's page, or `POST /api/characters/santa/pack/import { "dir": "<that folder>" }`.
 
-## The contract
+## The Call API
 
-Paths are relative to the API base: `/api` in the Mirli server, `/v1` on the cloud gateway. JSON; errors are `{ "error": { "code", "message" } }`. Mutating requests to the Mirli server carry `X-Soundbox: 1`.
+Served by the Mirli server under `/api`; the cloud gateway serves the same
+contract under `/v1`. JSON; errors are `{ "error": { "code", "message" } }`.
+Mutating requests to the Mirli server carry `X-Soundbox: 1`. Where a
+`character` is taken, an id or a name works.
 
 | Method | Path | Returns |
 |---|---|---|
-| `POST` | `/calls` `{ mode: "video" \| "voice", character? }` | `201 { call_id, mode, character, ws_url, face_ws_url, token, expires, heartbeat_s, persona, voice_id }`. `409 busy` when a call is running (one per machine locally, one per account in the cloud). `503 no_face` for video without a face worker. A video call needs a character; a voice call without one is Mirli. |
+| `POST` | `/calls` `{ mode?: "voice" \| "video", character? }` | `201 { call_id, mode, character, name, ws_url, face_ws_url, token, expires, heartbeat_s, persona, voice_id }`. No `mode` is a voice call. No character is Mirli; a video call needs a character with a portrait (`400 no_portrait` without one). `409 busy` when a call is running. `503 no_face` for video without a face worker, `404` for an unknown character, `403` for a local call on a server that may not run models. |
 | `POST` | `/calls/:id/heartbeat` | `{ expires, token }`, every `heartbeat_s`. No beat for 3 × `heartbeat_s` ends the call. The fresh token lets a dropped socket reconnect. |
-| `POST` | `/calls/:id/character` `{ character }` | `{ character, name, persona, voice_id }`: switch face mid-call. |
-| `DELETE` | `/calls/:id` | The ledger row `{ call, mode, character, seconds, reason }`. Both workers drop the call (`4001`). |
-| `GET` | `/calls/status`, `/calls/voices`, `/calls/history`, `/calls/face-models` (+ `POST` to switch) | Workers up, voices, minutes used and recent calls, the face model. |
-| `GET` `POST` | `/characters`, `/characters/:id` (`PATCH`, `DELETE`), `/characters/:id/portrait`, `/characters/:id/pack/<file>`, `POST /characters/:id/pack { provider, comfy_url? }`, `POST /characters/:id/pack/import { dir }` | Characters and packs. Portraits are sent as data URLs (`image`) or drawn from `prompt`. |
+| `POST` | `/calls/:id/character` `{ character }` | `{ character, name, persona, voice_id }`: switch character mid-call. On a video call the new face goes up; the client then sends the persona and voice on its socket. |
+| `DELETE` | `/calls/:id` | The ledger row `{ call, mode, character, seconds, reason }`. The workers drop the call (`4001`). |
+| `GET` | `/calls/status`, `/calls/voices`, `/calls/history`, `/calls/face-models` (+ `POST` to switch), `/calls/backend` (+ `PUT`) | Workers up, voices, minutes used and recent calls, the face model, where calls run. |
+| `GET` `POST` | `/characters`; `GET` `PATCH` `DELETE` `/characters/:id`; `GET /characters/:id/portrait`, `/characters/:id/pack/<file>`; `POST /characters/:id/pack { provider, comfy_url? }`, `POST /characters/:id/pack/import { dir }` | Characters and packs. `POST`/`PATCH` take `name`, `persona`, `voice_id`, and a portrait as `image` (data URL) or `prompt` (drawn). |
 
 ### Sockets and tokens
 
-- Voice: `new WebSocket(ws_url, ["mirli.v1", "bearer." + token])`. Mic in (16 kHz s16le); JSON events (`hello`, `state`, `partial`, `final`, `reply_delta`, `flush`, `turn`, `error`) and the reply's PCM out.
+- Voice: `new WebSocket(ws_url, ["mirli.v1", "bearer." + token])`. The client sends `{type:"persona", text: persona}` and, if there is one, `{type:"voice", id: voice_id}`, then the microphone (16 kHz s16le). JSON events (`hello`, `state`, `partial`, `final`, `reply_delta`, `flush`, `turn`, `error`) and the reply's PCM come back. The socket protocol is in the worker's README.
 - Face: `new WebSocket(face_ws_url, ["mirli.v1", "bearer." + token])`. Audio + JPEG frames per chunk. In a video call the page plays the face's audio, not the voice socket's, so lips and sound share a clock.
 - Close codes: `4000` replaced by a newer socket for the same call, `4001` call ended, `4409` the face is on another call.
-- Token: `base64url(JSON payload) + "." + base64url(HMAC-SHA256(secret, payload part))`, payload `{ v: 1, call, aud, iat, exp }`. Implemented in `server/src/calls/token.ts`, `live/api/token.mjs` and `spikes/realtime-face/call_token.py`, kept identical by cross-language tests.
+- Token: `base64url(JSON payload) + "." + base64url(HMAC-SHA256(secret, payload part))`, payload `{ v: 1, call, aud, iat, exp }`, valid for two minutes. `server/src/calls/token.ts` signs it; `live/voice/lib/call-token.mjs`, `live/api/token.mjs` and `spikes/realtime-face/call_token.py` verify it, kept identical by cross-language tests.
 
 ## Per-call routing
 
@@ -70,7 +114,9 @@ The spike's face server sent every chunk to every socket and followed one shared
 ## Tests
 
 ```bash
-cd server && npx vitest run test/calls.test.ts     # registry, tokens (Node <-> Python), characters, routes
+cd server && npx vitest run test/calls.test.ts     # registry, tokens (Node <-> worker JS <-> Python), characters, routes, Mirli Cloud
+cd live/voice && npm test                          # per-call routing, tokens, the Claude brain
+cd integrations/discord && npm test                # audio conversion, the floor, the Call API client
 cd live && npm install && npm test                 # token module
 cd spikes/realtime-voice && node --test test/*.test.mjs
 cd spikes/realtime-face && python -m unittest test_call_router

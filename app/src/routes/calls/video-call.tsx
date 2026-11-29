@@ -1,5 +1,5 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BarChart3, Circle, List, Mic, MicOff, PhoneOff, Square, Users, Video, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, BarChart3, Circle, List, Mic, MicOff, PhoneOff, Square, Users, Video, X } from "@/lib/icons";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -25,7 +25,6 @@ import { usePosePack } from "@/calls/use-pose-pack";
 export function VideoCallPage() {
   const { characterId = "santa" } = useParams();
   const nav = useNavigate();
-  const qc = useQueryClient();
   const { data: chars } = useCharacters();
   const [charId, setCharId] = useState(characterId);
   const character = chars?.find((c) => c.id === charId);
@@ -122,7 +121,7 @@ export function VideoCallPage() {
     return false;
   }
 
-  const photo = character ? calls.url(character.portrait_url) : null;
+  const photo = character?.portrait_url ? calls.url(character.portrait_url) : null;
   const elapsed = session?.startedAt ? clock(session.seconds) : "0:00";
   const modelName = installed.find((m) => m.id === faceModels.data?.current)?.name;
   const tall = pack.active; // a pack is 4:5, framed like its clips
@@ -209,9 +208,7 @@ export function VideoCallPage() {
               <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={() => setPicking(false)}><X /></Button>
             </div>
             <div className="max-h-[50vh] overflow-y-auto">
-              <CharacterGrid compact characters={chars ?? []} selected={charId}
-                onPick={(c) => void pickFace(c.id)}
-                onUploaded={async (id) => { await qc.invalidateQueries({ queryKey: callKeys.characters }); void pickFace(id); }} />
+              <CharacterGrid compact characters={chars ?? []} selected={charId} onPick={(c) => void pickFace(c.id)} />
             </div>
           </div>
         ) : null}

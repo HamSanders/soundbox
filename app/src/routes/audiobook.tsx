@@ -31,6 +31,7 @@ import { bookThread } from "@/lib/assistant-store";
 import { useBook, useBookEvents, useNotes, useParagraphs } from "@/lib/audiobook-queries";
 import { useAssistantEnabled, useVoices } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { usePanelWidth } from "@/hooks/use-panel-width";
 import { flushPending, undoPending, useHiddenStore } from "@/lib/undo";
 
 export function AudiobookPage() {
@@ -178,6 +179,11 @@ export function AudiobookPage() {
     [book.data],
   );
 
+  // The two side columns resize like the app's other panels: drag the edge
+  // that faces the paragraphs, double-click it to reset. Widths are remembered.
+  const chaptersCol = usePanelWidth({ id: "audiobook-chapters", initial: 240, min: 180, max: 420, edge: "right" });
+  const inspectorCol = usePanelWidth({ id: "audiobook-inspector", initial: 320, min: 280, max: 560, edge: "left" });
+
   if (book.isLoading) {
     return (
       <div className="flex min-h-0 flex-1 gap-2 p-4">
@@ -235,7 +241,13 @@ export function AudiobookPage() {
         />
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-2 md:flex-row">
-        <nav className={`${panel} md:w-60 md:shrink-0`} aria-label="Chapters" data-tour="ab-chapters">
+        <nav
+          style={chaptersCol.style}
+          className={`${panel} relative overflow-visible md:w-(--panel-w) md:shrink-0`}
+          aria-label="Chapters"
+          data-tour="ab-chapters"
+        >
+          {chaptersCol.handle}
           <ChapterList
             book={data}
             selectedId={chapter?.id ?? null}
@@ -300,7 +312,13 @@ export function AudiobookPage() {
             <EmptyState className="m-4">This book has no chapters. Add one on the left.</EmptyState>
           )}
         </section>
-        <aside data-tour="ab-inspector" className={`${panel} md:w-80 md:shrink-0`} aria-label={side === "assistant" && assistantOn ? "Assistant" : "Inspector"}>
+        <aside
+          data-tour="ab-inspector"
+          style={inspectorCol.style}
+          className={`${panel} relative overflow-visible md:w-(--panel-w) md:shrink-0`}
+          aria-label={side === "assistant" && assistantOn ? "Assistant" : "Inspector"}
+        >
+          {inspectorCol.handle}
           {assistantOn && (
             <div role="tablist" aria-label="Side panel" className="flex shrink-0 gap-1 px-3 pt-3">
               {(["inspector", "assistant"] as const).map((tab) => (

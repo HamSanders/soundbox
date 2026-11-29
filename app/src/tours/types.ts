@@ -34,7 +34,13 @@ export interface Tour {
   since: string;
   /** Whether the tour can run on this page (its targets are on it). */
   at: (pathname: string) => boolean;
-  /** Where to send someone who starts it from elsewhere, and what to tell them. */
-  from: { to: string; hint: string };
+  /**
+   * Where to go to run it when it is started from another page. The tour
+   * opens there and starts by itself once its first target is on screen.
+   * A function can look something up (the most recent book).
+   */
+  start: string | (() => Promise<string>);
+  /** What to say when `start` lands somewhere the tour still cannot run (no book yet). */
+  needs: string;
   steps: TourStep[];
 }

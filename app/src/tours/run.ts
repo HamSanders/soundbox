@@ -32,6 +32,7 @@ export async function runTour(tour: Tour): Promise<void> {
   active?.destroy();
   const [{ driver }] = await Promise.all([import("driver.js"), import("driver.js/dist/driver.css")]);
   useTourStore.getState().markSeen(tour.id);
+  useTourStore.getState().markOffered([tour.id]);
 
   // A step whose target is not on the page (a panel that is closed, a
   // narrower window) is left out, so the tour never points at nothing.

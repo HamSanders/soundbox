@@ -1,5 +1,7 @@
 /** The audiobook editor, in the order you use it: text, voices, render, export. */
 
+import { audiobookApi } from "@/lib/audiobook-api";
+
 import type { Tour } from "./types";
 
 export const audiobookEditorTour: Tour = {
@@ -8,7 +10,13 @@ export const audiobookEditorTour: Tour = {
   summary: "Chapters, voices for each character, rendering and export.",
   since: "Unreleased",
   at: (pathname) => /^\/audiobooks\/[^/]+$/.test(pathname),
-  from: { to: "/audiobooks", hint: "Open a book to take this tour." },
+  // The most recently edited book, or the shelf when there is none yet.
+  start: async () => {
+    const books = await audiobookApi.listBooks().catch(() => []);
+    const recent = [...books].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
+    return recent ? `/audiobooks/${encodeURIComponent(recent.id)}` : "/audiobooks";
+  },
+  needs: "Start or import a book, and the tour begins when it opens.",
   steps: [
     {
       target: "ab-chapters",

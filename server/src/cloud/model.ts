@@ -165,6 +165,9 @@ export class CloudModel implements GenerationModel {
       installed_deps: true,
       auto_installable: false,
       provider: "cloud",
+      // Every render spends credits, and there is nothing to download.
+      metered: true,
+      downloadable: false,
       price: asr ? null : { ...m.price },
     };
   }

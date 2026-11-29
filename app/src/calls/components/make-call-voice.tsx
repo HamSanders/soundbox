@@ -7,7 +7,7 @@
  * Built only from Mirli's own APIs: speak (a job), then "make a voice from this sound".
  */
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, RotateCcw, Wand2 } from "lucide-react";
+import { Loader2, RotateCcw, Wand2 } from "@/lib/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -45,9 +45,11 @@ export function MakeCallVoice({ name, onMade }: { name: string; onMade: (voiceId
 
   const preset = presets.find((p) => p.id === presetId) ?? presets[0];
   useEffect(() => () => unsub.current?.(), []);
-  useEffect(() => {
-    if (open) setVoiceName(`${name.trim() || preset?.name || "Call"} voice`);
-  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Opening names the voice after the character, fresh each time. */
+  const openDialog = () => {
+    setVoiceName(`${name.trim() || preset?.name || "Call"} voice`);
+    setOpen(true);
+  };
 
   const secs = secondsFor(script);
   const busy = phase.at === "reading" || phase.at === "saving";
@@ -125,10 +127,10 @@ export function MakeCallVoice({ name, onMade }: { name: string; onMade: (voiceId
 
   return (
     <>
-      <Button variant="outline" size="sm" className="w-fit" onClick={() => setOpen(true)} data-testid="make-call-voice">
+      <Button variant="outline" size="sm" className="w-fit" onClick={openDialog} data-testid="make-call-voice">
         <Wand2 /> Make a call voice from a preset
       </Button>
-      <Dialog open={open} onOpenChange={(o) => (o ? setOpen(true) : busy ? null : close())}>
+      <Dialog open={open} onOpenChange={(o) => (o ? openDialog() : busy ? null : close())}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Make a call voice</DialogTitle>

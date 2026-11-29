@@ -217,6 +217,14 @@ export interface ModelInfo {
   /** Where this model runs: weights on this machine driven by audio.cpp, or a
    *  custom endpoint. See `ModelProvider`. */
   provider: ModelProvider;
+  /**
+   * Each render may cost the user money (a paid API used with their key).
+   * Never picked by default, by the app or by MCP: only when chosen or named.
+   */
+  metered: boolean;
+  /** Has weights to fetch, load into memory and delete. False for anything
+   *  that runs somewhere else. */
+  downloadable: boolean;
   /** Mirli Cloud models only: the price, for "≈ 15 credits" by Generate. */
   price?: ModelPrice | null;
   installed_deps: boolean;
@@ -226,6 +234,12 @@ export interface ModelInfo {
   error?: string | null;
   /** Set alongside `error` when the adapter could not report its status. */
   failure?: Failure | null;
+  /**
+   * Why the last download of this model failed, kept across restarts until a
+   * download succeeds, the weights are deleted or it is dismissed. Only set
+   * while the model is still not usable (not installed, or incomplete).
+   */
+  download_failure?: DownloadFailure | null;
   active_job_id?: string | null;
   avg_duration_s?: number | null;
 }
@@ -378,6 +392,12 @@ export interface Failure {
   stage: string | null;
   /** Exactly what the runtime or server said. */
   detail: string;
+}
+
+/** A failed download as it is remembered: the failure, and when. */
+export interface DownloadFailure extends Failure {
+  /** ISO 8601. */
+  at: string;
 }
 
 export interface Job {
@@ -1302,9 +1322,10 @@ export const settingsPatchSchema = z.object({
   image_external_api_key: z.string().nullish(),
   image_auto_artwork: z.boolean().nullish(),
   update_check: z.boolean().nullish(),
+  setup: z.enum(["full", "simple"]).nullish(),
+  setup_include_local: z.boolean().nullish(),
   cloud_max_credits_per_call: z.number().int().min(1).max(100_000).nullish(),
   cloud_max_credits_per_day: z.number().int().min(1).max(1_000_000).nullish(),
-  run_mode: z.enum(["local", "cloud"]).nullish(),
   // ISO timestamp when first-run setup was finished or skipped. "" clears it,
   // the `sounds_dir` convention — see `Config.updateSettings`.
   onboarded_at: z.string().nullish(),
@@ -1483,44 +1504,58 @@ export const skillInstallRequestSchema = z.object({
  * checks every id that comes back against this same list before anything is
  * applied. Tightening it here would only move the same check earlier.
  */
+/** The live studio as a planner sees it: what the command bar sends, and
+ *  what an open studio answers `soundbox.studio_context` with. */
+export const studioContextSchema = z.object({
+  tracks: z
+    .array(
+      z.object({
+        track_index: z.number().int(),
+        name: z.string().nullable().default(null),
+        muted: z.boolean().default(false),
+        soloed: z.boolean().default(false),
+        /** Device kinds on the lane's rack, in chain order, so "take the
+         *  reverb off the vocal" has something to refer to. */
+        devices: z.array(z.string()).max(32).optional(),
+      }),
+    )
+    .max(200),
+  clips: z
+    .array(
+      z.object({
+        id: z.string(),
+        track_index: z.number().int(),
+        start_s: z.number(),
+        duration_s: z.number(),
+        label: z.string().default(""),
+      }),
+    )
+    .max(500),
+  playhead_s: z.number().default(0),
+  selected_ids: z.array(z.string()).max(500).default([]),
+  /** Saved voices a written line may be cast to. The planner may only name
+   *  one of these; see `llm/studio.ts`. */
+  voices: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        kind: z.enum(["clone", "builtin"]),
+        notes: z.string().nullish(),
+      }),
+    )
+    .max(200)
+    .default([]),
+});
+
 export const studioCommandRequestSchema = z.object({
   instruction: z.string().min(1).max(2000),
-  context: z.object({
-    tracks: z
-      .array(
-        z.object({
-          track_index: z.number().int(),
-          name: z.string().nullable().default(null),
-          muted: z.boolean().default(false),
-          soloed: z.boolean().default(false),
-        }),
-      )
-      .max(200),
-    clips: z
-      .array(
-        z.object({
-          id: z.string(),
-          track_index: z.number().int(),
-          start_s: z.number(),
-          duration_s: z.number(),
-          label: z.string().default(""),
-        }),
-      )
-      .max(500),
-    playhead_s: z.number().default(0),
-    selected_ids: z.array(z.string()).max(500).default([]),
-    /** Saved voices a written line may be cast to. The planner may only name
-     *  one of these; see `llm/studio.ts`. */
-    voices: z
-      .array(
-        z.object({
-          id: z.string(),
-          name: z.string(),
-          kind: z.enum(["clone", "builtin"]),
-          notes: z.string().nullish(),
-        }),
-      )
-      .max(200)
-      .default([]),
-  }),
+  context: studioContextSchema,
+});
+
+/** An open studio's answer to a request sent down its event stream. */
+export const studioReplySchema = z.object({
+  ok: z.boolean(),
+  result: z.unknown().optional(),
+  error: z.string().max(2000).nullish(),
 });

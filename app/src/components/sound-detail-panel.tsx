@@ -15,7 +15,7 @@
 import { usePanelWidth } from "@/hooks/use-panel-width";
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { XIcon } from "lucide-react";
+import { XIcon } from "@/lib/icons";
 
 import { SoundArtifact } from "@/components/sound-artifact";
 import { Button } from "@/components/ui/button";
@@ -29,17 +29,23 @@ export function SoundDetailPanel() {
 
   // The panel belongs to the page that opened it: leaving that page closes
   // it, so a sound's details never sit beside a page that has nothing to do
-  // with it. Query-string changes (filters) keep it open.
+  // with it. Query-string changes (filters) keep it open. An opener that
+  // navigates first (the sidebar's Recent list) names the page it is opening
+  // the panel for; everyone else gets the page that is showing.
+  //
+  // "Leaving" means the route moving *off* that page, not merely differing
+  // from it: the router commits a navigation in a transition, so a panel
+  // opened for the destination can render a beat before the route arrives.
   const { pathname } = useLocation();
-  const openedOn = useRef(pathname);
+  const path = useDetailStore((s) => s.path);
+  const prevPathname = useRef(pathname);
   useEffect(() => {
-    if (sound) openedOn.current = openedOn.current ?? pathname;
-  }, [sound, pathname]);
-  useEffect(() => {
-    if (sound && pathname !== openedOn.current) close();
-    openedOn.current = pathname;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a route change should close it
-  }, [pathname]);
+    const prev = prevPathname.current;
+    prevPathname.current = pathname;
+    if (!sound) return;
+    if (path === null) useDetailStore.setState({ path: pathname });
+    else if (prev === path && pathname !== path) close();
+  }, [sound, path, pathname, close]);
 
   useEffect(() => {
     if (!sound) return;
@@ -55,7 +61,7 @@ export function SoundDetailPanel() {
   return (
     <aside
       aria-label={`Details for ${sound.name}`}
-      className="bg-background ring-border animate-in fade-in-0 slide-in-from-right-8 fixed inset-x-0 top-(--top-h,0px) bottom-(--dock-h,0px) z-30 flex flex-col duration-(--duration-base) md:static md:z-auto md:my-2 md:mr-2 md:relative md:h-(--panel-h) md:w-(--panel-w) md:shrink-0 md:rounded-xl md:ring-1"
+      className="bg-background ring-border animate-in fade-in-0 slide-in-from-right-8 fixed right-0 left-(--rail-w,0px) top-(--top-h,0px) bottom-[calc(var(--dock-h,0px)+var(--tabbar-h,0px))] z-30 flex flex-col duration-(--duration-base) expanded:static expanded:z-auto expanded:my-2 expanded:mr-2 expanded:relative expanded:h-(--panel-h) expanded:w-(--panel-w) expanded:shrink-0 expanded:rounded-xl expanded:ring-1"
       style={panel.style}
     >
       {panel.handle}

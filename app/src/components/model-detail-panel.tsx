@@ -24,7 +24,7 @@ import {
   Trash2Icon,
   TriangleAlertIcon,
   XIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 
 import { usePanelWidth } from "@/hooks/use-panel-width";
 import { FailureCard } from "@/components/failure-card";
@@ -58,6 +58,7 @@ import { repoFile } from "@/lib/marketing-links";
 import { useModelDetailStore } from "@/lib/model-detail-store";
 import {
   useAudioCppCatalog,
+  useCan,
   useModelAction,
   useModels,
   useSetAudioCppEnabled,
@@ -101,7 +102,7 @@ export function ModelDetailPanel() {
   return (
     <aside
       aria-label={`Details for ${name}`}
-      className="bg-background ring-border animate-in fade-in-0 slide-in-from-right-8 fixed inset-x-0 top-0 bottom-(--dock-h,0px) z-30 flex flex-col duration-(--duration-base) md:static md:z-auto md:my-2 md:mr-2 md:relative md:h-[calc(100svh-1rem-var(--dock-h,0px))] md:w-(--panel-w) md:shrink-0 md:rounded-xl md:ring-1"
+      className="bg-background ring-border animate-in fade-in-0 slide-in-from-right-8 fixed right-0 left-(--rail-w,0px) top-0 bottom-[calc(var(--dock-h,0px)+var(--tabbar-h,0px))] z-30 flex flex-col duration-(--duration-base) expanded:static expanded:z-auto expanded:my-2 expanded:mr-2 expanded:relative expanded:h-[calc(100svh-1rem-var(--dock-h,0px))] expanded:w-(--panel-w) expanded:shrink-0 expanded:rounded-xl expanded:ring-1"
       style={panel.style}
     >
       {panel.handle}
@@ -193,7 +194,7 @@ function ModelBody({ model, entry }: { model: Model; entry?: AudioCppCatalogEntr
   const { data: catalog } = useAudioCppCatalog();
   const setEnabled = useSetAudioCppEnabled();
   const hfTokenSet = settings?.hf_token_set ?? false;
-  const { remove } = useModelAction();
+  const { remove, dismissFailure } = useModelAction();
   const confirm = useModelDetailStore((s) => s.confirm);
   const setConfirm = useModelDetailStore((s) => s.setConfirm);
   const close = useModelDetailStore((s) => s.close);
@@ -201,7 +202,16 @@ function ModelBody({ model, entry }: { model: Model; entry?: AudioCppCatalogEntr
   const setFailure = useModelDetailStore((s) => s.setFailure);
   const { job, downloading, progressPct, busyLabel } = useModelJob(model);
   const dl = useRequestDownload(model);
-  const can = modelCan(model);
+  const can = modelCan(model, useCan());
+  /** The failed download to show: the server's record of it, which survives a
+   *  restart, or the job this page just watched fail on a server too old to
+   *  keep one. */
+  const downloadFailure = model.download_failure ?? lastFailure?.failure ?? null;
+  const failedAt = model.download_failure ? new Date(model.download_failure.at) : null;
+  const dismissDownloadFailure = () => {
+    setFailure(model.id, null);
+    if (model.download_failure) dismissFailure.mutate(model.id);
+  };
 
   const [selfTest, setSelfTest] = useState<ModelSelfTest | null>(null);
   const [testing, setTesting] = useState(false);
@@ -272,18 +282,22 @@ function ModelBody({ model, entry }: { model: Model; entry?: AudioCppCatalogEntr
         </p>
       )}
 
-      {lastFailure && !downloading && (
+      {(downloadFailure || lastFailure) && !downloading && (
         <FailureCard
           compact
-          failure={lastFailure.failure}
-          error={lastFailure.error ?? "The download failed."}
-          context={`Downloading ${model.name}`}
-          onRetry={dl.start}
-          retryLabel="Download again"
-          onDismiss={() => setFailure(model.id, null)}
+          failure={downloadFailure}
+          error={lastFailure?.error ?? "The download failed."}
+          context={
+            failedAt && !Number.isNaN(failedAt.getTime())
+              ? `Downloading ${model.name}, ${failedAt.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`
+              : `Downloading ${model.name}`
+          }
+          onRetry={can.repair || can.download ? dl.start : undefined}
+          retryLabel={model.status === "incomplete" ? "Repair" : "Retry"}
+          onDismiss={dismissDownloadFailure}
         />
       )}
-      {model.status === "error" && model.error && !lastFailure && (
+      {model.status === "error" && model.error && !lastFailure && !downloadFailure && (
         <FailureCard compact failure={model.failure} error={model.error} context={model.name} />
       )}
 

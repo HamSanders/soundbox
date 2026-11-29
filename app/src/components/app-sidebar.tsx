@@ -17,9 +17,10 @@ import {
   CpuIcon,
   DownloadIcon,
   FolderIcon,
+  HomeIcon,
   InfoIcon,
   LibraryIcon,
-  MessagesSquareIcon,
+  ChartNoAxesGanttIcon,
   MicIcon,
   PhoneIcon,
   MoonIcon,
@@ -29,7 +30,7 @@ import {
   SunIcon,
   Trash2Icon,
   XIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 
 import {
   Sidebar,
@@ -64,18 +65,23 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import {
   useDeleteSession,
   useHealth,
-  useHosted,
   useModelAction,
   useModels,
   useSessions,
   useUpdateStatus,
+  useCan,
 } from "@/lib/queries";
 import { useUiPrefs, wantsRail } from "@/lib/ui-prefs";
 import { formatMb, formatRelative } from "@/lib/format";
 import { SITE_URL } from "@/lib/marketing-links";
 import { useSessionStore } from "@/lib/session-store";
-import { api, type Session } from "@/lib/api";
+import { api, type Model, type Session, type Sound } from "@/lib/api";
+import { useDetailStore } from "@/lib/detail-store";
 import { cn } from "@/lib/utils";
+import { isDesktop } from "@/lib/desktop";
+import { CALLS_ENABLED } from "@/lib/features";
+import { ThemeDialog } from "@/components/theme-dialog";
+import { hidesSidebar, useSidebarPeek } from "@/components/sidebar-peek";
 
 /**
  * `Recent` is a dynamic group, not a nav link, and reads as content you're
@@ -106,13 +112,14 @@ const NAV_STUDIO: NavItem[] = [
   {
     to: "/studio",
     label: "Studio",
-    icon: MessagesSquareIcon,
+    icon: ChartNoAxesGanttIcon,
     end: false,
     hue: "studio",
   },
   { to: "/voice/lab", label: "Voice Lab", icon: MicIcon, end: false, hue: "voice" },
-  // Calls: talking with a character in real time, by voice or video.
-  { to: "/calls", label: "Calls", icon: PhoneIcon, end: false, hue: "voice" },
+  // Calls: talking with a character in real time, by voice. Pulled from
+  // releases until they are ready (lib/features.ts).
+  ...(CALLS_ENABLED ? [{ to: "/calls", label: "Calls", icon: PhoneIcon, end: false, hue: "voice" } as NavItem] : []),
   // A project is a folder over many samples, not a single kind of one — so
   // unlike Samples below it isn't category-scoped, and it isn't a browse
   // surface either (it's where you organize what Studio work produced). That
@@ -141,6 +148,11 @@ const NAV_SAMPLES: NavItem[] = [
   },
   { to: "/library", label: "Library", icon: LibraryIcon, end: true, hue: "sfx" },
 ];
+
+/** The way back to the dashboard in the desktop app. A browser has the logo
+ *  for that, top left; the desktop window draws no logo (see the header
+ *  below), so without this entry nothing in the sidebar leads home. */
+const NAV_HOME: NavItem = { to: "/dashboard", label: "Home", icon: HomeIcon, end: true };
 
 /** App-level nav — not content you're working in, so it lives in the sticky
  *  footer alongside About/theme/device rather than the scrollable content
@@ -212,12 +224,28 @@ function SidebarSearchInput({
   );
 }
 
+/** The library page a sound of this model category is browsed on. */
+function libraryPathFor(category: Model["category"] | undefined): string {
+  switch (category) {
+    case "music":
+      return "/library/music";
+    case "sfx":
+      return "/library/sfx";
+    case "voice":
+      return "/library/speech";
+    default:
+      return "/library";
+  }
+}
+
 function RecentSessions() {
   const { data: sessions, isLoading } = useSessions(12);
   const activeId = useSessionStore((s) => s.sessionId);
   const navigate = useNavigate();
   const { setOpenMobile } = useSidebar();
   const deleteSession = useDeleteSession();
+  const { data: models } = useModels();
+  const openDetails = useDetailStore((s) => s.open);
   const [pendingDelete, setPendingDelete] = useState<Session | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -240,13 +268,25 @@ function RecentSessions() {
   if (!isLoading && nonEmpty.length === 0) return null;
 
   const open = async (session: Session) => {
-    // Pull the whole thread down and rebuild the turns from it. Ordering
-    // and grouping happen in the store so the page and the Recent list share
-    // one definition of "what a session looks like when reopened".
+    // A session is a thread of generations. Its sounds live in the Library,
+    // so opening one lands on the newest sound's own library page (Music,
+    // SFX or Speech) with its details open, rather than replaying the thread
+    // as a chat. The thread is still loaded into the session store, so the
+    // entry stays highlighted and the page's composer keeps adding to it.
     const page = await api.listSounds({ session_id: session.id, limit: 500 });
     useSessionStore.getState().loadSession(session.id, page.items, session.project_id ?? null);
     setOpenMobile(false);
-    navigate("/chat");
+    const newest = page.items.reduce<Sound | null>(
+      (best, s) => (!best || s.created_at > best.created_at ? s : best),
+      null,
+    );
+    if (!newest) {
+      navigate("/library");
+      return;
+    }
+    const to = libraryPathFor(models?.find((m) => m.id === newest.model)?.category);
+    navigate(to);
+    openDetails(newest, to);
   };
 
   return (
@@ -659,32 +699,58 @@ function DeviceStatus() {
 }
 
 
-function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme();
+/** Theme: opens a dialog for light or dark and the background behind the
+ *  panels. The icon shows the mode you are in. */
+function ThemeButton() {
+  const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme !== "light";
+  const [open, setOpen] = useState(false);
   return (
-    <SidebarMenuButton
-      tooltip={isDark ? "Light theme" : "Dark theme"}
-      onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="[&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:rotate-45"
-    >
-      {isDark ? <SunIcon /> : <MoonIcon />}
-      <span>{isDark ? "Light theme" : "Dark theme"}</span>
-    </SidebarMenuButton>
+    <>
+      <SidebarMenuButton
+        tooltip="Theme"
+        onClick={() => setOpen(true)}
+        className="[&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:rotate-45"
+      >
+        {isDark ? <MoonIcon /> : <SunIcon />}
+        <span>Theme</span>
+      </SidebarMenuButton>
+      <ThemeDialog open={open} onOpenChange={setOpen} />
+    </>
   );
 }
 
 export function AppSidebar() {
   const { setOpenMobile } = useSidebar();
-  const hosted = useHosted();
+  const { pathname } = useLocation();
+  const peek = useSidebarPeek((s) => s.peek);
+  const can = useCan();
   useRailOnImmersivePages();
+  const desktop = isDesktop();
 
   return (
     <>
       {/* pr-2.5: panels sit 8px apart, the same as their margin from the
           window edges. */}
-      <Sidebar collapsible="icon" variant="inset" className="pr-2.5">
-        {/* The logo, top left, on the same line as the header bar beside it. */}
+      {/* A studio hides the sidebar outright ("offcanvas") rather than
+          folding it to the rail; it comes back as a peek over the page.
+          See sidebar-peek.tsx. */}
+      <Sidebar
+        collapsible={hidesSidebar(pathname) ? "offcanvas" : "icon"}
+        variant="inset"
+        className={cn(
+          "pr-2.5",
+          // Peeking: on screen, over the page rather than beside it, so it
+          // needs a fill of its own and a shadow to lift it off the timeline.
+          peek && "bg-sidebar left-0! rounded-r-xl shadow-2xl",
+        )}
+      >
+        {/* The logo, top left, on the same line as the header bar beside it.
+            Not in the desktop app: whoever is looking at that window already
+            installed it, and the window's own title bar sits right above.
+            The logo is also the link home, so the desktop app gets a Home
+            entry in the first group instead (NAV_HOME). */}
+        {!desktop && (
         <SidebarHeader className="h-14 justify-center">
           <SidebarMenu>
             <SidebarMenuItem>
@@ -699,11 +765,12 @@ export function AppSidebar() {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarHeader>
+        )}
 
         <SidebarContent>
           {/* Create and Library first: making a sound and finding one are
               the two things you open the app to do. */}
-          <NavGroup items={NAV_SAMPLES} onNavigate={() => setOpenMobile(false)} className="mt-3" />
+          <NavGroup items={desktop ? [NAV_HOME, ...NAV_SAMPLES] : NAV_SAMPLES} onNavigate={() => setOpenMobile(false)} className="mt-3" />
           <NavGroup label="Studio" items={NAV_STUDIO} onNavigate={() => setOpenMobile(false)} />
 
           <RecentSessions />
@@ -727,12 +794,11 @@ export function AppSidebar() {
                 </a>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            {/* Mirli on the web: updates and the GPU are the host's business. */}
-            {!hosted && <UpdateNotice />}
+            {can.updates && <UpdateNotice />}
             <SidebarMenuItem>
-              <ThemeToggle />
+              <ThemeButton />
             </SidebarMenuItem>
-            {!hosted && (
+            {can.gpu_status && (
               <SidebarMenuItem>
                 <DeviceStatus />
               </SidebarMenuItem>

@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Clapperboard, Cloud, FolderInput, ImagePlus, Loader2, Phone, Sparkles, Trash2, Video } from "lucide-react";
+import { ArrowLeft, Clapperboard, Cloud, FolderInput, ImagePlus, Loader2, Phone, Sparkles, Trash2, Video, X } from "@/lib/icons";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -10,17 +10,21 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 import { VoicePicker } from "@/calls/components/call-bits";
+import { Portrait } from "@/calls/components/character-grid";
 import { MakeCallVoice } from "@/calls/components/make-call-voice";
 import { calls, CallApiError, fileToDataUrl, type Character } from "@/calls/live-client";
-import { callKeys, useCallStatus, useCharacter } from "@/calls/queries";
+import { callKeys, useCharacter } from "@/calls/queries";
 
 const PERSONA_HINT = `Who they are, how they talk, what they ask about. Everything they say is spoken aloud, so ask for plain spoken sentences: no lists, no emoji, nothing in brackets.`;
 
+type PortraitSource = "none" | "upload" | "draw";
+
 /**
- * Make or edit a character: portrait (upload, or drawn by Mirli's image
- * engine), persona, voice. An existing one also gets its avatar pack: pose
- * stills and clips rendered through ComfyUI (local now, Mirli Cloud later),
- * or imported from a folder.
+ * Make or edit a character: name, persona, voice and an optional portrait
+ * (uploaded, or drawn by Mirli's image engine from a description). A video
+ * call needs the portrait. An existing character also gets its avatar pack:
+ * pose stills and clips rendered through ComfyUI (local now, Mirli Cloud
+ * later), or imported from a folder.
  */
 export function CharacterEditorPage() {
   const { characterId } = useParams();
@@ -29,15 +33,13 @@ export function CharacterEditorPage() {
   const c = existing.data;
   const nav = useNavigate();
   const qc = useQueryClient();
-  // Presets reach a call as a clip only on Mirli Cloud; a local voice worker has its own voices.
-  const cloud = useCallStatus().data?.mode === "cloud";
 
   const [name, setName] = useState("");
   const [persona, setPersona] = useState("");
   const [voice, setVoice] = useState("");
   const [image, setImage] = useState<string | null>(null);
   const [prompt, setPrompt] = useState("");
-  const [source, setSource] = useState<"upload" | "draw">("upload");
+  const [source, setSource] = useState<PortraitSource>("none");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -50,28 +52,30 @@ export function CharacterEditorPage() {
     setName(c.name); setPersona(c.persona); setVoice(c.voice_id ?? "");
   }, [c]);
 
+  /** The portrait part of a save: an uploaded picture, a description to draw, or nothing. */
+  function portraitBody(): { image?: string; prompt?: string } {
+    if (source === "upload" && image) return { image };
+    if (source === "draw" && prompt.trim()) return { prompt: prompt.trim() };
+    return {};
+  }
+
   async function save() {
     setErr(null); setSaved(false);
     if (!name.trim()) return setErr("Give them a name.");
+    if (source === "draw" && !prompt.trim()) return setErr("Describe the portrait to draw, or pick No portrait.");
     setBusy(true);
     try {
       if (editing) {
-        await calls.updateCharacter(characterId!, { name, persona, voice_id: voice || null, ...(image ? { image } : {}) });
+        await calls.updateCharacter(characterId!, { name, persona, voice_id: voice || null, ...portraitBody() });
         setSaved(true);
-        setImage(null);
+        setImage(null); setPrompt(""); setSource("none");
+        await qc.invalidateQueries({ queryKey: callKeys.characters });
+        await existing.refetch();
       } else {
-        if (source === "upload" && !image) throw new Error("Upload a portrait first.");
-        if (source === "draw" && !prompt.trim()) throw new Error("Describe the portrait to draw.");
-        const made = await calls.createCharacter({
-          name, persona: persona.trim() || undefined, voice_id: voice || null,
-          ...(source === "upload" ? { image: image! } : { prompt }),
-        });
+        const made = await calls.createCharacter({ name, persona: persona.trim() || undefined, voice_id: voice || null, ...portraitBody() });
         await qc.invalidateQueries({ queryKey: callKeys.characters });
         nav(`/calls/characters/${made.id}`, { replace: true });
-        return;
       }
-      await qc.invalidateQueries({ queryKey: callKeys.characters });
-      await existing.refetch();
     } catch (e) {
       setErr(e instanceof CallApiError || e instanceof Error ? e.message : String(e));
     } finally {
@@ -80,13 +84,19 @@ export function CharacterEditorPage() {
   }
 
   async function remove() {
-    if (!c || !confirm(`Delete ${c.name}? Their portrait and avatar pack go too.`)) return;
-    await calls.deleteCharacter(c.id);
-    await qc.invalidateQueries({ queryKey: callKeys.characters });
-    nav("/calls");
+    if (!c || !confirm(`Delete ${c.name}? Their persona, portrait and avatar pack go too.`)) return;
+    try {
+      await calls.deleteCharacter(c.id);
+      await qc.invalidateQueries({ queryKey: callKeys.characters });
+      nav("/calls");
+    } catch (e) {
+      setErr((e as Error).message);
+    }
   }
 
-  const portrait = image ?? (c ? `${calls.url(c.portrait_url)}?t=${existing.dataUpdatedAt}` : null);
+  const current = c?.portrait_url ? `${c.portrait_url}?t=${existing.dataUpdatedAt}` : null;
+  const shown = source === "upload" && image ? image : current;
+  const drawing = source === "draw" && !!prompt.trim();
 
   return (
     <div className="grid max-w-4xl gap-8">
@@ -94,42 +104,47 @@ export function CharacterEditorPage() {
         <Button asChild variant="ghost" size="icon-sm" aria-label="Back to calls"><Link to="/calls"><ArrowLeft /></Link></Button>
         <div className="grid">
           <span className="font-log text-xs text-muted-foreground">{editing ? "character" : "new character"}</span>
-          <h1 className="font-display text-4xl font-extrabold uppercase tracking-wide">{editing ? c?.name ?? "…" : "Create a character"}</h1>
+          <h1 className="font-display text-4xl font-extrabold uppercase tracking-wide">{editing ? c?.name ?? "…" : "New character"}</h1>
         </div>
         {c ? (
           <div className="ml-auto flex gap-2">
-            <Button asChild variant="outline"><Link to={`/calls/voice/${c.id}`}><Phone /> Voice call</Link></Button>
-            <Button asChild><Link to={`/calls/video/${c.id}`}><Video /> Video call</Link></Button>
+            <Button asChild variant={c.portrait_url ? "outline" : "default"}><Link to={`/calls/voice/${c.id}`}><Phone /> Voice call</Link></Button>
+            {c.portrait_url ? <Button asChild><Link to={`/calls/video/${c.id}`}><Video /> Video call</Link></Button> : null}
           </div>
         ) : null}
       </header>
+      {editing && existing.isError ? <p className="text-sm text-danger" role="alert">Couldn't load this character: {(existing.error as Error).message}</p> : null}
 
       <section className="grid gap-6 md:grid-cols-[240px_1fr]">
         <div className="grid content-start gap-3">
-          <div className="aspect-square overflow-hidden rounded-xl border border-border bg-muted">
-            {portrait ? <img alt="" src={portrait} className="size-full object-cover" data-testid="portrait-preview" /> : (
-              <div className="grid size-full place-items-center p-4 text-center text-sm text-muted-foreground">
-                {source === "draw" ? "Drawn when you create the character" : "No portrait yet"}
-              </div>
+          <div className="aspect-square overflow-hidden rounded-xl border border-border bg-muted" data-testid={shown && !drawing ? "portrait-preview" : undefined}>
+            {drawing ? (
+              <div className="grid size-full place-items-center p-4 text-center text-sm text-muted-foreground">Drawn when you save</div>
+            ) : (
+              <Portrait name={name || c?.name || "?"} url={shown} className="size-full text-8xl" />
             )}
           </div>
-          {!editing ? (
-            <div className="inline-flex rounded-full border border-border p-0.5 text-sm" role="radiogroup" aria-label="Portrait">
-              {(["upload", "draw"] as const).map((s) => (
-                <button key={s} type="button" role="radio" aria-checked={source === s} onClick={() => setSource(s)}
-                  className="flex-1 rounded-full px-3 py-1 aria-checked:bg-foreground aria-checked:text-background">{s === "upload" ? "Upload" : "Draw"}</button>
-              ))}
+          <span className="text-sm font-medium">Portrait <span className="font-normal text-muted-foreground">(optional)</span></span>
+          <div className="inline-flex rounded-full border border-border p-0.5 text-sm" role="radiogroup" aria-label="Portrait">
+            {(["none", "upload", "draw"] as const).map((s) => (
+              <button key={s} type="button" role="radio" aria-checked={source === s} onClick={() => setSource(s)}
+                className="flex-1 rounded-full px-3 py-1 aria-checked:bg-foreground aria-checked:text-background">
+                {s === "none" ? (current && editing ? "Keep" : "None") : s === "upload" ? "Upload" : "Draw"}
+              </button>
+            ))}
+          </div>
+          {source === "upload" ? (
+            <div className="flex gap-2">
+              <Button variant="outline" className="flex-1" onClick={() => file.current?.click()}><ImagePlus /> {image ? "Pick another" : current ? "Replace portrait" : "Upload a portrait"}</Button>
+              {image ? <Button variant="ghost" size="icon" aria-label="Clear the upload" onClick={() => setImage(null)}><X /></Button> : null}
             </div>
-          ) : null}
-          {source === "upload" || editing ? (
-            <Button variant="outline" onClick={() => file.current?.click()}><ImagePlus /> {editing ? "Replace portrait" : "Upload a portrait"}</Button>
-          ) : (
+          ) : source === "draw" ? (
             <Textarea aria-label="Portrait description" value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={4}
               placeholder="Photo of a friendly woman in her forties, curly grey hair, green apron, facing the camera, warm light" />
-          )}
-          <input ref={file} type="file" accept="image/*" hidden data-testid="portrait-file"
-            onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setImage(await fileToDataUrl(f)); }} />
-          <p className="text-xs text-muted-foreground">A face looking at the camera works best. It's cropped square for the live face.</p>
+          ) : null}
+          <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" hidden data-testid="portrait-file"
+            onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) { setImage(await fileToDataUrl(f)); setSource("upload"); } }} />
+          <p className="text-xs text-muted-foreground">Shown on their card and during the call, and what a video call animates: a face looking at the camera works best. Without one, their card shows their initial and they can be called by voice.</p>
         </div>
 
         <div className="grid content-start gap-4">
@@ -146,12 +161,13 @@ export function CharacterEditorPage() {
           <div className="grid gap-1.5">
             <Label>Voice</Label>
             <VoicePicker value={voice} onChange={setVoice} className="w-fit" />
-            {cloud ? <MakeCallVoice name={name} onMade={setVoice} /> : null}
+            <p className="text-xs text-muted-foreground">Calls use your saved voices. With none picked, a saved voice with their name is used if there is one.</p>
+            <MakeCallVoice name={name} onMade={setVoice} />
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Button onClick={() => void save()} disabled={busy} data-testid="save-character">
-              {busy ? <Loader2 className="animate-spin" /> : source === "draw" && !editing ? <Sparkles /> : null}
-              {editing ? "Save" : source === "draw" ? "Draw and create" : "Create character"}
+              {busy ? <Loader2 className="animate-spin" /> : drawing ? <Sparkles /> : null}
+              {editing ? (drawing ? "Draw and save" : "Save") : drawing ? "Draw and create" : "Create character"}
             </Button>
             {saved ? <span className="text-sm text-ok">Saved.</span> : null}
             {err ? <span className="text-sm text-danger" role="alert">{err}</span> : null}

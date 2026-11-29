@@ -1,4 +1,4 @@
-import { ArrowLeft, BellRing, Mic, MicOff, Phone, Send } from "lucide-react";
+import { ArrowLeft, BellRing, Mic, MicOff, Phone, Send } from "@/lib/icons";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -135,7 +135,7 @@ export function VideoCallPage() {
   function hangUp() { ring.current?.stop(); call.hangUp(); }
   function pick(chatMode: boolean) { setUserPicked(true); setChat(chatMode); }
 
-  const photo = character ? calls.url(character.portrait_url) : null;
+  const photo = character?.portrait_url ? calls.url(character.portrait_url) : null;
   const speaking = state === "speaking";
   const elapsed = session?.startedAt ? clock(session.seconds) : "0:00";
 

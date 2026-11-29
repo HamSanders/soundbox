@@ -2,8 +2,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CallSession, type CallHandlers, type CallState } from "./call-session";
-import { CallApiError, calls, type CallMode } from "./live-client";
+import { CallApiError, calls, type CallCharacter, type CallMode } from "./live-client";
 import { bookCallNo, nextCallNo } from "./prefs";
+import { callKeys } from "./queries";
 
 export interface EndedInfo { seconds: number; replies: number; last: string; reason: string }
 
@@ -89,12 +90,12 @@ export function useCall(mode: CallMode, handlers: CallHandlers & { persona?: () 
       ended: (reason) => {
         setEnded({ seconds: s.seconds, replies: s.replies, last: s.lastReply, reason });
         // The hang-up reaches the server just after this; refresh the history once it has.
-        setTimeout(() => void qc.invalidateQueries({ queryKey: ["calls", "history"] }), 300);
+        setTimeout(() => void qc.invalidateQueries({ queryKey: callKeys.history }), 300);
         h.current.ended?.(reason);
       },
     });
     // Forward every handler at call time, so screens can change them between renders.
-    for (const k of ["partial", "final", "replyDelta", "flush", "turn", "video", "info"] as const) {
+    for (const k of ["partial", "final", "replyDelta", "flush", "turn", "video", "info", "character"] as const) {
       s.on[k] = ((...a: unknown[]) => (h.current[k] as ((...x: unknown[]) => void) | undefined)?.(...a)) as never;
     }
     sRef.current = s;
@@ -114,6 +115,13 @@ export function useCall(mode: CallMode, handlers: CallHandlers & { persona?: () 
     pendingCtx.current = null;
   }, []);
 
+  /** Mid-call: put another character on. Resolves to who is on now, or rejects with the API's message. */
+  const switchCharacter = useCallback(async (character: string): Promise<CallCharacter | null> => {
+    const s = sRef.current;
+    if (!s) return null;
+    return s.switchCharacter(character);
+  }, []);
+
   /** After "call again": a fresh call number for the next one. */
   const reset = useCallback(() => { setEnded(null); setError(null); setState("off"); setSession(null); sRef.current = null; setCallNo(nextCallNo()); }, []);
 
@@ -131,5 +139,5 @@ export function useCall(mode: CallMode, handlers: CallHandlers & { persona?: () 
     return () => removeEventListener("pagehide", bye);
   }, [live]);
 
-  return { session, state, error, ended, begin, hangUp, reset, callNo, waiting };
+  return { session, state, error, ended, begin, hangUp, switchCharacter, reset, callNo, waiting };
 }

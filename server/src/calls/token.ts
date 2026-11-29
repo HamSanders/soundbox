@@ -1,6 +1,6 @@
 /**
  * Call tokens: short-lived, HMAC-SHA256 signed. The same format the call
- * workers verify (live/api/token.mjs for the voice worker,
+ * workers verify (live/voice/lib/call-token.mjs for the voice worker,
  * spikes/realtime-face/call_token.py for the face worker) and the cloud
  * gateway signs:
  *

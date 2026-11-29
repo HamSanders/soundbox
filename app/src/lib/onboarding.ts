@@ -245,14 +245,14 @@ export function shouldOnboard(
  * you have no models, over the top of the three downloads it just started.
  */
 export function needsModelsBanner(
-  settings: { onboarded_at: string | null; run_mode?: string } | undefined,
+  settings: { onboarded_at: string | null; setup?: string } | undefined,
   models: Model[] | undefined,
 ): boolean {
   if (!settings || !models) return false;
   if (!settings.onboarded_at) return false;
-  // In cloud mode, cloud models are the plan; on a local setup they don't
+  // In the simple setup, cloud models are the plan; on the full one they don't
   // stand in for having downloaded something.
-  const counts = (m: Model) => settings.run_mode === "cloud" || m.provider !== "cloud";
+  const counts = (m: Model) => settings.setup === "simple" || m.provider !== "cloud";
   return !models.some(
     (m) => m.category !== "utility" && counts(m) && (isInstalled(m) || Boolean(m.active_job_id)),
   );

@@ -27,7 +27,7 @@ import {
   SparklesIcon,
   TerminalIcon,
   XCircleIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CopyBlock } from "@/components/docs-primitives";
 import { formatRelative } from "@/lib/format";
 import { SearchInput } from "@/components/search-input";
-import { useHosted, useInstallSkills, useMcpCalls, useMcpStatus } from "@/lib/queries";
+import { useCan, useInstallSkills, useMcpCalls, useMcpStatus } from "@/lib/queries";
 import type { McpCall, McpClient, SkillInfo, SkillTarget } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -117,23 +117,6 @@ function ConnectCard({
 
 /** Mirli on the web: the studio sits behind a sign-in that only this browser
  *  session passes, so an agent on your computer has no way in yet. */
-function HostedConnectCard() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <PlugZapIcon className="size-4" aria-hidden="true" />
-          Connect an agent
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="text-muted-foreground space-y-2 text-sm leading-relaxed">
-        <p>Agents can't connect to Mirli on the web yet. Only this browser tab is signed in to your studio.</p>
-        <p>To drive Mirli from Claude Code or another MCP client, use the desktop app.</p>
-      </CardContent>
-    </Card>
-  );
-}
-
 /* ---------------------------------------------------------------- skills */
 
 function SkillsCard({
@@ -339,12 +322,30 @@ function CallRow({ call }: { call: McpCall }) {
 
 /* ------------------------------------------------------------------ page */
 
+/** For a server that doesn't hand out agent connections (see capabilities). */
+function NoConnectCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <PlugZapIcon className="size-4" aria-hidden="true" />
+          Connect an agent
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="text-muted-foreground text-sm leading-relaxed">
+        This server doesn't offer agent connections. To drive Mirli from Claude Code or another MCP client,
+        run it on your own computer.
+      </CardContent>
+    </Card>
+  );
+}
+
 export function AgentsPage() {
   const { data: status, isLoading: statusLoading } = useMcpStatus();
+  const can = useCan();
   const { data: calls, isLoading: callsLoading } = useMcpCalls({ limit: 100 });
   const [callQuery, setCallQuery] = useState("");
   // Mirli on the web: no endpoint to hand out, nothing to install skills into.
-  const hosted = useHosted();
 
   // Client-side over the 100 rows already fetched. A server-side search would
   // mean a new endpoint for a list that is capped at a hundred anyway.
@@ -406,7 +407,7 @@ export function AgentsPage() {
       <Tabs defaultValue="overview">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          {!hosted && (
+          {can.skills_install && (
             <TabsTrigger value="skills" className="gap-1.5">
               Skills
               {status && status.skills.length > 0 && (
@@ -420,10 +421,10 @@ export function AgentsPage() {
 
         <TabsContent value="overview" className="mt-4 space-y-6">
           <div className="grid gap-4 lg:grid-cols-2">
-            {hosted ? (
-              <HostedConnectCard />
-            ) : (
+            {can.agent_connect ? (
               status && <ConnectCard endpoint={status.endpoint} stdioCommand={status.stdio_command} />
+            ) : (
+              <NoConnectCard />
             )}
 
             <Card>
@@ -454,7 +455,7 @@ export function AgentsPage() {
             </Card>
           </div>
 
-          {!hosted && status && !status.otel.enabled && !status.otel.error && (
+          {can.custom_endpoints && status && !status.otel.enabled && !status.otel.error && (
             <div className="flex items-start gap-2 rounded-lg border px-3 py-2.5 text-sm">
               <AlertTriangleIcon
                 className="mt-0.5 size-4 shrink-0 text-warn"

@@ -1,43 +1,52 @@
 /**
- * Hosted mode (MIRLI_HOSTED=1): host-touching routes refused, host settings
- * locked, Mirli Cloud signed in from the environment, idle exit.
+ * Hosted mode (MIRLI_HOSTED=1): a sandboxed server (capabilities.ts), so
+ * host-touching routes are refused and host settings locked, with Mirli Cloud
+ * signed in from the environment. The idle exit is covered by idleExit.test.ts.
  */
 
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import Fastify from "fastify";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp } from "../src/app.js";
-import { Config } from "../src/config.js";
-import { isRefused, registerHostedGuards } from "../src/hosted.js";
+import { Config, Settings } from "../src/config.js";
+import { capabilitiesFromEnv, refusedBy } from "../src/capabilities.js";
 
 const ENV = { MIRLI_HOSTED: "1", MIRLI_CLOUD_TOKEN: "mirli_dev_hosted", MIRLI_CLOUD_URL: "http://127.0.0.1:9" };
 
-describe("isRefused", () => {
+describe("a hosted server's capabilities", () => {
+  // Route patterns as Fastify matches them: that is what the guard is keyed by.
+  const caps = capabilitiesFromEnv({ MIRLI_HOSTED: "1" });
+
+  it("is sandboxed, in the simple setup, and can't be switched out of it", () => {
+    expect(caps).toMatchObject({ sandboxed: true, local_models: false, downloads: false, setup: "simple", setup_locked: true });
+    expect(capabilitiesFromEnv({}).sandboxed).toBe(false);
+  });
+
   it.each([
-    ["GET", "/api/fs/dirs?path=/"],
+    ["GET", "/api/fs/dirs"],
     ["GET", "/api/endpoints"],
-    ["PUT", "/api/endpoints/x"],
-    ["POST", "/api/models/acestep/download"],
-    ["POST", "/api/models/acestep/load"],
-    ["DELETE", "/api/models/acestep/weights"],
+    ["PUT", "/api/endpoints/:id"],
+    ["POST", "/api/models/:model_id/download"],
+    ["POST", "/api/models/:model_id/load"],
+    ["DELETE", "/api/models/:model_id/weights"],
     ["POST", "/api/models/audiocpp/engine/install"],
     ["POST", "/api/llm/engine/install"],
-    ["POST", "/api/image/models/sd-turbo/download"],
-    ["POST", "/api/sounds/abc/reveal"],
-  ])("refuses %s %s", (method, url) => expect(isRefused(method, url)).toBe(true));
+    ["POST", "/api/image/models/:model_id/download"],
+    ["POST", "/api/sounds/:sound_id/reveal"],
+  ])("refuses %s %s", (method, route) => expect(refusedBy(caps, method, route)).not.toBeNull());
 
   it.each([
     ["GET", "/api/models"],
     ["POST", "/api/generate"],
-    ["GET", "/api/sounds?limit=5"],
+    ["GET", "/api/sounds"],
     ["GET", "/api/cloud"],
     ["PATCH", "/api/settings"],
-  ])("allows %s %s", (method, url) => expect(isRefused(method, url)).toBe(false));
+    ["POST", "/api/calls"],
+  ])("allows %s %s", (method, route) => expect(refusedBy(caps, method, route)).toBeNull());
 });
 
 describe("hosted app", () => {
@@ -67,7 +76,9 @@ describe("hosted app", () => {
   it("refuses folder browsing and model downloads", async () => {
     const fs = await app.inject({ method: "GET", url: "/api/fs/dirs" });
     expect(fs.statusCode).toBe(403);
-    expect(fs.json().detail).toMatch(/Mirli on the web/);
+    expect(fs.json().detail).toMatch(/doesn't allow that/);
+    // The path is decoded before it is matched, so an encoded one is refused too.
+    expect((await app.inject({ method: "GET", url: "/api/%66s/dirs" })).statusCode).toBe(403);
     const dl = await app.inject({ method: "POST", url: "/api/models/x/download", headers: { "x-soundbox": "1" } });
     expect(dl.statusCode).toBe(403);
   });
@@ -77,12 +88,14 @@ describe("hosted app", () => {
       method: "PATCH",
       url: "/api/settings",
       headers: { "content-type": "application/json" },
-      payload: { sounds_dir: "C:/Windows", run_mode: "local", trim_silence: false },
+      payload: { sounds_dir: "C:/Windows", setup: "full", trim_silence: false },
     });
     expect(r.statusCode).toBe(200);
     const s = (await app.inject({ method: "GET", url: "/api/settings" })).json();
     expect(s.sounds_dir).not.toContain("Windows");
-    expect(s.run_mode).toBe("cloud");
+    // Asking for the full setup changes nothing: there is nothing here to run models on.
+    const caps = (await app.inject({ method: "GET", url: "/api/capabilities" })).json();
+    expect(caps).toMatchObject({ setup: "simple", setup_locked: true, local_models: false });
     expect(s.trim_silence).toBe(false);
     expect(s.onboarded_at).toBeTruthy();
     expect(s.cloud_signed_in).toBe(true);
@@ -113,23 +126,10 @@ describe("hosted app", () => {
   });
 });
 
-describe("idle exit", () => {
-  it("fires after the idle time when nothing is running, not while busy", async () => {
-    const app = Fastify();
-    let busy = true;
-    let fired = 0;
-    registerHostedGuards(app, {
-      busy: () => busy,
-      idleExitMinutes: 0.0005, // 30 ms
-      checkEveryMs: 10,
-      onIdle: () => fired++,
-    });
-    await app.ready();
-    await new Promise((r) => setTimeout(r, 80));
-    expect(fired).toBe(0);
-    busy = false;
-    await new Promise((r) => setTimeout(r, 120));
-    expect(fired).toBe(1);
-    await app.close();
+describe("settings written before the two setups had their names", () => {
+  it("reads run_mode: cloud as the simple setup, and leaves a stored setup alone", () => {
+    expect(new Settings({ run_mode: "cloud" } as never).setup).toBe("simple");
+    expect(new Settings({ run_mode: "local" } as never).setup).toBe("full");
+    expect(new Settings({ run_mode: "cloud", setup: "full" } as never).setup).toBe("full");
   });
 });

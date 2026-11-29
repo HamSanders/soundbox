@@ -1,8 +1,10 @@
 /**
- * The call workers on this machine: the voice worker (VAD, ASR, LLM, TTS) and
- * the face worker (MuseTalk, FlashHead or Ditto). Both live in
- * `spikes/realtime-*` for now and are started on their own; the Mirli server
- * only talks to them over HTTP and hands their WebSocket URLs to the app.
+ * The call workers on this machine: the voice worker (VAD, ASR, LLM, TTS;
+ * `live/voice/`) and, for video calls, the face worker (MuseTalk, FlashHead or
+ * Ditto; `spikes/realtime-face/` for now). Both are separate processes started
+ * on their own; the Mirli server only talks to them over HTTP and hands their
+ * WebSocket URLs and a signed call token to the app or an integration (such as
+ * the Discord bot), which then streams audio to them directly.
  *
  * In the cloud the same role is played by a call pod; see the Call API
  * contract in live/README.md.
@@ -43,6 +45,8 @@ export interface PortraitSource {
   crop?: { x: number; y: number; size: number };
 }
 
+export interface WorkerVoice { id: string; name: string; model?: string | null }
+
 export class CallWorkers {
   #faceUrl: string | null = null;
   constructor(readonly cfg: WorkerConfig, private fetchImpl: typeof fetch = fetch) {}
@@ -58,7 +62,9 @@ export class CallWorkers {
     try {
       r = await this.fetchImpl(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
     } catch {
-      throw new WorkerError(503, `Can't reach ${new URL(url).host}.`);
+      const host = new URL(url).host;
+      if (url.startsWith(this.cfg.voiceUrl)) throw new WorkerError(503, `The live voice server isn't running at ${host}. Start it with: cd live/voice && npm start`);
+      throw new WorkerError(503, `Can't reach ${host}.`);
     }
     if (!r.ok) throw new WorkerError(r.status >= 500 ? 502 : r.status, (await r.text().catch(() => "")) || `HTTP ${r.status}`);
     return (await r.json()) as T;
@@ -85,11 +91,11 @@ export class CallWorkers {
         face = { url: faceUrl, engine: s.engine, ready: s.ready };
       } catch { /* went away */ }
     }
-    return { voice, face };
+    return { voice, url: this.cfg.voiceUrl, face };
   }
 
   voices() {
-    return this.#json<{ id: string; name: string; model?: string }[]>(`${this.cfg.voiceUrl}/voices`);
+    return this.#json<WorkerVoice[]>(`${this.cfg.voiceUrl}/voices`);
   }
 
   /** Put this portrait on the face worker and switch to it. */

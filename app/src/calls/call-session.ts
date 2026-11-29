@@ -11,7 +11,10 @@
  * outside a user gesture suspended, and then nothing is captured.
  */
 
-import { type CallGrant, type CallsClient, wsProtocols } from "./live-client";
+import { type CallCharacter, type CallGrant, type CallsClient, wsProtocols } from "./live-client";
+// Served as files, never inlined as data: URLs (a script-src 'self' CSP, as in the desktop app, refuses those).
+import captureWorklet from "./worklets/capture-worklet.js?url&no-inline";
+import playbackWorklet from "./worklets/playback-worklet.js?url&no-inline";
 
 export type CallState = "starting" | "idle" | "listening" | "thinking" | "speaking" | "error" | "closed";
 
@@ -43,6 +46,8 @@ export interface CallHandlers {
   /** Video is on when frames are flowing from the face worker. */
   video?: (on: boolean) => void;
   info?: (text: string) => void;
+  /** Someone else is on the call now (a mid-call switch). */
+  character?: (c: CallCharacter) => void;
   /** The call is over (hung up here, ended by the server, or lapsed). */
   ended?: (reason: string) => void;
 }
@@ -85,7 +90,7 @@ export class CallSession {
 
   client: CallsClient;
   grant: CallGrant;
-  opts: { voiceId?: string; persona?: string; worklets?: string };
+  opts: { voiceId?: string; persona?: string };
   on: CallHandlers;
 
   constructor(client: CallsClient, grant: CallGrant, opts: CallSession["opts"], on: CallHandlers = {}) {
@@ -137,6 +142,28 @@ export class CallSession {
   }
   setMuted(m: boolean) { this.muted = m; }
 
+  /**
+   * Put someone else on the call: the API records the switch (and, on a video
+   * call, puts their face up) and hands back their persona and voice, which go
+   * out on the socket (the worker starts a fresh conversation). Anything still
+   * playing is cut.
+   */
+  async switchCharacter(character: string): Promise<CallCharacter> {
+    const c = await this.client.setCharacter(this.callId, character);
+    this.grant = { ...this.grant, character: c.character, name: c.name, persona: c.persona, voice_id: c.voice_id };
+    this.#player?.port.postMessage("flush");
+    this.#faceFlush();
+    this.#reply = "";
+    this.setPersona(c.persona);
+    if (c.voice_id) {
+      // On Mirli Cloud the worker needs the voice's clip before it can switch to it.
+      await this.client.useVoice(this.callId, c.voice_id).catch(() => {});
+      this.setVoice(c.voice_id);
+    }
+    this.on.character?.(c);
+    return c;
+  }
+
   /** Hang up here: stop the mic and the audio, tell the API. */
   async hangUp(reason = "hangup") {
     if (this.#ending) return;
@@ -163,7 +190,7 @@ export class CallSession {
       if (typeof e.data !== "string") return this.#onPcm(e.data as ArrayBuffer);
       this.#onJson(JSON.parse(e.data)).catch((err) => this.#fail(err));
     };
-    ws.onerror = () => { if (!this.startedAt) this.#fail(new Error("Couldn't reach the call server.")); };
+    ws.onerror = () => { if (!this.startedAt) this.#fail(new Error("Couldn't reach the live voice worker.")); };
     ws.onclose = (e) => {
       if (this.#ending) return;
       if (e.code === CLOSE.replaced) return void this.hangUp("replaced");
@@ -212,9 +239,8 @@ export class CallSession {
     const ws = this.#ws!;
     if (this.opts.voiceId) ws.send(JSON.stringify({ type: "voice", id: this.opts.voiceId }));
     if (this.opts.persona) ws.send(JSON.stringify({ type: "persona", text: this.opts.persona }));
-    const base = this.opts.worklets ?? `${import.meta.env.BASE_URL}calls/`;
-    await ctx.audioWorklet.addModule(`${base}capture-worklet.js`);
-    await ctx.audioWorklet.addModule(`${base}playback-worklet.js`);
+    await ctx.audioWorklet.addModule(captureWorklet);
+    await ctx.audioWorklet.addModule(playbackWorklet);
     // No microphone (refused, missing, or a browser that blocks it): the call
     // goes on as a typed one. Silence still flows so the server's clock and VAD carry on.
     let src: AudioNode;

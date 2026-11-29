@@ -59,6 +59,7 @@ import type {
   SoundEditRequest,
   SoundPatch,
   SoundQuery,
+  SoundSort,
   MirliApi,
   SoundsPage,
   StemSelection,
@@ -66,9 +67,31 @@ import type {
   Transcription,
   Unsubscribe,
 } from "./api";
-import { ApiError } from "./api";
+import { ApiError, DESKTOP_CAPABILITIES } from "./api";
+
+/** `npm run dev:mock:sandboxed`: play a sandboxed server (MIRLI_SANDBOXED=1). */
+// Mirli on the web (VITE_MOCK_HOSTED) is a sandboxed server too.
+const MOCK_SANDBOXED = import.meta.env.VITE_MOCK_SANDBOXED === "1" || import.meta.env.VITE_MOCK_HOSTED === "1";
 import { clampDeviceParams, createDevice } from "./devices";
+import {
+  demoCatalog,
+  demoMcpCalls,
+  demoMcpTools,
+  demoModels,
+  demoSegments,
+  demoSounds,
+  demoStories,
+  demoTracks,
+  demoVoices,
+} from "./mock-demo";
 import { followPlacement } from "./reading-order";
+
+/**
+ * `VITE_MOCK_FIXTURE=demo`: start from the demo fixture instead of the seed
+ * below. The seed is built to exercise UI states; the demo is built to be
+ * photographed (`scripts/capture-media.mjs`). See `mock-demo.ts`.
+ */
+const DEMO = import.meta.env.VITE_MOCK_FIXTURE === "demo";
 
 /* ------------------------------------------------------------- utilities */
 
@@ -159,13 +182,13 @@ async function renderBlobUrl(
   peaks: number[],
   shape: Shape,
   seed: number,
+  sampleRate = 44100,
 ): Promise<string> {
   const AC: typeof OfflineAudioContext =
     (window as unknown as { OfflineAudioContext: typeof OfflineAudioContext })
       .OfflineAudioContext ??
     (window as unknown as { webkitOfflineAudioContext: typeof OfflineAudioContext })
       .webkitOfflineAudioContext;
-  const sampleRate = 44100;
   const frames = Math.max(1, Math.floor(durationS * sampleRate));
   const ctx = new AC(1, frames, sampleRate);
   const buf = ctx.createBuffer(1, frames, sampleRate);
@@ -448,6 +471,23 @@ const models: Model[] = [
     status: "incomplete",
     installed_deps: false,
     error: null,
+    // What a server restart leaves behind: the reason the download stopped.
+    download_failure: {
+      topic: "download_truncated",
+      title: "The download ended before the whole file arrived",
+      hint:
+        "Fewer bytes came back than the server declared, or the size did not match. " +
+        "A retry continues from what arrived where it can; if it keeps happening the " +
+        "file upstream may have changed and the catalog entry needs a look.",
+      fixes: [{ label: "Open Models", to: "/models" }],
+      terminal: false,
+      stage: "downloading",
+      detail:
+        "Download of https://huggingface.co/example/weights.gguf was cut short: got 1288490188 of " +
+        "3865470566 bytes (terminated: other side closed: UND_ERR_SOCKET). Gave up after 5 attempts. " +
+        "What arrived is kept, so the next try continues from it where the server allows.",
+      at: new Date(Date.now() - 26 * 3600_000).toISOString(),
+    },
   },
   {
     id: "tangoflux-base",
@@ -679,7 +719,47 @@ const models: Model[] = [
     error: null,
     params: [],
   },
+  {
+    id: "audiocpp-htdemucs",
+    family: "htdemucs",
+    name: "HTDemucs stem separation (audio.cpp)",
+    vendor: "Meta AI (Demucs)",
+    description: "Splits a mixed track into vocals, drums, bass and other.",
+    license: {
+      name: "MIT (code) / research-only (weights)",
+      commercial: "no",
+      url: "https://github.com/facebookresearch/demucs",
+      note: null,
+    },
+    hf_repo: "audio-cpp/audio.cpp-gguf",
+    gated: false,
+    task: "sep",
+    voice_ids: [],
+    requires_voice_reference: false,
+    category: "utility",
+    max_duration_s: 600,
+    sample_rate: 44100,
+    channels: 2,
+    supports: {
+      negative_prompt: false, seed: false, steps: false, cfg: false, lyrics: false,
+      text: false, voice_reference: false, extend: false, cover: false, repaint: false,
+    },
+    defaults: { duration_s: 0 },
+    vram_estimate_mb: 2000,
+    extras: ["audio-cpp"],
+    // Installed, so "Split into stems" is offered in a mock build; with no
+    // separator the sound page hides the whole split flow.
+    status: "installed",
+    installed_deps: true,
+    auto_installable: false,
+    manual_install_reason:
+      "This model runs on audio.cpp, a native binary rather than a Python package.",
+    error: null,
+    params: [],
+  },
 ];
+
+if (DEMO) models.splice(0, models.length, ...demoModels);
 
 /** Canned transcripts for the mock recogniser, picked in turn. */
 const MOCK_TRANSCRIPTS = [
@@ -731,7 +811,10 @@ function audioCppModelFromCatalog(
   };
 }
 
-interface SeedSound {
+export interface SeedSound {
+  /** Fixed id, for a fixture whose sounds are referred to by clips, calls
+   *  and URLs. Numbered in order when absent. */
+  id?: string;
   name: string;
   prompt: string;
   tags: string[];
@@ -744,9 +827,18 @@ interface SeedSound {
    *  agent to connect. */
   source?: "app" | "api" | "mcp";
   client?: string;
+  /** How long ago it was made. Five hours apart, in order, when absent. */
+  hours_ago?: number;
+  sample_rate?: number;
+  channels?: number;
+  steps?: number | null;
+  cfg?: number | null;
+  lyrics?: string;
+  voice_id?: string;
+  project_id?: string | null;
 }
 
-const seedSounds: SeedSound[] = [
+const plainSeedSounds: SeedSound[] = [
   {
     name: "Door slam 01",
     prompt: "heavy wooden door slam, dry room, close mic",
@@ -824,7 +916,26 @@ const seedSounds: SeedSound[] = [
     favorite: false,
     source: "api",
   },
+  // A song with lyrics, so the sound page has its song shape to show: the
+  // lyrics column, the split, and the stems that open in the studio.
+  {
+    id: "snd-song",
+    name: "Paper Lanterns",
+    prompt: "indie folk, fingerpicked guitar, brushed drums, warm upright bass, close female vocal, 96 BPM",
+    tags: ["folk", "vocal"],
+    model: "audiocpp-ace-step",
+    duration_s: 48,
+    shape: "tonal",
+    favorite: false,
+    hours_ago: 1,
+    sample_rate: 48000,
+    channels: 2,
+    lyrics:
+      "[verse]\nPaper lanterns on the water\nCarry what we could not say\nEvery light a little letter\nDrifting slowly out of frame\n\n[chorus]\nLet them go, let them glow\nLet the river take them home\nWhat we were, what we know\nFloating out where the dark is slow\n\n[verse]\nMorning finds the banks are empty\nJust the reeds and one grey bird\nBut I can hear it, low and steady\nEvery word I never heard",
+  },
 ];
+
+const seedSounds: SeedSound[] = DEMO ? demoSounds : plainSeedSounds;
 
 interface MockSound extends Sound {
   _shape: Shape;
@@ -914,43 +1025,68 @@ async function mockDuration(file: Blob): Promise<number | null> {
 const mockJobId = "3f4c0470-deb7-4310-82a1-4fca49dfd9b1";
 const mockOtherJobId = "b1ab888b-7160-45f7-b15a-2c9bc2fa9a42";
 
+/** The server's ORDER BY for each `SoundSort`, ties newest first. */
+function sortMockSounds(items: MockSound[], sort: SoundSort | undefined): MockSound[] {
+  const newest = (a: MockSound, b: MockSound) => b.created_at.localeCompare(a.created_at);
+  const by: Record<SoundSort, (a: MockSound, b: MockSound) => number> = {
+    newest,
+    oldest: (a, b) => -newest(a, b),
+    longest: (a, b) => b.duration_s - a.duration_s || newest(a, b),
+    shortest: (a, b) => a.duration_s - b.duration_s || newest(a, b),
+    name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || newest(a, b),
+  };
+  return items.slice().sort(by[sort ?? "newest"]);
+}
+
 const sounds: MockSound[] = seedSounds.map((s, i) => {
   const seed = 1000 + i * 137;
   const peaks = synthPeaks(seed, s.shape);
+  const sampleRate = s.sample_rate ?? 44100;
+  const channels = s.channels ?? 1;
   return {
-    id: `snd-${String(i + 1).padStart(3, "0")}`,
-    created_at: new Date(Date.now() - (i + 1) * 3600_000 * 5).toISOString(),
+    id: s.id ?? `snd-${String(i + 1).padStart(3, "0")}`,
+    created_at: new Date(Date.now() - (s.hours_ago ?? (i + 1) * 5) * 3600_000).toISOString(),
     model: s.model,
     prompt: s.prompt,
-    negative_prompt: i % 3 === 0 ? "music, voice" : null,
+    // None of the demo's models takes a negative prompt.
+    negative_prompt: !DEMO && i % 3 === 0 ? "music, voice" : null,
+    lyrics: s.lyrics ?? null,
     duration_s: s.duration_s,
     seed,
-    steps: 8,
-    cfg: 3.0,
-    sample_rate: 44100,
-    channels: 1,
+    steps: s.steps !== undefined ? s.steps : 8,
+    cfg: s.cfg !== undefined ? s.cfg : DEMO ? 1.0 : 3.0,
+    sample_rate: sampleRate,
+    channels,
     file: "",
     peaks,
     favorite: s.favorite,
     tags: s.tags,
     name: s.name,
-    size_bytes: Math.round(s.duration_s * 44100 * 2),
+    size_bytes: Math.round(s.duration_s * sampleRate * channels * 2),
     session_id: null,
-    project_id: null,
-    effective_project_id: null,
+    project_id: s.project_id ?? null,
+    effective_project_id: s.project_id ?? null,
     source: s.source ?? "app",
     client: s.client ?? null,
+    voice_id: s.voice_id ?? null,
     _shape: s.shape,
     _seed: seed,
   };
 });
+
+if (DEMO) {
+  voices.splice(0, voices.length, ...demoVoices);
+  stories.push(...demoStories);
+  segments.push(...demoSegments.map((s) => ({ ...s, sound: null })));
+  tracks.push(...demoTracks);
+}
 
 const jobs = new Map<string, Job>();
 const jobListeners = new Map<string, Set<(job: Job) => void>>();
 
 /** Mirrors the real backend's models.audiocpp.CATALOG_EXTRA — kept short and
  *  hand-in-sync since there's no server here to read it from. */
-const AUDIOCPP_CATALOG_EXTRA: Omit<AudioCppCatalogEntry, "enabled" | "on_disk">[] = [
+const AUDIOCPP_CATALOG_EXTRA: Omit<AudioCppCatalogEntry, "enabled" | "on_disk">[] = DEMO ? [] : [
   {
     id: "audiocpp-stable-audio-3-medium",
     name: "Stable Audio 3.0 Medium (audio.cpp)",
@@ -1058,7 +1194,8 @@ let settings: Settings = {
   image_auto_artwork: false,
   onboarded_at: null,
   update_check: true,
-  run_mode: "local",
+  setup: "full",
+  setup_include_local: false,
 };
 
 function mockUpdateStatus(): UpdateStatus {
@@ -1555,11 +1692,15 @@ function ensureAudio(): Promise<void> {
   audioReady ??= (async () => {
     for (const s of sounds) {
       if (!s.file) {
+        // The whole length, so the player's clock agrees with the row it was
+        // started from. Nobody judges a mock by its fidelity, so anything
+        // long is rendered at a rate that keeps it cheap.
         s.file = await renderBlobUrl(
-          Math.min(s.duration_s, 6),
+          s.duration_s,
           s.peaks,
           s._shape,
           s._seed,
+          s.duration_s > 15 ? 8000 : 44100,
         );
       }
     }
@@ -1975,6 +2116,9 @@ async function runSeparateJob(
   modelId: string,
   sourceId: string,
   selection: StemSelection | null = null,
+  /** What the finished job reports, when it is more than the stems: opening
+   *  them in the studio adds the story they were laid out in. */
+  finish: (created: string[]) => { sounds: string[]; story_id?: string } = (created) => ({ sounds: created }),
 ) {
   const source = sounds.find((s) => s.id === sourceId);
   await wait(150);
@@ -2021,7 +2165,7 @@ async function runSeparateJob(
   job.progress = 1;
   job.message = "done";
   job.finished_at = new Date().toISOString();
-  job.result = { sounds: created };
+  job.result = finish(created);
   emit(job);
 }
 
@@ -2092,6 +2236,8 @@ async function runRepaintJob(
 
 async function runDownloadJob(job: Job, modelId: string) {
   const model = models.find((e) => e.id === modelId);
+  // A repair of an incomplete model picks up where the part left off.
+  const resumed = model?.status === "incomplete";
   if (model) model.status = "downloading";
   job.status = "running";
   job.phase = "loading";
@@ -2099,14 +2245,25 @@ async function runDownloadJob(job: Job, modelId: string) {
   for (let i = 1; i <= 12; i++) {
     await wait(230);
     if (cancelled.has(job.id)) {
-      if (model) model.status = "not_installed";
+      if (model) model.status = resumed ? "incomplete" : "not_installed";
       return;
     }
-    job.progress = i / 12;
-    job.message = `${Math.round((i / 12) * (model?.vram_estimate_mb ?? 4000))} MB / ${model?.vram_estimate_mb ?? 4000} MB`;
+    // The server's progress line: bytes, then rate and time left once it has
+    // a second of data to judge by.
+    const totalMb = model?.vram_estimate_mb ?? 4000;
+    const fraction = resumed ? 1 / 3 + ((i / 12) * 2) / 3 : i / 12;
+    const secondsLeft = Math.round((12 - i) * 0.23);
+    job.progress = 0.05 + 0.9 * fraction;
+    job.message =
+      `Downloading — ${((fraction * totalMb) / 1024).toFixed(1)} GB of ${(totalMb / 1024).toFixed(1)} GB` +
+      (i > 1 ? " · 38.4 MB/s" : "") +
+      (i > 1 && secondsLeft > 0 ? ` · ${secondsLeft} s left` : "");
     emit(job);
   }
-  if (model) model.status = "installed";
+  if (model) {
+    model.status = "installed";
+    model.download_failure = null;
+  }
   job.status = "done";
   job.phase = "done";
   job.progress = 1;
@@ -2121,7 +2278,7 @@ async function runDownloadJob(job: Job, modelId: string) {
 // connected. Two clients: one active a moment ago, one from yesterday — so
 // the page demonstrates both the live dot and the "seen before" state.
 
-const MOCK_TOOLS: Omit<McpToolInfo, "calls">[] = [
+const MOCK_TOOLS: Omit<McpToolInfo, "calls">[] = DEMO ? demoMcpTools : [
   {
     name: "soundbox.generate",
     title: "Generate a sound effect",
@@ -2232,6 +2389,31 @@ const mcpCalls: McpCall[] = [
   },
 ];
 
+if (DEMO) {
+  const versions = { "claude-code": "2.1.0", cursor: "1.4.2", codex: "0.31.0" };
+  mcpCalls.splice(
+    0,
+    mcpCalls.length,
+    ...demoMcpCalls.map((c, i): McpCall => ({
+      id: `call-demo-${i + 1}`,
+      ts: ago(c.min),
+      tool: `soundbox.${c.tool}`,
+      status: c.error ? "error" : "ok",
+      client_name: c.client,
+      client_version: versions[c.client],
+      // One session per client per day, which is how an agent's sitting reads.
+      session_id: `sess-${c.client}-${Math.floor(c.min / 1440)}`,
+      transport: c.client === "cursor" ? "stdio" : "http",
+      args: c.args ?? {},
+      duration_ms: c.ms,
+      error: c.error,
+      sound_ids: c.sounds ?? [],
+      job_id: c.sounds?.length ? `job-demo-${i + 1}` : null,
+      trace_id: null,
+    })),
+  );
+}
+
 function computeMcpClients(): McpClient[] {
   const active = new Set<string>();
   const byKey = new Map<string, McpClient>();
@@ -2313,7 +2495,11 @@ export const mockApi: MirliApi = {
     const extra = AUDIOCPP_CATALOG_EXTRA.filter(
       (e) => settings.enabled_audiocpp_models.includes(e.id) || DOWNLOADED_EXTRAS.has(e.id),
     ).map(audioCppModelFromCatalog);
-    return [...models, ...extra].map((e) => ({ ...e }));
+    // A sandboxed server registers no local models, and the simple setup
+    // lists them only when asked: only ones from elsewhere.
+    const local = !MOCK_SANDBOXED && (settings.setup !== "simple" || settings.setup_include_local);
+    const all = local ? [...models, ...extra] : models.filter((m) => m.provider && m.provider !== "local");
+    return all.map((e) => ({ ...e }));
   },
 
   async getAudioCppRuntime() {
@@ -2335,6 +2521,7 @@ export const mockApi: MirliApi = {
 
   async listAudioCppCatalog() {
     await wait(60);
+    if (DEMO) return demoCatalog.map((e) => ({ ...e }));
     const enabled = new Set(settings.enabled_audiocpp_models);
     // Mirrors models.audiocpp.MODELS — every entry verified end-to-end
     // (download → load → generate → real audio), always registered.
@@ -2445,6 +2632,14 @@ export const mockApi: MirliApi = {
     const model = models.find((e) => e.id === id);
     if (!model) throw new Error(`Unknown model ${id}`);
     model.status = "not_installed";
+    model.download_failure = null;
+  },
+
+  async clearModelDownloadFailure(id) {
+    await wait(60);
+    const model = models.find((e) => e.id === id);
+    if (!model) throw new Error(`Unknown model ${id}`);
+    model.download_failure = null;
   },
 
   async generate(req): Promise<JobRef> {
@@ -2568,8 +2763,15 @@ export const mockApi: MirliApi = {
     }
     if (query.tag) items = items.filter((s) => s.tags.includes(query.tag!));
     if (query.model) items = items.filter((s) => s.model === query.model);
+    // What a category page sends: "any model in this category". Ignoring it
+    // put every sound on every page, door slams under Music included.
+    if (query.models) {
+      const anyOf = new Set(query.models);
+      items = items.filter((s) => anyOf.has(s.model));
+    }
     if (query.favorite) items = items.filter((s) => s.favorite);
     if (query.source) items = items.filter((s) => s.source === query.source);
+    items = sortMockSounds(items, query.sort);
     const total = items.length;
     const offset = query.offset ?? 0;
     const limit = query.limit ?? 100;
@@ -2897,6 +3099,9 @@ export const mockApi: MirliApi = {
     return { ...s };
   },
 
+  /** The mock has no event stream, so no agent ever asks it anything. */
+  async studioReply() {},
+
   async deleteStory(id, deleteSounds = false) {
     await wait(120);
     const i = stories.findIndex((x) => x.id === id);
@@ -3075,32 +3280,47 @@ export const mockApi: MirliApi = {
     return [{ ...segment }, { ...tail }];
   },
 
-  async storyFromSound(soundId, _separate = false, _stems = null): Promise<JobRef> {
+  async storyFromSound(soundId, separate = false, stems = null): Promise<JobRef> {
     await wait(80);
     const source = sounds.find((s) => s.id === soundId);
     if (!source) throw new Error(`Unknown sound ${soundId}`);
-    return startMockJob("separate", () => {
-      // The mock has no separator, so "opening in the studio" always lands the
-      // one sound on one track — enough to exercise the navigation.
+    // As the server does: a derived sound opens whole, and a sound that was
+    // already split reuses its stems instead of being separated again.
+    const split = separate && source.parent_id == null;
+    const existing = (): MockSound[] =>
+      sounds.filter((s) => s.parent_id === source.id && /\((vocals|drums|bass|other|rest)\)$/.test(s.name));
+    const layOut = (): { sounds: string[]; story_id: string } => {
+      const lanes = split && existing().length ? [...existing()].reverse() : [source];
       const now = new Date().toISOString();
       const story: Story = {
         id: nextId("story"), title: source.name, created_at: now, updated_at: now,
-        project_id: null, request_options: {}, segment_count: 1,
+        project_id: null, request_options: {}, segment_count: lanes.length,
         // Clips on lanes, no script: the Music Builder's shape.
         builder: "music",
       };
       stories.unshift(story);
-      segments.push({
-        id: nextId("seg"), story_id: story.id, position: 0, track_index: 0,
-        speaker: source.name, voice_id: null, text: "", language: null,
-        sound_id: source.id, kind: "line", trim_start_s: 0, sound: null,
-        request_options: {},
-        start_s: 0, duration_s: source.duration_s, fade_in_s: 0, fade_out_s: 0,
-        muted: false, gain_db: 0,
-        created_at: now, updated_at: now,
+      lanes.forEach((sound, lane) => {
+        segments.push({
+          id: nextId("seg"), story_id: story.id, position: lane, track_index: lane,
+          speaker: sound.name, voice_id: null, text: "", language: null,
+          sound_id: sound.id, kind: "line", trim_start_s: 0, sound: null,
+          request_options: {},
+          start_s: 0, duration_s: sound.duration_s, fade_in_s: 0, fade_out_s: 0,
+          muted: false, gain_db: 0,
+          created_at: now, updated_at: now,
+        });
       });
-      return { sounds: [source.id], story_id: story.id };
-    });
+      return { sounds: lanes.map((l) => l.id), story_id: story.id };
+    };
+    if (split && !existing().length) {
+      const sep = models.find((m) => m.task === "sep");
+      if (sep) {
+        const job = newJob("separate", { source_sound_id: soundId, open_in_studio: true });
+        void runSeparateJob(job, sep.id, soundId, stems, layOut);
+        return { job_id: job.id };
+      }
+    }
+    return startMockJob("separate", layOut);
   },
 
   async listTracks(storyId): Promise<StoryTrack[]> {
@@ -3444,6 +3664,40 @@ export const mockApi: MirliApi = {
   async getSettings() {
     await wait(60);
     return { ...settings };
+  },
+
+  async getCapabilities() {
+    await wait(20);
+    if (!MOCK_SANDBOXED) {
+      // The server's withSetup(): the simple setup switches the local half off.
+      if (settings.setup !== "simple") return { ...DESKTOP_CAPABILITIES };
+      return {
+        ...DESKTOP_CAPABILITIES,
+        setup: "simple" as const,
+        downloads: false,
+        gpu_status: false,
+        local_models: settings.setup_include_local ?? false,
+      };
+    }
+    return {
+      // Mirli on the web is signed in to Mirli Cloud by its host.
+      features: import.meta.env.VITE_MOCK_HOSTED === "1" ? ["cloud"] : [],
+      sandboxed: true,
+      settings_locked: ["sounds_dir", "audiocpp_mode", "audiocpp_models_dir", "hf_token", "device"],
+      filesystem: false,
+      reveal: false,
+      downloads: false,
+      local_models: false,
+      custom_endpoints: false,
+      updates: false,
+      gpu_status: false,
+      agent_connect: false,
+      skills_install: false,
+      logs: false,
+      setup_wizard: false,
+      setup: "simple" as const,
+      setup_locked: true,
+    };
   },
 
   async getUpdateStatus() {
@@ -4082,4 +4336,112 @@ function hostedCloudModels(): Model[] {
       { unit: "minute", credits_per_unit: 1, min_credits: 1 },
       { task: "vc", requires_voice_reference: true, supports: { ...base.supports, voice_reference: true } }),
   ];
+}
+
+// ---------------------------------------------------------------------------
+// Calls (the Call API at /api/calls and /api/characters). The calls client
+// talks to it with fetch rather than through MirliApi, so the mock answers as
+// a fetch. The live voice worker never runs in mock mode: status says so and
+// starting a call is refused the way the server refuses it.
+
+interface MockCharacter {
+  id: string;
+  name: string;
+  persona: string;
+  voice_id: string | null;
+  builtin: boolean;
+  created_at: string;
+  portrait_url: string | null;
+  pack_url: string | null;
+  pack: { status: "none" | "rendering" | "ready" | "failed"; provider: "local" | "cloud" | "import" | null; clips: number; error: string | null; progress: string | null };
+}
+
+const NO_PACK: MockCharacter["pack"] = { status: "none", provider: null, clips: 0, error: null, progress: null };
+
+const mockCharacters: MockCharacter[] = [
+  {
+    id: "santa",
+    name: "Santa",
+    persona: "You are Santa Claus, on a live call from your workshop at the North Pole.",
+    voice_id: null,
+    builtin: true,
+    created_at: "2026-11-01T00:00:00.000Z",
+    portrait_url: null,
+    pack_url: null,
+    pack: { ...NO_PACK },
+  },
+  {
+    id: "rosa",
+    name: "Rosa",
+    persona: "You are Rosa, a barista in your forties, on a live call from behind the counter of your small neighbourhood cafe.",
+    voice_id: "builtin-brit",
+    builtin: true,
+    created_at: "2026-11-01T00:00:00.000Z",
+    portrait_url: null,
+    pack_url: null,
+    pack: { ...NO_PACK },
+  },
+];
+
+export async function mockCallsFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  await wait(80);
+  const url = new URL(String(input), "http://mock");
+  const path = url.pathname.replace(/^\/api/, "");
+  const method = (init?.method ?? "GET").toUpperCase();
+  const body = typeof init?.body === "string" ? (JSON.parse(init.body) as Record<string, unknown>) : {};
+  const json = (status: number, data: unknown) =>
+    new Response(status === 204 ? null : JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
+  const fail = (status: number, code: string, message: string) => json(status, { error: { code, message } });
+  const find = (id: string) => mockCharacters.find((c) => c.id === id || c.name.toLowerCase() === id.toLowerCase());
+
+  if (method === "GET" && path === "/calls/status") return json(200, { mode: "local", voice: false, url: "http://127.0.0.1:17650", face: null, active_calls: 0 });
+  if (path === "/calls/backend") return json(200, { mode: "local", url: "https://api.mirli.app", signed_in: false });
+  if (method === "GET" && path === "/calls/face-models") return json(200, { current: null, switching: null, available: [] });
+  // Opening a call screen warms the line; on this computer there is nothing to warm.
+  if (method === "POST" && path === "/calls/warm") return json(200, { mode: body.mode === "video" ? "video" : "voice", line: "local" });
+  if (method === "GET" && path === "/calls/voices") return json(200, { voices: voices.map((v) => ({ id: v.id, name: v.name, model: v.model_id ?? undefined })) });
+  if (method === "GET" && path === "/calls/history") return json(200, { unlimited: true, used_seconds: 0, recent_calls: [] });
+  if (method === "POST" && path === "/calls")
+    return fail(503, "worker", "The live voice server isn't running at 127.0.0.1:17650. Start it with: cd live/voice && npm start");
+
+  if (path === "/characters") {
+    if (method === "GET") return json(200, { characters: mockCharacters });
+    if (method === "POST") {
+      const name = String(body.name ?? "").trim();
+      if (!name) return fail(400, "bad_request", "Give the character a name.");
+      const c: MockCharacter = {
+        id: `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now().toString(36)}`,
+        name,
+        persona: typeof body.persona === "string" && body.persona.trim() ? body.persona : `You are ${name}, on a live voice call.`,
+        voice_id: typeof body.voice_id === "string" ? body.voice_id : null,
+        builtin: false,
+        created_at: new Date().toISOString(),
+        // An uploaded picture is kept as its data URL; drawing needs the image engine, which the mock doesn't have.
+        portrait_url: typeof body.image === "string" ? body.image : null,
+        pack_url: null,
+        pack: { ...NO_PACK },
+      };
+      mockCharacters.push(c);
+      return json(201, c);
+    }
+  }
+  const m = path.match(/^\/characters\/([^/]+)$/);
+  if (m) {
+    const c = find(decodeURIComponent(m[1]!));
+    if (!c) return fail(404, "not_found", "No such character.");
+    if (method === "GET") return json(200, c);
+    if (method === "PATCH") {
+      if (typeof body.name === "string" && body.name.trim()) c.name = body.name.trim();
+      if (typeof body.persona === "string") c.persona = body.persona;
+      if (body.voice_id === null || typeof body.voice_id === "string") c.voice_id = body.voice_id;
+      if (typeof body.image === "string") c.portrait_url = body.image;
+      return json(200, c);
+    }
+    if (method === "DELETE") {
+      if (c.builtin) return fail(409, "builtin", `${c.name} is built in and can't be deleted.`);
+      mockCharacters.splice(mockCharacters.indexOf(c), 1);
+      return json(204, null);
+    }
+  }
+  return fail(404, "not_found", `The mock has no ${method} ${path}.`);
 }

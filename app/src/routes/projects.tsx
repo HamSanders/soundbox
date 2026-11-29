@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FolderIcon, FolderPlusIcon, Trash2Icon } from "lucide-react";
+import { FolderIcon, FolderPlusIcon, Trash2Icon } from "@/lib/icons";
 
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
@@ -130,7 +130,7 @@ export function ProjectsPage() {
                 variant="secondary"
                 size="icon-sm"
                 aria-label={`Delete project ${p.name}`}
-                className="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                className="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 no-hover:opacity-100"
                 onClick={() => setPendingDelete(p)}
               >
                 <Trash2Icon />

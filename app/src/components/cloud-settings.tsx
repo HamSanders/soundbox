@@ -6,7 +6,7 @@
  * here holds the token; the server keeps it.
  */
 
-import { CheckCircle2Icon, CloudIcon, ExternalLinkIcon, Loader2Icon } from "lucide-react";
+import { CheckCircle2Icon, CloudIcon, ExternalLinkIcon, Loader2Icon } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 import type { CloudPack, CloudStatus } from "@/lib/api";

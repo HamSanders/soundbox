@@ -8,6 +8,7 @@
  * token from signing in to Mirli Cloud. MIRLI_CLOUD_URL / MIRLI_CLOUD_TOKEN override the file.
  */
 
+import * as dsp from "../audio/dsp.js";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -24,7 +25,8 @@ export const DEFAULT_CLOUD_URL = "https://api.mirli.app";
 
 export class BackendStore {
   #file: string;
-  constructor(root: string, private env: NodeJS.ProcessEnv = process.env) {
+  /** `signedIn`: the token from signing in to Mirli Cloud elsewhere in the app (Settings), used when calls have none of their own. */
+  constructor(root: string, private env: NodeJS.ProcessEnv = process.env, private signedIn: () => string | null = () => null) {
     this.#file = join(root, "calls-backend.json");
   }
   get(): BackendChoice {
@@ -38,7 +40,7 @@ export class BackendStore {
     return {
       mode: saved.mode === "cloud" || saved.mode === "local" ? saved.mode : hosted ? "cloud" : "local",
       url: (this.env.MIRLI_CLOUD_URL || saved.url || DEFAULT_CLOUD_URL).replace(/\/$/, ""),
-      token: this.env.MIRLI_CLOUD_TOKEN || saved.token || null,
+      token: this.env.MIRLI_CLOUD_TOKEN || saved.token || this.signedIn() || null,
     };
   }
   set(patch: Partial<BackendChoice>): BackendChoice {
@@ -101,11 +103,27 @@ export class CloudCalls {
   start(mode: "video" | "voice", character: string | null, persona: string, voiceId: string | null) {
     return this.#req<CloudGrant>("POST", "/v1/calls", { mode, character, persona, voice_id: voiceId });
   }
+  /** Boot the cloud line ahead of a call (the gateway starts a worker if none is up). */
+  warm(mode: "video" | "voice") {
+    return this.#req<{ mode: string; line: "ready" | "warming" | "busy" }>("POST", "/v1/calls/warm", { mode });
+  }
   heartbeat(id: string) {
     return this.#req<{ expires: number; token: string; minutes_left_s?: number | null }>("POST", `/v1/calls/${id}/heartbeat`, {});
   }
   end(id: string) {
     return this.#req<{ minutes: number; credits: number }>("DELETE", `/v1/calls/${id}`);
+  }
+
+  /** Give the call's worker one of your voices (it has no library of its own): the clip it clones from. */
+  async sendVoice(grant: CloudGrant, v: { id: string; name: string; path: string }): Promise<void> {
+    const base = grant.ws_url.replace(/^ws/, "http").replace(/\/ws$/, "");
+    const r = await this.fetchImpl(`${base}/voices`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${grant.token}`, "Content-Type": "audio/wav", "X-Voice-Id": v.id, "X-Name": encodeURIComponent(v.name) },
+      body: callVoiceClip(v.path),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!r.ok) throw new CloudError(502, "pod", `The call worker didn't take the voice (HTTP ${r.status}).`);
   }
 
   /** Put the portrait on the call's pod (face worker behind /facesrv), with the call's own token. */
@@ -121,4 +139,16 @@ export class CloudCalls {
     const pick = await this.fetchImpl(`${base}/face`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ id }), signal: AbortSignal.timeout(10_000) });
     if (!pick.ok) throw new CloudError(502, "pod", `The call pod couldn't switch to the portrait (HTTP ${pick.status}).`);
   }
+}
+
+/** The longest reference the call worker's VoxCPM2 takes: a 25 s clip overflows its encoder ("sample capacity exceeded"). */
+export const CALL_VOICE_MAX_S = 12;
+
+/** A voice's clip as the call worker wants it: mono, the first CALL_VOICE_MAX_S seconds. */
+export function callVoiceClip(path: string): Buffer {
+  const { audio, sampleRate } = dsp.readWav(path);
+  const n = Math.min(audio[0]?.length ?? 0, Math.round(CALL_VOICE_MAX_S * sampleRate));
+  const mono = new Float32Array(n);
+  for (const ch of audio) for (let i = 0; i < n; i++) mono[i] += ch[i]! / audio.length;
+  return dsp.encodeWav24([mono], sampleRate);
 }

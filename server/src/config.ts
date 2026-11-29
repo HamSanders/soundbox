@@ -131,6 +131,15 @@ export interface SettingsData {
    * and nothing else (see `updateCheck.ts`). Off means no request at all.
    */
   update_check: boolean;
+  /**
+   * How this profile makes sounds. "full": models on this machine, plus any
+   * from elsewhere the user added. "simple": only models that run elsewhere;
+   * nothing to download, and the settings for running models here are hidden.
+   * Chosen at first run, switchable in Settings. See capabilities.ts.
+   */
+  setup: SetupMode;
+  /** In the simple setup, also offer the models already installed here. */
+  setup_include_local: boolean;
   /** Mirli Cloud device token (`mirli_dev_…`), or null when signed out. Never
    *  returned by the API, and not settable through PATCH: only the sign-in
    *  flow writes it. "" clears it. */
@@ -138,13 +147,9 @@ export interface SettingsData {
   /** Mirli Cloud caps, enforced here before a request leaves the machine. */
   cloud_max_credits_per_call: number;
   cloud_max_credits_per_day: number;
-  /** "cloud" is the simple setup chosen at first run by people without a
-   *  usable GPU: the pickers lead with Mirli Cloud models and the app hides
-   *  the local-engine settings. "local" is everything, as before. */
-  run_mode: RunMode;
 }
 
-export type RunMode = "local" | "cloud";
+export type SetupMode = "full" | "simple";
 
 const DEFAULT_SETTINGS: SettingsData = {
   output_format: "wav",
@@ -173,10 +178,11 @@ const DEFAULT_SETTINGS: SettingsData = {
   audio_endpoints: [],
   onboarded_at: null,
   update_check: true,
+  setup: "full",
+  setup_include_local: false,
   cloud_token: null,
   cloud_max_credits_per_call: 50,
   cloud_max_credits_per_day: 300,
-  run_mode: "local",
 };
 
 /** Every key a client is allowed to set, so an unknown field is ignored rather
@@ -214,10 +220,11 @@ export interface PublicSettings {
   image_auto_artwork: boolean;
   onboarded_at: string | null;
   update_check: boolean;
+  setup: SetupMode;
+  setup_include_local: boolean;
   cloud_signed_in: boolean;
   cloud_max_credits_per_call: number;
   cloud_max_credits_per_day: number;
-  run_mode: RunMode;
 }
 
 export class Settings {
@@ -247,10 +254,11 @@ export class Settings {
   audio_endpoints: AudioEndpoint[] = [];
   onboarded_at: string | null = DEFAULT_SETTINGS.onboarded_at;
   update_check: boolean = DEFAULT_SETTINGS.update_check;
+  setup: SetupMode = DEFAULT_SETTINGS.setup;
+  setup_include_local: boolean = DEFAULT_SETTINGS.setup_include_local;
   cloud_token: string | null = DEFAULT_SETTINGS.cloud_token;
   cloud_max_credits_per_call: number = DEFAULT_SETTINGS.cloud_max_credits_per_call;
   cloud_max_credits_per_day: number = DEFAULT_SETTINGS.cloud_max_credits_per_day;
-  run_mode: RunMode = DEFAULT_SETTINGS.run_mode;
 
   constructor(data: Partial<SettingsData> = {}) {
     Object.assign(this, DEFAULT_SETTINGS, {
@@ -266,6 +274,9 @@ export class Settings {
     if (Array.isArray(this.audio_endpoints)) {
       this.audio_endpoints = this.audio_endpoints.map(withEndpointDefaults);
     }
+    // Before the two setups had these names, the simple one was stored as
+    // `run_mode: "cloud"`. Read it once so that choice survives.
+    if (data.setup === undefined && (data as { run_mode?: unknown }).run_mode === "cloud") this.setup = "simple";
   }
 
   /**
@@ -305,10 +316,11 @@ export class Settings {
       // Hosted mode has nothing to set up: no fork, no downloads.
       onboarded_at: this.onboarded_at ?? (process.env.MIRLI_HOSTED === "1" ? "1970-01-01T00:00:00.000Z" : null),
       update_check: this.update_check,
+      setup: this.setup,
+      setup_include_local: this.setup_include_local,
       cloud_signed_in: Boolean(this.cloud_token) || process.env.MIRLI_HOSTED === "1",
       cloud_max_credits_per_call: this.cloud_max_credits_per_call,
       cloud_max_credits_per_day: this.cloud_max_credits_per_day,
-      run_mode: process.env.MIRLI_HOSTED === "1" ? "cloud" : this.run_mode,
     };
   }
 
@@ -374,10 +386,11 @@ export class Settings {
       audio_endpoints: this.audio_endpoints,
       onboarded_at: this.onboarded_at,
       update_check: this.update_check,
+      setup: this.setup,
+      setup_include_local: this.setup_include_local,
       cloud_token: this.cloud_token,
       cloud_max_credits_per_call: this.cloud_max_credits_per_call,
       cloud_max_credits_per_day: this.cloud_max_credits_per_day,
-      run_mode: this.run_mode,
     };
   }
 }

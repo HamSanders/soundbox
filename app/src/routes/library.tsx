@@ -9,17 +9,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { BotIcon, ChevronDownIcon, SearchIcon, StarIcon, XIcon } from "lucide-react";
+import { BotIcon, SearchIcon, StarIcon } from "@/lib/icons";
 
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { FilterChip, FilterMenu, SortMenu, TogglePill } from "@/components/filter-pills";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -37,13 +31,20 @@ import {
 import { useGenerateSession } from "@/hooks/use-generate-session";
 import { prefillFromSound, usePrefillStore } from "@/lib/generate-store";
 import { usePlayerStore } from "@/lib/player-store";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useSizeClass } from "@/hooks/use-size-class";
 import { useModels, useProjects, useSounds, useTags } from "@/lib/queries";
 import { clampDuration, preferredModel } from "@/lib/session-store";
-import type { Model, SoundQuery } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import type { Model, SoundQuery, SoundSort } from "@/lib/api";
 
 const ALL = "__all__";
+
+const SORTS: { value: SoundSort; label: string }[] = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "longest", label: "Longest first" },
+  { value: "shortest", label: "Shortest first" },
+  { value: "name", label: "Name A–Z" },
+];
 
 /** Matches `Model.category` — "voice" covers both the "tts" and "vc" models
  *  behind the Voice studio, which is why the nav label for it reads "Text to
@@ -68,7 +69,7 @@ export function LibraryPage({ category }: { category?: LibraryCategory }) {
   // The "now playing" dock pins to the same viewport-bottom spot the
   // category composer does — see the matching hook in routes/generate.tsx.
   const nowPlaying = usePlayerStore((s) => s.sound !== null);
-  const isDesktop = !useIsMobile();
+  const isDesktop = useSizeClass() === "expanded";
   const [searchParams, setSearchParams] = useSearchParams();
   const projectId = searchParams.get("project");
   // The combined Library filters by kind in place; a kind page is one kind.
@@ -84,6 +85,15 @@ export function LibraryPage({ category }: { category?: LibraryCategory }) {
   const [modelId, setModelId] = useState<string>(ALL);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [agentsOnly, setAgentsOnly] = useState(false);
+  // In the URL so it survives opening a sound and coming back.
+  const sortParam = searchParams.get("sort");
+  const sort: SoundSort = SORTS.some((o) => o.value === sortParam) ? (sortParam as SoundSort) : "newest";
+  const setSort = (next: SoundSort) => {
+    const params = new URLSearchParams(searchParams);
+    if (next === "newest") params.delete("sort");
+    else params.set("sort", next);
+    setSearchParams(params, { replace: true });
+  };
 
   const { data: models } = useModels();
   const { data: tags } = useTags();
@@ -123,8 +133,9 @@ export function LibraryPage({ category }: { category?: LibraryCategory }) {
       favorite: favoritesOnly || undefined,
       project_id: projectId ?? undefined,
       source: agentsOnly ? "mcp" : undefined,
+      sort: sort === "newest" ? undefined : sort,
     }),
-    [q, tag, modelId, favoritesOnly, agentsOnly, projectId, listCategory, categoryModelIds],
+    [q, tag, modelId, favoritesOnly, agentsOnly, projectId, listCategory, categoryModelIds, sort],
   );
 
   // While `models` (the catalogue) hasn't loaded yet, `categoryModelIds` is
@@ -135,6 +146,7 @@ export function LibraryPage({ category }: { category?: LibraryCategory }) {
   const { data, isLoading, isError, error } = useSounds(query, modelsReady);
 
   const items = data?.items ?? [];
+  const total = data?.total ?? items.length;
   // Previous / next in the bottom player walk the list on screen.
   const setQueue = usePlayerStore((s) => s.setQueue);
   useEffect(() => {
@@ -256,7 +268,11 @@ export function LibraryPage({ category }: { category?: LibraryCategory }) {
     setModelId(ALL);
     setFavoritesOnly(false);
     setAgentsOnly(false);
-    if (projectId) setSearchParams({}, { replace: true });
+    if (projectId) {
+      const params = new URLSearchParams(searchParams);
+      params.delete("project");
+      setSearchParams(params, { replace: true });
+    }
   };
 
   const title = project ? project.name : category ? CATEGORY_LABEL[category] : "Library";
@@ -283,10 +299,17 @@ export function LibraryPage({ category }: { category?: LibraryCategory }) {
         <CollectionHeader project={project} sounds={items} />
       ) : (
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="font-heading text-2xl font-semibold tracking-tight">{title}</h1>
-            <p className="text-muted-foreground text-sm">
-              {data ? `${items.length} sound${items.length === 1 ? "" : "s"}` : " "}
+          <div className="max-w-2xl">
+            <h1 className="font-heading text-3xl font-semibold tracking-tight">{title}</h1>
+            <p className="text-muted-foreground mt-1 text-base leading-relaxed">
+              {data && (
+                <span className="text-foreground font-medium">
+                  {total} sound{total === 1 ? "" : "s"}.{" "}
+                </span>
+              )}
+              Click a row to play it. From any row you can split it into stems
+              (vocals, drums, bass and the rest), open it in the Studio, or — for
+              music — extend it. The ··· menu, or a right-click, has the rest.
             </p>
           </div>
         </div>
@@ -308,10 +331,10 @@ export function LibraryPage({ category }: { category?: LibraryCategory }) {
       {/* One row: search, then each filter as a small pill. A dropdown pill
           names its choice once one is made ("Tag · door"); a toggle pill is
           filled when on. No panel to open first. */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-56 flex-1">
           <SearchIcon
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
             aria-hidden="true"
           />
           <Label htmlFor="library-search" className="sr-only">
@@ -322,7 +345,7 @@ export function LibraryPage({ category }: { category?: LibraryCategory }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search names, prompts and tags"
-            className="h-9 pl-8"
+            className="h-10 pl-9 text-base md:text-base"
           />
         </div>
         <FilterMenu
@@ -353,20 +376,30 @@ export function LibraryPage({ category }: { category?: LibraryCategory }) {
           label="By agents"
         />
         {project && (
-          <FilterChip label={`Project: ${project.name}`} onClear={() => setSearchParams({}, { replace: true })} />
+          <FilterChip
+            label={`Project: ${project.name}`}
+            onClear={() => {
+              const params = new URLSearchParams(searchParams);
+              params.delete("project");
+              setSearchParams(params, { replace: true });
+            }}
+          />
         )}
         {filtered && (
-          <Button variant="ghost" size="sm" onClick={clear} aria-label="Clear all filters" className="h-8">
+          <Button variant="ghost" size="sm" onClick={clear} aria-label="Clear all filters" className="h-9">
             Clear
           </Button>
         )}
+        <div className="ml-auto">
+          <SortMenu value={sort} options={SORTS} onChange={setSort} />
+        </div>
       </div>
 
       {/* -------------------------------------------------------------- list */}
       {isLoading || !modelsReady ? (
         <div className="grid gap-3">
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-28 w-full" />
+            <Skeleton key={i} className="h-16 w-full" />
           ))}
         </div>
       ) : isError ? (
@@ -425,9 +458,24 @@ export function LibraryPage({ category }: { category?: LibraryCategory }) {
             <SoundCard
               key={sound.id}
               track
-              // Music keeps Extend / Cover in the row's menu, as the old
-              // Music studio list had them.
-              onEdit={listCategory === "music" ? startEdit : undefined}
+              // Extend / Cover are music-only. The Music page has the composer
+              // the edit lands in; elsewhere (the combined Library) the edit is
+              // set up in the shared session and the Music page opens with it.
+              onEdit={
+                modelCategories.get(sound.model) !== "music"
+                  ? undefined
+                  : category === "music"
+                    ? startEdit
+                    : (kind, s) => {
+                        startEdit(kind, s);
+                        // The Music page reads the same ?sort=, so the list
+                        // you were looking at keeps its order.
+                        navigate({
+                          pathname: "/library/music",
+                          search: sort === "newest" ? "" : `?sort=${sort}`,
+                        });
+                      }
+              }
               sound={sound}
               modelName={modelNames.get(sound.model)}
               className="animate-in fade-in-0 slide-in-from-bottom-1 duration-300 fill-mode-both"
@@ -458,10 +506,15 @@ export function LibraryPage({ category }: { category?: LibraryCategory }) {
           // beside it: `main` has 24px of bottom padding, and without pulling
           // through it the composer would rest 24px above the window edge on a
           // short page while sitting flush against it on a long one.
-          className="from-background via-background sticky z-20 mt-auto md:hidden -mx-3 -mb-6 overflow-x-clip [overflow-clip-margin:12px] bg-gradient-to-t via-75% to-transparent px-3 pt-6 pb-6 transition-[bottom]"
+          className="from-background via-background sticky z-20 mt-auto expanded:hidden -mx-3 -mb-6 overflow-x-clip [overflow-clip-margin:12px] bg-gradient-to-t via-75% to-transparent px-3 pt-6 pb-6 transition-[bottom]"
           // Desktop scrolls inside the panel, which already ends above the
           // player; only the narrow, window-scrolled layout needs the offset.
-          style={{ bottom: nowPlaying && !isDesktop ? PLAYER_DOCK_HEIGHT_PX : 0 }}
+          // On a phone it also clears the tab bar, which sits under the player.
+          style={{
+            bottom: isDesktop
+              ? 0
+              : `calc(${nowPlaying ? PLAYER_DOCK_HEIGHT_PX : 0}px + var(--tabbar-h, 0px))`,
+          }}
         >
           {/* Capped and centred: a prompt box the full width of the list is
               a long line to read and a long way to the Generate button. */}
@@ -506,91 +559,5 @@ export function LibraryPage({ category }: { category?: LibraryCategory }) {
         </div>
       )}
     </div>
-  );
-}
-
-const PILL =
-  "focus-visible:ring-ring/50 inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium outline-none transition-colors focus-visible:ring-3 [&_svg]:size-3.5";
-const PILL_OFF = "border-border text-muted-foreground hover:text-foreground hover:bg-muted";
-const PILL_ON = "bg-primary text-primary-foreground border-primary";
-
-/** A filter with a list of values, as a pill that opens a menu. */
-function FilterMenu({
-  label,
-  value,
-  valueLabel,
-  anyLabel,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string | null;
-  valueLabel?: string;
-  anyLabel: string;
-  options: { value: string; label: string; hint?: string }[];
-  onChange: (v: string | null) => void;
-}) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className={cn(PILL, value ? PILL_ON : PILL_OFF)}
-          aria-label={value ? `${label}: ${valueLabel ?? value}. Change.` : `Filter by ${label.toLowerCase()}`}
-        >
-          {label}
-          {value && <span className="max-w-32 truncate font-normal opacity-80">· {valueLabel ?? value}</span>}
-          <ChevronDownIcon aria-hidden="true" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="max-h-80 w-56 overflow-y-auto">
-        <DropdownMenuRadioGroup value={value ?? ""} onValueChange={(v) => onChange(v || null)}>
-          <DropdownMenuRadioItem value="">{anyLabel}</DropdownMenuRadioItem>
-          {options.map((o) => (
-            <DropdownMenuRadioItem key={o.value} value={o.value}>
-              <span className="truncate">{o.label}</span>
-              {o.hint && <span className="readout text-muted-foreground ml-auto pl-2">{o.hint}</span>}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-/** An on/off filter, as a pill that is filled when on. */
-function TogglePill({
-  pressed,
-  onToggle,
-  icon,
-  label,
-}: {
-  pressed: boolean;
-  onToggle: () => void;
-  icon: React.ReactNode;
-  label: string;
-}) {
-  return (
-    <button type="button" aria-pressed={pressed} onClick={onToggle} className={cn(PILL, pressed ? PILL_ON : PILL_OFF)}>
-      {icon}
-      {label}
-    </button>
-  );
-}
-
-/** One chosen filter value, as a chip whose × clears only it. */
-function FilterChip({ label, onClear }: { label: string; onClear: () => void }) {
-  return (
-    <span className="bg-muted text-foreground inline-flex h-8 items-center gap-1 rounded-full pr-1 pl-2.5 text-xs">
-      {label}
-      <button
-        type="button"
-        onClick={onClear}
-        aria-label={`Clear ${label}`}
-        className="text-muted-foreground hover:text-foreground hover:bg-background/60 rounded-full p-0.5"
-      >
-        <XIcon className="size-3" />
-      </button>
-    </span>
   );
 }

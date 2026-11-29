@@ -29,6 +29,8 @@ const ASSETS = [
   "models/audiocpp_models_catalog.json",
   "models/audiocpp_model_params.json",
   "calls/builtin/santa.jpg",
+  "calls/builtin/rosa.jpg",
+  "calls/builtin/brit.wav",
 ];
 
 for (const rel of ASSETS) {

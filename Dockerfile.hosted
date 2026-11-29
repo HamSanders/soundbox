@@ -21,6 +21,8 @@ COPY site/package.json site/
 RUN npm ci --workspace app --workspace server --include-workspace-root=false
 COPY app/ app/
 COPY server/ server/
+# Calls are pulled from releases (app/src/lib/features.ts); the hosted studio is where they are tried out.
+ENV VITE_CALLS=1
 RUN npm run build --workspace app \
  && rm -rf server/web && cp -r app/dist server/web \
  && npm run build --workspace server
@@ -48,10 +50,13 @@ COPY server/skills ./server/skills
 COPY LICENSE ./
 COPY santa-clips ./santa-clips
 ENV MIRLI_SANTA_PACK=/opt/mirli/santa-clips
+COPY rosa-clips ./rosa-clips
+ENV MIRLI_ROSA_PACK=/opt/mirli/rosa-clips
 
 # Runs as root on purpose: a per-user microVM is the boundary, and volume
 # mounts arrive root-owned, which an unprivileged user could not write.
 ENV MIRLI_HOSTED=1 \
+    MIRLI_CALLS=1 \
     MIRLI_DATA_DIR=/data \
     MIRLI_UPDATE_CHECK=0 \
     MIRLI_IDLE_EXIT_MINUTES=15 \

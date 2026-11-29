@@ -6,7 +6,7 @@
  * prompt assistant) is `routes/models.tsx`.
  */
 
-import { CloudIcon } from "lucide-react";
+import { CloudIcon } from "@/lib/icons";
 
 import { EmptyState } from "@/components/empty-state";
 import { ModelMark } from "@/components/model-shared";

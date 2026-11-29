@@ -62,11 +62,9 @@ import {
   useGenerate,
   useProjects,
   useSetSessionProject,
-  useSettings,
   useSpeak,
   useVoices,
 } from "@/lib/queries";
-import { pickerModels } from "@/lib/cloud";
 
 /**
  * How long a run should take, from this model's own recent runs.
@@ -254,11 +252,11 @@ export function useGenerateSession({ hotkey = true }: GenerateSessionOptions = {
   // into stems" action, and the Voice studio's convert tab). Allow-list rather
   // than deny-list, so a task added later can't silently fall through to a
   // composer that can't drive it.
-  const { data: settingsForModels } = useSettings();
-  const runMode = settingsForModels?.run_mode;
+  // Which models there are to pick from is the server's answer: in the simple
+  // setup it already lists only the ones that run elsewhere.
   const models = useMemo(
-    () => (allModels ? pickerModels(allModels, runMode).filter((e) => e.task === "gen" || e.task === "tts") : undefined),
-    [allModels, runMode],
+    () => (allModels ? allModels.filter((e) => e.task === "gen" || e.task === "tts") : undefined),
+    [allModels],
   );
 
   const sessionId = useSessionStore((s) => s.sessionId);

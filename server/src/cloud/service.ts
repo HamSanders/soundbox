@@ -25,7 +25,8 @@ import { getLogger } from "../logging.js";
 import type { ModelManager } from "../models/manager.js";
 import { CloudClient, CloudError, type FetchFn } from "./client.js";
 import type { CloudModel as CloudModelInfo, PackId } from "./contract.js";
-import type { CloudCaps, CloudContext } from "./model.js";
+import { type CloudCaps, type CloudContext, TRANSCRIBER } from "./model.js";
+import { CloudSource } from "./source.js";
 
 const log = getLogger("mirli.cloud");
 
@@ -58,13 +59,18 @@ export class CloudService implements CloudContext {
   private catalog: CloudModelInfo[] = [];
   private signIn: SignInState = { state: "idle" };
   private pollTimer: ReturnType<typeof setTimeout> | null = null;
+  /** These models as `ModelManager` sees them. */
+  readonly source = new CloudSource(this);
 
   constructor(
     private readonly config: Config,
     private readonly models: ModelManager,
     private readonly fetchImpl: FetchFn = fetch,
     readonly enabled = cloudEnabled(),
-  ) {}
+  ) {
+    // Mirli Cloud's models are one more model source (cloud/source.ts).
+    this.models.addSource(this.source);
+  }
 
   get baseUrl(): string {
     return (envVar("MIRLI_CLOUD_URL") || DEFAULT_CLOUD_URL).replace(/\/+$/, "");
@@ -134,10 +140,7 @@ export class CloudService implements CloudContext {
   private async fetchCatalog(): Promise<void> {
     if (this.retry) clearTimeout(this.retry);
     this.retry = null;
-    if (!this.enabled) {
-      await this.models.setCloudModels([], this);
-      return;
-    }
+    if (!this.enabled) return;
     const before = JSON.stringify(this.catalog);
     try {
       const { models } = await new CloudClient(this.baseUrl, null, this.fetchImpl).models();
@@ -156,7 +159,7 @@ export class CloudService implements CloudContext {
     // (or on the first call, which registers even an empty catalog).
     if (!this.registered || JSON.stringify(this.catalog) !== before) {
       this.registered = true;
-      await this.models.setCloudModels(this.catalog, this);
+      await this.models.refreshSource(this.source);
     }
   }
 
@@ -173,7 +176,12 @@ export class CloudService implements CloudContext {
   async reload(): Promise<void> {
     this.cancelPoll();
     this.signIn = { state: "idle" };
-    await this.models.setCloudModels(this.catalog, this);
+    await this.models.refreshSource(this.source);
+  }
+
+  /** The catalog plus the voice-clip transcriber, which the gateway serves outside it. */
+  offered(): readonly CloudModelInfo[] {
+    return this.catalog.length ? [...this.catalog, TRANSCRIBER] : this.catalog;
   }
 
   async status(): Promise<CloudStatus> {
@@ -280,7 +288,7 @@ export class CloudService implements CloudContext {
 
   private async forget(): Promise<void> {
     this.config.updateSettings({ cloud_token: "" });
-    await this.models.setCloudModels(this.catalog, this);
+    await this.models.refreshSource(this.source);
   }
 
   /* -------------------------------------------------------------- buying */

@@ -13,7 +13,7 @@
  * beak-yellow, which is the playhead.
  */
 
-import { PauseIcon, PlayIcon } from "lucide-react";
+import { PauseIcon, PlayIcon } from "@/lib/icons";
 
 import { EXAMPLE_PEAKS } from "@/content/example-peaks";
 import { type Example, type ExampleId } from "@/content/examples";

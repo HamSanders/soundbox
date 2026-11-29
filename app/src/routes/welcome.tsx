@@ -45,6 +45,7 @@ import { type ExampleId } from "@/content/examples";
 import { cloudWaitlistHref, MODELS_HUB_HREF, REPO_URL, repoFile } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
 import { assetUrl } from "@/lib/asset-url";
+import { SiteArt, type ArtSlot } from "@/components/site-art";
 
 /* ------------------------------------------------------------------- data */
 
@@ -91,13 +92,26 @@ function SectionHead({
   id,
   eyebrow,
   title,
+  art,
   children,
 }: {
   id: string;
   eyebrow: string;
   title: string;
+  /** A small picture set against the right edge, level with the heading. */
+  art?: ArtSlot;
   children?: React.ReactNode;
 }) {
+  if (art) {
+    return (
+      <div className="flex items-end justify-between gap-8">
+        <SectionHead id={id} eyebrow={eyebrow} title={title}>
+          {children}
+        </SectionHead>
+        <SiteArt slot={art} shape="tile" className="max-md:hidden" />
+      </div>
+    );
+  }
   return (
     <div className="max-w-2xl">
       <p className="label-caps text-primary">
@@ -297,26 +311,30 @@ function Hero() {
  * cards carry no players of their own; the headings are the plain phrases
  * people search for.
  */
-const MAKES: { title: string; body: string; href: string; cta: string }[] = [
+const MAKES: { art: ArtSlot; title: string; body: string; href: string; cta: string }[] = [
   {
+    art: "sfx",
     title: "Sound effects",
     body: "Describe the material, the action and the space, and get a WAV with its prompt and seed kept beside it.",
     href: "/sfx",
     cta: "Browse sound effects",
   },
   {
+    art: "music",
     title: "Music, with or without lyrics",
     body: "A style prompt makes an instrumental. Add a lyric sheet and a model that sings does the rest.",
     href: "/music",
     cta: "Listen to the tracks",
   },
   {
+    art: "voice",
     title: "Text to speech and voice cloning",
     body: "Read a script aloud, or clone a voice from a short clip and cast it across the lines of a script.",
     href: "/voices",
     cta: "How voices work",
   },
   {
+    art: "audiobooks",
     title: "Audiobooks",
     body: "Import a manuscript, cast a voice per character, add music under chapters, and export MP3, M4B, FLAC or WAV.",
     href: "/audiobooks",
@@ -328,9 +346,10 @@ function WhatItMakes() {
   return (
     <Section id="what" labelledBy="what-heading">
       <SectionHead id="what-heading" eyebrow="What it makes" title="AI sound effects, music, voices and audiobooks" />
-      <ul className="border-border mt-8 grid border-t border-l sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
         {MAKES.map((m) => (
-          <li key={m.title} className="border-border flex flex-col gap-3 border-r border-b p-5">
+          <li key={m.title} className="flex flex-col gap-3">
+            <SiteArt slot={m.art} shape="card" />
             <h3 className="text-base font-semibold tracking-tight">{m.title}</h3>
             <p className="text-muted-foreground text-sm leading-relaxed">{m.body}</p>
             <Link
@@ -426,21 +445,28 @@ const MCP_ADD = "claude mcp add --transport http soundbox http://127.0.0.1:17494
 function ForAgents() {
   return (
     <Section id="agents" labelledBy="agents-heading" className="bg-muted/20">
-      <SectionHead id="agents-heading" eyebrow="For agents" title="Let your coding agent make the sounds">
-        Mirli runs an MCP server, so Claude Code, Cursor or any MCP client can
-        generate audio and put the files straight into your project. Start the
-        app, then run:
-      </SectionHead>
-      <div className="mt-6 max-w-3xl">
-        <Code label="Claude Code">{MCP_ADD}</Code>
-      </div>
-      <div className="mt-6 flex flex-wrap gap-2">
-        <Button variant="outline" asChild>
-          <Link to="/mcp">Connect an agent</Link>
-        </Button>
-        <Button variant="ghost" asChild>
-          <Link to="/docs/reference">API and MCP reference</Link>
-        </Button>
+      <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0">
+          <SectionHead id="agents-heading" eyebrow="For agents" title="Let your coding agent make the sounds">
+            Mirli runs an MCP server, so Claude Code, Cursor or any MCP client can
+            generate audio and put the files straight into your project. Start the
+            app, then run:
+          </SectionHead>
+          <div className="mt-6 max-w-3xl">
+            <Code label="Claude Code">{MCP_ADD}</Code>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Button variant="outline" asChild>
+              <Link to="/mcp">Connect an agent</Link>
+            </Button>
+            <Button variant="ghost" asChild>
+              <Link to="/docs/reference">API and MCP reference</Link>
+            </Button>
+          </div>
+        </div>
+        <div className="max-md:hidden">
+          <SiteArt slot="agents" shape="side" />
+        </div>
       </div>
     </Section>
   );
@@ -455,7 +481,7 @@ const HOME_SKIP_ROWS = new Set(["Account", "Agents"]);
 function Compare() {
   return (
     <Section id="compare" labelledBy="compare-heading">
-      <SectionHead id="compare-heading" eyebrow="Compare" title="Mirli or a hosted service">
+      <SectionHead id="compare-heading" eyebrow="Compare" title="Mirli or a hosted service" art="compare">
         Open models trade consistency for ownership.
       </SectionHead>
       <div className="border-border mt-8 overflow-x-auto rounded-md border">
@@ -500,7 +526,7 @@ const HOME_FAQ = [FREE, GPU, OFFLINE, COMMERCIAL, MAC, MODELS_FAQ, RENAMED];
 function Questions() {
   return (
     <Section id="questions" labelledBy="questions-heading">
-      <SectionHead id="questions-heading" eyebrow="FAQ" title="Questions" />
+      <SectionHead id="questions-heading" eyebrow="FAQ" title="Questions" art="questions" />
       <dl className="mt-8 grid max-w-5xl gap-x-12 gap-y-7 md:grid-cols-2">
         {HOME_FAQ.map((f) => (
           <div key={f.question}>
@@ -532,7 +558,7 @@ ${repoFile("docs/INSTALL-AGENT.md")}`;
 function Download() {
   return (
     <Section id="install" className="scroll-mt-16" labelledBy="install-heading">
-      <SectionHead id="install-heading" eyebrow="Download" title="Download Mirli">
+      <SectionHead id="install-heading" eyebrow="Download" title="Download Mirli" art="download">
         One installer for Windows or macOS. Models download inside the app the
         first time you pick one. The builds are not signed yet, so the first
         launch asks you to confirm.
@@ -568,6 +594,7 @@ function Download() {
 function Cloud() {
   return (
     <Section id="cloud" labelledBy="cloud-heading" className="bg-muted/20">
+      <SiteArt slot="cloud" shape="band" />
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <SectionHead id="cloud-heading" eyebrow="Mirli Cloud · Coming soon" title="No graphics card? Use Mirli Cloud">
           The models, run for you. Make sound effects, music and voices

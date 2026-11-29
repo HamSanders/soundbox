@@ -22,10 +22,8 @@ import {
   ArrowRightIcon,
   AudioLinesIcon,
   BookOpenIcon,
-  BotIcon,
   CircleHelpIcon,
   LayoutGridIcon,
-  ScaleIcon,
   SparklesIcon,
   TerminalIcon,
   WifiOffIcon,
@@ -33,7 +31,6 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { SitePanel } from "@/components/site/site-frame";
-import { Separator } from "@/components/ui/separator";
 import { CopyButton } from "@/components/docs-primitives";
 import { SampleList, modelName, sampleFact, sampleQueue, samplesModels } from "@/components/sfx/sample-list";
 import {
@@ -80,14 +77,14 @@ function Section({
   className?: string;
 }) {
   return (
-    <section aria-labelledby={id} className={cn("border-border/60 scroll-mt-20 border-t py-12", className)}>
+    <section aria-labelledby={id} className={cn("scroll-mt-20 pt-14", className)}>
       <h2
         id={id}
         className="font-display text-2xl leading-none font-extrabold text-balance uppercase sm:text-3xl"
       >
         {title}
       </h2>
-      {lede && <p className="text-muted-foreground mt-2 max-w-2xl leading-relaxed">{lede}</p>}
+      {lede && <p className="text-muted-foreground mt-3 max-w-2xl text-base leading-relaxed">{lede}</p>}
       <div className="mt-6">{children}</div>
     </section>
   );
@@ -180,7 +177,7 @@ function CategoryBody({ category }: { category: PublishedCategory }) {
           label={category.name}
         />
         <Button size="sm" asChild>
-          <MarketingLink href={GENERATOR_HREF}>Download Mirli</MarketingLink>
+          <MarketingLink href={GENERATOR_HREF}>Generate your own</MarketingLink>
         </Button>
         <Button variant="outline" size="sm" asChild>
           <a href={REPO_URL} target="_blank" rel="noreferrer noopener">
@@ -195,7 +192,7 @@ function CategoryBody({ category }: { category: PublishedCategory }) {
         // names are now plural or compound — "10 trailer hits & braams samples"
         // is what the obvious template produces.
         title={`Listen: ${content.samples.length} samples from the ${category.name.toLowerCase()} collection`}
-        lede="Every clip shows the exact prompt that produced it. The render script reads its prompts from the same file as this page. Copy one, change a word and generate your own."
+        lede="Every clip shows the exact prompt that produced it. Copy one, change a word and generate your own."
       >
         <SampleList categorySlug={category.slug} samples={content.samples} audio={audio} />
       </Section>
@@ -205,67 +202,55 @@ function CategoryBody({ category }: { category: PublishedCategory }) {
         title="Prompts that work"
         lede="These models respond to physical description. Name the material, the action and the space."
       >
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid max-w-4xl gap-x-10 gap-y-8 sm:grid-cols-2">
           {content.recipes.map((r) => (
-            <li key={r.label} className="bg-card ring-border/70 rounded-2xl p-4 ring-1">
-              <h3 className="text-sm font-semibold tracking-tight">{r.label}</h3>
+            <li key={r.label}>
+              <h3 className="text-base font-semibold tracking-tight">{r.label}</h3>
               <div className="mt-2 flex items-start justify-between gap-2">
                 <p className="text-muted-foreground min-w-0 font-mono text-xs leading-relaxed">
                   {r.prompt}
                 </p>
                 <CopyButton value={r.prompt} label="Copy prompt" className="-mt-1 -mr-1 shrink-0" />
               </div>
-              <p className="text-muted-foreground mt-3 text-sm leading-relaxed">{r.why}</p>
+              <p className="text-muted-foreground mt-2 text-sm leading-relaxed">{r.why}</p>
             </li>
           ))}
         </ul>
       </Section>
 
       <Section id="craft" title={`Making ${category.name.toLowerCase()} sounds that fit`}>
-        <div className="max-w-2xl space-y-6">
+        <div className="max-w-2xl space-y-7">
           {content.craft.map((c) => (
             <div key={c.heading}>
-              <h3 className="text-sm font-semibold tracking-tight">{c.heading}</h3>
+              <h3 className="text-base font-semibold tracking-tight">{c.heading}</h3>
               <p className="text-muted-foreground mt-2 leading-relaxed">{c.body}</p>
             </div>
           ))}
         </div>
       </Section>
 
-      <Section
-        id="why-local"
-        title="Why generate locally"
-        lede="The models run on your machine, which changes the cost, the privacy and what you can automate."
-      >
-        <div className="grid gap-4 sm:grid-cols-3">
-          {[
-            {
-              icon: WifiOffIcon,
-              title: "Offline after download",
-              body: "Weights are fetched once. After that, generation, the library and the API all work with the network off. Everything lives in one SQLite file and one folder of WAVs under ~/.soundbox, and nothing is uploaded.",
-            },
-            {
-              icon: BotIcon,
-              title: "Your agent can use it",
-              body: "Mirli runs an MCP server in the same process, with tools for generating and listing sounds. Generated files come back as absolute paths, so an agent can copy them into a project.",
-            },
-            {
-              icon: ScaleIcon,
-              title: "Licences stated up front",
-              body: "Every model's terms are shown before you download it, and non-commercial weights need an explicit confirmation. Mirli is MIT. The licence of the model that made a sound governs what you may do with it.",
-            },
-          ].map(({ icon: Icon, title, body }) => (
-            <div key={title} className="bg-card ring-border/70 rounded-2xl p-5 ring-1">
-              <div className="bg-primary/10 text-primary flex size-9 items-center justify-center rounded-xl">
-                <Icon className="size-4.5" aria-hidden="true" />
-              </div>
-              <h3 className="mt-3.5 text-sm font-semibold tracking-tight">{title}</h3>
-              <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">{body}</p>
-            </div>
-          ))}
+      <Section id="why-local" title="Free, open source and yours to keep">
+        <div className="text-muted-foreground max-w-2xl space-y-4 text-base leading-relaxed">
+          <p>
+            Mirli is MIT-licensed and free, with no account and no per-sound
+            cost. The models run on your own machine: weights are fetched
+            once, and after that generation, the library and the API all work
+            with the network off. Nothing is uploaded.
+          </p>
+          <p>
+            An agent can use it too. Mirli runs an MCP server in the same
+            process, with tools for generating and listing sounds, and
+            generated files come back as absolute paths an agent can copy
+            into a project.
+          </p>
+          <p>
+            Every model&rsquo;s terms are shown before you download it, and
+            the licence of the model that made a sound governs what you may
+            do with it.
+          </p>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <Code label="Connect a coding agent">{MCP_SNIPPET}</Code>
           <Code label="Generate over HTTP">{CURL_SNIPPET}</Code>
         </div>
@@ -275,7 +260,7 @@ function CategoryBody({ category }: { category: PublishedCategory }) {
         <dl className="max-w-2xl space-y-6">
           {content.faqs.map((f) => (
             <div key={f.question}>
-              <dt className="text-sm font-semibold tracking-tight">{f.question}</dt>
+              <dt className="text-base font-semibold tracking-tight">{f.question}</dt>
               <dd className="text-muted-foreground mt-2 leading-relaxed">{f.answer}</dd>
             </div>
           ))}
@@ -296,8 +281,7 @@ function CategoryBody({ category }: { category: PublishedCategory }) {
         </Section>
       )}
 
-      <Separator />
-      <footer className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-2 py-8 text-sm">
+      <footer className="text-muted-foreground mt-14 flex flex-wrap items-center gap-x-4 gap-y-2 py-8 text-sm">
         <Link to="/sfx" className="hover:text-foreground inline-flex items-center gap-1">
           All sound effect collections
           <ArrowRightIcon className="size-3.5" aria-hidden="true" />
@@ -336,7 +320,7 @@ function railGroups(category: PublishedCategory): SiteRailGroup[] {
       links: [
         { href: "#recipes", label: "Prompts that work", icon: SparklesIcon },
         { href: "#craft", label: "Making them fit", icon: BookOpenIcon },
-        { href: "#why-local", label: "Why local", icon: WifiOffIcon },
+        { href: "#why-local", label: "Free and open", icon: WifiOffIcon },
         { href: "#faq", label: "Questions", icon: CircleHelpIcon },
       ],
     },
@@ -369,7 +353,7 @@ export function SfxCategoryPage() {
           cta={
             <SiteRailCard
               title="Make your own"
-              body="Every prompt here is yours to copy, edit and generate again on your own machine."
+              body="Every prompt here is yours to copy, edit and generate again."
               action={
                 <Button size="sm" className="w-full" asChild>
                   <MarketingLink href={GENERATOR_HREF}>Open the generator</MarketingLink>

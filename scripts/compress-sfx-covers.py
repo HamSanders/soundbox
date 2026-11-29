@@ -6,7 +6,8 @@ to look at a crop of it. For each `site/public/sfx/covers/<name>.png` this
 writes, next to it:
 
     <name>.webp        1024x576 centre crop, the category page hero
-    <name>-thumb.webp  96x96 centre crop, the /sfx hub row (shown at 48 px)
+    <name>-thumb.webp  96x96 centre crop, a track row's thumbnail (shown at 56 px)
+    <name>-tile.webp   416x416 centre crop, the /sfx hub's shelf tile (shown at 208 px)
     ../og/<name>.jpg   1200x630, the category's share card (og:image)
 
 then deletes the PNG, unless --keep is passed. Run it after generating a new
@@ -53,10 +54,18 @@ def main() -> None:
         thumb = crop_to(im, 1).resize((96, 96), Image.LANCZOS)
         thumb.save(COVERS / f"{png.stem}-thumb.webp", "WEBP", quality=80, method=6)
 
+        tile = crop_to(im, 1).resize((416, 416), Image.LANCZOS)
+        tile.save(COVERS / f"{png.stem}-tile.webp", "WEBP", quality=80, method=6)
+
         card = crop_to(im, 1200 / 630).resize((1200, 630), Image.LANCZOS)
         card.save(OG / f"{png.stem}.jpg", "JPEG", quality=82, optimize=True, progressive=True)
 
-        for out in (COVERS / f"{png.stem}.webp", COVERS / f"{png.stem}-thumb.webp", OG / f"{png.stem}.jpg"):
+        for out in (
+            COVERS / f"{png.stem}.webp",
+            COVERS / f"{png.stem}-thumb.webp",
+            COVERS / f"{png.stem}-tile.webp",
+            OG / f"{png.stem}.jpg",
+        ):
             after += out.stat().st_size
         if not args.keep:
             png.unlink()

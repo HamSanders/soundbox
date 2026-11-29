@@ -717,10 +717,9 @@ export function DownloadPage() {
             index="02"
             label="In the box"
             id="proof-heading"
-            title="See it. Count it."
+            title="Watch it work"
           >
-            Thirty seconds of the app at work, and what the repository says
-            today.
+            A thirty-second look at the app, with live numbers from GitHub.
           </SectionHead>
 
           <div className="bg-border border-border mt-10 grid gap-px border lg:grid-cols-3">

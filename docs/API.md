@@ -104,7 +104,7 @@ route answers `202 { "job_id": "..." }` and the work is followed through
 | GET | `/api/sounds` | Search the library (`?q, tag, favorite, model, models, session_id, project_id, parent_id, voice_id, source, sort, limit, offset`). `sort` is `newest`, `oldest`, `longest`, `shortest` or `name`. `voice_id` lists what one saved voice has read: single-voice reads and conversions, not multi-voice dialogues |
 | GET | `/api/sounds/{id}` | One sound |
 | PATCH | `/api/sounds/{id}` | Body `{ name?, favorite?, tags?, project_id? }` |
-| DELETE | `/api/sounds/{id}` | Delete the row and the file |
+| DELETE | `/api/sounds/{id}` | Delete the row and the file. Sounds derived from it are kept; `409` while it is on a story's timeline |
 | POST | `/api/sounds/upload` | Add audio from disk or the microphone. Body is a WAV file, up to 256 MB; `?name, source, project_id`, where `source` is `recording` (the default), `import` or `midi` → `201 Sound` |
 | POST | `/api/sounds/{id}/edit` | Non-destructive edit: writes a new derived sound. Body `{ op: "trim" \| "normalize" \| "reverse" \| "gain" \| "highpass" \| "lowpass" \| "pitch" \| "stretch", start_s?, end_s?, target_lufs?, gain_db?, cutoff_hz?, semitones?, rate? }` → `201 Sound` |
 | POST | `/api/sounds/{id}/reveal` | Show the file in the OS file manager |
@@ -648,7 +648,7 @@ The example is abridged: a sound also carries `lyrics`, `track_name`,
 
 - `GET /api/sounds/{id}` → `Sound`
 - `PATCH /api/sounds/{id}` `{ "name"?, "favorite"?, "tags"?, "project_id"? }` → `Sound`
-- `DELETE /api/sounds/{id}` → `204` (deletes file too)
+- `DELETE /api/sounds/{id}` → `204` (deletes file too). Sounds derived from it stay and their `parent_id` becomes null. `409` with a `detail` naming the story while the sound is on a timeline
 - `GET /api/tags` → `[{ "tag": "impact", "count": 12 }]`
 - `GET /files/{id}.wav`: static. `?format=mp3` transcodes on the fly (cached).
 
@@ -732,6 +732,10 @@ settings, `update_check`, `otel_endpoint` and `setup`.
 `PATCH` accepts `hf_token` and `llm_external_api_key`. Both are write-only and
 never echoed; send `""` to clear one. `enabled_audiocpp_models` replaces the
 whole list: send every id that should stay enabled.
+
+A `null` in a `PATCH` is ignored, the same as leaving the field out, with one
+exception: `"normalize_lufs": null` switches loudness normalisation off. Send
+a number to switch it back on.
 
 `sounds_dir` is where generated audio is written. It is set independently of
 `audiocpp_models_dir`, so weights and sounds can live on different disks. It is

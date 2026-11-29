@@ -268,9 +268,11 @@ Returns each sound with an **absolute filesystem path**, which the agent can
 pass to ffmpeg or copy into a project.
 
 `lyrics` is ignored by a model that does not take lyrics. An `edit` on a model
-that does not support it fails with an error. `list_models` does not report
-these capabilities. In the shipped catalogue the ACE-Step models support
-lyrics, extend, cover and repaint, and MiniMax Music 3 supports lyrics only.
+that does not support it fails with an error. `list_models` reports these
+capabilities for each model as `supports` (`supports.lyrics`,
+`supports.extend`, `supports.cover`, `supports.repaint`). In the shipped
+catalogue the ACE-Step models support lyrics, extend, cover and repaint, and
+MiniMax Music 3 supports lyrics only.
 
 #### `soundbox.separate`
 
@@ -302,6 +304,10 @@ plain-text explanation instead of an error; surface that reply to the user.
 Models with status and licence, including `commercial_use` (`yes` / `no` /
 `conditional`). Call it before generating anything for a commercial project.
 
+Each model also carries `supports`, six true/false flags for the optional
+arguments of `soundbox.generate`: `negative_prompt`, `seed`, `lyrics`, and the
+`extend`, `cover` and `repaint` edits. The stdio bridge returns the same flags.
+
 For a text-to-speech model it also returns `delivery`: the parameters that
 model accepts, each with its range and default, read from audio.cpp's own
 parameter table. Use these names. audio.cpp accepts unknown options silently,
@@ -316,7 +322,8 @@ Search and manage the library. `list_sounds` takes `q`, `tag`, `voice_id` and
 `voice_id` answers "what has this voice already said" without re-reading it. `get_sound`
 takes a `sound_id` and returns the one sound with its absolute path.
 `delete_sound` takes a `sound_id` and **permanently** removes the row and the
-file on disk.
+file on disk. Sounds derived from it are kept. A sound that is on a story's
+timeline is refused with an error that names the story.
 
 ### Voices
 

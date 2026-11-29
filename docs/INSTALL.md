@@ -27,13 +27,11 @@ once and use the linked binary:
 
 ```bash
 npm run build          # builds the UI into server/web and the server into server/dist
-npm install            # once more, so npm links the freshly built `soundbox` bin
 npx soundbox --help    # from the repo root
 ```
 
-The second `npm install` matters on a fresh clone: npm only links the bin when
-`server/dist/cli.js` exists, and the first install ran before the build.
-`node server/dist/cli.js --help` works without it.
+`npm install` links the `soundbox` command, and it needs the build before it
+can run: until then it stops with a line telling you to run `npm run build`.
 
 or skip the build and run the TypeScript source directly:
 
@@ -213,7 +211,8 @@ from source), see [AUDIOCPP.md](./AUDIOCPP.md#using-a-binary-you-already-have).
 ## Loudness and MP3 export
 
 Loudness normalisation is built in (an EBU R 128 meter in the server) and on
-by default at -16 LUFS. Change the target under Settings → Sound & files. If
+by default at -16 LUFS. Change the target, or switch normalisation off, under
+Settings → Sound & files. If
 metering fails on a pathological input, the code falls back to peak
 normalisation and logs it.
 

@@ -120,7 +120,7 @@ Post-processing happens in `encoding` and is limited to:
 - **Peaks**, measured once and stored, so every waveform in the app draws
   from the same 256 numbers instead of decoding the file again.
 - **Loudness**, normalised to a target of -16 LUFS unless you change the target
-  in Settings.
+  or switch normalisation off in Settings.
 - **Silence trimming**, on by default, which removes the padding models leave
   at the edges. Recordings and imports are never trimmed.
 

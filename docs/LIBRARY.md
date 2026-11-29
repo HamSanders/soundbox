@@ -106,8 +106,10 @@ your work, copy the data folder. `soundbox.db` and `sounds/` are the parts that
 cannot be downloaded again; `models/` can.
 
 Deleting a sound from the library deletes its row and its file, and never a
-sound derived from it. A sound that other sounds were derived from, or that is
-placed on a timeline, cannot be deleted until those are removed.
+sound derived from it: a stem or an edited version stays in the library and
+only loses its link back to the original. A sound that is placed on a story's
+timeline cannot be deleted until it is taken off that timeline. The app
+refuses and names the story.
 
 ## From the API
 

@@ -1,10 +1,10 @@
 # Artwork
 
-Cover art for music you generate, and avatars for saved voices. Artwork is
-off by default, and nothing is downloaded until you turn it on.
+Mirli can draw cover art for the music you generate and avatars for your saved
+voices. Artwork is off by default, and nothing is downloaded until you turn it
+on.
 
-Three of the four places artwork appears need an image model. Stem icons do
-not.
+Covers and avatars need an image model. Stem icons do not.
 
 ## Stem icons need nothing
 
@@ -14,11 +14,9 @@ The app draws these from a fixed set, because a separator emits a closed set
 of stem names. They appear instantly, look the same every time, and work with
 artwork off. An unrecognised instrument gets a plain note icon.
 
-Nothing else in this document is required for stem icons.
-
 ## Turning artwork on
 
-Go to Settings → Artwork and pick one of three modes (the same three the
+Go to Settings → Prompt assistant & artwork → Artwork and pick one of three modes (the same three the
 prompt assistant has):
 
 | Mode | What it does |
@@ -37,7 +35,7 @@ The engine is one native binary, fetched from stable-diffusion.cpp's GitHub
 releases and cached under `<data dir>/bin/sd/<version>/`. It uses the same
 managed-binary system as `audiocpp_cli` and `llama-server`, including the
 `MIRLI_SD_SERVER_BIN` override for your own build. See
-[INSTALL.md](INSTALL.md).
+[INSTALL.md](./INSTALL.md).
 
 Three models are offered:
 
@@ -61,7 +59,7 @@ directories, and can be deleted independently of both.
 
 ### Models made of several files
 
-SD 3.5 is a transformer plus three text encoders, each passed to sd-server
+SD 3.5 is a transformer plus three text encoders, each passed to `sd-server`
 under its own flag:
 
 ```
@@ -71,12 +69,11 @@ under its own flag:
 --t5xxl text_encoders/t5xxl_fp8_e4m3fn.safetensors
 ```
 
-A catalog entry is therefore a *list* of files, each with the flag it loads
-under. A family that needs a different flag, or an upstream rename, is a
-catalog edit. Downloads skip files already present, so an interrupted 11.6 GB
-pull resumes file by file.
+A catalogue entry therefore lists its files, each with the flag it loads
+under. Downloads skip files already present, so an interrupted 11.6 GB pull
+resumes file by file.
 
-The catalog uses the fp8 T5 instead of the fp16, which halves its 9.8 GB size.
+The catalogue uses the fp8 T5 instead of the fp16, which halves its 9.8 GB size.
 The T5 encoder mainly helps with prompts that contain text, and cover-art
 prompts avoid text.
 
@@ -109,10 +106,10 @@ Add entries to the same file the audio side uses,
 - An **absolute** `path` is a file already on your disk. Nothing is
   downloaded, and Mirli never deletes weights it did not fetch. A relative
   path needs an `hf_repo` to resolve against.
-- `flag` is passed to sd-server verbatim, so anything it accepts works,
+- `flag` is passed to `sd-server` verbatim, so anything it accepts works,
   including `--vae` and `--diffusion-model`.
 - If you omit `license`, the model shows as **Unspecified / not commercial**,
-  as in the audio catalog.
+  as in the audio catalogue.
 - An id matching a shipped model replaces it. Use this to point an existing
   entry at your own copy.
 - The file is re-read whenever it changes. A malformed entry is skipped with a
@@ -120,7 +117,7 @@ Add entries to the same file the audio side uses,
 
 Models in **diffusers format** are not supported: a directory of
 `model_index.json`, `transformer/`, `text_encoder/`, `vae/`, the layout the
-Python `diffusers` library downloads. sd-server needs single files. Repos
+Python `diffusers` library downloads. `sd-server` needs single files. Repos
 usually publish the same weights in both layouts, so fetch the single-file
 copies instead of converting.
 
@@ -142,14 +139,14 @@ Automatic1111) all work. An error names the full URL it tried.
 An API key is optional and write-only, like the Hugging Face token. The server
 never returns it.
 
-Mirli always requests the image inline as base64 (`response_format:
-"b64_json"`). An endpoint that answers with a URL is refused, so Mirli
-never fetches from a second host.
+On the OpenAI-compatible API Mirli asks for the image inline as base64
+(`response_format: "b64_json"`). An endpoint that answers with a URL is
+refused, so Mirli never fetches from a second host.
 
 ## What gets drawn
 
-**Cover art** comes from the track's generation prompt, then its track name,
-then its tags. Lyrics are excluded, because image models tend to render words
+**Cover art** comes from the track's generation prompt (or its track name when
+there is no prompt), plus its first four tags. Lyrics are excluded, because image models tend to render words
 as text on the cover. The negative prompt leads with text, typography and
 watermarks for the same reason.
 
@@ -159,14 +156,15 @@ portrait of one; a voice called "Voice 3" with no notes gets very little. Fill
 in the notes to control the avatar. Avatars render as stylised illustration,
 not photoreal portraits, so they do not look like a real person.
 
-Prompts are built deterministically, without the prompt assistant. Artwork
-works with the LLM off, and redrawing a cover gives another take on the same
-subject.
+Prompts are built deterministically, without the prompt assistant, so artwork
+works with the LLM off. A cover is drawn with the sound's own seed, so
+redrawing it changes the picture only when the track's prompt, name or tags
+have changed. An avatar is a new take each time.
 
 ## When it runs
 
-By default, only when you ask: a **Draw cover** action on a music track, and an
-**Avatar** action on a voice. The *Draw covers automatically* switch queues a
+By default artwork is drawn only when you ask, with the **Draw cover** action
+on a music track or the **Draw avatar** action on a voice. The *Draw covers automatically* switch queues a
 cover after each music render.
 
 That switch is off by default because the image model needs the same VRAM the
@@ -178,7 +176,8 @@ audio models (`auto_unload_minutes`), so it does not hold VRAM between covers.
 ## Where images live
 
 ```
-<data dir>/artwork/<uuid>.png
+<data dir>/artwork/cover-<uuid>.png
+<data dir>/artwork/avatar-<uuid>.png
 ```
 
 Images are served at `/artwork/<file>` and referenced from a sound's
@@ -190,7 +189,7 @@ the existing cover.
 ## API
 
 ```
-GET    /api/image/status                     engine, model, catalog, detected endpoints
+GET    /api/image/status                     engine, model, catalogue, detected endpoints
 POST   /api/image/engine/install             -> 202 { job_id }
 POST   /api/image/models/{id}/download       -> 202 { job_id }
 DELETE /api/image/models/{id}                -> 204

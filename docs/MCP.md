@@ -5,32 +5,37 @@ An agent can generate sound effects, music and speech as part of a larger
 task, and arrange longer pieces on a timeline it can return to later.
 
 The MCP server runs inside the main Mirli process at
-`http://127.0.0.1:17494/mcp`. **The server must be running.** There is no
-separate daemon to start.
+`http://127.0.0.1:17494/mcp`, so Mirli has to be running for a client to
+connect. There is no separate daemon to start.
 
 ## Connecting
 
 ### HTTP (preferred)
 
-Every client below talks to the same URL, `http://127.0.0.1:17494/mcp`, over Streamable HTTP. There
-is no auth to configure. The URL has **no trailing slash**. Mirli rewrites
-`/mcp` to the mounted path internally, so clients that don't follow 307
-redirects on POST work.
+Every client below talks to the same URL, `http://127.0.0.1:17494/mcp`, over
+Streamable HTTP. There is no auth to configure unless the server was started
+with an access token (see [stdio](#stdio) below). Use the URL without a
+trailing slash. Mirli answers on `/mcp` directly and never redirects, so
+clients that don't follow a 307 on POST work.
 
-Each entry was checked against the vendor's own docs on 2026-11-23 (linked).
-The same instructions, with one-click install links, are on the site's MCP
-page.
+Each entry links to the vendor's own instructions, which it was last checked
+against in November 2026. The same instructions, with one-click install links,
+are on the site's MCP page.
 
-#### Claude Code ([docs](https://code.claude.com/docs/en/mcp))
+#### Claude Code
+
+See the [vendor's instructions](https://code.claude.com/docs/en/mcp).
 
 ```bash
 claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp
 ```
 
-Add `--scope user` for every project. In a hand-written `.mcp.json`, `type` is
+Add `--scope user` to make it available in every project. In a hand-written `.mcp.json`, `type` is
 required: `{"mcpServers":{"soundbox":{"type":"http","url":"http://127.0.0.1:17494/mcp"}}}`.
 
-#### Claude Desktop ([docs](https://modelcontextprotocol.io/docs/develop/connect-local-servers))
+#### Claude Desktop
+
+See the [vendor's instructions](https://modelcontextprotocol.io/docs/develop/connect-local-servers).
 
 `claude_desktop_config.json` takes stdio servers only, and Settings →
 Connectors connects from Anthropic's cloud, which cannot reach 127.0.0.1. Use
@@ -44,7 +49,9 @@ The file is in `%APPDATA%\Claude\` (Windows),
 `~/Library/Application Support/Claude/` (macOS) or `~/.config/Claude/`
 (Linux). Quit Desktop fully and reopen it after editing.
 
-#### Cursor ([docs](https://cursor.com/docs/context/mcp))
+#### Cursor
+
+See the [vendor's instructions](https://cursor.com/docs/context/mcp).
 
 `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
 
@@ -52,16 +59,20 @@ The file is in `%APPDATA%\Claude\` (Windows),
 {"mcpServers":{"soundbox":{"url":"http://127.0.0.1:17494/mcp"}}}
 ```
 
-#### VS Code / GitHub Copilot ([docs](https://code.visualstudio.com/docs/copilot/customization/mcp-servers))
+#### VS Code / GitHub Copilot
+
+See the [vendor's instructions](https://code.visualstudio.com/docs/copilot/customization/mcp-servers).
 
 ```bash
 code --add-mcp '{"name":"soundbox","type":"http","url":"http://127.0.0.1:17494/mcp"}'
 ```
 
-Or MCP: Add Server → HTTP. `.vscode/mcp.json` uses a `servers` key, not
-`mcpServers`.
+Or run **MCP: Add Server** from the Command Palette and choose HTTP.
+`.vscode/mcp.json` uses a `servers` key, not `mcpServers`.
 
-#### Codex ([docs](https://learn.chatgpt.com/docs/extend/mcp?surface=cli))
+#### Codex
+
+See the [vendor's instructions](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
 
 ```bash
 codex mcp add soundbox --url http://127.0.0.1:17494/mcp
@@ -74,7 +85,9 @@ Or in `~/.codex/config.toml`:
 url = "http://127.0.0.1:17494/mcp"
 ```
 
-#### Antigravity, formerly Gemini CLI ([docs](https://antigravity.google/docs/mcp?tab=cli))
+#### Antigravity, formerly Gemini CLI
+
+See the [vendor's instructions](https://antigravity.google/docs/mcp?tab=cli).
 
 `~/.gemini/config/mcp_config.json` (or `.agents/mcp_config.json`):
 
@@ -82,10 +95,13 @@ url = "http://127.0.0.1:17494/mcp"
 {"mcpServers":{"soundbox":{"serverUrl":"http://127.0.0.1:17494/mcp"}}}
 ```
 
-Antigravity rejects `httpUrl`. The legacy Gemini CLI wants `httpUrl` instead
-(`url` there means SSE): `gemini mcp add --transport http soundbox http://127.0.0.1:17494/mcp`.
+Antigravity rejects `httpUrl`. The legacy Gemini CLI is the other way round:
+it wants `httpUrl`, and `url` there means SSE. Its command is
+`gemini mcp add --transport http soundbox http://127.0.0.1:17494/mcp`.
 
-#### Devin Desktop, formerly Windsurf ([docs](https://docs.devin.ai/cli/extensibility/mcp/configuration))
+#### Devin Desktop, formerly Windsurf
+
+See the [vendor's instructions](https://docs.devin.ai/cli/extensibility/mcp/configuration).
 
 ```bash
 devin mcp add soundbox http://127.0.0.1:17494/mcp
@@ -93,20 +109,28 @@ devin mcp add soundbox http://127.0.0.1:17494/mcp
 
 Or `.devin/mcp_config.json`: `{"mcpServers":{"soundbox":{"url":"http://127.0.0.1:17494/mcp","transport":"http"}}}`.
 
-#### Zed ([docs](https://zed.dev/docs/ai/mcp))
+#### Zed
 
-Settings → AI → MCP Servers → Add Remote Server, or in the settings file:
+See the [vendor's instructions](https://zed.dev/docs/ai/mcp).
+
+Go to Settings → AI → MCP Servers → Add Remote Server, or add this to the
+settings file:
 `"context_servers": {"soundbox": {"url": "http://127.0.0.1:17494/mcp"}}`.
 
-#### Cline ([docs](https://docs.cline.bot/mcp/configuring-mcp-servers))
+#### Cline
 
-MCP Servers → Configure. Keep `type`, or Cline falls back to SSE:
+See the [vendor's instructions](https://docs.cline.bot/mcp/configuring-mcp-servers).
+
+Open MCP Servers → Configure and add the entry below. Keep `type`, or Cline
+falls back to SSE:
 `{"mcpServers":{"soundbox":{"type":"streamableHttp","url":"http://127.0.0.1:17494/mcp"}}}`.
 
-#### Goose ([docs](https://goose-docs.ai/docs/getting-started/using-extensions))
+#### Goose
 
-`goose configure` → Add Extension → Remote Extension (Streamable HTTP), or in
-`~/.config/goose/config.yaml` (the key is `uri`):
+See the [vendor's instructions](https://goose-docs.ai/docs/getting-started/using-extensions).
+
+Run `goose configure` and choose Add Extension → Remote Extension (Streamable
+HTTP), or add this to `~/.config/goose/config.yaml` (the key is `uri`):
 
 ```yaml
 extensions:
@@ -117,11 +141,16 @@ extensions:
     enabled: true
 ```
 
-#### LM Studio ([docs](https://lmstudio.ai/docs/app/mcp))
+#### LM Studio
 
-Program tab → Install → Edit mcp.json: `{"mcpServers":{"soundbox":{"url":"http://127.0.0.1:17494/mcp"}}}`.
+See the [vendor's instructions](https://lmstudio.ai/docs/app/mcp).
 
-#### opencode ([docs](https://opencode.ai/docs/mcp-servers/))
+In the Program tab choose Install → Edit mcp.json and add
+`{"mcpServers":{"soundbox":{"url":"http://127.0.0.1:17494/mcp"}}}`.
+
+#### opencode
+
+See the [vendor's instructions](https://opencode.ai/docs/mcp-servers/).
 
 ```bash
 opencode mcp add soundbox --url http://127.0.0.1:17494/mcp
@@ -130,7 +159,9 @@ opencode mcp add soundbox --url http://127.0.0.1:17494/mcp
 Remote servers default to OAuth in opencode; Mirli has none, so set
 `"oauth": false` if you write the entry by hand.
 
-#### Continue ([docs](https://docs.continue.dev/customize/deep-dives/mcp))
+#### Continue
+
+See the [vendor's instructions](https://docs.continue.dev/customize/deep-dives/mcp).
 
 ```yaml
 mcpServers:
@@ -146,8 +177,8 @@ client only speaks stdio, wrap it with `npx -y mcp-remote http://127.0.0.1:17494
 
 ### stdio
 
-For clients that only speak stdio. The bridge is a thin proxy onto the running
-server. It does not load models, so there is never a second copy of a model on
+Use the stdio bridge for clients that only speak stdio. It is a thin proxy
+onto the running server. It does not load models, so there is never a second copy of a model on
 your GPU.
 
 ```json
@@ -161,32 +192,39 @@ your GPU.
 }
 ```
 
-Use the absolute path to the script. `npx soundbox-mcp` does not resolve
-because the package is private. `npm install` links a `soundbox-mcp` bin, but
-only into the checkout's own `node_modules/.bin`, which is not on the `PATH`
-your editor spawns an MCP server with. Both short forms fail with "command not
-found".
+Use the absolute path to the script. Neither `npx soundbox-mcp` nor a bare
+`soundbox-mcp` works: the package is private, so npx cannot fetch it, and
+`npm install` links the `soundbox-mcp` bin only into the checkout's own
+`node_modules/.bin`, which is not on the `PATH` your editor starts an MCP
+server with.
 
 `server/dist/mcp/stdio.js` exists only after `npm run build` (or
 `npm run build --workspace server`); a fresh clone does not have it.
 
-The **Agents** page prints this line with the path resolved for the install
-you are running. Copy it from there.
+The **Agents** page shows the command (`node` followed by the resolved path to
+`stdio.js`) for the install you are running. Copy it from there.
 
 The bridge covers six tools: `generate`, `enhance_prompt`, `list_models`,
 `list_sounds`, `get_sound` and `delete_sound`. For `separate`, speech,
-stories and arrangement, use the HTTP transport.
+stories and arrangement, use the HTTP transport. Over the bridge a sound comes
+back as the HTTP API's object, with a `file` URL such as `/files/<id>.wav` and
+no absolute path, so use the HTTP transport when the agent needs a path.
 
 Set `MIRLI_URL` if the server listens somewhere other than
 `http://127.0.0.1:17494`, and `MIRLI_API_TOKEN` if that server requires an
 access token. Over HTTP, send the token as a header instead:
 `claude mcp add --transport http soundbox <url>/mcp --header "Authorization: Bearer <token>"`.
-See [Access token](INSTALL.md#access-token).
+See [Access token](./INSTALL.md#access-token).
+
+A client that reaches `/mcp` by any name other than `localhost`, `127.0.0.1` or
+`[::1]` also needs that name in `MIRLI_ALLOWED_HOSTS` on the server, or the
+endpoint answers `403`. This holds even when the server is bound to `0.0.0.0`.
+See [Reverse proxy or another machine](./INSTALL.md#reverse-proxy-or-another-machine).
 
 ## Tools
 
-Twenty-seven tools in five groups: sounds, voices, stories, arrangement, and the open studio. The
-authority is `server/src/mcp/server.ts`: the `MCP_TOOLS` table for names and
+There are twenty-seven tools in six groups: sounds, voices, stories,
+arrangement, the open studio and documentation. The authority is `server/src/mcp/server.ts`: the `MCP_TOOLS` table for names and
 descriptions, and the zod `inputSchema` on each `registerTool` call for
 arguments. Where this file and that one disagree, that one is right.
 
@@ -214,22 +252,25 @@ progress, raise its tool timeout, or ask for a shorter `duration_s`.
 | Argument | Type | Default | Notes |
 |---|---|---|---|
 | `prompt` | string | — | Describe material, action and space |
-| `duration_s` | number | 5.0 | 0.5–30, clamped to the model's max |
-| `model` | string? | loaded model | Falls back to the first installed one |
+| `duration_s` | number | 5.0 | 0.5–300. A value above the model's `max_duration_s` (see `list_models`) is refused with an error |
+| `model` | string? | loaded model | Falls back to the first installed one. A model that bills per render (an off-network custom endpoint) is never picked by default; name it to use it |
 | `negative_prompt` | string? | — | Ignored by models that don't support it |
 | `seed` | int? | random | For reproducibility |
 | `variations` | int | 1 | 1–4 distinct takes |
 | `tags` | string[]? | — | Library tags |
 | `lyrics` | string? | — | Words for a lyrics-conditioned music model to sing |
+| `track_name` | string? | — | The track's title, used with `lyrics` |
 | `source_sound_id` | string? | — | Edit an existing sound instead of rendering fresh |
 | `edit` | string? | — | `extend` / `cover` / `repaint`, paired with `source_sound_id` |
+| `edit_options` | object? | — | `cover_strength` (0–1) for `cover`. For `repaint`: `repaint_start_s` and `repaint_end_s` (both required), `repaint_mode` and `repaint_strength` (0–1) |
 
 Returns each sound with an **absolute filesystem path**, which the agent can
 pass to ffmpeg or copy into a project.
 
-`lyrics` and the `edit` family only work on models that declare them
-(`supports.lyrics`, `supports.extend`, `supports.cover` in `list_models`).
-Other models ignore these fields silently.
+`lyrics` is ignored by a model that does not take lyrics. An `edit` on a model
+that does not support it fails with an error. `list_models` does not report
+these capabilities. In the shipped catalogue the ACE-Step models support
+lyrics, extend, cover and repaint, and MiniMax Music 3 supports lyrics only.
 
 #### `soundbox.separate`
 
@@ -247,11 +288,13 @@ disk.** Needs a separation model installed (`task: "sep"` in `list_models`).
 #### `soundbox.enhance_prompt`
 
 Rewrites a vague prompt ("scary sound") into one or more concrete ones. Takes
-`prompt`, `n` (1–5), `category` (`sfx` / `music`), `lyrics`, and `model`. Pass
-the id you intend to generate with and the rewrite follows that model's
-prompting conventions.
+`prompt`, `n` (1–5), `category` (`sfx` / `music`), `lyrics` (a boolean: true
+when the prompt sets the genre for a model that will sing lyrics) and `model`.
+Pass the id you intend to generate with and the rewrite follows that model's
+prompting conventions. It returns the rewrites and a few suggested library
+tags, which go in `generate`'s `tags`, not in the prompt.
 
-Requires the local prompt assistant. When it is off, the tool returns a
+Requires the prompt assistant to be on, local or external. When it is off, the tool returns a
 plain-text explanation instead of an error; surface that reply to the user.
 
 #### `soundbox.list_models`
@@ -293,7 +336,8 @@ the model it was made on, and the one it is read with unless you pass `model`.
 2. The line's voice's `model_id`, when that model is installed. A clone read on
    another family does not sound like the voice.
 3. A ready text-to-speech model, preferring the one already loaded. This covers
-   a line with no voice and a voice saved before voices carried a model.
+   a line with no voice and a voice saved before voices carried a model. A
+   model that bills per read is never picked here.
 
 Lines cast to voices on different models are each read on their own. When a
 voice's model is not installed, the line falls back to step 3 and the result
@@ -319,7 +363,8 @@ individually, and stays in the library after the conversation ends.
 #### `soundbox.create_story`
 
 Takes `title` and `delivery`. Returns a summary with a `story_id` and an
-`open_in_studio` URL. Every story tool returns this summary.
+`open_in_studio` URL. `add_lines`, `speak_story`, `delete_line`, `split_line`,
+`remove_track` and `open_in_studio` return the same summary.
 
 #### `soundbox.list_stories` / `soundbox.get_story`
 
@@ -337,7 +382,12 @@ use `get_story` to read them.
 Takes `story_id` and `lines` (1–200). Each line is a spoken line, a `pause` of
 `duration_s` seconds, or an existing library `sound_id` placed on the
 timeline. `track_index` picks the lane and `start_s` the position. Omit
-`start_s` to append after that track's last clip.
+`start_s` and the line starts where that track's last clip ends.
+
+A spoken line has no length until it is voiced. In a new story that does not
+matter, because the lines are laid end to end as they are read. Lines appended
+together to a track that already has audio all get the same start, so give each
+one a `start_s`, or move them with `update_line` after `speak_story`.
 
 #### `soundbox.update_line`
 
@@ -358,8 +408,9 @@ voice's model, one at a time. **This is the slowest tool**: a forty-line script 
 
 `delete_line` takes a `line_id` and removes it from the story; the audio it was
 using stays in the library. `split_line` takes `line_id` and `at_s` (seconds
-into that line's own audio) and produces two clips. The text stays with the
-first clip, since Mirli cannot tell which words fall on each side of the cut.
+into the clip as it plays, after any trim) and produces two clips. The line
+must already be voiced. The text stays with the first clip, since Mirli cannot
+tell which words fall on each side of the cut.
 
 #### `soundbox.export_story`
 
@@ -382,7 +433,7 @@ sound already has instead of separating it again.
 `soloed`, `gain_db`. These settings apply to the lane as a whole. With any
 track soloed, only soloed tracks are heard. `remove_track` takes
 `story_id` and `track_index` and **deletes the lane and everything on it**;
-lanes above slide down. Call `get_story` first if you are not certain what is
+higher-numbered lanes move up one. Call `get_story` first if you are not certain what is
 on it.
 
 #### `soundbox.add_device` / `soundbox.set_device` / `soundbox.remove_device`
@@ -415,7 +466,7 @@ shows each change as it lands.
 
 ### The open studio
 
-These three work on the studio as it is on screen, not on the saved story. They
+These two work on the studio as it is on screen, not on the saved story. They
 need Mirli open in a browser or the desktop app with a studio showing; the
 server asks that tab and waits a few seconds for its answer.
 
@@ -431,7 +482,7 @@ selected clip ids and the voices a line can be cast to.
 
 Takes `actions`, and optionally `story_id`, `summary` (shown in the studio's
 toast and history) and `allow_delete`. The actions are the vocabulary the
-studio's own command bar uses: `set_track`, `rename_track`, `move_clip`,
+studio's own Chat panel uses: `set_track`, `rename_track`, `move_clip`,
 `set_clip` (mute, text, speaker, voice, gain, fades, length, trim),
 `delete_clip`, `add_clip`, `add_lines`, `speak_lines`, `add_device`,
 `remove_device`, `set_device`, `generate_clip`, `show_panel` and
@@ -449,9 +500,11 @@ through the same handlers a click uses, so each edit is on the user's undo
 stack. Generating and reading lines run in the background: read the context
 again to see the clips fill in.
 
+### Documentation
+
 #### `soundbox.search_docs`
 
-Takes `query` and optionally `limit` (1–8, default 4). Returns the sections of
+Needs no studio open. Takes `query` and optionally `limit` (1–8, default 4). Returns the sections of
 Mirli's README and `docs/` that match, each with its `source` file, `heading`
 and `text`.
 
@@ -481,25 +534,28 @@ stdio command above, and the bundled skills below.
 Every call the server handles is:
 
 - **Attributed.** The MCP handshake's `clientInfo` (name + version) is
-  captured automatically. There is no header to add and no auth. Sounds an
-  agent generates are tagged with that identity
+  captured automatically, with no header to add. Sounds made with
+  `soundbox.generate` are tagged with that identity
   (`Sound.source = "mcp"`, `Sound.client = "claude-code 2.1.0"`), and the
-  Library can filter to what agents made.
+  Library can filter to what agents made. A `soundbox.speak` read is tagged
+  `source = "mcp"` without the client name, and story lines and exports are
+  not tagged.
 - **Logged.** One line per call in the server's log (`grep mcp
   ~/.mirli/soundbox-17494.log`, or whatever port you run on), and persisted to `GET /api/mcp/calls` /
   `GET /api/mcp/status` for the app or your own tooling to read.
 - **Optionally exported.** OpenTelemetry export is built in, with nothing extra
-  to install. Point it at a collector:
+  to install. Set `otel_endpoint` with `PATCH /api/settings`:
 
   ```json
   { "otel_endpoint": "http://localhost:4318" }
   ```
-  via `PATCH /api/settings`, or set `OTEL_EXPORTER_OTLP_ENDPOINT` in the
-  server's environment (that env var wins). Each call becomes a span carrying
-  the client, session, tool, model and resulting sound ids on standard
-  OTLP/HTTP: traces to `<endpoint>/v1/traces`, metrics to
-  `<endpoint>/v1/metrics`. Works with Jaeger, Tempo, Honeycomb, the OTel
-  Collector, or anything else that speaks OTLP.
+
+  or set `OTEL_EXPORTER_OTLP_ENDPOINT` in the server's environment, which wins
+  over the setting. Each call becomes a span carrying the client, session,
+  tool, model and resulting sound ids on standard OTLP/HTTP: traces go to
+  `<endpoint>/v1/traces` and metrics to `<endpoint>/v1/metrics`. This works
+  with Jaeger, Tempo, Honeycomb, the OTel Collector, or anything else that
+  speaks OTLP.
 
 ## Skills
 
@@ -517,19 +573,19 @@ soundbox skills install --target cursor  # -> ~/.cursor/skills/
 soundbox skills list                     # see what's bundled/installed
 ```
 
-or click **Install skills** on the Agents page, which calls
+or click **Install all skills** on the Agents page, which calls
 `POST /api/mcp/skills/install`. Re-running overwrites, so reinstall after
 upgrading Mirli to keep them current.
 
 ## Notes for agent authors
 
-**Generation is serialised.** One GPU, one job at a time. Five parallel
+**Generation is serialised.** There is one GPU, so jobs run one at a time. Five parallel
 `generate` calls are queued and run one after another. Use `variations` for
 several takes of the same idea.
 
-**No model loaded is a normal state.** If nothing is installed, `generate`
-returns an error telling the user to install one from the Models screen.
-Surface it instead of retrying.
+**Having no model installed is a normal state.** `generate` then returns an
+error telling the user to download one from the Models page. Surface it instead
+of retrying. A model that is installed but not loaded is loaded by the call.
 
 **Prompt style matters more than parameters.** These models respond to physical
 description (material, action, space) and ignore mood words. "Scary sound"

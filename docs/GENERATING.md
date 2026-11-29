@@ -11,8 +11,10 @@ parameters that change the result.
 3. Press generate. You get a job id, and the app follows it.
 4. The takes land in your library, each with the prompt and seed that made it.
 
-Nothing is uploaded. The model runs on your machine, and the WAV is written to
-`~/.mirli/sounds` before you hear it.
+With a local model nothing is uploaded: the model runs on your machine, and the
+WAV is written to the sounds folder (`~/.mirli/sounds` by default; Settings
+shows the path) before you hear it. A [custom endpoint](./ENDPOINTS.md) is the
+exception, since it sends the prompt to the server you pointed it at.
 
 ## Writing a prompt
 
@@ -36,11 +38,11 @@ Three practical rules:
   separate parameters. The caption then conflicts with the parameter.
 
 The **enhance** button (`POST /api/enhance`) rewrites a rough prompt using
-guidance specific to the model family you are about to run. It needs a local
-LLM, is optional, and tells you when it is unavailable.
+guidance specific to the model family you are about to run. It needs an LLM,
+which is optional, and it tells you when none is available.
 
-There are three ways to supply the LLM, all of which keep your prompts on
-your own setup:
+There are three ways to supply the LLM. The first two run on this machine. The
+third sends your prompts to whatever server you point it at:
 
 - Let Mirli install `llama-server` and a small GGUF (Models page, or
   `soundbox model install llm`).
@@ -50,29 +52,31 @@ your own setup:
   `/v1` both work, since Mirli adds `/v1/chat/completions` without
   doubling it. An error names the full URL it tried.
 
-`soundbox model status llm` shows which one is live.
+`soundbox model status llm` shows which `llama-server` is in use (the managed
+one, the one from the env var, or one on `PATH`) and which models are
+downloaded. `GET /api/llm/status` reports the mode.
 
 Music tracks can also carry generated cover art, and saved voices generated
-avatars; see [ARTWORK.md](ARTWORK.md). Both are off by default. The instrument
+avatars; see [ARTWORK.md](./ARTWORK.md). Both are off by default. The instrument
 icons on separated stems are drawn by the app and need neither.
 
 ## Parameters
 
 | Parameter        | What it does                                                                 |
 | ---------------- | ---------------------------------------------------------------------------- |
-| **Duration**     | Target length. Diffusion models may not hit it exactly, so the rendered length is shown next to the requested one. |
+| **Duration**     | Target length. Diffusion models may not hit it exactly, so the sound shows the length that was actually rendered. |
 | **Seed**         | The random start. Same seed + same prompt + same model = same audio. Lock it to iterate on wording, free it to explore. |
 | **Steps**        | How many denoising steps. More is slower and usually cleaner, with diminishing returns; some models are tuned for very few and say so. |
 | **CFG**          | How strongly the model follows your prompt. Too high gives artefacts; too low wanders. |
 | **Negative prompt** | What to steer away from, where the model supports it. |
-| **Takes**        | How many variations to render in one go. Each is its own sound with its own seed. |
+| **Takes**        | How many variations to render in one go, up to four. Each is its own sound with its own seed; a locked seed applies to the first. |
 
 Generate several takes and keep the best. The others stay in your library
 with the prompt that made them, so you can go back to an earlier one.
 
 ## Lyrics and vocal music
 
-A lyrics-conditioned model (ACE-Step) takes a second field. The prompt sets
+A lyrics-conditioned model (ACE-Step, MiniMax Music 3) takes a second field. The prompt sets
 genre, instrumentation and production; the lyrics are what gets sung:
 
 ```
@@ -98,12 +102,15 @@ POST /api/generate  { model, prompt, duration_s, seed, steps, cfg, variations }
 
 GET /api/jobs/:id/events
   → queued        the request is in line
-  → downloading   first run of a model it has to fetch weights
   → loading       weights into memory (or VRAM)
   → generating    the actual inference, with progress
   → encoding      peaks measured, loudness checked, file written
   → done          { sounds: [id, …] }
 ```
+
+A generation does not fetch weights. Those come from a separate download job
+(the Models page, or `POST /api/models/:id/download`), which reports
+`downloading`.
 
 The model stays loaded after a run so the next generation skips `loading`. It
 unloads after an idle period you can set.
@@ -112,9 +119,10 @@ Post-processing happens in `encoding` and is limited to:
 
 - **Peaks**, measured once and stored, so every waveform in the app draws
   from the same 256 numbers instead of decoding the file again.
-- **Loudness**, normalised to your target LUFS if you set one.
-- **Silence trimming**, which removes the padding models leave at the edges,
-  if you have it on. Recordings and imports are never trimmed.
+- **Loudness**, normalised to a target of -16 LUFS unless you change the target
+  in Settings.
+- **Silence trimming**, on by default, which removes the padding models leave
+  at the edges. Recordings and imports are never trimmed.
 
 ## Stems instead of a mix
 
@@ -132,14 +140,14 @@ POST /api/generate  { …, "separate": { "keep": ["drums", "bass"], "rest": "mer
 ```
 
 `keep: []` means every stem; `rest` is `"discard"` or `"merge"`. See
-[the library's Stems section](./LIBRARY.md).
+[the library's Stems section](./LIBRARY.md#stems).
 
 ## Sessions
 
 Every run in the composer belongs to a **session**, created on first generate
 and titled from your prompt. A session is a log of one sitting. To group
-sounds by what they belong to, use [projects](./LIBRARY.md). A session tells
-you what you made on Tuesday; a project tells you what a track is made of.
+sounds by the piece of work they belong to, use
+[projects](./LIBRARY.md#sessions-and-projects).
 
 ## Doing it over the API
 
@@ -167,14 +175,15 @@ the model can read.
 
 **The output is silence, or almost.** Usually the prompt is something the
 model has no data for (an abstract noun), or there are too few steps. Try the
-enhance button, or a known-good example from one of the collection pages.
+enhance button, or start from one of the example prompts on the site's
+sound-effects and music pages.
 
 **It is much slower than you expect.** Check which backend audio.cpp picked;
 a CPU fallback is the usual cause. [audio.cpp](./AUDIOCPP.md) covers backend
 selection and how to force one.
 
-**The length is wrong.** The rendered duration is shown next to the requested
-one. Trim on the timeline, or generate longer and cut.
+**The length is wrong.** The sound shows its rendered length. Trim on the
+timeline, or generate longer and cut.
 
-**It fails on the first run only.** That is the weights download. The job phase
-says `downloading`, and the weights are cached afterwards.
+**It fails straight away with "weights are not downloaded yet".** Download the
+model from the Models page first; a generation does not fetch weights itself.

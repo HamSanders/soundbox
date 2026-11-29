@@ -27,7 +27,7 @@ export function DocsPage() {
         description="The full HTTP API and MCP tool reference for Mirli, generated from the server's own OpenAPI schema."
         path="/docs"
       />
-      <div className="mx-auto w-full max-w-5xl px-4 py-10">
+      <div className="mx-auto w-full max-w-7xl px-4 py-10">
         <ApiMcpReference />
       </div>
     </div>

@@ -1,18 +1,21 @@
 # Mirli HTTP API
 
-Base URL: `http://127.0.0.1:17494`. All JSON. The Vite dev server proxies
-`/api`, `/mcp`, `/files` and `/artwork` to this port, so the frontend uses
-relative URLs.
+The base URL is `http://127.0.0.1:17494`. Requests and responses are JSON
+unless a route says otherwise: uploads take a WAV body, and some routes answer
+with audio or an event stream. The Vite dev server proxies `/api`, `/mcp`,
+`/files` and `/artwork` to this port, so the frontend uses relative URLs.
 
 ## Request rules
 
-Two checks run before any route, so a web page open in your browser cannot
-drive the server, and a third when an access token is set:
+Two checks run before any route, so that a web page open in your browser
+cannot drive the server. A third runs when an access token is set.
 
 - **Host header.** Requests are served only when the `Host` header names
-  `localhost`, `127.0.0.1` or `[::1]` (any port), or the specific host passed
-  to `soundbox --host`. Anything else gets `403`, which blocks DNS-rebinding
-  attacks. Binding a wildcard (`--host 0.0.0.0`) turns the check off.
+  `localhost`, `127.0.0.1` or `[::1]` (any port), the specific host passed to
+  `soundbox --host`, or a name listed in `MIRLI_ALLOWED_HOSTS`. Anything else
+  gets `403`, which blocks DNS-rebinding attacks. Binding a wildcard
+  (`--host 0.0.0.0`) turns the check off, except on `/mcp`, which always wants
+  a loopback name or one listed in `MIRLI_ALLOWED_HOSTS`.
 - **Mutating requests.** `POST`, `PUT`, `PATCH` and `DELETE` under `/api/`
   must send either a non-"simple" `Content-Type` (`application/json`, or the
   raw audio type `audio/wav` or `application/octet-stream` on the upload
@@ -35,15 +38,25 @@ drive the server, and a third when an access token is set:
   `Authorization: Bearer <token>` or the session cookie that
   `POST /api/auth/login` sets, or it gets `401`. `GET /api/health`,
   `GET /api/auth/status`, `POST /api/auth/login` and `POST /api/auth/logout`
-  stay open. See [Access token](INSTALL.md#access-token).
+  stay open. An address that sends 30 wrong tokens in ten minutes gets `429`
+  with `Retry-After`. See [Access token](./INSTALL.md#access-token).
 
   ```sh
   curl -H "Authorization: Bearer $MIRLI_API_TOKEN" https://gpu-box.example/api/models
   ```
 
+  `GET /api/auth/status` answers `{ required, signed_in }`.
+  `POST /api/auth/login` takes `{ token }` and answers `204` with the session
+  cookie; `POST /api/auth/logout` clears it.
+
+An error is `{ "detail": "..." }` with a 4xx or 5xx status. A body that fails
+validation is `422`, and its `detail` is a list of `{ loc, msg, type }`, one per
+field. A full job queue is `429`.
+
 ## Endpoint index
 
-Every route the server registers (`server/src/routes/*.ts`), grouped by file.
+The routes the server registers (`server/src/routes/*.ts`), grouped by file.
+The custom endpoint routes are in [ENDPOINTS.md](./ENDPOINTS.md#api).
 The sections after this one document the core routes in detail: health,
 models, generation, jobs, the library, sessions, settings, profiles and the
 prompt assistant. For the rest, the zod schema named in the route handler
@@ -63,19 +76,20 @@ route answers `202 { "job_id": "..." }` and the work is followed through
 | GET | `/api/models/{id}` | One model |
 | POST | `/api/models/{id}/download` | Download weights → job. Continues an interrupted download |
 | DELETE | `/api/models/{id}/download-failure` | Dismiss the remembered failure of the last download (`download_failure` on the model) |
+| POST | `/api/models/{id}/selftest` | Render one second to check the model runs → `{ model, ok, device, elapsed_s, rendered_s, error }` |
 | POST | `/api/models/{id}/load` | Load into memory, unloading any other |
 | POST | `/api/models/{id}/unload` | Unload |
 | DELETE | `/api/models/{id}/weights` | Delete downloaded weights |
 
-**Generation and jobs** (`routes/jobs.ts`)
+**Generation and jobs** (`routes/jobs.ts`, `routes/speakStream.ts`, `routes/render.ts`)
 
 | Method | Path | What it does |
 |---|---|---|
-| POST | `/api/generate` | Text to audio, or extend/cover/repaint an existing sound. Body `{ model, prompt, duration_s?, seed?, steps?, cfg?, negative_prompt?, lyrics?, variations?, tags?, source_sound_id?, edit?, edit_options?, session_id?, project_id? }` → job |
+| POST | `/api/generate` | Text to audio, or extend/cover/repaint an existing sound. Body `{ model, prompt, duration_s?, seed?, steps?, cfg?, negative_prompt?, lyrics?, track_name?, variations?, tags?, source_sound_id?, edit?, edit_options?, separate?, session_id?, project_id? }` → job |
 | POST | `/api/separate` | Split a sound into stems. Body `{ model, source_sound_id, stems?: { keep: string[], rest: "discard" \| "merge" } }` → job |
 | POST | `/api/repaint` | Regenerate one window of a sound. Body `{ source_sound_id, start_s, end_s, prompt?, lyrics?, model?, strength?, mode?, seed?, variations? }` → job |
 | POST | `/api/speak` | Text to speech. Body `{ model, lines: [{ text, voice_id?, speaker? }], gap_s?, seed?, steps?, cfg?, name?, tags?, session_id?, project_id? }` → job |
-| POST | `/api/speak/stream` | One line of speech, sent as it is generated. Body `{ model, text, voice_id?, format?: "sse" \| "pcm", seed?, steps?, cfg?, request_options?, save?, name?, tags?, project_id? }` → SSE or raw PCM, not a job. See [STREAMING.md](STREAMING.md) |
+| POST | `/api/speak/stream` | One line of speech, sent as it is generated. Body `{ model, text, voice_id?, format?: "sse" \| "pcm", seed?, steps?, cfg?, request_options?, save?, name?, tags?, project_id? }` → SSE or raw PCM, not a job. See [STREAMING.md](./STREAMING.md) |
 | POST | `/api/render` | Run one generate or speak job, wait for it, and answer with the WAV. Body as `/api/generate` or `/api/speak`, plus `text`/`voice` shorthand, `task?` and `keep?`. See [Render and wait](#render-and-wait) |
 | POST | `/api/convert` | Voice conversion. Body `{ model, source_sound_id, voice_id, seed? }` → job |
 | GET | `/api/jobs` | Recent jobs, newest first (`?limit`) |
@@ -87,11 +101,11 @@ route answers `202 { "job_id": "..." }` and the work is followed through
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/api/sounds` | Search the library (`?q, tag, favorite, model, models, session_id, project_id, parent_id, voice_id, source, limit, offset`). `voice_id` lists what one saved voice has read: single-voice reads and conversions, not multi-voice dialogues |
+| GET | `/api/sounds` | Search the library (`?q, tag, favorite, model, models, session_id, project_id, parent_id, voice_id, source, sort, limit, offset`). `sort` is `newest`, `oldest`, `longest`, `shortest` or `name`. `voice_id` lists what one saved voice has read: single-voice reads and conversions, not multi-voice dialogues |
 | GET | `/api/sounds/{id}` | One sound |
-| PATCH | `/api/sounds/{id}` | Body `{ name?, favorite?, tags? }` |
+| PATCH | `/api/sounds/{id}` | Body `{ name?, favorite?, tags?, project_id? }` |
 | DELETE | `/api/sounds/{id}` | Delete the row and the file |
-| POST | `/api/sounds/upload` | Add audio from disk or the microphone. Body is the raw audio; `?name, source, project_id` |
+| POST | `/api/sounds/upload` | Add audio from disk or the microphone. Body is a WAV file, up to 256 MB; `?name, source, project_id`, where `source` is `recording` (the default), `import` or `midi` → `201 Sound` |
 | POST | `/api/sounds/{id}/edit` | Non-destructive edit: writes a new derived sound. Body `{ op: "trim" \| "normalize" \| "reverse" \| "gain" \| "highpass" \| "lowpass" \| "pitch" \| "stretch", start_s?, end_s?, target_lufs?, gain_db?, cutoff_hz?, semitones?, rate? }` → `201 Sound` |
 | POST | `/api/sounds/{id}/reveal` | Show the file in the OS file manager |
 | GET | `/api/tags` | Tags with counts |
@@ -132,40 +146,10 @@ route answers `202 { "job_id": "..." }` and the work is followed through
 | DELETE | `/api/voices/{id}/samples/{sample_id}` | Remove a clip. Refused for a voice's last one |
 | GET | `/api/voices/{id}/export` | The voice as a `.soundbox-voice.json` download |
 | POST | `/api/voices/import` | Body is an exported file. Makes a copy under a new id |
+| POST | `/api/transcribe` | Speech to text. Body is a WAV, or pass `?sound_id=`; `?model, language` → `{ text, language, model }`. `409` with `code: "no_transcription_model"` when none is installed |
 
-A clone voice holds one to five clips of the same speaker. audio.cpp takes a
-single `--voice-ref`, so with more than one the server joins them: each made
-mono, levelled to the median loudness of the set, with 0.3 s between them.
-`reference_file` is that joined file, or the only clip. A clip is refused if it
-is under 1 s, over 60 s or almost silent, and a voice's clips together stay
-under 90 s — past that, models read the start of the reference and ignore the
-rest.
-
-Each clip's nullable `reference_text` is its exact spoken transcript (up to
-20,000 characters), editable in Voice Lab under **Reference Transcript**.
-For Fish Audio, every clip must have a non-blank transcript: `/api/speak` and
-segment generation return HTTP 400 before queueing if any is missing, naming
-the voice and clips to fix. Existing voices remain readable with null
-transcripts; other models do not require them.
-
-Mirli derives `request_options.reference_text` from the selected voice's
-samples in the same `created_at, id` order used to join their audio, separated
-by spaces. This overrides any story, line, request or catalog transcript.
-The HTTP and MCP speech paths share this behavior. At the audio.cpp transport
-boundary, Mirli's `request_options` map becomes the runtime's JSON `options`
-map; the CLI fallback uses `--request-option reference_text=...`.
-
-`tidy` (off by default over the API, on by default in the app) takes out DC
-offset, cuts near-silence off both ends with a little padding left on, and pulls
-a peak above full scale back under it. It never makes a clip louder or changes
-its tone, because that is the voice.
-
-An export is JSON: `{ format: "soundbox-voice", version: 1, voice: { name, kind,
-voice_id, model_id, notes }, samples: [{ wav_base64, duration_s, reference_text }] }`. The clips
-travel and the joined file does not; import rebuilds it. The avatar is not
-included and can be redrawn from the notes. On import, a name already in the
-library gets " (2)", and a `model_id` this Mirli does not know is dropped
-rather than failing the import.
+Clips, transcripts, `tidy` and the export format are described under
+[Voices](#voices).
 
 **Stories: scripts and studio timelines** (`routes/stories.ts`)
 
@@ -173,8 +157,8 @@ rather than failing the import.
 |---|---|---|
 | GET | `/api/stories` | Stories, most recently worked on first (`?limit`) |
 | POST | `/api/stories` | Body `{ title?, project_id?, builder?: "script" \| "music" }` |
-| GET / PATCH / DELETE | `/api/stories/{id}` | Read, update (`{ title?, project_id?, request_options?, builder? }`), delete |
-| POST | `/api/stories/from-sound` | Lay a sound out on a new timeline. Body `{ sound_id, separate?, model?, stems? }` |
+| GET / PATCH / DELETE | `/api/stories/{id}` | Read, update (`{ title?, project_id?, request_options? }`), delete (`?delete_sounds=true` also deletes its generated audio) |
+| POST | `/api/stories/from-sound` | Lay a sound out on a new timeline. Body `{ sound_id, separate?, model?, stems? }` → job |
 | GET | `/api/stories/{id}/events` | SSE stream of changes to the story |
 | GET | `/api/stories/{id}/tracks` | Track settings |
 | PATCH | `/api/stories/{id}/tracks/{track_index}` | Body `{ name?, muted?, soloed?, gain_db?, devices? }`. `devices` replaces the lane's chain (`[{ kind, id?, bypassed?, params? }]`); unknown knobs are dropped, values are clamped to range and missing knobs take defaults |
@@ -182,7 +166,7 @@ rather than failing the import.
 | GET | `/api/stories/{id}/segments` | Lines and clips |
 | POST | `/api/stories/{id}/segments` | Add one. Body `{ text?, kind?: "line" \| "pause", speaker?, voice_id?, track_index?, start_s?, position?, sound_id?, duration_s?, trim_start_s?, fade_in_s?, fade_out_s?, gain_db?, muted?, midi? }`. `midi` is a MIDI take's notes: `{ notes: [{ note, velocity, start_s, duration_s }], bpm?, instrument, cover?: { prompt, strength }, role: "dry" \| "cover", take_id }`; a PATCH with `midi: null` forgets them |
 | PUT | `/api/stories/{id}/segments/reorder` | Body `{ segment_ids }` |
-| PATCH / DELETE | `/api/stories/{id}/segments/{segment_id}` | Update (same fields as POST) or delete |
+| PATCH / DELETE | `/api/stories/{id}/segments/{segment_id}` | Update (the POST fields except `kind` and `position`) or delete |
 | POST | `/api/stories/{id}/segments/{segment_id}/generate` | Voice one line. Body `{ model, seed?, steps?, cfg? }` → job |
 | POST | `/api/stories/{id}/segments/{segment_id}/split` | Body `{ at_s }` |
 | POST | `/api/stories/{id}/export` | Mix down to one sound → job |
@@ -214,7 +198,7 @@ rather than failing the import.
 | GET / POST | `/api/conversations/{id}/entries` | Read or append (`{ entries: [{ role, content?, actions?, sound_ids?, job_id? }] }`) |
 
 **Sampled instruments** (`routes/instruments.ts`): the VSCO 2 CE samples the
-Studio's MIDI dry render can play. See `docs/STUDIO.md`.
+Studio's MIDI dry render can play. See [the studio](./STUDIO.md#sampled-instruments).
 
 | Method | Path | What it does |
 |---|---|---|
@@ -230,7 +214,7 @@ Studio's MIDI dry render can play. See `docs/STUDIO.md`.
 |---|---|---|
 | GET / PATCH | `/api/settings` | Read or change settings |
 | GET | `/api/capabilities` | What this server lets its user do (see [Capabilities](#capabilities)) |
-| GET | `/api/update` | What the daily update check last learned: `enabled`, `current`, `latest`, `available`, `url`, `checked_at` |
+| GET | `/api/update` | What the daily update check last learned: `enabled`, `disabled_by`, `current`, `latest`, `available`, `url`, `checked_at`, `endpoint`, `error` |
 | POST | `/api/update/check` | Ask now (the Settings button). Does nothing when the check is off |
 | GET | `/api/logs` | Tail of the server log (`?lines`) |
 | GET | `/api/fs/dirs` | List folders on the server's disk (`?path`) |
@@ -273,10 +257,13 @@ first GPU in `CUDA_VISIBLE_DEVICES` or GPU 0 when that is unset. Without
 { "sandboxed": false, "settings_locked": [],
   "filesystem": true, "reveal": true, "downloads": true, "local_models": true,
   "custom_endpoints": true, "updates": true, "gpu_status": true,
-  "agent_connect": true, "skills_install": true, "logs": true, "setup_wizard": true }
+  "agent_connect": true, "skills_install": true, "logs": true, "setup_wizard": true,
+  "setup": "full", "setup_locked": false }
 ```
 Each flag says whether the server allows something, and the UI shows only what
-is allowed. On a desktop everything is `true`. With `MIRLI_SANDBOXED=1` every
+is allowed. On a desktop with the full setup everything is `true`. A profile on
+the simple setup (`"setup": "simple"`, which uses only models that run
+elsewhere) has `downloads` and `gpu_status` off. With `MIRLI_SANDBOXED=1` every
 flag is `false`. `settings_locked` lists the settings that need a flag that is
 off (a path on the host, a local engine, or a URL the server would fetch), which
 `PATCH /api/settings` then ignores. A request a flag turns off gets **403**
@@ -303,7 +290,7 @@ off (a path on the host, a local engine, or a URL the server would fetch), which
   "defaults": { "duration_s": 10, "steps": 8, "cfg": 1 },
   "vram_estimate_mb": 2500,
   "provider": "local",
-  "status": "not_installed" | "needs_runtime" | "installed" | "downloading" | "loaded" | "error",
+  "status": "not_installed" | "needs_runtime" | "installed" | "downloading" | "loaded" | "incomplete" | "error",
   "installed_deps": true,
   "error": null | "string",
   "avg_duration_s": null | 187.4
@@ -313,9 +300,17 @@ off (a path on the host, a local engine, or a URL the server would fetch), which
 and the runtime. `needs_runtime` means the weights are downloaded but the
 audio.cpp runtime is not installed. Fix it with `soundbox model install audiocpp`
 (or `POST /api/models/audiocpp/engine/install`); there is nothing to download
-again. `installed_deps` reports the runtime half on its own.
-`provider` says where the model runs. It is always `local`: weights on this
-machine, driven by audio.cpp, described by `hf_repo` and `vram_estimate_mb`.
+again. `installed_deps` reports the runtime half on its own. `incomplete`
+means part of the weights is on disk but not enough to run; downloading again
+fetches the rest.
+
+`provider` says where the model runs: `local` (weights on this machine, driven
+by audio.cpp, described by `hf_repo` and `vram_estimate_mb`) or `endpoint` (a
+[custom endpoint](./ENDPOINTS.md), reached over HTTP).
+
+The example is abridged. A model also carries `task` (`gen`, `tts`, `vc`, `sep`
+or `asr`), `category`, `family`, and more `supports` flags than are shown:
+`lyrics`, `extend`, `cover`, `repaint`, `streaming` and `voice_reference`.
 
 `avg_duration_s` is a rolling average wall time (seconds) of this model's recent successful generate jobs,
 `null` until at least one has completed. The app uses it to show a duration estimate before Generate is
@@ -330,16 +325,9 @@ clicked, and it feeds `eta_s` on queued jobs of the same model.
 `POST /api/models/{id}/unload` → `200 Model`
 
 `DELETE /api/models/{id}/weights` → `204`. Deletes cached weights. A model
-whose weights are your own local files (`weights_path`, below) has none to
-delete and returns `400`.
-
-## Artwork
-
-Cover art for music and avatars for voices, off by default. The endpoints and
-modes are documented in [ARTWORK.md](ARTWORK.md).
-`GET /api/image/status` reports what is configured; `POST /api/sounds/{id}/artwork`
-and `POST /api/voices/{id}/artwork` draw one. A `Sound` and a `Voice` each
-carry an `artwork` field: a served `/artwork/<file>.png` URL, or null.
+whose weights are your own local files (a `custom.json` entry with
+`weights_path`; see [AUDIOCPP.md](./AUDIOCPP.md#bring-your-own-model)) has none
+to delete and returns `400`.
 
 ## Models (audio.cpp catalogue)
 
@@ -348,23 +336,33 @@ audio.cpp adapter knows, enabled or not.
 ```json
 {
   "id": "audiocpp-ace-step",
-  "name": "ACE-Step (audio.cpp)",
-  "vendor": "ACE Studio",
+  "name": "ACE-Step 1.5 Turbo (audio.cpp)",
+  "vendor": "ACE Studio / StepFun",
   "description": "…",
   "license": { "name": "MIT License", "commercial": "yes", "url": "…", "note": "…" },
   "verified": true,
   "always_on": false,
   "enabled": true,
+  "on_disk": false,
   "category": "music",
   "source": "builtin" | "custom"
 }
 ```
-`always_on` models are in `GET /api/models` regardless; the rest appear only
-once their id is in `enabled_audiocpp_models` (`PATCH /api/settings`), which
-takes effect without a restart. `source: "custom"` marks an entry from your own
+`always_on` models are in `GET /api/models` regardless. The rest appear once
+their id is in `enabled_audiocpp_models` (`PATCH /api/settings`), which takes
+effect without a restart, or once their weights are already on disk
+(`on_disk: true`). `source: "custom"` marks an entry from your own
 `<data dir>/models/custom.json`; these are always on and never `verified`. Use
 that file to add a model Mirli doesn't ship, including one whose weights are
-already on your disk; see [AUDIOCPP.md](AUDIOCPP.md#bring-your-own-model).
+already on your disk; see [AUDIOCPP.md](./AUDIOCPP.md#bring-your-own-model).
+
+## Artwork
+
+Mirli can draw cover art for music and avatars for voices. Both are off by
+default, and [ARTWORK.md](./ARTWORK.md) documents the endpoints and modes.
+`GET /api/image/status` reports what is configured; `POST /api/sounds/{id}/artwork`
+and `POST /api/voices/{id}/artwork` draw one. A `Sound` and a `Voice` each
+carry an `artwork` field: a served `/artwork/<file>.png` URL, or null.
 
 ## Generation
 
@@ -398,22 +396,23 @@ whose `task` is `sep`. `stems.keep` keeps only the named stems, and
 ```
 → `202 { "job_id": "..." }`. Regenerates `start_s..end_s` of an existing sound
 and keeps the rest of it sample-for-sample. This is the editor's Repaint tool,
-applied to the highlighted range. Everything outside the window is inherited
-from the source: its model, its length and its lyrics. Omit `prompt` to reroll
-the source's own description.
+applied to the highlighted range. By default the model and the lyrics come from
+the source, and `model` and `lyrics` override them. The length is always the
+source's. Omit `prompt` to reroll the source's own description.
 
 The same render is available as `POST /api/generate` with `edit: "repaint"`,
-`source_sound_id` and `edit_options.repaint_start_s`/`repaint_end_s`. Use that
-form to change the length, the model or the lyrics at the same time. Both
+`source_sound_id` and `edit_options.repaint_start_s`/`repaint_end_s`. Both
 reject the request up front (before rendering) for a window past the end of the
 clip, a model that can't repaint (only ACE-Step can today), or a clip longer
 than that model renders in one pass.
 
 `GET /api/jobs/{job_id}` → `Job`
 ```json
-{ "id": "...", "kind": "generate" | "download" | "separate" | "speak" | "convert" | "segment" | "export", "status": "queued" | "running" | "done" | "error" | "cancelled",
-  "phase": "queued" | "loading" | "generating" | "encoding" | "done",
+{ "id": "...", "kind": "generate" | "download" | "separate" | "speak" | "convert" | "segment" | "export" | "selftest" | "transcribe",
+  "status": "queued" | "running" | "done" | "error" | "cancelled",
+  "phase": "queued" | "installing" | "loading" | "downloading" | "generating" | "encoding" | "done",
   "progress": 0.0..1.0, "message": "step 4/8", "error": null,
+  "failure": null | { "topic", "title", "hint", "fixes", ... },
   "request": { ...the request body... },
   "result": null | { "sounds": ["sound_id", ...] },
   "created_at": "iso", "started_at": "iso|null", "finished_at": "iso|null",
@@ -455,17 +454,20 @@ Nothing is saved unless you pass `"save": true`.
   holds the GPU. Streams never queue.
 - Which models stream is `supports.streaming` in `GET /api/models`.
 
-Full details, client examples and limits: [STREAMING.md](STREAMING.md).
+Full details, client examples and limits: [STREAMING.md](./STREAMING.md).
 
-### Render and wait
+## Render and wait
 
 `POST /api/render` runs one job and holds the request open until it finishes,
 then answers with the audio itself. Use it when you want a file back from one
 call: a script, a render farm, or another Mirli that has this one set up as
-a [custom endpoint](ENDPOINTS.md#another-soundbox).
+a [custom endpoint](./ENDPOINTS.md#another-mirli).
 
 ```sh
-curl -X POST http://127.0.0.1:17494/api/render   -H 'Content-Type: application/json'   -d '{"model": "audiocpp-stable-audio-3-sfx", "prompt": "door slam", "duration_s": 2}'   -o door.wav
+curl -X POST http://127.0.0.1:17494/api/render \
+  -H 'Content-Type: application/json' \
+  -d '{"model": "audiocpp-stable-audio-3-sfx", "prompt": "door slam", "duration_s": 2}' \
+  -o door.wav
 ```
 
 The body is a `/api/generate` body, or a `/api/speak` body for speech. Speech
@@ -481,9 +483,11 @@ two fields of its own:
 A success is `200` with `Content-Type: audio/wav`, plus `X-Soundbox-Job-Id`
 and `X-Soundbox-Sound-Id` headers (the sound id is empty when `keep` is
 false). A render that fails is `500 { detail, failure, job_id }`, and one
-cancelled from the app is `409`. Bad input is `400` before anything runs,
-including `variations` above 1 and `separate`, since the answer is one file.
-A full queue is `429`.
+cancelled from the app is `409`. A body that fails validation is `422`. A
+request the route itself refuses is `400` before anything runs: `variations`
+above 1 or `separate` (the answer is one file), both `text` and `lines`, or an
+unknown voice. A full queue is `429`, and so is more than 60 calls a minute
+from one client.
 
 The job goes through the same queue as the app's, so the wait includes any
 jobs ahead of it, and it shows in the app's queue while it runs. If the caller
@@ -501,7 +505,7 @@ a workflow tool, or OpenAI's own SDK) can use Mirli for speech. They run the
 same models through the same queue as `/api/speak` and `/api/transcribe`.
 
 Set the base URL to `http://127.0.0.1:17494/v1`. The API key can be any
-string, unless the server has an [access token](INSTALL.md#access-token): then
+string, unless the server has an [access token](./INSTALL.md#access-token): then
 the token is the key, since both travel as `Authorization: Bearer ...`.
 
 ```sh
@@ -538,10 +542,10 @@ with open("hello.wav", "rb") as clip:
 | `stream_format` | `audio` | `audio` for the bytes, `sse` for events |
 | `keep` | `false` | Mirli's own: `true` saves the read in the library. By default it is deleted once sent, so a chat client does not fill the library |
 
-**Which model reads it.** The `model` field, when it names a speech model on
-this server. Otherwise the model the voice was made on, when that is ready.
-Otherwise a ready speech model, preferring the one in memory and never one
-that may charge per read. A name this server has never heard of (`tts-1`,
+**Which model reads it.** The server uses the `model` field when it names a
+speech model on this server. Failing that, it uses the model the voice was made
+on, when that model is ready. Failing that, it picks a ready speech model,
+preferring the one in memory and never one that may charge per read. A name this server has never heard of (`tts-1`,
 which many clients send without being asked) falls through to the rest, so a
 client with a fixed model name still works. The answer says what was used in
 `X-Soundbox-Model` and `X-Soundbox-Voice`.
@@ -552,8 +556,8 @@ client with a fixed model name still works. The answer says what was used in
 - `pcm`: headerless 16-bit little-endian mono at 24 kHz, the format OpenAI
   documents, resampled from whatever the model produced.
 - `mp3`: needs `ffmpeg` on the server's `PATH`, as the app's own MP3 export
-  does. Asked for by name without it, the answer is a `400` that names the
-  formats that work. With no `response_format` at all and no ffmpeg, the
+  does. If you ask for `mp3` by name and ffmpeg is missing, the answer is a
+  `400` that names the formats that work. With no `response_format` at all and no ffmpeg, the
   answer is the WAV with `X-Soundbox-Format-Fallback: wav`.
 - `opus`, `aac` and `flac` are a `400`: nothing in the server encodes them.
 
@@ -639,18 +643,54 @@ MCP clients use it to show recent server activity. For a full trail, `grep` the 
   "favorite": false, "tags": ["door","impact"], "name": "Door slam 01",
   "size_bytes": 529244, "session_id": "uuid" | null }
 ```
-`GET /api/sounds/{id}` → `Sound`
-`PATCH /api/sounds/{id}` `{ "name"?, "favorite"?, "tags"? }` → `Sound`
-`DELETE /api/sounds/{id}` → `204` (deletes file too)
-`GET /api/tags` → `[{ "tag": "impact", "count": 12 }]`
-`GET /files/{id}.wav`: static. `?format=mp3` transcodes on the fly (cached).
+The example is abridged: a sound also carries `lyrics`, `track_name`,
+`project_id`, `source`, `client`, `parent_id`, `voice_id` and `artwork`.
+
+- `GET /api/sounds/{id}` → `Sound`
+- `PATCH /api/sounds/{id}` `{ "name"?, "favorite"?, "tags"?, "project_id"? }` → `Sound`
+- `DELETE /api/sounds/{id}` → `204` (deletes file too)
+- `GET /api/tags` → `[{ "tag": "impact", "count": 12 }]`
+- `GET /files/{id}.wav`: static. `?format=mp3` transcodes on the fly (cached).
+
+## Voices
+
+A clone voice holds one to five clips of the same speaker. audio.cpp takes a
+single `--voice-ref`, so with more than one the server joins them: each made
+mono, levelled to the median loudness of the set, with 0.3 s between them.
+`reference_file` is that joined file, or the only clip. A clip is refused if it
+is under 1 s, over 60 s or almost silent, and a voice's clips together stay
+under 90 s, because past that length models read the start of the reference and
+ignore the rest.
+
+Each clip's nullable `reference_text` is its exact spoken transcript (up to
+20,000 characters), editable in Voice Lab under **Reference Transcript**.
+For Fish Audio, every clip must have a non-blank transcript: `/api/speak` and
+segment generation return HTTP 400 before queueing if any is missing, naming
+the voice and clips to fix. Other models do not need transcripts.
+
+For Fish Audio, Mirli derives `request_options.reference_text` from the
+selected voice's samples in the same `created_at, id` order used to join their
+audio, separated by spaces. This overrides any story, line, request or
+catalogue transcript, over HTTP and over MCP alike.
+
+`tidy` (off by default over the API, on by default in the app) takes out DC
+offset, cuts near-silence off both ends with a little padding left on, and pulls
+a peak above full scale back under it. It never makes a clip louder or changes
+its tone, since both are part of how the voice sounds.
+
+An export is JSON: `{ format: "soundbox-voice", version: 1, exported_at, voice:
+{ name, kind, voice_id, model_id, notes }, samples: [{ wav_base64, duration_s,
+reference_text }] }`. The clips travel and the joined file does not; import
+rebuilds it. The avatar is not included and can be redrawn from the notes. On
+import, a name already in the library gets " (2)", and a `model_id` this Mirli
+does not know is dropped rather than failing the import.
 
 ## Sessions
 
 A session groups a run of related generations so the app can show them as one
 thread. Some sounds have no session: anything generated before sessions
-existed, and anything made directly through this API or MCP. The Library view
-lists every sound regardless of session.
+existed, uploads and recordings, and audio made inside a story (line reads,
+splits and exports). The Library view lists every sound regardless of session.
 
 A generation submitted without a `session_id` creates a session titled from
 the prompt. Every new sound bumps its session's `updated_at`, so the sidebar
@@ -667,10 +707,11 @@ automatically.
 { "id": "uuid", "title": "Glass bottle shattering on tile",
   "created_at": "iso", "updated_at": "iso", "sound_count": 2 }
 ```
-`POST /api/sessions` `{ "title": "..." }` → `201 Session`. Rarely needed; generating creates one.
-`GET /api/sessions/{id}` → `Session`
-`PATCH /api/sessions/{id}` `{ "title": "..." }` → `Session`
-`DELETE /api/sessions/{id}` → `204`. **Deletes the session and every sound in it, audio files included.**
+
+- `POST /api/sessions` `{ "title": "..." }` → `201 Session`. Rarely needed; generating creates one.
+- `GET /api/sessions/{id}` → `Session`
+- `PATCH /api/sessions/{id}` `{ "title": "..." }` → `Session`
+- `DELETE /api/sessions/{id}` → `204`. **Deletes the session and every sound in it, audio files included.**
 
 To read one session's thread, filter the library: `GET /api/sounds?session_id={id}`.
 
@@ -684,6 +725,10 @@ To read one session's thread, filter the library: `GET /api/sounds?session_id={i
   "llm_mode": "off" | "managed" | "external", "llm_model": "qwen3-1.7b",
   "llm_external_base_url": "", "llm_external_model": "", "llm_external_api_key_set": false }
 ```
+The example is abridged; the object also carries `device`,
+`enabled_audiocpp_models`, `audiocpp_models_dir`, the `image_*` artwork
+settings, `update_check`, `otel_endpoint` and `setup`.
+
 `PATCH` accepts `hf_token` and `llm_external_api_key`. Both are write-only and
 never echoed; send `""` to clear one. `enabled_audiocpp_models` replaces the
 whole list: send every id that should stay enabled.
@@ -700,14 +745,14 @@ disk. The "Browse…" buttons in Settings use it. It returns
 `{ path, parent, separator, home, writable, roots, entries }`, where `entries`
 is subdirectories only and `roots` is the drive letters (Windows) or `/`.
 Omit `path` to start at the server user's home directory. A path that no
-longer exists resolves to its nearest existing ancestor.
-Read-only, directory names only, and reachable on the same loopback bind as
-everything else. It is a server route because the chosen path is one the
+longer exists resolves to its nearest existing ancestor. The route is
+read-only, returns directory names only, and is reachable on the same address
+as everything else. It is a server route because the chosen path is one the
 server writes to, which a browser file input cannot provide.
 
 ## Profiles
 
-Several libraries in one install. A profile is a data directory with its own
+Profiles are separate libraries in one install. A profile is a data directory with its own
 `soundbox.db`, `sounds/`, `artwork/` and `settings.json`, so switching profiles
 changes everything the library endpoints return. Model weights (`models/`) and
 the runtime binaries (`bin/`) live at the install root and are shared by every
@@ -748,32 +793,31 @@ profile is reopened.
 
 ## Prompt assistant
 
-An optional local LLM that rewrites a terse prompt ("scary sound") into a
-descriptive one, off by default (`llm_mode: "off"`). `managed` runs a small
-model Mirli installs and manages (`llama-server` + a curated GGUF);
-`external` talks to any OpenAI-compatible endpoint already running on this
-machine. Check `detected` (below) before pointing someone at the managed install.
+The prompt assistant is an optional LLM that rewrites a terse prompt ("scary
+sound") into a descriptive one. It is off by default (`llm_mode: "off"`).
+`managed` runs a small model Mirli installs and manages (`llama-server` + a
+curated GGUF); `external` talks to any OpenAI-compatible endpoint you point it
+at, such as one already running on this machine. Check `detected` (below)
+before pointing someone at the managed install.
 
-`POST /api/enhance` `{ "prompt": "scary sound", "n"?: 1..5, "category"?: "sfx" | "music", "lyrics"?: false }`
-→ `{ "variations": ["heavy wooden door slamming shut in a stone corridor"] }`. `400` with an actionable message
-when the assistant is off or unconfigured.
+`POST /api/enhance` `{ "prompt": "scary sound", "n"?: 1..5, "category"?: "sfx" | "music", "lyrics"?: false, "model"? }`
+→ `{ "variations": ["heavy wooden door slamming shut in a stone corridor"], "tags": ["door", "slam"] }`.
+`tags` are suggestions for the library's tags field, not part of the prompt.
+`400` with an actionable message when the assistant is off or unconfigured.
 
-`POST /api/assistant/chat`: the multi-turn **studio assistant**. A conversation that
-explains the installed models (licence, limits, how each family wants to be prompted) and ends
-in a request ready to generate. Stateless: send the whole thread each time.
+`POST /api/assistant/chat` is one turn of the assistant, which answers
+questions about Mirli from its documentation and the installed models. It is
+stateless, so send the whole thread each time.
 ```json
-{ "messages": [{ "role": "user", "content": "I need a door slam for a horror game" },
-               { "role": "assistant", "content": "Wooden or metal?" },
-               { "role": "user", "content": "wooden, huge" }],
-  "draft"?: { "model": "audiocpp-stable-audio-3-sfx", "prompt": "..." } }
+{ "messages": [{ "role": "user", "content": "Which model should I use for a door slam?" }],
+  "draft"?: { "model": "audiocpp-stable-audio-3-sfx", "prompt": "..." },
+  "studio"?: { ... } }
 ```
-→ `{ "reply": "Going with Stable Audio 3.0 SFX — commercial use is conditional on its licence.",
-     "proposal": { "model": "audiocpp-stable-audio-3-sfx", "prompt": "a massive oak door slamming shut in a
-     cold stone corridor, close mic", "negative_prompt": null, "lyrics": null, "track_name": null,
-     "duration_s": 4, "tags": ["door", "slam", "oak", "stone"] } }`. `proposal` is `null` while the
-assistant is still asking; when present its `model` is guaranteed to be an installed generation
-model, `duration_s` fits that model, and `lyrics` only ride on a model that sings. `draft` is the
-composer's current contents, so "make it longer" has something to refer to.
+→ `{ "reply": "...", "links": [{ "to": "/models", "label": "Models" }], "sources": ["..."] }`.
+`links` are pages in the app the answer points at, and `sources` names the
+documentation sections it drew on. `draft` is the composer's current contents
+and `studio` is the open timeline, so the answer can refer to them. The
+assistant runs nothing and proposes no request. `400` when it is off.
 
 `GET /api/llm/status` → engine/model install state plus discovery:
 ```json
@@ -789,20 +833,20 @@ composer's current contents, so "make it longer" has something to refer to.
 `llama-server`. Each one that answers its OpenAI-compat `/v1/models` is listed, so the app can offer
 to use it instead of installing a second local server.
 
-`POST /api/llm/engine/install` `{ "version"? }` → `202 { "job_id": "..." }`. Installs `llama-server`.
-`POST /api/llm/models/{id}/download` → `202 { "job_id": "..." }`. Pulls one catalog model's GGUF.
-`DELETE /api/llm/models/{id}` → `204`. Deletes cached weights.
+- `POST /api/llm/engine/install` `{ "version"? }` → `202 { "job_id": "..." }`. Installs `llama-server`.
+- `POST /api/llm/models/{id}/download` → `202 { "job_id": "..." }`. Pulls one catalogue model's GGUF.
+- `DELETE /api/llm/models/{id}` → `204`. Deletes cached weights.
 
 ## MCP
 
-Streamable-HTTP MCP endpoint at `/mcp` (same port). Twenty-one tools; `server/src/mcp/server.ts` is the authority on their signatures, and [MCP.md](./MCP.md) documents them in full. Summary:
+Streamable-HTTP MCP endpoint at `/mcp` (same port). Twenty-seven tools; `server/src/mcp/server.ts` is the authority on their signatures, and [MCP.md](./MCP.md) documents them in full. Summary:
 
 Sounds:
-- `soundbox.generate(prompt, duration_s?, model?, negative_prompt?, seed?, variations?, tags?, lyrics?, source_sound_id?, edit?)` → waits for the job, returns `Sound[]` with absolute file paths.
-- `soundbox.enhance_prompt(prompt, n?, category?, lyrics?, model?)` → `{ variations: string[] }`, or a plain-text explanation when the assistant is off.
+- `soundbox.generate(prompt, duration_s?, model?, negative_prompt?, seed?, variations?, tags?, lyrics?, track_name?, source_sound_id?, edit?, edit_options?)` → waits for the job, returns `{ sounds, model, elapsed_s }`, each sound with an absolute file path.
+- `soundbox.enhance_prompt(prompt, n?, category?, lyrics?, model?)` → `{ variations, tags }`, or a plain-text explanation when the assistant is off.
 - `soundbox.separate(sound_id, model?, stems?, rest?)` → waits for the job, returns the stems as `Sound[]` with absolute file paths.
 - `soundbox.list_models()` → `Model[]`
-- `soundbox.list_sounds(q?, tag?, limit?)` → `Sound[]`
+- `soundbox.list_sounds(q?, tag?, voice_id?, limit?)` → `Sound[]`
 - `soundbox.get_sound(sound_id)` → `Sound` + absolute path
 - `soundbox.delete_sound(sound_id)`
 
@@ -813,7 +857,7 @@ Voices:
 Stories (a script that persists, with lines placed in time):
 - `soundbox.create_story(title?, delivery?)`, `soundbox.list_stories(limit?)`, `soundbox.get_story(story_id)`
 - `soundbox.add_lines(story_id, lines)`, `soundbox.update_line(line_id, …)`, `soundbox.delete_line(line_id)`, `soundbox.split_line(line_id, at_s)`
-- `soundbox.speak_story(story_id, model?, regenerate?)` → reads every silent line; the slow one.
+- `soundbox.speak_story(story_id, model?, regenerate?)` → reads every line that has no audio yet. This call is slow: it blocks until all of them are read.
 - `soundbox.export_story(story_id)` → mixes down to one `Sound`.
 
 Arrangement:
@@ -821,4 +865,11 @@ Arrangement:
 - `soundbox.mix_track(story_id, track_index, name?, muted?, soloed?, gain_db?)`, `soundbox.remove_track(story_id, track_index)`
 - `soundbox.add_device(story_id, track_index, kind, params?, bypassed?, position?)`, `soundbox.set_device(story_id, track_index, device, params?, bypassed?)`, `soundbox.remove_device(story_id, track_index, device)`
 
-Stdio bridge for clients that can't do HTTP: `node <checkout>/server/dist/mcp/stdio.js`, which proxies to the running server. The file exists only after `npm run build`, and the bridge covers the sound tools (`generate`, `enhance_prompt`, `list_models`, `list_sounds`, `get_sound`, `delete_sound`). Use HTTP for `separate`, speech and stories. The Agents page prints the line with the path resolved.
+The open studio:
+- `soundbox.studio_context(story_id?)` → what the studio on screen shows.
+- `soundbox.studio_apply(actions, story_id?, summary?, allow_delete?)` → applies edits through the open studio.
+
+Documentation:
+- `soundbox.search_docs(query, limit?)` → the sections of these docs that match.
+
+Stdio bridge for clients that can't do HTTP: `node <checkout>/server/dist/mcp/stdio.js`, which proxies to the running server. The file exists only after `npm run build`, and the bridge covers the sound tools (`generate`, `enhance_prompt`, `list_models`, `list_sounds`, `get_sound`, `delete_sound`). Use HTTP for `separate`, speech and stories. The Agents page shows the command with the path resolved.

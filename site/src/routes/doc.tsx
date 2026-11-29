@@ -65,7 +65,7 @@ function DocBody({ page }: { page: DocPage }) {
         {/* The document itself. `soundbox-doc` carries the prose styling —
             see index.css — because the HTML comes from markdown and cannot
             carry classes of its own. */}
-        <div className="soundbox-doc" dangerouslySetInnerHTML={{ __html: page.html }} />
+        <div className="soundbox-doc soundbox-doc-wide" dangerouslySetInnerHTML={{ __html: page.html }} />
       </article>
 
       <footer className="border-border/60 mt-12 border-t pt-6">

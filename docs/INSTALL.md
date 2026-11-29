@@ -1,11 +1,9 @@
 # Installing
 
-The base install contains no model runtimes: no torch, and no GPU Python wheel
-to match to your hardware. Every model runs through [audio.cpp](AUDIOCPP.md),
-a native binary with its own CUDA/HIP/Metal/Vulkan/CPU backends, selected
-automatically at install time. There is no Python above it either. The server
-is TypeScript on Node (Fastify), with the MCP server mounted in the same
-process.
+Mirli is a Node server (TypeScript on Fastify) with the MCP server mounted in
+the same process. Every model that runs on your machine runs through
+[audio.cpp](./AUDIOCPP.md), a native binary with CUDA, Metal, Vulkan and CPU
+builds. There is no Python to install.
 
 ## Requirements
 
@@ -18,7 +16,7 @@ process.
   OS. On Windows that is Microsoft C++ Build Tools and WebView2 (preinstalled
   on Windows 11); on macOS, Xcode Command Line Tools; on Linux, `webkit2gtk`
   4.1 and the other system packages listed on that page. See
-  [DESKTOP.md](DESKTOP.md).
+  [DESKTOP.md](./DESKTOP.md).
 - Optional: `ffmpeg` on `PATH` for MP3 export.
 
 ## Running the `soundbox` CLI from a clone
@@ -28,9 +26,14 @@ runs from your checkout. Run `npm install` at the repo root, then either build
 once and use the linked binary:
 
 ```bash
-npm run build          # builds the app and the server into server/dist
-npx soundbox --help    # from the repo root; npm links the bin there
+npm run build          # builds the UI into server/web and the server into server/dist
+npm install            # once more, so npm links the freshly built `soundbox` bin
+npx soundbox --help    # from the repo root
 ```
+
+The second `npm install` matters on a fresh clone: npm only links the bin when
+`server/dist/cli.js` exists, and the first install ran before the build.
+`node server/dist/cli.js --help` works without it.
 
 or skip the build and run the TypeScript source directly:
 
@@ -40,6 +43,7 @@ npx tsx server/src/cli.ts --help
 
 Both take the same subcommands. `npx soundbox` with no subcommand starts the
 server. `npm run dev` starts the server and the Vite dev server for the UI.
+The rest of this page writes `soundbox` for whichever of the two you use.
 
 ## Step 1: the audio.cpp runtime
 
@@ -51,8 +55,82 @@ This downloads and verifies a prebuilt `audiocpp_cli` for your platform. Check
 what was installed with `soundbox model status audiocpp`. To use a binary you
 built or downloaded yourself, set `MIRLI_AUDIOCPP_BIN`.
 
-Verify with `GET /api/health`. Its `device` field shows the backend the binary
-picked.
+To check, start the server (`soundbox`) and open `GET /api/health`. Its `device`
+field shows the backend Mirli will ask audio.cpp to use.
+
+## Step 2: models
+
+```bash
+soundbox list                                            # the catalogue
+soundbox pull audiocpp-stable-audio-3-sfx                 # download weights
+soundbox run  audiocpp-stable-audio-3-sfx "glass breaking" --out test.wav
+```
+
+You can also use the Models page in the app, which has the same catalogue and
+downloads. The audio models need no account. See
+[Step 3](#step-3-gated-models) for the one download that does.
+
+Each model is an audio.cpp package of GGUF files (the catalogue entry's
+`weights_glob` names them). Mirli downloads only those files, not the whole
+Hugging Face repo.
+
+The catalogue has two tiers. **Listed** models appear in the picker and are
+ready to download. **Extras** are catalogued but stay out of the model pickers
+until you click **Add** on their row on the Models page. They run through the
+same code path, and adding one puts it in the pickers immediately.
+
+Every model shows its licence before you download it. Some licences allow
+open use of the weights but forbid selling what the model makes.
+
+### When a download is interrupted
+
+Models are large, and a download that stops partway is picked up rather than
+started again. Mirli's own downloader handles the prompt assistant, the artwork
+models and the engines. It also handles audio models when the audio.cpp runtime
+has no package manager of its own; when it has one, audio.cpp does the transfer
+and Mirli reports its progress. Mirli's downloader works like this:
+
+- **Before it starts**, Mirli compares what is still to download, plus 2 GB to
+  keep free, with the free space on the drive that holds the models folder.
+  If it will not fit, nothing is downloaded and the message names the three
+  sizes and the folder. Engines and sampled instruments are checked without
+  the 2 GB margin.
+- **While it runs**, the bytes go to `<file>.part`, with a small
+  `<file>.part.meta` beside it that records which version of the file they
+  came from. The progress line shows the transfer rate and the time left.
+- **If the connection drops, stalls, or the server answers 429 or a 5xx**, the
+  download waits and tries again, up to five tries, with a longer wait each
+  time. A `Retry-After` from the server is followed when it asks for a minute
+  or less. A 401, 403 or 404 is not retried: see
+  [Step 3](#step-3-gated-models).
+- **Each new try continues from the `.part`** with an HTTP `Range` request.
+  If the file changed upstream in the meantime, or the server cannot continue
+  it, the download starts again from the beginning. A finished file is
+  checked for size, and against its SHA-256 where the source publishes one,
+  before it is renamed into place.
+- **If every try fails**, the `.part` is kept. The model shows as
+  **Incomplete** on the Models page with the reason, and **Repair** continues
+  from where it stopped, including after a restart of Mirli. The reason is
+  kept in `models/download-failures.json` until a download succeeds, the
+  weights are deleted or you dismiss it.
+- **Cancelling** a download, a full disk, or a file of the wrong size or
+  checksum removes the `.part`, so nothing half-written is left behind.
+
+## Step 3: gated models
+
+The audio models come from public GGUF repos on Hugging Face, most of them from
+`audio-cpp/audio.cpp-gguf`. None is gated. Their licences still apply, but
+there is nothing to sign. One of the optional artwork models, Stable Diffusion
+3.5 Medium, is gated on Hugging Face, as is any custom catalogue entry pointing
+at a gated repo. Mirli cannot accept the terms for you.
+
+1. Sign in to Hugging Face and accept the licence on the model page
+   (`huggingface.co/stabilityai/stable-diffusion-3.5-medium`).
+2. Create a **read** token at <https://huggingface.co/settings/tokens>.
+3. Paste it into Settings in the app (or set `HF_TOKEN` in your environment).
+
+The token is stored in `~/.mirli/settings.json` and is never returned by
+the API. `GET /api/settings` reports only the boolean `hf_token_set`.
 
 ## How the native binaries are managed
 
@@ -62,8 +140,8 @@ from upstream GitHub releases on demand and cached under your data directory:
 | Binary | Upstream | What it is | When it's fetched |
 |---|---|---|---|
 | `audiocpp_cli` | [`0xShug0/audio.cpp`](https://github.com/0xShug0/audio.cpp) | the audio inference runtime | `soundbox model install audiocpp` |
-| `llama-server` | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | the optional prompt assistant | `soundbox model install llm`, and only when the prompt assistant is set to *managed* |
-| `sd-server` | [`leejet/stable-diffusion.cpp`](https://github.com/leejet/stable-diffusion.cpp) | the optional artwork generator | when you turn artwork on in the setup wizard or Settings → Generation (`POST /api/image/engine/install`) |
+| `llama-server` | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | the optional prompt assistant | `soundbox model install llm`, or from the app when you set the prompt assistant to *managed* |
+| `sd-server` | [`leejet/stable-diffusion.cpp`](https://github.com/leejet/stable-diffusion.cpp) | the optional artwork generator | when you turn artwork on in the setup wizard or in Settings → Prompt assistant & artwork (`POST /api/image/engine/install`) |
 
 Nothing is downloaded until you ask for it, and nothing is installed
 system-wide. The cache is per user, so uninstalling means deleting a folder.
@@ -102,19 +180,20 @@ When Mirli needs one of these binaries it checks, in order:
 The managed install is checked before `PATH` so that a binary you installed
 through Mirli wins over a stray system-wide copy.
 
-The backend is detected per machine (Metal on Apple silicon, CUDA where
-`nvidia-smi` answers, Vulkan or CPU otherwise) and decides which release asset
-is downloaded. Override the detection with `MIRLI_AUDIOCPP_BACKEND`,
-`MIRLI_LLAMA_SERVER_BACKEND` or `MIRLI_SD_SERVER_BACKEND`, or pin the
-download with `--backend` and `--version` on `install`. See
-[AUDIOCPP.md](AUDIOCPP.md#choosing-a-backend).
+The backend is detected per machine: Metal on macOS, CUDA where `nvidia-smi`
+answers, and otherwise CPU for audio.cpp or Vulkan for `llama-server` and
+`sd-server`. The detected backend decides which release asset is downloaded.
+To download a different build, pass `--backend` (and `--version`) to `install`.
+`MIRLI_AUDIOCPP_BACKEND` is separate: it sets the backend audio.cpp is asked to
+run with, and does not change the download. See
+[AUDIOCPP.md](./AUDIOCPP.md#choosing-a-backend).
 
 ### Checking and installing
 
 ```bash
 soundbox model status audiocpp                 # version, backend, resolved path
 soundbox model install audiocpp
-soundbox model install audiocpp --backend cuda --version 0.6.1
+soundbox model install audiocpp --backend cuda --version v0.9.6
 
 soundbox model status llm
 soundbox model install llm                     # engine plus the default model
@@ -125,93 +204,22 @@ soundbox model install llm --engine-only       # engine only, no weights
 reports its version. A bring-your-own binary reports `external (env)` or
 `external (PATH)` with no version, since Mirli did not install it.
 `soundbox model status llm` also lists the prompt-assistant models and whether
-each is downloaded.
+each is downloaded. `--version` takes the release tag exactly as the upstream
+releases page shows it (`v0.9.6`, not `0.9.6`).
 
 For the bring-your-own routes (prebuilt packages, the Homebrew tap, building
-from source), see [AUDIOCPP.md](AUDIOCPP.md#using-a-binary-you-already-have).
+from source), see [AUDIOCPP.md](./AUDIOCPP.md#using-a-binary-you-already-have).
 
-## Step 2: models
+## Loudness and MP3 export
 
-```bash
-soundbox list                                            # the catalog
-soundbox pull audiocpp-stable-audio-3-sfx                 # download weights
-soundbox run  audiocpp-stable-audio-3-sfx "glass breaking" --out test.wav
-```
-
-You can also use the Models page in the app, which has the same catalog and
-downloads. The audio models need no account. See Step 3 for the one download
-that does.
-
-Each model is an audio.cpp package of GGUF files (the catalog entry's
-`weights_glob` names them). Mirli downloads only those files, not the whole
-Hugging Face repo.
-
-The catalogue has two tiers. **Listed** models appear in the picker and are
-ready to download. **Extras** are catalogued but hidden until you enable them
-under "Enable more models" on the Models page. They run through the same code
-path, and enabling one adds it to the picker immediately.
-
-Every model shows its licence before you download it. Some licences allow
-open use of the weights but forbid selling what the model makes.
-
-### When a download is interrupted
-
-Models are large, and a download that stops partway is picked up rather than
-started again. This is what Mirli's own downloader does (the prompt assistant,
-the artwork models, the engines, and audio models when the audio.cpp runtime
-has no package manager of its own; when it has one, audio.cpp does the
-transfer and Mirli reports its progress):
-
-- **Before it starts**, Mirli compares what is still to download, plus 2 GB to
-  keep free, with the free space on the drive that holds the models folder.
-  If it will not fit, nothing is downloaded and the message names the three
-  sizes and the folder. Engines and sampled instruments are checked without
-  the 2 GB margin.
-- **While it runs**, the bytes go to `<file>.part`, with a small
-  `<file>.part.meta` beside it that records which version of the file they
-  came from. The progress line shows the transfer rate and the time left.
-- **If the connection drops, stalls, or the server answers 429 or a 5xx**, the
-  download waits and tries again, up to five tries, with a longer wait each
-  time. A `Retry-After` from the server is followed when it asks for a minute
-  or less. A 401, 403 or 404 is not retried: see Step 3.
-- **Each new try continues from the `.part`** with an HTTP `Range` request.
-  If the file changed upstream in the meantime, or the server cannot continue
-  it, the download starts again from the beginning. A finished file is
-  checked for size, and against its SHA-256 where the source publishes one,
-  before it is renamed into place.
-- **If every try fails**, the `.part` is kept. The model shows as
-  **Incomplete** on the Models page with the reason, and **Repair** continues
-  from where it stopped, including after a restart of Mirli. The reason is
-  kept in `models/download-failures.json` until a download succeeds, the
-  weights are deleted or you dismiss it.
-- **Cancelling** a download, a full disk, or a file of the wrong size or
-  checksum removes the `.part`, so nothing half-written is left behind.
-
-## Step 3: gated models
-
-The audio models come from audio.cpp's GGUF repo (`audio-cpp/audio.cpp-gguf`),
-which is not gated. Their licences still apply, but there is nothing to sign.
-The optional artwork model, Stable Diffusion 3.5 Medium, is gated on Hugging
-Face, as is any custom catalog entry pointing at a gated repo. Mirli cannot
-accept the terms for you.
-
-1. Sign in to Hugging Face and accept the licence on the model page
-   (`huggingface.co/stabilityai/stable-diffusion-3.5-medium`).
-2. Create a **read** token at <https://huggingface.co/settings/tokens>.
-3. Paste it into Settings in the app (or set `HF_TOKEN` in your environment).
-
-The token is stored in `~/.mirli/settings.json` and is never returned by
-the API. `GET /api/settings` reports only the boolean `hf_token_set`.
-
-## Optional extras
-
-There is nothing to install here. Loudness normalisation is an EBU R 128 meter
-written in TypeScript in `server/src/audio/dsp.ts` and is always on. If
+Loudness normalisation is built in (an EBU R 128 meter in the server) and on
+by default at -16 LUFS. Change the target under Settings → Sound & files. If
 metering fails on a pathological input, the code falls back to peak
 normalisation and logs it.
 
 MP3 export needs `ffmpeg` on `PATH`. Without it, `/files/{id}.wav?format=mp3`
-returns 501 and WAV still works.
+answers with the WAV and an `X-Soundbox-Format-Fallback: wav` header, so the
+app can say the MP3 was not made.
 
 ## Where things go
 
@@ -219,8 +227,9 @@ returns 501 and WAV still works.
 ~/.mirli/
   soundbox.db     library index
   sounds/         generated WAVs (move this one on its own from Settings)
+  artwork/        generated cover art and voice avatars
   cache/          mp3 transcodes
-  models/         model weights (HF cache lives here)
+  models/         model weights, plus `custom.json` if you add your own models
   bin/audiocpp/   the audio.cpp runtime, one directory per version
   bin/llama/      the prompt-assistant engine, same layout
   bin/sd/         the artwork engine, same layout
@@ -234,6 +243,10 @@ Override the location with `MIRLI_DATA_DIR` or `soundbox --data-dir`. You can
 move the folder safely: downloaded weights are picked up in the new place, and
 an interrupted download resumes.
 
+`--data-dir` applies to the server only. The other commands (`soundbox model`,
+`list`, `pull`, `rm`, `run`) read `MIRLI_DATA_DIR`, so set the variable if you
+use them with a custom location.
+
 The sounds folder can move on its own. Settings → Storage → **Sounds folder**
 points new and existing audio at any path, so the library can live on a large
 or backed-up disk while the weights stay put. **Browse** opens a folder picker
@@ -242,8 +255,9 @@ exist yet, it is created on save.
 
 ## Docker
 
-For a server or NAS: the server and web UI in one container, no desktop app.
-From a checkout (or just the two compose files):
+The Docker image runs the server and the web UI in one container, without the
+desktop app. It suits a home server or a NAS. From a checkout, or with just
+`docker-compose.yml` (plus `docker-compose.cuda.yml` for an NVIDIA GPU):
 
 ```bash
 docker compose up -d
@@ -256,7 +270,7 @@ image, so skip Step 1: download a model from the Models page, or
 docker compose exec soundbox soundbox pull audiocpp-stable-audio-3-sfx
 ```
 
-That pulls the prebuilt image, `ghcr.io/hamsanders/soundbox:latest`. Each
+`docker compose up` pulls the prebuilt image, `ghcr.io/hamsanders/soundbox:latest`. Each
 release is also tagged by version (`:v0.4.0`), so change the `image:` line to
 pin one. Prebuilt images are amd64 only for now. On arm64, or to run your own
 changes, build from the checkout with the build override:
@@ -293,9 +307,10 @@ delete your library, change settings (including the stored Hugging Face token)
 and drive every MCP tool. The examples publish the port on `127.0.0.1` only.
 To use it from other machines, set `MIRLI_API_TOKEN` (see
 [Access token](#access-token)) and serve it over HTTPS, or put it behind a
-reverse proxy that does authentication — Caddy or nginx with basic auth,
-Authelia, Authentik, a Tailscale/WireGuard-only listener. Do not publish
-`0.0.0.0:17494` without either on a network you do not control.
+reverse proxy that does authentication (Caddy or nginx with basic auth,
+Authelia or Authentik), or make it reachable only over Tailscale or WireGuard.
+Do not publish `0.0.0.0:17494` without one of these on a network you do not
+control.
 
 **Volumes.** The container's `/data` is the whole of `~/.mirli` (see
 [Where things go](#where-things-go)); `/data/models` is the weights, mounted
@@ -304,18 +319,18 @@ as uid 1000. Named volumes just work; with host folders, create them first and
 `chown 1000:1000` them, since a folder Docker creates for you is owned by root
 and the server cannot write to it.
 
-**Binding.** Inside the container the server listens on `0.0.0.0` (`--host
-0.0.0.0`, the image default) — loopback inside a container is unreachable
-from the published port. It logs a warning about binding beyond loopback on
-every start unless `MIRLI_API_TOKEN` is set; that is expected here, and is
-the reason for the paragraph above.
+**Binding.** Inside the container the server listens on `0.0.0.0` (the image's
+default `--host`), because the published port cannot reach loopback inside a
+container. Unless `MIRLI_API_TOKEN` is set, it logs a warning about binding
+beyond loopback on every start. That is expected in a container, and it is why
+the examples publish the port on `127.0.0.1` only.
 
 **`MIRLI_ALLOWED_HOSTS` and the MCP endpoint.** `/mcp` checks the `Host`
 header (and `Origin`, when a browser sends one) against loopback and answers
 **403** to anything else, so a web page cannot reach your server through DNS
 rebinding. `http://localhost:17494/mcp` from the Docker host passes as is.
-Reach it by any other name — a LAN IP, a proxy hostname — and that name has
-to be listed in `MIRLI_ALLOWED_HOSTS`:
+If you reach it by any other name, such as a LAN IP or a proxy hostname, list
+that name in `MIRLI_ALLOWED_HOSTS`:
 
 ```bash
 -e MIRLI_ALLOWED_HOSTS=soundbox.example.lan,192.168.1.20:17494
@@ -328,6 +343,61 @@ container the server binds `0.0.0.0`, which turns off the `Host` check for the
 web UI and `/api/*`, so there only `/mcp` needs the list. Outside Docker every
 request is checked; see
 [Reverse proxy or another machine](#reverse-proxy-or-another-machine).
+
+**NVIDIA GPUs.** The default image is CPU-only and runs anywhere (amd64, and
+arm64 when built from source). For CUDA, install the
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+on the host, check that `docker run --rm --gpus all ubuntu nvidia-smi` lists
+your GPU, then:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d
+```
+
+which pulls `ghcr.io/hamsanders/soundbox:cuda` (per release:
+`:v0.4.0-cuda`). To build it locally, add both build overrides:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.cuda.yml \
+  -f docker-compose.build.yml -f docker-compose.build-cuda.yml up -d --build
+```
+
+By hand:
+
+```bash
+docker run -d --gpus all -p 127.0.0.1:17494:17494 \
+  -v soundbox-data:/data -v soundbox-models:/data/models \
+  ghcr.io/hamsanders/soundbox:cuda
+```
+
+or build it:
+
+```bash
+docker build -t soundbox:cuda \
+  --build-arg AUDIOCPP_TAG=full-cuda12 --build-arg AUDIOCPP_BACKEND=cuda .
+docker run -d --gpus all -p 127.0.0.1:17494:17494 \
+  -v soundbox-data:/data -v soundbox-models:/data/models soundbox:cuda
+```
+
+`full-cuda12` is built on CUDA 12.9 and needs a driver that supports it
+(575 or newer on GeForce cards); `full-cuda13` is the alternative for newer
+drivers. Expect the CUDA image to take about 10 GB of disk, most of it the
+CUDA runtime; the CPU image is about 3.5 GB. `full-vulkan` with
+`AUDIOCPP_BACKEND=vulkan` covers AMD and Intel GPUs, run with
+`--device /dev/dri` and the host's `render`/`video` groups added.
+
+**How the image is built.** It starts from
+[audio.cpp's own published images](https://github.com/0xShug0/audio.cpp/blob/main/docs/docker.md)
+(`ghcr.io/0xshug0/audio.cpp:full-<backend>`), which carry `audiocpp_cli`, its
+backend libraries and ffmpeg, and adds Node and Mirli on top. The image points
+Mirli at that binary (through `SOUNDBOX_AUDIOCPP_BIN`, the older spelling of
+`MIRLI_AUDIOCPP_BIN`), so `soundbox model install audiocpp` is never needed.
+The backend is set from the build arg and not detected, so a CPU image given
+`--gpus` does not ask its binary for a CUDA backend it lacks. Upstream's tags
+move daily; pass a dated one
+(`--build-arg AUDIOCPP_TAG=full-cuda12-<date>-<sha>`) for a reproducible build.
+The prompt assistant's managed `llama-server` is not in the image. Point the
+assistant at an external OpenAI-compatible endpoint.
 
 ## Access token
 
@@ -368,8 +438,8 @@ library; the sign-in routes; and the web UI's static files.
 Wrong tokens are rate limited. After 30 from one address in ten minutes, by
 bearer header, cookie or the sign-in form, that address gets **429** until the
 ten minutes are up, even with the right token. Requests that send no token at
-all don't count, and a signed-in client is never throttled. Behind a reverse
-proxy every client shares the proxy's address, so one guesser can lock
+all don't count, and neither do requests with the right one, so a signed-in
+client never adds to the count. Behind a reverse proxy every client shares the proxy's address, so one guesser can lock
 everyone out for the window.
 
 Use HTTPS. Over plain `http://` the token and the cookie cross the network
@@ -423,88 +493,31 @@ Behind a proxy on the same machine, `SOUNDBOX_ALLOWED_HOSTS` alone is enough;
 point the proxy at `127.0.0.1:5174`. Vite accepts IP addresses as `Host` on
 its own, so a LAN IP only needs `SOUNDBOX_DEV_HOST`.
 
-**NVIDIA GPUs.** The default image is CPU-only and runs anywhere (amd64, and
-arm64 when built from source). For CUDA, install the
-[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
-on the host, check that `docker run --rm --gpus all ubuntu nvidia-smi` lists
-your GPU, then:
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d
-```
-
-which pulls `ghcr.io/hamsanders/soundbox:cuda` (per release:
-`:v0.4.0-cuda`). To build it locally, add both build overrides:
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.cuda.yml   -f docker-compose.build.yml -f docker-compose.build-cuda.yml up -d --build
-```
-
-By hand:
-
-```bash
-docker run -d --gpus all -p 127.0.0.1:17494:17494 \
-  -v soundbox-data:/data -v soundbox-models:/data/models \
-  ghcr.io/hamsanders/soundbox:cuda
-```
-
-or build it:
-
-```bash
-docker build -t soundbox:cuda \
-  --build-arg AUDIOCPP_TAG=full-cuda12 --build-arg AUDIOCPP_BACKEND=cuda .
-docker run -d --gpus all -p 127.0.0.1:17494:17494 \
-  -v soundbox-data:/data -v soundbox-models:/data/models soundbox:cuda
-```
-
-`full-cuda12` is built on CUDA 12.9 and needs a driver that supports it
-(575 or newer on GeForce cards); `full-cuda13` is the alternative for newer
-drivers. Expect the CUDA image to take about 10 GB of disk, most of it the
-CUDA runtime; the CPU image is about 3.5 GB. `full-vulkan` with
-`AUDIOCPP_BACKEND=vulkan` covers AMD and Intel GPUs, run with
-`--device /dev/dri` and the host's `render`/`video` groups added.
-
-**How the image is built.** It starts from
-[audio.cpp's own published images](https://github.com/0xShug0/audio.cpp/blob/main/docs/docker.md)
-(`ghcr.io/0xshug0/audio.cpp:full-<backend>`), which carry `audiocpp_cli`, its
-backend libraries and ffmpeg, and adds Node and Mirli on top.
-`MIRLI_AUDIOCPP_BIN` points at that binary, so `soundbox model install
-audiocpp` is never needed — and `MIRLI_AUDIOCPP_BACKEND` is set from the
-build arg rather than detected, so a CPU image given `--gpus` does not ask its
-binary for a CUDA backend it lacks. Upstream's tags move daily; pass a dated
-one (`--build-arg AUDIOCPP_TAG=full-cuda12-<date>-<sha>`) for a reproducible
-build. The prompt assistant's managed `llama-server` is not in the image —
-point the assistant at an external OpenAI-compatible endpoint instead.
-
 ## Windows notes
 
-**Keep the data directory path short.** The Hugging Face cache layout adds
-about 130 characters to `MIRLI_DATA_DIR`, and Windows caps paths at 260
-unless long paths are enabled. Past that limit a download fails partway
-through with *"The system cannot find the path specified"*, even though the
-directory exists. Mirli detects this and tells you. To fix it, do one of:
-
-- use a short data dir: `set MIRLI_DATA_DIR=C:\mirli` (the default
-  `%USERPROFILE%\.mirli` is short enough for a normal username), or
-- enable long paths once, in an **admin** PowerShell, then reboot:
-
-  ```powershell
-  New-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force
-  ```
-
-Files already downloaded are kept. Move the folder and the download completes.
-
+Keep the data directory path short. Windows caps paths at 260 characters unless
+long paths are enabled, and a download into a deeper folder can fail with *"The
+system cannot find the path specified"*. The default `%USERPROFILE%\.mirli` is
+fine. If you move it, pick something like `C:\mirli`
+(`set MIRLI_DATA_DIR=C:\mirli`).
 
 ## Troubleshooting
 
 **Where the logs are.** Every run writes a rotating log file to
-`<data_dir>/soundbox-<port>.log` (3 x 10MB, so `.1`/`.2` may exist too)
-alongside the console output. `soundbox --data-dir` or `MIRLI_DATA_DIR`
-sets the location, and the server prints the exact path at startup. Every
-job-related line is tagged with its job id, so
-`grep <job-id> soundbox-17494.log` shows everything that happened in one
+`<data dir>/soundbox-<port>.log` alongside the console output. It is rotated at
+10 MB with three older files kept, so `.1`, `.2` and `.3` may exist too.
+`soundbox --data-dir` or `MIRLI_DATA_DIR` sets the location, and the server
+prints the exact path at startup. Every job-related line is tagged with its job
+id, so `grep <job-id> soundbox-17494.log` shows everything that happened in one
 generation. Without shell access, `GET /api/logs?lines=200` returns the tail
 of the same file as JSON.
+
+Set `MIRLI_LOG_LEVEL=debug` for more detail: every request to the prompt
+assistant, artwork and custom endpoints is then logged with its full URL, HTTP
+status and timing, and custom endpoints also log the body's field names. Keys,
+headers, prompts and lyrics are never logged. The startup banner shows the
+level in force. For the desktop app, set the variable as a user environment
+variable (Windows) or with `launchctl setenv` (macOS), then restart the app.
 
 **A job sits in "Queued" for a long time.** The job queue is a single-worker
 FIFO. The GPU runs one generation at a time, so everything behind the current
@@ -517,7 +530,7 @@ output device your browser is using has stopped consuming audio. The usual
 cause is a wireless headset that is off or out of range. Windows still lists
 the endpoint as present, so `play()` succeeds, the button flips to Pause, no
 error is raised, and the position never advances. Mirli detects this and
-tells you. Go to **Settings → Playback device**, pick another output, and
+tells you. Go to **Settings → Sound & files → Playback device**, pick another output, and
 click **Play test tone** to confirm.
 
 **The UI loads but the Models page is empty / everything 502s.** The backend
@@ -529,28 +542,30 @@ Vite alone (`npm run dev:ui`), start the backend separately.
 `soundbox model install audiocpp`, or set `MIRLI_AUDIOCPP_BIN` to a binary
 you built or downloaded yourself.
 
-**A model says Installed but Load fails.** The download was interrupted and
-the cache is partial. Click Download again; it resumes. (Mirli writes a
-completion marker at the end of a download and does not mark a model
-installed without it, so this should be rare.)
+**A model says Installed but Load fails.** Open the model on the Models page
+and read the error shown there; the server log has the full audio.cpp output.
+A download that stopped partway shows as Incomplete, not Installed (see the
+next entry).
 
 **A model says Incomplete.** A download stopped before every file arrived.
 The Models page shows why. Click **Repair**: it downloads only what is
-missing and continues a half-fetched file. See "When a download is
-interrupted" under Step 2.
+missing and continues a half-fetched file. See
+[When a download is interrupted](#when-a-download-is-interrupted).
 
 **"Not enough disk space".** The message gives the size still to download,
 the 2 GB kept free, the free space, and the folder. Free space on that drive,
-or move the models folder (Settings → Storage) to a larger one.
+or put the weights on a larger one: move the whole data directory with
+`MIRLI_DATA_DIR`, or set Settings → Models & engines → Audio engine to External
+and point **Models folder** at the new place.
 
 **CUDA out of memory.** Only one model is resident at a time, but a long clip
 can still exhaust a small card. Shorten the clip, or unload the model.
 
 **Downloads fail with 401/403.** The repo is gated and you have not accepted
-its terms, or the token is missing. See step 3.
+its terms, or the token is missing. See [Step 3](#step-3-gated-models).
 
-**MCP client can't connect.** The endpoint is `http://127.0.0.1:17494/mcp`
-with no trailing slash. If you bound a non-loopback host with `--host`, also
+**MCP client can't connect.** The endpoint is `http://127.0.0.1:17494/mcp`.
+If you bound a non-loopback host with `--host`, also
 set `MIRLI_ALLOWED_HOSTS=your.host` (or `your.host:port` to accept only that
 port), or the MCP endpoint's DNS-rebinding check answers 403.
 
@@ -569,7 +584,8 @@ that touches the host, and the server refuses it with **403** if asked anyway:
   profiles
 - model, engine and sample downloads, and models run on this machine
 - custom endpoints, so the server never fetches a URL a page hands it
-- the update check, the GPU readout, the server log and installing agent skills
+- the update check, the GPU readout, the server log, the connection details
+  for agents and installing agent skills
 - first-run setup
 
 Settings that name a path, a device, an engine or a URL are locked. Generation still
@@ -596,8 +612,8 @@ name, as the table shows.
 | `MIRLI_LLAMA_SERVER_BIN` | server | Same, for `llama-server`. |
 | `MIRLI_SD_SERVER_BIN` | server | Same, for `sd-server`. |
 | `MIRLI_AUDIOCPP_BACKEND` | server | Force the audio.cpp backend instead of auto-detecting (`cuda`, `hip`, `metal`, `vulkan`, `cpu`). |
-| `MIRLI_LLAMA_SERVER_BACKEND` | server | Same, for the `llama-server` download. |
-| `MIRLI_SD_SERVER_BACKEND` | server | Same, for the `sd-server` download. |
+| `MIRLI_LLAMA_SERVER_BACKEND` | server | Changes the backend that `soundbox model status llm` and the app report for `llama-server`. It does not change which build is downloaded; use `soundbox model install llm --backend <name>` for that. |
+| `MIRLI_SD_SERVER_BACKEND` | server | Changes the backend the app reports for `sd-server`. It does not change which build is downloaded. |
 | `MIRLI_ALLOW_UNVERIFIED_BINARIES` | server | `1` installs an engine archive that no published SHA-256 covers. Off by default; a checksum *mismatch* is refused regardless. |
 | `MIRLI_API_TOKEN` | server, stdio MCP bridge, CLI | An access token of at least 16 characters. Set on the server, every `/api/*`, `/v1/*`, `/mcp`, `/files` and `/artwork` request needs it as `Authorization: Bearer <token>` or a session cookie from the UI's sign-in screen; `GET /api/health` stays open. Set for the stdio bridge, `soundbox ps` or `soundbox enhance`, it is sent to the server. See [Access token](#access-token). |
 | `MIRLI_ALLOWED_HOSTS` | server, Vite | Comma-separated `host` (any port) or `host:port` (that port only). Adds `Host` values the server accepts (UI, `/api/*` and `/mcp`) and trusted browser origins (CORS and the MCP `Origin` check); under `npm run dev` also Vite's `server.allowedHosts`, which reads it only as `SOUNDBOX_ALLOWED_HOSTS`. See [Reverse proxy or another machine](#reverse-proxy-or-another-machine) and [SECURITY.md](https://github.com/HamSanders/soundbox/blob/main/SECURITY.md). |
@@ -607,13 +623,14 @@ name, as the table shows.
 | `MIRLI_IDLE_EXIT_MINUTES` | server | Exit (status 0) after this many minutes with no requests, none still being answered, and no queued or running jobs, for hosts that scale to zero and start the server again on the next request. Health checks don't count as use. Off by default. |
 | `MIRLI_UPDATE_CHECK` | server | `0` (or `false`, `off`, `no`) turns off the daily "is there a newer version?" request, whatever Settings says; Settings shows the switch as locked. `npm run dev` sets it to `0`. See [PRIVACY.md](./PRIVACY.md). |
 | `MIRLI_UPDATE_URL` | server | Where the update check asks. Default `https://mirli.app/api/update`. |
-| `MIRLI_LOG_LEVEL` | server | `debug`, `info` (default), `warning`, `error` or `critical`; `warn` works too. Used when `--log-level` isn't given, so it reaches `npm run dev`, Docker and the desktop app, none of which pass the flag. The startup banner shows the level in force; an unknown value logs a warning and runs at `info`. At `debug`, every request to the prompt assistant, artwork and custom endpoints is logged with its full URL, HTTP status and timing. Custom endpoints also log the body's field names. Keys, headers, prompts and lyrics are never logged. For the desktop app, set it as a user environment variable (Windows) or with `launchctl setenv` (macOS), then restart the app. |
+| `MIRLI_LOG_LEVEL` | server | `debug`, `info` (default), `warning`, `error` or `critical`; `warn` works too. Used when `--log-level` isn't given, so it reaches `npm run dev`, Docker and the desktop app, none of which pass the flag. An unknown value logs a warning and runs at `info`. See [Troubleshooting](#troubleshooting). |
 | `PORT` | server, Vite | The Vite dev server's port (default 5174); the server also trusts it as a dev origin. |
 | `HF_TOKEN` / `HUGGING_FACE_HUB_TOKEN` | server | Hugging Face token for gated models, used when none is saved in Settings. |
 | `HF_HOME` | server | Hugging Face cache location. Left alone if set; otherwise Mirli points it at `<data dir>/models`. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | server | OpenTelemetry collector for MCP call traces and metrics. Wins over the Settings value. |
 | `MIRLI_URL` | stdio MCP bridge | Where the running server is. Default `http://127.0.0.1:17494`. Set `MIRLI_API_TOKEN` too if that server requires one. |
 | `SOUNDBOX_PORT` | `npm run dev`, Vite | Port `scripts/dev.mjs` starts the server on, and the port Vite proxies `/api`, `/mcp`, `/files` and `/artwork` to. Default 17494. The `soundbox` CLI itself takes `--port`. |
+| `MIRLI_DESKTOP_PORT` | desktop shell | Port the desktop app starts, or adopts, its server on. Default 17494. Also read as `SOUNDBOX_DESKTOP_PORT`. |
 | `SOUNDBOX_NODE` | desktop shell | Node interpreter to run the built server with, if `node` is not on `PATH`. |
 | `SOUNDBOX_PROJECT_ROOT` | desktop shell | Path to the checkout, if the shell cannot find it from its own location. |
 | `VITE_MOCK` | app build | `1` runs the UI against the in-browser fake backend (`npm run dev:mock` sets it). |

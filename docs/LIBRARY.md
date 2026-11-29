@@ -6,7 +6,7 @@ it. The library is where you find it again.
 
 ## What a sound carries
 
-Every clip keeps the settings that made it:
+Every sound keeps the settings that made it:
 
 | Field                        | Why it is there                                              |
 | ---------------------------- | ------------------------------------------------------------ |
@@ -18,19 +18,19 @@ Every clip keeps the settings that made it:
 | Source                       | `app`, `api` or `mcp` (who asked)                            |
 | Parent                       | Set on anything derived from another sound                   |
 
-"Reuse this prompt" copies all of it back to the composer, so you can make a
-variation of an earlier sound.
+**Reuse prompt** copies the model, the prompt and its settings back into the
+composer, so you can make a variation of an earlier sound.
 
 ## Finding things
 
 - **Search** matches prompts and names.
-- **Categories** (SFX, Music, Text to Speech) are separate lists, narrowed by
-  the models in each category, so a music render never appears while you are
-  browsing SFX.
-- **Tags** are yours, free-form, and indexed.
+- **Kinds** (Music, SFX, Speech) are separate lists, narrowed by the models in
+  each kind, so a music render never appears while you are browsing SFX.
+- **Tags** are free-form labels you add yourself, and you can filter by one.
 - **Favourites** are marked with a star.
-- **Agent-made** sounds can be filtered on their own, to see what an agent
-  generated.
+- **By agents** shows only what an agent generated over MCP.
+- **Sort** by newest, oldest, longest, shortest or name. The list is newest
+  first by default.
 
 ## Sessions and projects
 
@@ -62,7 +62,7 @@ the tools are grouped by what they act on:
 | EQ            | Whole clip | High-pass or low-pass: cut below or above a frequency |
 | Pitch & speed | Whole clip | Pitch in semitones without changing the length, or speed without changing the pitch |
 
-Each Apply produces a new clip and opens it. The original is unchanged.
+Each Apply produces a new sound and opens it. The original is unchanged.
 
 ## Stems
 
@@ -77,8 +77,9 @@ When you split, choose the stems you want and what happens to the others:
 - **Keep as one:** the rest is summed into a single `(rest)` sound, the
   original minus what you took out. The pieces still add back up to the take.
 
-On a sound's page, **Split into stems** is beside Play for music, and in the
-⋯ menu for anything else. The stems then appear under the waveform as one
+On the page of an original sound (not a stem or an edited version), **Split
+into stems** is beside Play for music, and in the ⋯ menu for anything else.
+The stems then appear under the waveform as one
 synced player. They share the source's length and start together. To arrange
 them, press **Open stems in Studio** there, or choose **Split and open in
 Studio** when you split: either puts one stem on each lane. **Open in Studio**
@@ -90,13 +91,23 @@ on its own opens the sound whole, on one lane.
 ~/.mirli/sounds/<id>.wav
 ```
 
-Plain WAV, one per sound, named by id. The library's "reveal" opens your file
-manager with the file selected. Downloads can be converted to mp3 if ffmpeg is
-installed. Without it you get the WAV, and the app tells you.
+Each sound is a plain WAV file named by its id. That path is the default: an
+install from before the rename keeps using `~/.soundbox`, a sounds folder
+chosen in Settings replaces `sounds/`, and each extra profile has its own
+folder under `profiles/`.
+
+**Show the file** (on a sound's page) or **Open in Finder** (on a library row)
+opens your file manager at the file. If you set the download format to mp3 in
+Settings, downloads are converted when ffmpeg is installed. Without it you get
+the WAV, and the app tells you.
 
 The audio is plain files and the metadata is one SQLite file, so to back up
-your work, copy `~/.mirli`. Deleting a sound from the library deletes its
-row and its file, and never a derived clip made from it.
+your work, copy the data folder. `soundbox.db` and `sounds/` are the parts that
+cannot be downloaded again; `models/` can.
+
+Deleting a sound from the library deletes its row and its file, and never a
+sound derived from it. A sound that other sounds were derived from, or that is
+placed on a timeline, cannot be deleted until those are removed.
 
 ## From the API
 

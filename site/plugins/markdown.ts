@@ -17,6 +17,7 @@
  */
 
 import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 import GithubSlugger from "github-slugger";
 import { marked } from "marked";
@@ -130,16 +131,33 @@ function withSlash(url: string): string {
   return `${pathname}/${rest}`;
 }
 
+/** Where a doc that is not a page of the site can still be read. */
+const GITHUB_DOCS = "https://github.com/HamSanders/soundbox/blob/main/docs";
+
+/**
+ * The docs that are pages, read from the imports in `src/docs/pages.ts` so the
+ * two cannot disagree. A link to any other file in `docs/` (PRIVACY.md,
+ * STREAMING.md, RELEASING.md) goes to GitHub: `/docs/streaming` is not a
+ * route, and the docs route sends an unknown slug back to the index.
+ */
+async function docPageSlugs(root: string): Promise<Set<string>> {
+  const registry = await readFile(path.join(root, "src/docs/pages.ts"), "utf8");
+  const names = registry.matchAll(/docs\/([A-Z0-9_-]+)\.md\?doc/gi);
+  return new Set([...names].map((match) => match[1].toLowerCase()));
+}
+
 function escapeAttr(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 }
 
 export function markdownDocs(): Plugin {
   let base = "/";
+  let root = process.cwd();
   return {
     name: "soundbox:markdown-docs",
     configResolved(config) {
       base = config.base || "/";
+      root = config.root;
     },
     async load(id) {
       if (!id.endsWith(SUFFIX)) return null;
@@ -154,6 +172,7 @@ export function markdownDocs(): Plugin {
       this.addWatchFile(file);
 
       const shiki = await highlighter();
+      const pages = await docPageSlugs(root);
       const slugger = new GithubSlugger();
       const headings: DocHeading[] = [];
       let title = "";
@@ -204,10 +223,11 @@ export function markdownDocs(): Plugin {
       renderer.link = ({ href, title: linkTitle, text: label }) => {
         const text = marked.parseInline(label) as string;
         const local = /^\.?\/?([A-Z0-9_-]+)\.md(#.*)?$/i.exec(href ?? "");
-        const to = withBase(
-          base,
-          withSlash(local ? `/docs/${local[1].toLowerCase()}${local[2] ?? ""}` : href),
-        );
+        const to = !local
+          ? withBase(base, withSlash(href))
+          : pages.has(local[1].toLowerCase())
+            ? withBase(base, withSlash(`/docs/${local[1].toLowerCase()}${local[2] ?? ""}`))
+            : `${GITHUB_DOCS}/${local[1]}.md${local[2] ?? ""}`;
         const external = /^https?:/i.test(to ?? "");
         const attrs = external ? ' target="_blank" rel="noreferrer"' : "";
         return `<a href="${to}"${linkTitle ? ` title="${linkTitle}"` : ""}${attrs}>${text}</a>`;

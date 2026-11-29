@@ -6,31 +6,36 @@ whose clips have a place in time and keep it when they are regenerated.
 
 There are two ways in:
 
-- **Voice Studio → new story.** Write a script. A TTS model reads each line and
-  the lines land on the timeline in order.
-- **Any sound → "Open in Studio".** The clip is placed on a lane. If a
-  separator is installed you can split it on the way: pick the stems you want
-  and each one gets its own lane. A sound's page also has **Open stems in
-  Studio** once it has been split.
+- **Studio → New.** Choose **Voice & dialogue** to open the Script Builder,
+  where you write a script, cast each line to a voice and arrange the reads.
+  Choose **Music & SFX** to open the Music Builder, where you describe a sound
+  in the Prompt panel and arrange the takes.
+- **Any sound → "Open in Studio".** The clip is placed on a lane of a new Music
+  Builder story. If a separator is installed you can split it on the way: pick
+  the stems you want and each one gets its own lane. A sound's page also has
+  **Open stems in Studio** once it has been split.
 
-Both make the same kind of document. You can add a spoken line to a story that
-started as stems, or drag a music bed under a script.
-
-<!-- screenshot: docs/images/studio-overview.png — the studio on a multi-track story: script on the left, timeline in the middle, library and sample panels on the right -->
+The builder is chosen when the story is created. It decides which panels the
+story has and which start open. Everything else (the timeline, the library, the
+device rack, the export) is the same in both, and both make the same kind of
+document: you can add a spoken line to a story that started as stems, or drag a
+music bed under a script.
 
 ## The layout
 
-Three columns. Drag the divider between two columns to resize them.
+The studio is laid out in three columns. Drag the divider between two columns
+to resize them.
 
-| Column    | What lives there                               |
-| --------- | ---------------------------------------------- |
-| Left (⅕)  | The Script panel, the Prompt panel, or both    |
-| Middle    | The Timeline, with the Device rack beneath it  |
-| Right (⅕) | The Library, the Sample and the History panels |
+| Column    | What lives there                                                    |
+| --------- | ------------------------------------------------------------------- |
+| Left (⅕)  | Chat and Prompt, as two tabs of one panel                           |
+| Middle    | Script (Script Builder only), Timeline, Devices, MIDI and Piano roll |
+| Right (⅕) | Library, Sample, History and Logs                                   |
 
-The timeline has no close button. Close every other panel and it takes the
-whole page. A column with no open panels is not rendered, so closing the script
-leaves no gap; the timeline moves left into the space.
+Every panel can be closed, the timeline included (`⌘/Ctrl + L`). A column with
+no open panels is not rendered, so closing Chat and Prompt leaves no gap; the
+middle column moves left into the space. If you close everything, the page
+offers a button that brings the timeline back.
 
 Below roughly tablet width the columns stack in order: left panels, timeline,
 right panels. No panel is hidden.
@@ -38,7 +43,8 @@ right panels. No panel is hidden.
 Panels in a column share the remaining height by weight. Drag the divider
 between two open panels to trade height between them, or focus it and use the
 arrow keys. The chevron collapses a panel's body but keeps it mounted. The
-timeline owns the audio graph, so collapsing it does not stop playback.
+timeline owns the audio graph, so collapsing it does not stop playback. Closing
+it does.
 
 ### Canvas layout
 
@@ -70,9 +76,11 @@ another monitor, for example the mixer and the library on one screen and the
 timeline on the other.
 
 - **Drag it out.** Drag a panel's header past the edge of the browser window
-  and let go. While the pointer is outside the window, the panel is
-  highlighted and says *Release to open in a new window*. The new window opens
-  where you let go, at the size the panel had. This works in both layouts.
+  and let go. While the pointer is outside the window the panel is highlighted,
+  and on the canvas it also says *Release to open in a new window*. The new
+  window opens where you let go, at the size the panel had. This works in both
+  layouts, except that Chat and Prompt in the column layout leave by the
+  pop-out button only.
 - **Or press the pop-out button** (↗) in the panel's header.
 
 A popped-out panel is the same panel, not a copy. It shares the studio's state,
@@ -94,19 +102,20 @@ desktop app opens them as native windows.
 
 ## The panels
 
-Every panel is available in every story. Which ones start open depends on the
-kind of story. This is decided once, when its clips first load, and is not
-changed afterwards.
+Both builders have the same panels, with two exceptions: the Script panel exists
+only in the Script Builder, and the Chat panel only when the prompt assistant
+is switched on. Which panels start open depends on the builder.
 
 | Panel        | Shortcut     | What it is for                                                             | Open by default                         |
 | ------------ | ------------ | -------------------------------------------------------------------------- | --------------------------------------- |
-| **Timeline** | —            | The arrangement. Always open, no close button                              | Always                                  |
-| **Script**   | `⌘/Ctrl + R` | The lines, their voices and their delivery; write, edit, re-read           | Yes, unless the story is an arrangement |
-| **Prompt**   | `⌘/Ctrl + P` | Describe a sound or a piece of music and drop the result onto this timeline | Only on a story with no clips yet       |
-| **Library**  | `⌘/Ctrl + B` | Your sounds, to drag onto a lane                                           | Only on an arrangement                  |
+| **Chat**     | `⌘/Ctrl + T` | Ask the assistant for an edit, a script or a sound                         | Yes, when the prompt assistant is on    |
+| **Timeline** | `⌘/Ctrl + L` | The arrangement                                                            | Yes                                     |
+| **Script**   | `⌘/Ctrl + R` | The lines, their voices and their delivery; write, edit, re-read           | Yes (Script Builder only)               |
+| **Prompt**   | `⌘/Ctrl + P` | Describe a sound or a piece of music and drop the result onto this timeline | In the Music Builder                    |
+| **Library**  | `⌘/Ctrl + B` | Your sounds, to drag onto a lane                                           | In the Script Builder                   |
 | **Sample**   | `⌘/Ctrl + E` | The selected clip: waveform, stems, and what generated it                  | No; double-clicking a clip opens it     |
 | **Devices**  | `⌘/Ctrl + F` | One track's insert chain                                                   | No                                      |
-| **History**  | `⌘/Ctrl + I` | Every prompt you have run into this timeline, kept across reloads          | No                                      |
+| **History**  | `⌘/Ctrl + I` | Every prompt you have run into this timeline and every edit applied from Chat, kept across reloads | No              |
 | **MIDI**     | `⌘/Ctrl + N` | Play or import notes, and render them onto a lane                          | No                                      |
 | **Piano roll** | `⌘/Ctrl + O` | The same notes, as something you edit                                    | No                                      |
 | **Logs**     | `⌘/Ctrl + G` | What the server was doing while this was made                              | No                                      |
@@ -114,24 +123,22 @@ changed afterwards.
 You can open and close panels from three places, which always list the same
 panels:
 
-- the **Panels** menu in the header, which shows each shortcut beside its name.
-  It is the only way to reopen a panel you closed with its X;
+- the **Panels** menu in the header, which shows each shortcut beside its name;
 - the shortcuts above;
 - the **command palette**, `⌘/Ctrl + K`. Type to filter by name, move with the
   arrow keys and press Enter to run. It lists panels only.
 
-Script and Prompt can be open in the left column at the same time, so you can
-narrate over a generated track or generate a bed under a script.
+Chat and Prompt share the left column as two tabs. In the Script Builder the
+Script sits above the timeline in the middle column, so you can have the script
+and the Prompt panel open together and generate a bed under a script.
 
-An "arrangement" is not a stored mode. A story counts as an arrangement when
-every clip has audio and none has words. So music and SFX stories open with no
-script and the library already open, and writing a line from the timeline's
-right-click menu brings the script back.
+The builder is stored with the story. A Music Builder story has no Script
+panel, but you can still put a spoken line on it with **Create voice line** in
+the lane's right-click menu and voice it with **Read this line**.
 
 Panel shortcuts avoid the letters the timeline already uses (`A C D M S V X Z`,
-and `Y` for redo). Both sets of shortcuts listen on `window` and neither stops
-the other, so a shared letter would fire twice. That is why Script, History and
-Devices use `R`, `I` and `F` instead of `S`, `Y` and `D`.
+and `Y` for redo), which is why Script, History and Devices are on `R`, `I` and
+`F`.
 
 ## Working with clips
 
@@ -156,10 +163,10 @@ while any clip is selected.
 The rubber band selects every clip it overlaps, including clips it only partly
 covers. This lets you catch a long clip by crossing it.
 
-A press on empty lane starts as a playhead scrub. It becomes a rubber band only
-after the pointer moves about four pixels. Clicking empty track moves the
-playhead and does not clear the selection. Use `Escape` to clear it. `Escape` is
-handled by the lane area, not the window, so click in the timeline first.
+A press on an empty part of a lane starts as a playhead scrub. It becomes a
+rubber band only after the pointer moves about four pixels. Clicking an empty
+part of a lane moves the playhead and does not clear the selection. Use
+`Escape` to clear it (click in the timeline first).
 
 ### Moving
 
@@ -202,7 +209,7 @@ trimmed audio back.
 
 ### Splitting
 
-Three ways, all the same operation:
+There are three ways to split a clip, and they all do the same thing:
 
 - Select a clip with the playhead inside it and press `S`, or click the scissors
   button.
@@ -258,17 +265,27 @@ and come back to the same marks.
 
 ### Zoom and the playhead
 
-The mouse wheel zooms around the pointer, so the point under the cursor stays
-put. `Shift` + wheel scrolls horizontally (the browser's own scroll). The
-toolbar's zoom buttons step by 1.5× between 8 and 400 pixels per second. Click
-or drag the ruler, or empty lane, to move the playhead.
+`Ctrl` + wheel, or a trackpad pinch, zooms around the pointer, so the point
+under the cursor stays put. A plain wheel or two-finger scroll moves the
+timeline, and `Shift` + wheel scrolls it horizontally. The toolbar's zoom
+buttons step by 1.5× between 8 and 400 pixels per second. Click or drag the
+ruler, or an empty part of a lane, to move the playhead.
 
 ### Right-click
 
-On a clip: **Read this line / Regenerate** (only for a written line), **Split at
-playhead**, **Split into stems…** (when a separator model is installed),
-**Duplicate**, **Extend this track** and **Cover in a new style** (when the
-clip's model supports them), **Repaint**, **Mute / Unmute**, **Delete**.
+On a clip the menu has:
+
+- **Read this line** or **Regenerate**, greyed out unless the clip is a written
+  line
+- **Edit notes**, on a MIDI take that kept its notes
+- **Split at playhead**
+- **Split into stems…**, when a separator model is installed
+- **Duplicate**
+- **Extend this track** and **Cover in a new style**, when an installed model
+  can do them
+- **Repaint this clip**, when an installed model can repaint
+- **Mute** or **Unmute**
+- **Delete**
 
 **Repaint** regenerates part of a clip's audio:
 
@@ -276,7 +293,8 @@ clip's model supports them), **Repaint**, **Mute / Unmute**, **Delete**.
    it empty to reroll with the clip's own description), a strength and a mode.
 2. The window is the span marked on the ruler (shift-drag it), cut down to the
    clip you right-clicked. The menu item shows the seconds, for example
-   *Repaint 1.8s–5.3s*. With nothing marked it is the whole clip.
+   *Repaint 1.8s–5.3s*. With nothing marked it is the whole clip, and the item
+   reads **Repaint this clip**.
 3. The result goes back in the same place. The clip does not move and is not
    re-trimmed, and the audio outside the window is unchanged.
 
@@ -285,12 +303,21 @@ Repaint needs a model that can repaint; ACE-Step is the only one today. The
 waveform editor's toolbar has the same action, where you drag out the selection
 by hand for a finer range.
 
-On empty lane the menu is headed with the time and track you clicked: **Create
-voice line**, **New recording**, **New prompt** (opens the Prompt panel and puts
-the cursor in it), **Insert sample** (opens the Library), **Split all at
-playhead**, **Paste here**, **Add track**.
+On an empty part of a lane the menu is headed with the time and track you
+clicked:
 
-<!-- screenshot: docs/images/studio-timeline.png — the timeline with a multi-selection ringed, a clip mid-fade, and the lane right-click menu open -->
+- **Create voice line**
+- **New recording**
+- **New prompt**, which opens the Prompt panel and puts the cursor in it
+- **Insert sample**, which opens the Library
+- **Import from computer…**, which adds an audio file to your library and
+  places it where you clicked
+- **Split all at playhead**
+- **Paste here**
+- **Add track**
+
+Dropping an audio file from your desktop onto a lane does the same as **Import
+from computer…**.
 
 ## Tracks
 
@@ -300,7 +327,7 @@ visible when you scroll into the middle of the piece.
 | Control               | What it does                                                                           |
 | --------------------- | -------------------------------------------------------------------------------------- |
 | The number, in colour | The lane's index and its hue. Clips, head and rack all share it                         |
-| The name              | Click to rename. `Enter` commits, `Escape` cancels; blank clears it back to "Track *n*" |
+| The name              | Click to rename. `Enter` commits, `Escape` cancels; blank clears the name               |
 | **M**                 | Mute this track                                                                         |
 | **S**                 | Solo this track                                                                         |
 | The slider            | Track gain, −30 to +6 dB in 1 dB steps                                                  |
@@ -322,19 +349,24 @@ right-click menu, or drag a clip down onto the empty lane at the bottom.
 asked to confirm when the lane has clips, and not when it is empty. Undo does
 not cover it.
 
-**New audio always lands on a new track**, below all existing tracks. This
-applies to a generated clip, a recording, and a drop onto a lane that already
-has something there. Clips that share a lane and a time crossfade, so new audio
-is kept off existing lanes to avoid changing your arrangement without you
-asking. Drag it onto another lane if you want it there.
+**New audio does not land on top of existing audio unless you put it there.**
+Clips that share a lane and a time crossfade, so this keeps new audio from
+changing your arrangement without you asking:
 
-Dropping a sound from the Library lands it on the lane you aimed at, starting
-where you let go. If something already occupies that span, it goes to the next
-free lane.
+- A recording or a MIDI take always goes on a new track below the others.
+- A generated clip goes on the lane the device rack points at if that stretch
+  is empty, and on a new track otherwise.
+- A sound dragged from the Library lands on the lane you aimed at, starting
+  where you let go. If something already occupies that span, it goes onto a new
+  track below the others.
+- A file imported from your computer is placed exactly where you put it.
+
+Drag a clip onto another lane if you want it there.
 
 Track name, mute, solo and gain are stored with the story, and the export
-applies all four. Clip gain is stored too, but there is no timeline control for
-it; set it over the API or from an agent.
+applies mute, solo and gain. Clip gain is stored too, but there is no timeline
+control for it; ask for it in the Chat panel, or set it over the API or from an
+agent.
 
 ## Recording
 
@@ -358,13 +390,11 @@ the record button's tooltip says so. There is no dialog.
 
 ## MIDI
 
-> **Experimental.** The panel works end to end. A placed take keeps its notes,
-> so you can reopen it in the piano roll and render it again; see "Editing a
-> placed take" below.
+> **Experimental.** The MIDI panels are new and may change.
 
-The **MIDI** panel (`Ctrl/⌘ + N`) sits under the timeline beside the rack. Play
-a line, then press **Place on timeline** to render it and drop it on a new track
-at the playhead, the same way a microphone take is placed.
+The **MIDI** panel (`⌘/Ctrl + N`) sits under the timeline beside the rack. Play
+a line, then press **Place dry** to render it and drop it on a new track at the
+playhead, the same way a microphone take is placed.
 
 There are three ways to play:
 
@@ -402,7 +432,7 @@ It has three parts:
 | Layout | What it assumes |
 | ------ | --------------- |
 | **General MIDI** | Only the three controllers the spec fixes: mod wheel (CC 1), volume (CC 7), damper pedal (CC 64). Works on any board |
-| **M-Vave SMK-25 / 25 II** | The above, plus the usual 8-pad default of notes 36-43 and a CC 21-24 knob bank |
+| **M-Vave SMK-25 / 25 II** | The damper pedal, the eight pads on their usual default of notes 36-43, and the first two knobs of the common CC 21-24 bank (cover strength and roll tempo) |
 | **Sustain pedal only** | Nothing but CC 64 |
 | **Nothing mapped** | Keys and wheels; Learn the rest |
 
@@ -421,10 +451,9 @@ keeps ringing and keeps its timing, so a pedalled phrase records as held notes.
 The mapping is stored per browser, not per story, because it describes your
 hardware. It applies to every story and survives a reload.
 
-> **Blocked, not denied.** If Chrome has a remembered block for the site,
-> `requestMIDIAccess` is rejected immediately without a prompt, so the panel
-> has no Retry button. Allow MIDI devices from the padlock menu in the address
-> bar and reload. That is the only fix.
+> **If Chrome has blocked MIDI for the site**, it rejects the request without
+> showing a prompt, so the panel has no Retry button. Allow MIDI devices from
+> the padlock menu in the address bar, then reload.
 
 Notes are held while you play and drawn on a strip as they arrive. **Quantise**
 snaps note starts to a grid in seconds (a take played without a click has no
@@ -434,7 +463,7 @@ them.
 
 ### The piano roll
 
-The **Piano roll** panel (`Ctrl/⌘ + O`) shows the same take for editing: a
+The **Piano roll** panel (`⌘/Ctrl + O`) shows the same take for editing: a
 keyboard down the left edge, pitch on the vertical axis, bars across the top.
 
 | Gesture                  | What it does                                |
@@ -472,12 +501,10 @@ submits a cover of it. The performance lands on one lane and the cover on the
 next, so you can solo between them and re-cover the dry take if a prompt does
 not work.
 
-The cover clip is **trimmed to the take's length**. ACE-Step will not render
-shorter than about five seconds, so a three-second phrase drawn in the roll
-comes back at 5.12s whatever length is requested. Longer takes track closely:
-7.70s covers to 7.68s. The extra is silence at the end, because the material
-sits at the start of the render. The audio past the trim is still on disk; drag
-the clip's right edge to get it back.
+The cover clip is **trimmed to the take's length**. ACE-Step does not render
+less than about five seconds, so the cover of a short phrase comes back longer
+than the take, with silence at the end. The audio past the trim is still on
+disk; drag the clip's right edge to get it back.
 
 - **Keep the notes** is the cover strength. High keeps your synth line and
   changes its sound; low lets the model write its own notes.
@@ -535,8 +562,7 @@ How the samples are played (the subset of SFZ the library uses):
 
 If an instrument is chosen but its samples are gone (removed, or a server that
 does not have them), **Place dry** and **Generate instrument** render the take
-on the Bowed synth and say so. The in-browser demo (`npm run dev:mock`) has no
-samples.
+on the Bowed synth and say so.
 
 For room sound, use the **Reverb** device instead of the prompt. Asking the
 model for a room smears the note attacks; the rack's reverb can be turned down.
@@ -548,9 +574,9 @@ other clip, and it also stores the notes, the tempo, the instrument preset and
 the cover prompt and strength. Both clips from **Generate instrument** store
 them, the dry take and its cover, and they share a take id.
 
-Right-click either clip and choose **Edit notes**. The notes open in the piano
-roll and the MIDI panel, with the instrument, tempo, prompt and strength they
-were placed with. A bar above the buttons names the take you are editing, and
+Right-click either clip and choose **Edit notes**. The Piano roll opens with the
+notes (the MIDI panel shows the same take), with the instrument, tempo, prompt
+and strength they were placed with. A bar above the buttons names the take you are editing, and
 the buttons change:
 
 - **Re-render dry** replaces the dry clip's audio in place. The clip keeps its
@@ -568,8 +594,8 @@ next press places the notes as a new take.
 
 If you had notes in the panel that were not placed yet, **Edit notes** puts
 them away and its toast offers **Bring it back**. Splitting a clip drops its
-notes, because half a take no longer matches them. Clips placed before takes
-kept their notes are audio only, so they have no **Edit notes**.
+notes, because half a take no longer matches them. A take placed by an older
+version of Mirli has no stored notes, so it has no **Edit notes**.
 
 `soundbox.get_story` and `GET /api/stories/{id}/segments` return the notes as
 `midi` on each clip, so an agent can read what was played. Over MCP the notes
@@ -584,9 +610,9 @@ that clip's track.
 Devices are inserts, so they sit *before* the lane's fader; a gate hears the
 take, not your monitoring level. A new device is added to the end of the chain.
 The **Add device** menu lists devices roughly in the order they usually go in a
-chain, so adding them top to bottom gives a sensible order. There is no
-drag-to-reorder: the chain runs in the order you added the devices. Each device
-can be bypassed without losing its settings.
+chain, so adding them top to bottom gives a sensible order. To reorder the
+chain, use the arrow buttons on a device's card; there is no drag-to-reorder.
+Each device can be bypassed without losing its settings.
 
 Drag a dial up and down to change it (hold `Shift` for a four-times finer
 sweep). Dials also work from the keyboard: arrows nudge by one step, `Shift` +
@@ -594,17 +620,18 @@ arrow by ten, `Home` and `End` jump to the ends. Wet/dry is a horizontal slider.
 
 > **Devices are heard on the timeline; they are not baked into the export.** The
 > mixdown applies clip gain, track gain, mute, solo, trims and fades, but no
-> devices. Applying the rack on export would need a second implementation of all
-> eight devices in the server's DSP. The rack shows this warning where you add a
-> device.
->
+> devices. The export is rendered by the server, which does not have them. An
+> empty rack says so beside the **Add device** button.
+
 Racks are stored with the story, on each track next to its name, mute, solo
 and volume, so they reach every window and every machine that opens the story,
 and an agent can change them over MCP (`soundbox.add_device`,
 `soundbox.set_device`, `soundbox.remove_device`). An open studio shows an
-agent's change as it lands. When a lane is removed, the racks above it move
-down with their lanes. A rack saved in the browser by 0.4 is moved to the
-story the first time the story is opened.
+agent's change as it lands. When a lane is removed, the higher-numbered lanes
+move up one place and their racks move with them.
+
+If you are upgrading from 0.4, racks that were saved in the browser move to the
+story the first time you open it.
 
 ### The devices
 
@@ -618,7 +645,7 @@ below are in milliseconds.
 | **Autotune**: pulls a sung take onto the nearest note                        | Key       | C … B                   | C         |
 |                                                                             | Scale     | Chromatic, Major, Minor | Chromatic |
 |                                                                             | Retune    | 0 to 400 ms             | 80 ms     |
-|                                                                             | Amount    | 0 to 1                  | 1         |
+|                                                                             | Amount    | 0 to 100%               | 100%      |
 | **EQ**: three bands (low, mid, high)                                         | Low       | −24 to +12 dB           | 0 dB      |
 |                                                                             | Mid       | −24 to +12 dB           | 0 dB      |
 |                                                                             | High      | −24 to +12 dB           | 0 dB      |
@@ -629,41 +656,39 @@ below are in milliseconds.
 |                                                                             | Attack    | 1 to 300 ms             | 6 ms      |
 |                                                                             | Release   | 10 to 1000 ms           | 150 ms    |
 | **Distortion**: from light grit to heavy                                     | Drive     | 0 to 1                  | 0.3       |
-|                                                                             | Mix       | 0 to 1                  | 0.5       |
+|                                                                             | Mix       | 0 to 100%               | 50%       |
 | **Delay**: repeats, fed back on themselves                                   | Time      | 10 to 1000 ms           | 250 ms    |
 |                                                                             | Feedback  | 0 to 0.95               | 0.3       |
-|                                                                             | Mix       | 0 to 1                  | 0.25      |
+|                                                                             | Mix       | 0 to 100%               | 25%       |
 | **Reverb**: puts the line in a room                                          | Decay     | 0.1 to 10 s             | 1.8 s     |
 |                                                                             | Pre       | 0 to 300 ms             | 20 ms     |
-|                                                                             | Mix       | 0 to 1                  | 0.25      |
+|                                                                             | Mix       | 0 to 100%               | 25%       |
 | **Limiter**: a ceiling the level does not go over                            | Ceiling   | −24 to 0 dB             | −1 dB     |
 
 Defaults are set so a newly added device is audible without wrecking the take.
+Mix and Amount are stored as 0 to 1, which is the form `soundbox.set_device`
+takes.
 
 Notes on specific devices:
 
 - **Limiter**: put it last in the chain. Anything after it can push the level
   past the ceiling.
-- **Autotune** runs a pitch detector on the incoming signal sixty times a second
-  and feeds the result to a pitch shifter. Its default scale is **Chromatic**,
+- **Autotune** runs a pitch detector on the incoming signal about twenty times a
+  second and feeds the result to a pitch shifter. Its default scale is **Chromatic**,
   which contains every note, so it pulls a flat note onto the nearest semitone
   without imposing a key. Use it when you do not know the key. **Retune** sets
   how fast the correction happens. Long values follow the singer's own drift and
   sound natural; at the bottom of the range the note snaps into place on the
-  attack, which gives the well-known hard-tuned effect.
-- The pitch detector uses normalized autocorrelation and ignores weak or noisy
-  frames. Unvoiced consonants such as "s" and "t" have no pitch, so the shifter
-  is left alone when the detector has no answer. This stops it jumping on
-  sibilants.
+  attack, which gives the well-known hard-tuned effect. The detector ignores
+  weak or noisy frames, so unvoiced consonants such as "s" and "t" do not make
+  it jump.
 - **Reverb**: changing decay or pre-delay re-renders the impulse response. The
   audio updates when you stop dragging; the reading on the card updates while
   you drag.
 
 Parameter changes are ramped onto the running audio graph, so you can turn a
-knob while listening. Adding, removing or bypassing a device rebuilds only that
-lane's chain and does not re-schedule any clips.
-
-<!-- screenshot: docs/images/studio-devices.png — the device rack open under the timeline, showing a compressor and a reverb on a coloured lane -->
+knob while listening. Adding, removing or bypassing a device does not interrupt
+playback.
 
 ## Keyboard shortcuts
 
@@ -680,7 +705,8 @@ two exceptions:
 | Keys         | Action                   |
 | ------------ | ------------------------ |
 | `⌘/Ctrl + K` | Command palette          |
-| `⌘/Ctrl + R` | Toggle the Script panel  |
+| `⌘/Ctrl + T` | Toggle the Chat panel (when the prompt assistant is on) |
+| `⌘/Ctrl + R` | Toggle the Script panel (Script Builder) |
 | `⌘/Ctrl + P` | Toggle the Prompt panel  |
 | `⌘/Ctrl + B` | Toggle the Library panel |
 | `⌘/Ctrl + E` | Toggle the Sample panel  |
@@ -713,7 +739,7 @@ browser.
 | `Alt` (held while dragging)  | Defeat snapping                                              |
 | `Shift` + drag the ruler     | Mark a loop region                                           |
 | `Shift` + click a clip       | Add or remove it from the selection                          |
-| Wheel                        | Zoom about the pointer                                       |
+| `Ctrl` + wheel, or pinch     | Zoom about the pointer                                       |
 | `Shift` + wheel              | Scroll horizontally                                          |
 
 While an agent holds the story, undo, redo, playing and selecting still work.
@@ -724,48 +750,52 @@ recorded undo steps may refer to clips that have moved or changed.
 
 ## Generating into the timeline
 
-The **Prompt panel** (`⌘/Ctrl + P`) is the same request form the Music studio
-uses, with the submit button labelled **Generate & insert**. Describe a sound or
-a piece of music, pick a model, and the result lands on this timeline instead
-of in a shelf.
+The **Prompt panel** (`⌘/Ctrl + P`) is the same request form as the Music tab
+under **Create**, with the submit button labelled **Generate & insert**.
+Describe a sound or a piece of music, pick a model, and the result lands on
+this timeline as well as in your library.
 
 Where it lands:
 
 - **In time**: at the playhead if the story is playing, otherwise at the start of
   the selected clip, otherwise at zero.
 - **On which lane**: the lane the device rack is pointed at, which follows your
-  selection.
+  selection, if that stretch of it is empty. Otherwise a new lane below the
+  others.
 
 If the request asked for the take to be **separated**, all the stems come back
-as one take and each stem gets its own lane, stacked above the highest lane in
-use. **Variations** are alternatives, so only the first is inserted; the rest
-stay in the shelf for you to drag in.
+as one take and each stem gets its own lane, added below the existing ones.
+**Variations** are alternatives, so only the first is inserted; the others are
+in the Library panel for you to drag in.
 
-Every attempt (running, done or failed) is recorded in the **History** panel
-(`⌘/Ctrl + I`). History is per story and survives a reload. It is a separate
-panel so the Prompt panel does not get shorter each time you generate.
+Every finished or failed attempt is recorded in the **History** panel
+(`⌘/Ctrl + I`), along with the edits you apply from the Chat panel. A render
+still in progress shows as a placeholder clip on its lane. History is per story
+and survives a reload.
 
 See [Generating](./GENERATING.md) for prompt technique and what each model
 wants.
 
 ## Driving the studio with words
 
-An instruction bar runs along the bottom of the whole studio. Type what you want
-done and press `Enter` (`Shift + Enter` for a newline). Use it for edits that
-would take many clicks, such as "name all of the tracks".
+Type an instruction into the **Chat** panel (`⌘/Ctrl + T`) and press `Enter`
+(`Shift + Enter` for a newline). Use it for edits that would take many clicks,
+such as "name all of the tracks". The same box answers questions about Mirli;
+it treats a message as an instruction when it can be turned into edits to this
+timeline.
 
-**It shows you the plan before running it.** Each edit is listed in plain
-terms: clips by their words or their sound's name, tracks by number and name.
-Destructive edits are marked. **Apply** runs the plan, **Discard** throws it
-away.
+Small edits (mute, solo, rename, move, level, fades, devices, panels) are
+applied straight away and listed in the reply, and `⌘/Ctrl + Z` in the studio
+undoes them. A plan that deletes a clip, writes lines, generates audio or reads
+lines aloud is shown first, each edit in plain terms with deletions marked, and
+waits for **Apply** or **Discard**.
 
-The bar uses the local prompt assistant, which is **off by default**. With
-nothing configured, the bar says so.
+The Chat panel uses the prompt assistant, which is **off by default**. Until
+you turn it on in Settings, the studio has no Chat panel.
 
 ### What works
 
-The request is classified first, then planned by a separate step for its type.
-Roughly:
+The assistant handles five kinds of request:
 
 - **Editing what is already there**: "mute 1 and 3", "rename the tracks", "move
   the vocal to the cursor", "delete the last clip", "put a delay on the drums",
@@ -776,7 +806,11 @@ Roughly:
   appears in the History beside it.
 - **Describing a whole finished piece** with no reference to this timeline: "a
   hardcore instrumental where distorted guitars thrash over a double-kick kit".
-  This is sent to the Prompt panel.
+  This is planned the same way: one generated clip on a free track, which you
+  confirm.
+- **Writing lines to be spoken**: "write a two-line exchange between the guard
+  and the thief", "read the scene". The lines are added to the script, cast to
+  your voices, and read when you ask.
 - **Working the interface**: "show the library", "open the script", "start
   recording".
 
@@ -791,24 +825,27 @@ to be selected.
 The assistant does not run anything itself and can only refer to clips and
 tracks it was sent. It returns a list of actions. The page applies each one
 through the same handler a click uses, so assistant edits update the page
-immediately and **go on the undo stack like manual ones**.
+immediately and **go on the undo stack like manual ones**. Device-rack changes
+and adding a track are not undoable, whoever makes them.
 
 | Action                         | What it does                                       |
 | ------------------------------ | -------------------------------------------------- |
 | `rename_track`                 | Give a track a name                                |
 | `set_track`                    | Mute, solo, or set a track's gain                  |
 | `move_clip`                    | Move a clip in time, onto another track, or both   |
-| `set_clip`                     | Mute a clip, or rewrite its words                  |
+| `set_clip`                     | Mute a clip, rewrite or recast its line, or set its gain, fades and trim |
 | `delete_clip`                  | Remove a clip. The one action flagged destructive  |
 | `add_clip`                     | Write a new line onto a track at a time            |
-| `add_device` / `remove_device` | Put a device on a track's rack, or take one off    |
+| `add_lines`                    | Write several script lines and pauses, in order    |
+| `speak_lines`                  | Read written lines aloud                           |
+| `add_device` / `set_device` / `remove_device` | Put a device on a track's rack, turn its knobs, or take it off |
 | `generate_clip`                | Generate audio from a prompt and place it          |
 | `show_panel`                   | Open or close a panel                              |
 | `start_recording`              | Start a take                                       |
 
 Every action that names a clip id or a track index is checked against the
 timeline that was sent. Actions that refer to something that does not exist are
-dropped before you see the plan, and the bar tells you how many were dropped.
+dropped before you see the plan, and the reply tells you how many were dropped.
 Device kinds are checked against the eight the rack can build.
 
 This part of the studio is under active development. Rely on the actions above,
@@ -821,10 +858,12 @@ not on any particular phrasing.
 - Clips are placed at their real start times; gaps stay silent.
 - Clips on different lanes sum, with crossfades applied where clips overlap on a
   lane.
-- Clip gain and track gain both apply; muted clips and un-soloed tracks are left
-  out.
+- Clip gain and track gain both apply. Muted clips and muted tracks are left
+  out, and once any track is soloed only soloed tracks are included.
 - Trims are applied, so a shortened clip is short in the file too.
 - Devices are **not** applied. See the rack, above.
+- The finished mix is normalised as a whole, so the balance between clips is
+  kept but the overall level may differ from playback.
 
 The result is a normal sound. It appears in your library with the story's title
 and can be dropped onto another timeline.
@@ -853,8 +892,10 @@ The studio-relevant tools:
 | `soundbox.add_device`     | Put a device on a lane's rack, optionally with its knobs set        |
 | `soundbox.set_device`     | Turn a device's knobs, or bypass it                                |
 | `soundbox.remove_device`  | Take a device off a lane's rack                                    |
-| `soundbox.remove_track`   | Delete a lane and the clips on it. Lanes above slide down          |
+| `soundbox.remove_track`   | Delete a lane and the clips on it. Higher-numbered lanes move up one |
 | `soundbox.export_story`   | Mix the arrangement down to one sound                              |
+| `soundbox.studio_context` | What the open studio shows: lanes, clips, playhead, selection, voices |
+| `soundbox.studio_apply`   | Apply edits through the open studio's own controls, so they land on its undo stack. Deletes need `allow_delete` |
 
 Changing a line's words or delivery does not re-read it. Voice the line again to
 hear the change.
@@ -862,9 +903,9 @@ hear the change.
 Splitting a voiced line keeps all the words on the first half, because there is
 no reliable way to tell which words fall on each side of the cut.
 
-An agent can change the same track properties the export applies: name, mute,
-solo and gain. There is no MCP tool for the device rack, because the export
-ignores it.
+An agent can set a track's name, mute, solo and gain with `soundbox.mix_track`,
+and its device rack with the three device tools. Devices are heard in the
+studio only; `soundbox.export_story` mixes dry.
 
 The studio runs on an ordinary HTTP API: `/api/stories`, its `/tracks` and
 `/segments`, and `/export`. See [the API reference](./API.md) to call it

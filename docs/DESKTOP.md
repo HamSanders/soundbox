@@ -9,12 +9,12 @@ around it, with no second copy of the UI and no separate API.
    [download page](https://mirli.app/download/), which picks the right one for your system:
    - Windows: `Soundbox_<version>_x64-setup.exe`
    - macOS: the `.dmg`, `aarch64` for Apple silicon or `x64` for Intel
-   - Linux (x64): `Soundbox_<version>_amd64.AppImage`, or the `.deb` for
+   - Linux (x64): get `Soundbox_<version>_amd64.AppImage`, or the `.deb` for
      Debian and Ubuntu, from the
      [latest release](https://github.com/HamSanders/soundbox/releases/latest)
 2. Run it. The app carries its own Node and server, so nothing else needs
    installing.
-3. Download model weights from the Models screen on first use.
+3. Download model weights from the Models page on first use.
 
 **The installers are not signed yet**, so the first launch asks you to
 confirm:
@@ -35,7 +35,7 @@ confirm:
 
 ### Checking a download
 
-Releases after 0.6.2 carry `SHA256SUMS.txt`: the SHA-256 of each
+From 0.6.3 on, each release carries `SHA256SUMS.txt`: the SHA-256 of each
 installer (`.exe`, `.dmg`, `.AppImage`, `.deb`), computed by the release
 workflow from the files attached to the release. To check a download, get
 `SHA256SUMS.txt` from the same
@@ -78,14 +78,15 @@ don't use it: they are verified against the updater key (see
 The Linux app draws its window with the system's WebKitGTK, which has known
 trouble with some NVIDIA drivers, mostly under Wayland. If the window stays
 blank, or the app exits with `Error 71` or `AcceleratedSurfaceDMABuf was
-unable to construct a complete framebuffer`, start it with one of these, in
-the order Tauri's
+unable to construct a complete framebuffer`, set one of these in front of the
+command, for example `__NV_DISABLE_EXPLICIT_SYNC=1 ./Soundbox_*.AppImage`. Try
+them in the order Tauri's
 [Linux graphics guide](https://v2.tauri.app/develop/debug/linux-graphics/)
 suggests:
 
-1. `__NV_DISABLE_EXPLICIT_SYNC=1 ./Soundbox_*.AppImage`. It costs nothing in speed.
-2. `WEBKIT_DISABLE_DMABUF_RENDERER=1`. This one gives up the faster rendering path.
-3. `WEBKIT_DISABLE_COMPOSITING_MODE=1` if the window dies on resize.
+1. `__NV_DISABLE_EXPLICIT_SYNC=1`, which costs nothing in speed.
+2. `WEBKIT_DISABLE_DMABUF_RENDERER=1`, which gives up the faster rendering path.
+3. `WEBKIT_DISABLE_COMPOSITING_MODE=1`, if the window dies on resize.
 
 The app does not set these itself, because most machines don't need them.
 The models run on the GPU through audio.cpp either way, so none of these
@@ -112,8 +113,9 @@ slows generation.
 The installed copy is laid out like the repo: `server/{dist,web,skills}`, its
 production `node_modules`, and `README.md` plus `docs/` for the in-app
 assistant. The server finds everything relative to itself the same way in
-both. The installed app always runs on its own Node, because its native module
-(`better-sqlite3`) was built for that Node's ABI.
+both. The installed app runs on its own Node unless `SOUNDBOX_NODE` says
+otherwise, because its native module (`better-sqlite3`) was built for that
+Node's ABI.
 
 The server serves the built frontend at `/`, the HTTP API under `/api`, and
 the MCP server at `/mcp`, all on one port. The desktop app starts that server
@@ -124,11 +126,19 @@ that runs in a browser.
 screen shown while the server starts. `tauri.conf.json` also names it as
 `frontendDist`, so the shell compiles without a prior web build.
 
-**Stage the UI into the server first.** `scripts/build.mjs` builds the app
-and copies `app/dist` into `server/web/`, and the server serves it from there.
-Without that step the window shows a JSON stub saying the UI is not bundled;
-the server is running but has nothing to serve. The `desktop` and
-`desktop:build` scripts both run the build first.
+The server serves the UI from `server/web/`. `scripts/build.mjs` builds the app
+and copies `app/dist` there, and the `desktop` and `desktop:build` scripts both
+run it first. If the shell is started some other way without that build, the
+window shows a JSON stub saying the UI is not bundled.
+
+## Prerequisites
+
+None for the installed app. To build it you need Node 22.12+ (the same as for
+the web app), Rust (stable), and the platform toolchain Tauri needs:
+
+- **Windows:** MSVC Build Tools and the WebView2 runtime (present by default on Windows 11).
+- **macOS:** Xcode command line tools.
+- **Linux:** `webkit2gtk` 4.1 and related packages; see the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ## Running it
 
@@ -172,28 +182,27 @@ same installers as artifacts without touching Releases.
 
 ## What this build does and does not do
 
-**Does:** launch and supervise the server; adopt an already-running server on
-port 17494 instead of starting a second one (so it coexists with
-`npm run dev`); and stop the server when the window closes. On Windows this
-also covers a crash or force-kill, via a job object, because a
-graceful-shutdown handler cannot run when the process is terminated, and an
-orphaned server would keep holding the GPU and the port.
+The shell launches and supervises the server. If a server is already running
+on its port (17494 by default) it adopts that one and does not start a second,
+so it coexists with `npm run dev`. It stops the server it started when the
+window closes. On Windows this also covers a crash or force-kill, via a job
+object, because a graceful-shutdown handler cannot run when the process is
+terminated, and an orphaned server would keep holding the GPU and the port.
 
-**Finds its server** in this order: `SOUNDBOX_PROJECT_ROOT`, then the copy
-installed with the app, then a checkout found by walking up from the
+The shell looks for its server in this order: `SOUNDBOX_PROJECT_ROOT`, then the
+copy installed with the app, then a checkout found by walking up from the
 executable (then the working directory) to `server/package.json`. In a
 checkout with no build yet it falls back to running `server/src/cli.ts` with
 the workspace's `tsx`.
 
-**Logs** its own lifecycle lines to `soundbox-desktop.log` in the system temp
-directory (a release build on Windows has no console), including any error the
-splash screen shows. Everything after the server starts is in the server's own
-log in the data directory.
+The shell writes its own lifecycle lines to `soundbox-desktop.log` in the
+system temp directory (a release build on Windows has no console), including
+any error the splash screen shows. Everything after the server starts is in
+the server's own log in the data directory.
 
-**Does not:** bundle model weights. They are gigabytes, they come from Hugging
-Face under the user's own account, and several models are non-commercial or
-gated (see the licence table in the README). Download weights from the Models
-screen, as in the web app.
+The app does not bundle model weights. They are gigabytes, and several models
+have non-commercial licences (see the licence table in the README). Download
+weights from the Models page, as in the web app.
 
 ## Environment
 
@@ -201,19 +210,11 @@ screen, as in the web app.
 |---|---|
 | `SOUNDBOX_NODE` | Node interpreter to run the server with. Overrides both the bundled Node and the `PATH` lookup. |
 | `SOUNDBOX_PROJECT_ROOT` | Run a checkout instead of the installed server, or point at one the shell cannot find by walking up. |
+| `MIRLI_DESKTOP_PORT` | Port the shell starts, or adopts, its server on. Default 17494. Also read as `SOUNDBOX_DESKTOP_PORT`. |
 | `MIRLI_DATA_DIR` | Inherited by the server: library, weights, logs. |
 
-The port is fixed at 17494 in the shell. Every other server variable in
+Every other server variable in
 [INSTALL.md](./INSTALL.md#environment-variables) is inherited the same way.
-
-## Prerequisites
-
-None for the installed app. To build it you need Node 22.12+ (the same as for
-the web app), Rust (stable), and the platform toolchain Tauri needs:
-
-- **Windows:** MSVC Build Tools and the WebView2 runtime (present by default on Windows 11).
-- **macOS:** Xcode command line tools.
-- **Linux:** `webkit2gtk` 4.1 and related packages; see the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ## Known gaps
 
@@ -224,7 +225,7 @@ the web app), Rust (stable), and the platform toolchain Tauri needs:
   before release. There is no arm64 Linux build, and no Flatpak or AUR package.
 - **macOS is unverified.** Every model runs through
   [audio.cpp](./AUDIOCPP.md), which has a Metal backend, but none of the
-  verified-status claims were tested on a Mac. Web MIDI is unavailable in the
+  models marked as verified has been tested on a Mac. Web MIDI is unavailable in the
   macOS desktop shell.
 
 ## Updates
@@ -233,12 +234,12 @@ An installed copy checks the newest published GitHub Release once per launch,
 on the splash screen, before the app window opens. When a newer version exists
 it installs right there: the splash shows the download's progress, the server
 stops, the installer runs (silently on Windows) and Mirli reopens on the new
-version. Models and projects are kept. The check waits at most 5 seconds, and a
-failed check or download (offline, rate-limited) is logged and the app opens
-as usual. A checkout run with `npm run desktop` never checks. **Settings → Updates →
-Check for updates** turns the check off, and with it off the app asks nobody,
-GitHub included. The server's own daily version check is described in
-[PRIVACY.md](./PRIVACY.md).
+version. The check waits at most 5 seconds, and a failed check or download
+(offline, rate-limited) is logged and the app opens as usual. A checkout run
+with `npm run desktop` never checks. **Settings → Updates & telemetry → Check
+for updates** turns the check off. With it off, the app makes no update request
+at all, not even to GitHub. The server's own daily version check is described
+in [PRIVACY.md](./PRIVACY.md).
 
 On Linux the release carries signed update bundles for both the AppImage and
 the `.deb`. Neither path has been tried on a real install yet. If an in-app

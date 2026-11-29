@@ -1,13 +1,12 @@
 # audio.cpp
 
-audio.cpp is the inference engine behind most of the models Mirli runs. It
-is a [ggml](https://github.com/ggerganov/ggml)-based C++ runtime that
-implements 50+ audio model families behind a single CLI, with CUDA, HIP, Metal,
-Vulkan and CPU backends. There is no Python in the inference path.
+audio.cpp is the inference engine behind every model Mirli runs on your
+machine. It is a [ggml](https://github.com/ggerganov/ggml)-based C++ runtime
+that implements 50+ audio model families behind a single CLI, with CUDA, HIP,
+Metal, Vulkan and CPU backends. There is no Python in the inference path.
 
 Because of that, adding a model that runs through audio.cpp only takes a
-catalogue entry: an id, a repo and a few defaults. No separate torch install
-or sidecar process is needed.
+catalogue entry: an id, a repo and a few defaults.
 
 ## Installing it
 
@@ -25,9 +24,13 @@ checksum is refused unless you set `MIRLI_ALLOW_UNVERIFIED_BINARIES=1`. A
 mismatch is always refused. To override the choice:
 
 ```bash
-soundbox model install audiocpp --backend cuda   # cuda | hip | metal | vulkan | cpu
-soundbox model install audiocpp --version 0.6.1
+soundbox model install audiocpp --backend cuda   # cuda | metal | vulkan | cpu
+soundbox model install audiocpp --version v0.9.6
 ```
+
+`--version` takes the release tag exactly as the upstream releases page shows
+it. The installer selects CUDA, Metal, Vulkan and CPU builds. For an AMD ROCm
+(HIP) build, download it yourself and set `MIRLI_AUDIOCPP_BIN`.
 
 From 0.9.x, upstream publishes one CUDA build per toolkit (CUDA 12.4 and 13.3
 on Windows), each with a matching `cudart` package of runtime DLLs. The
@@ -37,9 +40,9 @@ If it cannot read the driver version, it picks the oldest. Linux assets are
 named `ubuntu`. The `lib`, `server-config` and Colab packages contain no
 `audiocpp_cli`, so the installer never picks them.
 
-Catalogue entries added in October 2026 use loaders that first appeared in
-audio.cpp 0.9.x. An older install reports an unknown family for them, and
-`soundbox model install audiocpp` fetches the latest release.
+Some catalogue entries need audio.cpp 0.9.2 or newer. If a model fails with an
+unknown-family error, run `soundbox model install audiocpp` again to get the
+latest release.
 
 The CLI then works without the server or web app running:
 
@@ -54,10 +57,12 @@ prompt.
 
 ### Using a binary you already have
 
-Prebuilt Windows CUDA and CPU packages are on the
+Prebuilt packages are on the
 [releases page](https://github.com/0xShug0/audio.cpp/releases). On macOS, run
-`brew tap 0xShug0/audio-cpp && brew install audio-cpp`. On Linux, build with
-`scripts/build_linux.sh --backend cuda --target audiocpp_cli`.
+`brew tap 0xShug0/audio-cpp && brew install audio-cpp`. Upstream's Linux
+release packages include no CUDA `audiocpp_cli`, so on Linux with an NVIDIA
+card build one with `scripts/build_linux.sh --backend cuda --target
+audiocpp_cli`, or use the CUDA [Docker image](./INSTALL.md#docker).
 
 Point Mirli at the binary, or put `audiocpp_cli` on your `PATH`:
 
@@ -82,13 +87,22 @@ MIRLI_AUDIOCPP_BACKEND=cuda   # cpu | cuda | vulkan | metal | hip | best
 ```
 
 If a generation is far slower than expected, it is usually running on CPU.
-`soundbox model status audiocpp` shows which backend is live.
+`GET /api/health` reports the backend in force as `device`.
+`soundbox model status audiocpp` shows the detected one and ignores the
+override.
 
 ## Where weights go
 
+Each model's weights go in audio.cpp's own package folder under
+`<models dir>/audiocpp/`, for example:
+
 ```
-<models dir>/audiocpp/<model-id>/
+<models dir>/audiocpp/Stable-Audio-3-Small-SFX-GGUF/
 ```
+
+Entries that are builds of one package share a folder (the ACE-Step entries all
+use `ACE-Step1.5-GGUF`). The layout is the one a standalone audio.cpp uses, so
+the two can share a models folder.
 
 Weights do not go in the Hugging Face cache. The GGUF repos hold every family
 audio.cpp supports, and Mirli downloads only the files for the model you
@@ -96,18 +110,22 @@ asked for.
 
 ## The model catalogue
 
-The catalogue lives in `audiocpp_models_catalog.json`. Adding or correcting a
-model is a JSON edit, with no new dependency, adapter or environment.
+The catalogue lives in `server/src/models/audiocpp_models_catalog.json`. Adding
+or correcting a model is a JSON edit, with no new dependency, adapter or
+environment.
 
 Models come in two tiers:
 
 - **Listed** models appear in the model picker.
-- **Extras** are catalogued but hidden until you opt in, via the Models page's
-  "Enable more models" section or
+- **Extras** are catalogued but hidden until you opt in, with the **Add** button
+  on the model's row on the Models page, or
   `PATCH /api/settings {"enabled_audiocpp_models": ["…"]}`. Enabling one adds
   it to `GET /api/models` immediately, with no restart.
 
 `GET /api/models/audiocpp/catalog` returns the whole catalogue, all tiers.
+
+Every entry declares its licence, and the UI shows it before you download.
+Some of these models have open weights but a non-commercial licence.
 
 ### Bring your own model
 
@@ -151,7 +169,8 @@ catalogue, in the same shape:
 Custom entries are always enabled; there is no separate toggle in Settings.
 They are never marked verified, because "verified" means someone ran the model
 end-to-end through this adapter. They use the same download/load flow in the
-app as other models, and `soundbox list` tags them `[custom]`.
+app as other models, and `soundbox list` tags them
+`[custom - from your custom.json]`.
 
 The file is re-read whenever it changes, so you can edit it while the server
 runs, with no restart. A malformed file, or an entry missing
@@ -159,9 +178,6 @@ runs, with no restart. A malformed file, or an entry missing
 skipped with a warning on the server's console. An id that matches a shipped
 model **replaces** it. Use this to point an existing model at your own
 quantisation.
-
-Every entry declares its licence, and the UI shows it before you download.
-Some of these models have open weights but a non-commercial licence.
 
 ## Capabilities
 
@@ -171,14 +187,16 @@ each one supports, and the app offers only what is declared.
 | Capability          | Notes                                                                    |
 | ------------------- | ------------------------------------------------------------------------ |
 | Generation          | Duration, steps, guidance and seed are common across `gen` loaders        |
-| Lyrics              | Lyrics-conditioned vocal models (ACE-Step). Some *require* lyrics; see below |
+| Lyrics              | Lyrics-conditioned vocal models (ACE-Step, MiniMax Music 3). Some *require* lyrics; see below |
 | Separation          | `htdemucs`, `bs_roformer`, `mel_band_roformer` split a mix into stems     |
 | Extend              | Continue a clip past its end, with the original kept bit-for-bit         |
 | Cover               | Re-render a clip in a new style, at the source's length                  |
 | Repaint             | Regenerate a window inside a clip                                        |
 
-Negative prompts are not available on this path. No family exposes a flag for
-them, so Mirli does not offer one.
+audio.cpp has no negative-prompt flag. A family that accepts one takes it as a
+request option, and Mirli offers the field only for entries that declare it
+(`supports.negative_prompt` plus a `request_options.negative_prompt` mapping).
+ControlFoley is the only one so far.
 
 ### Lyrics
 
@@ -204,7 +222,8 @@ htdemucs emits four stems: `vocals`, `drums`, `bass`, `other`.
 
 ### Audio-to-audio routes
 
-There are three, available on models that declare support:
+There are three audio-to-audio routes, each available on models that declare
+support for it:
 
 | Route     | What you get                                                                  |
 | --------- | ----------------------------------------------------------------------------- |
@@ -241,17 +260,16 @@ unaffected:
 - `weights_required: string[]`. Every file that must be present. The model
   counts as downloaded only when all of them are, so a half-finished download
   reports "not downloaded" instead of failing inside ggml.
-- `weights_root: string`. The repo-relative subdirectory that is the
-  package's real root, for a package under a prefix inside a shared repo.
-  audio.cpp's own downloader strips the prefix (`strip_prefix` in the package
-  spec); Mirli preserves repo paths, so `--model` has to point at the
-  subdirectory. MiniMax H3's `MiniMax-H3-Q4-GGUF/` prefix inside the shared
-  registry repo needs it; MiniMax Music 3's dedicated repo does not.
+- `weights_root: string`. For a bring-your-own package whose files sit in a
+  subdirectory of the folder you point at: the subdirectory, relative to that
+  folder, that `--model` should be given. Shipped entries do not need it,
+  because Mirli strips the package's repo prefix on download the way
+  audio.cpp's own installer does (`audiocpp_strip_prefix`).
 
 `weights_glob` accepts a list, which keeps a download bounded. One of these
 repos is 58 GB and the entry pulls 8.45 GB of it.
 
-### Request options a family does not declare are rejected
+### Undeclared request options
 
 From 0.9.x, audio.cpp refuses any request option a family's spec does not
 list, with an error like `unknown MiDashengLM-Gen request option:
@@ -269,7 +287,7 @@ that:
 The family's accepted options are in `model_specs/<family>.json` beside the
 binary, or embedded in it.
 
-### Component filenames are not yours to choose
+### Component filenames come from the binary
 
 For a package model, the loader reads its component filenames from a package
 spec **compiled into the binary**, and checks those files exist *before it
@@ -283,21 +301,25 @@ ships. Read it out of the binary; the spec is embedded as plain JSON:
 node -e "const d=require('fs').readFileSync('audiocpp_cli.exe','latin1'); const i=d.indexOf('minimax_music3_q4_0'); console.log(d.slice(i-3000,i+1500))"
 ```
 
-Two things to watch for. The package's name does not mean its contents are
-uniform: a "q4_0" package can ship a q8_0 component. And the per-component
-option defaults in the same spec can disagree with the package's own file
-list. **Use the `files` array**, not the name or the defaults.
+Watch for two things. A package's name does not describe all of its contents:
+a "q4_0" package can ship a q8_0 component. The per-component option defaults
+in the same spec can also disagree with the package's file list. Take the
+filenames from the `files` array.
 
 ## How Mirli drives it
 
-- **Loading resolves paths; it does not fill VRAM.** The child process holds
-  the model in memory, per generation.
-- **Cancelling a job kills the child.** An orphaned process would hold a GPU
-  that Mirli believes is free, and the next job would contend for it.
-- **A failed run shows the child's own last lines**, so you see the ggml error
-  instead of "generation failed".
-- **The binary is never auto-installed as part of a model download.** Install
-  it explicitly with `soundbox model install audiocpp`.
+Loading a model puts it in memory. Mirli runs audio.cpp's server
+(`audiocpp_server`, which comes in the same release archive as the CLI) and
+keeps the loaded model resident there, so the next generation does not pay the
+load again. If your binary has no server, or was built without its
+model-management endpoints, each generation runs `audiocpp_cli` once and loads
+the model itself.
+
+audio.cpp has no way to cancel one request, so cancelling a job stops the
+audio.cpp process and the next generation loads the model again. When a run
+fails, Mirli shows the last lines audio.cpp printed, so you see the real error.
+A model download never installs the runtime; install it with
+`soundbox model install audiocpp`.
 
 Adapter tests drive a fake CLI speaking the same protocol, so they cover the
 integration without the real binary or real weights.

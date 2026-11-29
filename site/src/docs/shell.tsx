@@ -112,7 +112,7 @@ export function DocsShell({
   useEffect(() => setNavOpen(false), [pathname]);
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl gap-12 px-4 py-10 lg:py-16">
+    <div className="mx-auto flex w-full max-w-[96rem] gap-12 px-4 py-10 lg:py-16">
       {/* ------------------------------------------------------- contents */}
       <div className="hidden w-56 shrink-0 lg:block">
         <div className="sticky top-24 md:top-16 space-y-7">

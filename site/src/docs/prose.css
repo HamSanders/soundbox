@@ -19,11 +19,18 @@
 
 .soundbox-doc {
   color: var(--foreground);
-  /* ~72 characters. A docs column that fills a 27" monitor is one nobody
-     finishes a paragraph of. */
+  /* ~72 characters, which is what a blog post is read at. */
   max-width: 46rem;
   font-size: 0.975rem;
   line-height: 1.75;
+}
+
+/* A documentation page fills the column the docs shell gives it. The shell
+   caps that column (see `DocsShell`), so the tables and code blocks, which
+   are most of a reference page, get the room and a paragraph still stops
+   short of filling a 27" monitor. */
+.soundbox-doc.soundbox-doc-wide {
+  max-width: none;
 }
 
 /* --------------------------------------------------------------- headings */

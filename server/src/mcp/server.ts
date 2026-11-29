@@ -588,8 +588,8 @@ const GENERATE_INPUT = {
     .max(300)
     .default(5.0)
     .describe(
-      "Clip length in seconds. Clamped to the model's own max_duration_s — " +
-        "check soundbox.list_models for per-model limits.",
+      "Clip length in seconds. A value above the model's own max_duration_s " +
+        "is refused with an error; check soundbox.list_models for per-model limits.",
     ),
   model: z
     .string()

@@ -43,7 +43,7 @@ export function DocsIndexPage() {
               <h2 className="label-caps text-muted-foreground">
                 {section.name}
               </h2>
-              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
                 {section.pages.map((page) => (
                   <li key={page.slug}>
                     <Link

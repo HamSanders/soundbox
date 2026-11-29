@@ -4,7 +4,6 @@ description: One sentence to Claude Code, six local sounds, one jingle that fail
 date: 2026-10-26
 author: Anthony Saviano
 tags: [games, mcp, agents, godot]
-draft: true
 image: /blog/bring-your-games-to-life.jpg
 ---
 

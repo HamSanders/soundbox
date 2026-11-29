@@ -17,6 +17,8 @@
  */
 
 import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { SearchIcon, XIcon } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
@@ -24,17 +26,18 @@ import { SitePanel } from "@/components/site/site-frame";
 import { Input } from "@/components/ui/input";
 import { MarketingLink } from "@/components/marketing-link";
 import { SeoHead } from "@/components/seo-head";
-import { GENERATOR_HREF, WELCOME_HREF } from "@/lib/marketing-links";
+import { GENERATOR_HREF, MODELS_HUB_HREF } from "@/lib/marketing-links";
 import {
   GROUP_ORDER,
   SFX_CATEGORIES,
   groupOf,
   type SfxGroup,
 } from "@/content/sfx/categories";
-import { coverThumb, isPublished, type SfxCategory } from "@/content/sfx/types";
+import { coverTile, isPublished, type SfxCategory } from "@/content/sfx/types";
 import { assetUrl } from "@/lib/asset-url";
 import { SiteShelf, SiteShelfTile } from "@/components/site/site-tracks";
 import { ProjectThumb } from "@/components/project-thumb";
+import { SiteArt } from "@/components/site-art";
 
 /**
  * What a row is matched against when someone types.
@@ -78,10 +81,10 @@ function CategoryTile({ category }: { category: SfxCategory }) {
       art={
         category.coverImage ? (
           <img
-            src={assetUrl(coverThumb(category.coverImage))}
+            src={assetUrl(coverTile(category.coverImage))}
             alt=""
-            width={96}
-            height={96}
+            width={416}
+            height={416}
             className="size-full object-cover"
             loading="lazy"
             decoding="async"
@@ -91,6 +94,18 @@ function CategoryTile({ category }: { category: SfxCategory }) {
         )
       }
     />
+  );
+}
+
+/** A section of plain reading text under the shelves. */
+function Prose({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="scroll-mt-20 pt-14">
+      <h2 id={id} className="font-display text-2xl leading-none font-extrabold text-balance uppercase sm:text-3xl">
+        {title}
+      </h2>
+      <div className="text-muted-foreground mt-5 max-w-2xl space-y-4 text-base leading-relaxed">{children}</div>
+    </section>
   );
 }
 
@@ -139,34 +154,48 @@ export function SfxHubPage() {
   return (
     <div className="text-foreground">
       <SeoHead
-        title={`AI sound effects generated locally: ${TOTAL_SAMPLES} samples with prompts | Mirli`}
-        description={`${TOTAL_SAMPLES} sound effects across ${PUBLISHED.length} categories, each with the exact prompt that made it. Download the MP3 or generate your own on your machine, with no account.`}
+        title={`Free AI sound effects generator: ${TOTAL_SAMPLES} samples with prompts | Mirli`}
+        description={`Make sound effects from a text prompt with Mirli, a free, open-source AI sound effects generator. Hear ${TOTAL_SAMPLES} samples across ${PUBLISHED.length} collections, each with the exact prompt that made it, and download the MP3.`}
         path="/sfx"
       />
 
 
       <SitePanel>
       <div className="mx-auto w-full max-w-5xl px-4 pb-28 md:pb-16">
-        <header className="pt-8 pb-12">
-          <span className="label-caps text-muted-foreground">Sound effects</span>
-          <h1 className="font-display mt-1.5 text-4xl leading-none font-extrabold tracking-[0.01em] text-balance uppercase sm:text-5xl">
-            Sound effect collections
-          </h1>
-          <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed">
-            Each collection is a guide to one family of sounds: the prompts that produce
-            it, the samples those prompts made, and what goes wrong. Generation runs
-            locally on open-weight models, with no account and no per-sound cost.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Button asChild>
-              <MarketingLink href={GENERATOR_HREF}>Download Mirli</MarketingLink>
-            </Button>
-            <Button variant="outline" asChild>
-              <MarketingLink href={WELCOME_HREF}>What Mirli is</MarketingLink>
-            </Button>
+        <header className="pt-8 pb-10 lg:pt-14">
+          <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
+            <div className="min-w-0">
+              <span className="label-caps text-muted-foreground">
+                Free · Open source · {TOTAL_SAMPLES} samples to hear
+              </span>
+              <h1 className="mt-3 max-w-xl text-4xl leading-none text-balance sm:text-5xl">
+                Free AI sound effects generator
+              </h1>
+              <p className="text-muted-foreground mt-5 max-w-xl text-base leading-relaxed sm:text-lg">
+                Describe a sound and Mirli makes it: a heavy door slamming in
+                a stone corridor, rain on a window, a laser, a level-up
+                chime. It is a free, open-source alternative to ElevenLabs
+                sound effects, with no account and no per-sound cost.
+              </p>
+              <p className="text-muted-foreground mt-4 max-w-xl text-base leading-relaxed">
+                Browse {PUBLISHED.length} collections below. Each one plays
+                its samples, shows the exact prompt behind every sound and
+                says what tends to go wrong, so you can copy a prompt and
+                make your own.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Button size="lg" asChild>
+                  <MarketingLink href={GENERATOR_HREF}>Generate your own</MarketingLink>
+                </Button>
+                <Button size="lg" variant="ghost" asChild>
+                  <a href="#collections">Browse collections</a>
+                </Button>
+              </div>
+            </div>
+            <SiteArt slot="sfx" shape="side" className="max-md:hidden" />
           </div>
 
-          <div className="relative mt-8">
+          <div id="collections" className="relative mt-12 scroll-mt-20">
             <SearchIcon
               className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
               aria-hidden="true"
@@ -194,7 +223,7 @@ export function SfxHubPage() {
           <p className="readout text-muted-foreground mt-3" aria-live="polite">
             {needle
               ? `${matches.length} of ${indexed.length} collections match “${query.trim()}”.`
-              : `${indexed.length} collections, ${totalSamples} samples, all generated locally.`}
+              : `${indexed.length} collections, ${totalSamples} samples.`}
           </p>
         </header>
 
@@ -213,7 +242,7 @@ export function SfxHubPage() {
           const items = byGroup.get(group) ?? [];
           if (items.length === 0) return null;
           return (
-            <div key={group} className="border-border/60 border-t py-6">
+            <div key={group} className="py-6">
               <SiteShelf
                 id={`group-${group}`}
                 title={group}
@@ -239,6 +268,56 @@ export function SfxHubPage() {
             </div>
           );
         })}
+
+        <Prose id="prompting" title="How to prompt for a sound effect">
+          <p>
+            Name the material, the action and the space. &ldquo;Scary
+            sound&rdquo; gives a model nothing to work with. &ldquo;Heavy
+            wooden door slamming in a stone corridor&rdquo; tells it what is
+            hit, how hard, and what the room does to the sound afterwards.
+          </p>
+          <p>
+            Every collection on this page is built on that idea. Open one to
+            hear its samples next to the prompts that made them, then change
+            a word and listen to what moves.
+          </p>
+        </Prose>
+
+        <Prose id="agents" title="Let an agent do the sound pass">
+          <p>
+            Mirli runs an MCP server, so a coding agent can make sound
+            effects the same way you do. It calls{" "}
+            <code className="text-foreground font-mono text-sm">soundbox.generate</code>{" "}
+            with a prompt and gets back the path to a WAV it can drop straight
+            into a game, a video or an app.
+          </p>
+          <p className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm">
+            <Link to="/mcp" className="text-foreground underline underline-offset-4">
+              Connect an agent
+            </Link>
+            <Link to="/docs/reference" className="text-foreground underline underline-offset-4">
+              API and MCP reference
+            </Link>
+          </p>
+        </Prose>
+
+        <Prose id="free" title="Free, open source and yours to keep">
+          <p>
+            Mirli is MIT-licensed and free. There is no account, no API key
+            and no per-sound cost, and it puts no terms of its own on what
+            you generate.
+          </p>
+          <p>
+            The models are open-weight and run on your own machine, so your
+            prompts and your sounds stay with you. Each sample names the
+            model that made it, because the terms for commercial use come
+            from the model.{" "}
+            <Link to={MODELS_HUB_HREF} className="text-foreground underline underline-offset-4">
+              Read every model&rsquo;s terms
+            </Link>
+            .
+          </p>
+        </Prose>
       </div>
       </SitePanel>
     </div>

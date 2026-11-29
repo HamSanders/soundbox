@@ -137,14 +137,12 @@ export function PlaceholderBadge({ note }: { note?: string }) {
 export function SampleRow({
   categorySlug,
   sample,
-  index,
   audio,
   showPrompt = true,
   preferModel,
 }: {
   categorySlug: string;
   sample: SfxSample;
-  index: number;
   audio: SiteAudio;
   showPrompt?: boolean;
   /** Show this model's take first, when the sample has one (the list's model filter). */
@@ -162,11 +160,9 @@ export function SampleRow({
     takes[0];
   const id = sampleId(categorySlug, take.slug);
   const fact = sampleFact(categorySlug, take.slug);
-  const model = getModelByCatalogId(take.model);
   const log = [
     sample.source === "placeholder" ? "placeholder" : null,
     fact ? `MP3 ${formatBytes(fact[1])}` : "MP3",
-    model?.license.name,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -180,7 +176,6 @@ export function SampleRow({
 
   return (
     <SiteTrackRow
-      no={String(index + 1).padStart(2, "0")}
       tile={<WaveTile />}
       title={sample.title}
       href={`/sfx/${categorySlug}/${sample.slug}`}
@@ -200,7 +195,6 @@ export function SampleRow({
           {takes.length > 1 && <TakeSwitch takes={takes} selected={take} onSelect={select} title={sample.title} />}
         </>
       }
-      license={model?.license.commercial}
       model={sample.source === "placeholder" ? "Placeholder" : modelName(take.model)}
       length={fact ? formatDuration(fact[0]) : "—"}
       isCurrent={audio.current?.id === id}
@@ -296,14 +290,13 @@ export function SampleList({
       )}
 
       <SiteTrackList>
-        {shown.map(({ s, i }) => (
+        {shown.map(({ s }) => (
           <SampleRow
             // Remount on a filter change so an earlier pick gives way to the
             // model just filtered by.
             key={`${s.slug}:${model ?? ""}`}
             categorySlug={categorySlug}
             sample={s}
-            index={i}
             audio={audio}
             preferModel={model ?? undefined}
           />

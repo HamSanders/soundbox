@@ -22,6 +22,7 @@ import {
   ArrowLeftIcon as HArrowLeftIcon,
   ArrowLeftRightIcon as HArrowLeftRightIcon,
   ArrowRightIcon as HArrowRightIcon,
+  ArrowUpDownIcon as HArrowUpDownIcon,
   ArrowUpIcon as HArrowUpIcon,
   ArrowUpRightIcon as HArrowUpRightIcon,
   AudioLinesIcon as HAudioLinesIcon,
@@ -195,6 +196,7 @@ export const ArrowLeftIcon = make(HArrowLeftIcon, "ArrowLeft");
 export const ArrowLeft = ArrowLeftIcon;
 export const ArrowLeftRightIcon = make(HArrowLeftRightIcon, "ArrowLeftRight");
 export const ArrowRightIcon = make(HArrowRightIcon, "ArrowRight");
+export const ArrowUpDownIcon = make(HArrowUpDownIcon, "ArrowUpDown");
 export const ArrowUpIcon = make(HArrowUpIcon, "ArrowUp");
 export const ArrowUpRightIcon = make(HArrowUpRightIcon, "ArrowUpRight");
 export const AudioLinesIcon = make(HAudioLinesIcon, "AudioLines");

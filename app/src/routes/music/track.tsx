@@ -38,7 +38,6 @@ import {
   SiteTrackRow,
   useSiteAudio,
 } from "@/components/site/site-tracks";
-import { getModelByCatalogId } from "@/content/models/models";
 import { formatDuration } from "@/lib/format";
 import { MarketingLink } from "@/components/marketing-link";
 import { SeoHead, breadcrumbJsonLd } from "@/components/seo-head";
@@ -106,8 +105,8 @@ function TrackBody({ track }: { track: MusicTrack }) {
   return (
     <>
       <SeoHead
-        title={`${track.title} (${track.genre}) | Mirli`}
-        description={`Listen to "${track.title}", a ${track.genre.toLowerCase()} ${kind} track generated on one desktop GPU with ${MUSIC_MODEL_NAMES[track.model]}, and copy the exact prompt that made it.`}
+        title={`${track.title}: AI ${track.genre.toLowerCase()} ${track.lyrics ? "song" : "instrumental"} | Mirli`}
+        description={`Listen to "${track.title}", a ${track.genre.toLowerCase()} ${kind} track made with ${MUSIC_MODEL_NAMES[track.model]} in Mirli, a free AI music generator. Copy the exact prompt that made it and make your own.`}
         path={`/music/${track.slug}`}
         jsonLd={[
           breadcrumbJsonLd([
@@ -160,7 +159,7 @@ function TrackBody({ track }: { track: MusicTrack }) {
             <>
               {track.lyrics
                 ? "A sung track: the prompt below set the arrangement and the script is what the model was given to sing."
-                : "An instrumental track, generated in a single pass on one desktop GPU."}{" "}
+                : "An instrumental track, made in a single pass from the prompt below."}{" "}
               Copy the prompt, change a word and render your own.
             </>
           }
@@ -172,7 +171,7 @@ function TrackBody({ track }: { track: MusicTrack }) {
               Download MP3
             </a>
           </Button>
-          <Button size="sm" variant="outline" asChild>
+          <Button size="sm" asChild>
             <MarketingLink href={GENERATOR_HREF}>Generate a variation</MarketingLink>
           </Button>
         </SiteCollectionHeader>
@@ -180,14 +179,14 @@ function TrackBody({ track }: { track: MusicTrack }) {
         {failed && <p className="text-muted-foreground mb-8 text-sm">This track could not be loaded.</p>}
 
         {track.lyrics && (
-          <section aria-labelledby="script" className="border-border/60 border-t py-10">
+          <section aria-labelledby="script" className="pt-14">
             <h2 id="script" className="font-display text-2xl leading-none font-extrabold uppercase">
               The script
             </h2>
-            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+            <p className="text-muted-foreground mt-3 text-base leading-relaxed">
               What ACE-Step was given to sing, verbatim. Press play and it follows along.
             </p>
-            <ol className="mt-4 max-w-lg space-y-1">
+            <ol className="mt-5 max-w-lg space-y-1 text-base">
               {lines.map((line, i) =>
                 line.isTag ? (
                   <li
@@ -223,20 +222,20 @@ function TrackBody({ track }: { track: MusicTrack }) {
           </section>
         )}
 
-        <section aria-labelledby="prompt" className="border-border/60 border-t py-10">
+        <section aria-labelledby="prompt" className="pt-14">
           <h2 id="prompt" className="font-display text-2xl leading-none font-extrabold uppercase">
             The prompt
           </h2>
           <div className="bg-muted/50 ring-border mt-4 min-w-0 overflow-hidden rounded-xl ring-1 ring-inset">
-            <div className="flex items-start justify-between gap-2 px-3 py-3">
-              <p className="min-w-0 font-mono text-xs leading-relaxed">{track.prompt}</p>
+            <div className="flex items-start justify-between gap-2 px-4 py-4">
+              <p className="min-w-0 font-mono text-sm leading-relaxed">{track.prompt}</p>
               <CopyButton value={track.prompt} label="Copy prompt" className="shrink-0" />
             </div>
           </div>
-          <p className="text-muted-foreground mt-3 text-sm leading-relaxed">{track.why}</p>
+          <p className="text-muted-foreground mt-4 max-w-2xl text-base leading-relaxed">{track.why}</p>
         </section>
 
-        <section aria-labelledby="spec" className="border-border/60 border-t py-10">
+        <section aria-labelledby="spec" className="pt-14">
           <h2 id="spec" className="font-display text-2xl leading-none font-extrabold uppercase">
             How it was rendered
           </h2>
@@ -255,29 +254,27 @@ function TrackBody({ track }: { track: MusicTrack }) {
               ]}
             />
           </div>
-          <p className="text-muted-foreground mt-4 text-sm leading-relaxed">
+          <p className="text-muted-foreground mt-4 max-w-2xl text-base leading-relaxed">
             {licence.note} Mirli itself is MIT and imposes no terms of its own on what you
             generate.
           </p>
         </section>
 
         {siblings.length > 0 && (
-          <section aria-labelledby="more" className="border-border/60 border-t py-10">
+          <section aria-labelledby="more" className="pt-14">
             <h2 id="more" className="font-display text-2xl leading-none font-extrabold uppercase">
               More {track.collection === "vocal" ? "sung tracks" : "instrumentals"}
             </h2>
             <SiteTrackList className="mt-4">
-              {siblings.map((t, i) => {
+              {siblings.map((t) => {
                 const sid = `music-${t.slug}`;
                 return (
                   <SiteTrackRow
                     key={t.slug}
-                    no={String(i + 1).padStart(2, "0")}
                     tile={<MusicCover track={t} className="bg-muted size-full object-cover" fallbackTextClassName="text-sm" />}
                     title={t.title}
                     href={`/music/${t.slug}`}
-                    log={[t.genre, MUSIC_MODEL_LICENSES[t.model].name].join(" · ")}
-                    license={getModelByCatalogId(t.model)?.license.commercial}
+                    log={t.genre}
                     model={MUSIC_MODEL_NAMES[t.model]}
                     length={manifest?.[t.slug] ? formatDuration(manifest[t.slug]!.durationS) : `${t.durationS}s`}
                     isCurrent={audio.current?.id === sid}

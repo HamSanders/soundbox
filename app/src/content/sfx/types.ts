@@ -139,9 +139,14 @@ export interface SfxCategory {
 /** Pixel size of every `coverImage`, for the hero's width/height attributes. */
 export const COVER_SIZE = { width: 1024, height: 576 } as const;
 
-/** The 96x96 hub thumbnail written beside a cover: `x-cover.webp` -> `x-cover-thumb.webp`. */
+/** The 96x96 row thumbnail written beside a cover: `x-cover.webp` -> `x-cover-thumb.webp`. */
 export function coverThumb(cover: string): string {
   return cover.replace(/\.webp$/, "-thumb.webp");
+}
+
+/** The 416x416 shelf tile written beside a cover: `x-cover.webp` -> `x-cover-tile.webp`. */
+export function coverTile(cover: string): string {
+  return cover.replace(/\.webp$/, "-tile.webp");
 }
 
 /** The 1200x630 share card for a cover: `/sfx/covers/x-cover.webp` -> `/sfx/og/x-cover.jpg`. */

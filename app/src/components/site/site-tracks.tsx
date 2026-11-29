@@ -27,8 +27,7 @@ import {
 } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
-import { LicenseChip } from "@/components/license-badge";
-import type { CommercialUse } from "@/content/models/types";
+import { SQUIRCLE_BOX } from "@/lib/squircle";
 import { cn } from "@/lib/utils";
 
 /** m:ss with a steady width, as the app's dock clock. */
@@ -286,19 +285,19 @@ export function SiteDock({ audio, trailing }: { audio: SiteAudio; trailing?: Rea
       {/* Narrow windows: the timeline runs along the dock's top edge. */}
       <SiteScrubber audio={audio} className="absolute inset-x-0 -top-2 md:hidden" />
       <div className="flex min-w-0 items-center gap-3">
-        <span className="ring-border flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-sm ring-1 ring-inset">
+        <span className={cn("flex size-12 shrink-0 items-center justify-center overflow-hidden", SQUIRCLE_BOX.thumb)}>
           {current.tile}
         </span>
         <div className="min-w-0">
           {current.href ? (
             <Link
               to={current.href}
-              className="font-display block truncate text-base leading-tight font-bold tracking-[0.01em] uppercase underline-offset-4 hover:underline"
+              className="block truncate text-sm leading-tight font-semibold underline-offset-4 hover:underline"
             >
               {current.title}
             </Link>
           ) : (
-            <p className="font-display truncate text-base leading-tight font-bold tracking-[0.01em] uppercase">
+            <p className="truncate text-sm leading-tight font-semibold">
               {current.title}
             </p>
           )}
@@ -339,38 +338,28 @@ export function WaveTile() {
   );
 }
 
-/** Column heads for a list of `SiteTrackRow`s, on the same grid. */
+/** A list of `SiteTrackRow`s. No column heads: a row is a picture, a title
+ *  and its prompt, and the model and length read without a label. */
 export function SiteTrackList({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className={cn("@container", className)}>
-      <div className="label-caps text-muted-foreground border-border hidden grid-cols-[3.25rem_2.5rem_minmax(0,1fr)_8.5rem_9rem_3.5rem_4.5rem] gap-x-3 border-b px-2 pb-2 @2xl:grid">
-        <span className="text-right">No.</span>
-        <span />
-        <span>Title</span>
-        <span>Licence</span>
-        <span>Model</span>
-        <span className="text-right">Length</span>
-        <span />
-      </div>
-      <ol className="mt-1">{children}</ol>
+      <ol>{children}</ol>
     </div>
   );
 }
 
 /**
- * One row, on `SoundCard`'s track grid: No., a 40px tile that shows play on
- * hover, the title in display caps over a Courier log line, then licence,
- * model and length on a wide container, and the row's own actions.
+ * One row: a 56px squircle tile that shows play on hover, the title over a
+ * Courier log line, then model and length on a wide container, and the row's
+ * own actions.
  */
 export function SiteTrackRow({
   id,
-  no,
   tile,
   title,
   href,
   log,
   detail,
-  license,
   model,
   length,
   isCurrent,
@@ -379,14 +368,12 @@ export function SiteTrackRow({
   actions,
 }: {
   id?: string;
-  no: string;
   tile: ReactNode;
   title: string;
   href: string;
   log: string;
   /** A second readout line (a prompt), clamped. */
   detail?: ReactNode;
-  license?: CommercialUse;
   model: string;
   length: string;
   isCurrent: boolean;
@@ -399,18 +386,20 @@ export function SiteTrackRow({
     <li
       id={id}
       className={cn(
-        "relative grid scroll-mt-24 grid-cols-[2.25rem_2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-md px-2 py-1.5 transition-colors hover:bg-muted/60",
-        "@2xl:grid-cols-[3.25rem_2.5rem_minmax(0,1fr)_8.5rem_9rem_3.5rem_4.5rem]",
+        "relative grid scroll-mt-24 grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-4 rounded-md px-2 py-2 transition-colors hover:bg-muted/60",
+        "@2xl:grid-cols-[3.5rem_minmax(0,1fr)_10rem_3.5rem_auto]",
         isCurrent && "bg-muted/60",
         active && "before:bg-signal before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full",
       )}
     >
-      <span className="readout text-muted-foreground truncate text-right tabular-nums">{no}</span>
       <button
         type="button"
         onClick={onPlay}
         aria-label={`${active ? "Pause" : "Play"} ${title}`}
-        className="group/tile focus-visible:ring-ring/50 ring-border relative flex size-10 items-center justify-center overflow-hidden rounded-sm ring-1 ring-inset outline-none focus-visible:ring-3"
+        className={cn(
+          "group/tile focus-visible:ring-ring/50 relative flex size-14 items-center justify-center overflow-hidden outline-none focus-visible:ring-3",
+          SQUIRCLE_BOX.thumb,
+        )}
       >
         {tile}
         <span
@@ -426,7 +415,7 @@ export function SiteTrackRow({
       <div className="min-w-0">
         <Link
           to={href}
-          className="focus-visible:ring-ring/50 font-display block max-w-full truncate rounded text-base leading-tight font-bold tracking-[0.01em] uppercase underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+          className="focus-visible:ring-ring/50 block max-w-full truncate rounded text-sm leading-snug font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3"
         >
           {title}
         </Link>
@@ -435,9 +424,6 @@ export function SiteTrackRow({
         </p>
         {detail}
       </div>
-      <span className="hidden min-w-0 @2xl:block">
-        {license && license !== "unknown" && <LicenseChip license={{ commercial: license, name: "" }} />}
-      </span>
       <span className="readout text-muted-foreground hidden truncate @2xl:block" title={model}>
         {model}
       </span>
@@ -630,7 +616,7 @@ export function SiteShelf({
       )}
       <ul
         ref={track}
-        className="-mx-1 grid snap-x snap-mandatory scroll-px-1 auto-cols-[8.5rem] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>li]:snap-start"
+        className="-mx-1 grid snap-x snap-mandatory scroll-px-1 auto-cols-[11rem] grid-flow-col gap-5 sm:auto-cols-[13rem] overflow-x-auto overscroll-x-contain px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>li]:snap-start"
       >
         {children}
       </ul>
@@ -639,9 +625,8 @@ export function SiteShelf({
 }
 
 /**
- * A square tile with its name set on it, as the app's `ShelfTile`. With art,
- * the name sits on a paper strip so it reads on any image; `overlay` takes a
- * play button.
+ * A squircle cover with its name under it. `overlay` takes a play button,
+ * set inside the lower right corner where the curve leaves room for it.
  */
 export function SiteShelfTile({
   name,
@@ -657,30 +642,28 @@ export function SiteShelfTile({
   overlay?: ReactNode;
 }) {
   return (
-    <li className="group/tile relative grid min-w-0 gap-1">
+    <li className="group/tile relative grid min-w-0 content-start gap-2">
       <Link
         to={to}
-        className="focus-visible:ring-ring/50 grid gap-1 rounded-md text-left outline-none focus-visible:ring-3"
+        className="focus-visible:ring-ring/50 grid gap-2 rounded-md text-left outline-none focus-visible:ring-3"
       >
-        <span className="ring-border group-hover/tile:ring-border-strong relative block aspect-square overflow-hidden rounded-md ring-1 ring-inset">
-          {art}
-          <span className="absolute inset-x-1.5 bottom-1.5">
-            <span className="bg-background text-foreground font-display line-clamp-2 rounded-sm px-1.5 py-0.5 text-lg leading-none font-extrabold tracking-[0.01em] uppercase [box-decoration-break:clone]">
-              {name}
-            </span>
+        <span className={cn("bg-muted relative block aspect-square overflow-hidden", SQUIRCLE_BOX.cover)}>{art}</span>
+        <span className="grid gap-0.5 px-1">
+          <span className="truncate text-sm leading-snug font-semibold underline-offset-4 group-hover/tile:underline">
+            {name}
           </span>
+          <span className="readout text-muted-foreground truncate">{sub}</span>
         </span>
-        <span className="readout text-muted-foreground truncate">{sub}</span>
       </Link>
-      {overlay && <span className="absolute top-1.5 right-1.5">{overlay}</span>}
+      {overlay && <span className="absolute top-0 right-0 flex aspect-square w-full items-end justify-end p-4 pointer-events-none [&>*]:pointer-events-auto">{overlay}</span>}
     </li>
   );
 }
 
 /* ------------------------------------------------------------- collection */
 
-/** A collection's or a sound's head: tile, kicker, display-caps title, a log
- *  line and the actions (Play first). */
+/** A collection's or a sound's head: a large squircle cover, kicker,
+ *  display-caps title, a log line, the lede and the actions (Play first). */
 export function SiteCollectionHeader({
   tile,
   kicker,
@@ -697,18 +680,18 @@ export function SiteCollectionHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-4 py-8 sm:flex-row sm:items-end">
-      <span className="ring-border block size-32 shrink-0 overflow-hidden rounded-md ring-1 ring-inset sm:size-40">
+    <header className="flex flex-col gap-6 pt-8 pb-10 sm:flex-row sm:items-center sm:gap-8 lg:pt-12">
+      <span className={cn("bg-muted block size-44 shrink-0 overflow-hidden sm:size-56", SQUIRCLE_BOX.cover)}>
         {tile}
       </span>
-      <div className="grid min-w-0 gap-1.5">
+      <div className="grid min-w-0 gap-2">
         <span className="label-caps text-muted-foreground">{kicker}</span>
         <h1 className="font-display text-3xl leading-none font-extrabold tracking-[0.01em] text-balance uppercase sm:text-4xl">
           {title}
         </h1>
         <span className="readout text-muted-foreground">{log}</span>
-        {lede && <p className="text-muted-foreground mt-1 max-w-2xl text-sm leading-relaxed">{lede}</p>}
-        {children && <div className="flex flex-wrap items-center gap-2 pt-1">{children}</div>}
+        {lede && <p className="text-muted-foreground mt-1 max-w-xl text-base leading-relaxed">{lede}</p>}
+        {children && <div className="flex flex-wrap items-center gap-2 pt-2">{children}</div>}
       </div>
     </header>
   );

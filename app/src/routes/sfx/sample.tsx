@@ -114,7 +114,7 @@ function SampleBody({
     <>
       <SeoHead
         title={`${sample.title} sound effect | Mirli`}
-        description={`${sample.title} sound effect: "${excerpt(sample.prompt, 90)}"${modelName ? `. Generated with ${modelName}` : ""}. Download the MP3 or make a variation on your own machine.`}
+        description={`${sample.title} sound effect: "${excerpt(sample.prompt, 90)}"${modelName ? `. Generated with ${modelName}` : ""}. Download the MP3, or make your own variation with Mirli, a free AI sound effects generator.`}
         path={`/sfx/${category.slug}/${sample.slug}`}
         {...(category.coverImage
           ? {
@@ -172,7 +172,7 @@ function SampleBody({
             Download MP3
           </a>
         </Button>
-        <Button size="sm" variant="outline" asChild>
+        <Button size="sm" asChild>
           <MarketingLink href={GENERATOR_HREF}>Generate a variation</MarketingLink>
         </Button>
         {sample.source === "placeholder" && <PlaceholderBadge note={sample.placeholderNote} />}
@@ -196,17 +196,17 @@ function SampleBody({
         />
       </div>
 
-      <section aria-labelledby="prompt" className="border-border/60 mt-10 border-t py-10">
+      <section aria-labelledby="prompt" className="pt-14">
         <h2 id="prompt" className="font-display text-2xl leading-none font-extrabold uppercase">
           The prompt
         </h2>
         <div className="bg-muted/50 ring-border mt-4 min-w-0 overflow-hidden rounded-xl ring-1 ring-inset">
-          <div className="flex items-start justify-between gap-2 px-3 py-3">
-            <p className="min-w-0 font-mono text-xs leading-relaxed">{sample.prompt}</p>
+          <div className="flex items-start justify-between gap-2 px-4 py-4">
+            <p className="min-w-0 font-mono text-sm leading-relaxed">{sample.prompt}</p>
             <CopyButton value={sample.prompt} label="Copy prompt" className="shrink-0" />
           </div>
         </div>
-        <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
+        <p className="text-muted-foreground mt-4 max-w-2xl text-base leading-relaxed">
           Generated{modelName ? <> with {modelLink}</> : ""}. These models respond to
           material, action and space, so the most useful edit is usually swapping one concrete
           noun for another.
@@ -214,28 +214,28 @@ function SampleBody({
       </section>
 
       {(sample.compare?.length ?? 0) > 0 && (
-        <section aria-labelledby="models" className="border-border/60 border-t py-10">
+        <section aria-labelledby="models" className="pt-14">
           <h2 id="models" className="font-display text-2xl leading-none font-extrabold uppercase">
             The same prompt on other models
           </h2>
-          <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-relaxed">
+          <p className="text-muted-foreground mt-3 max-w-2xl text-base leading-relaxed">
             Same words, rendered on {(sample.compare?.length ?? 0) + 1} models. Switch under the prompt to hear
             each one. Takes that came out as hum or hiss were left out rather than shown as a model&rsquo;s best.
           </p>
           <SiteTrackList className="mt-4">
-            <SampleRow categorySlug={category.slug} sample={sample} index={0} audio={audio} />
+            <SampleRow categorySlug={category.slug} sample={sample} audio={audio} />
           </SiteTrackList>
         </section>
       )}
 
       {others.length > 0 && (
-        <section aria-labelledby="more" className="border-border/60 border-t py-10">
+        <section aria-labelledby="more" className="pt-14">
           <h2 id="more" className="font-display text-2xl leading-none font-extrabold uppercase">
             More {category.name.toLowerCase()} sounds
           </h2>
           <SiteTrackList className="mt-4">
-            {shownOthers.map((s, i) => (
-              <SampleRow key={s.slug} categorySlug={category.slug} sample={s} index={i} audio={audio} showPrompt={false} />
+            {shownOthers.map((s) => (
+              <SampleRow key={s.slug} categorySlug={category.slug} sample={s} audio={audio} showPrompt={false} />
             ))}
           </SiteTrackList>
           <Link

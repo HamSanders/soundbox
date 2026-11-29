@@ -5,6 +5,10 @@
  *
  * Keys: Space play/pause, ←/→ 15 s, Shift+←/→ 30 s, [ / ] chapter, B
  * bookmark, Esc collapse.
+ *
+ * A book opened `standalone` (the website's sample scene, with no server and
+ * no mini player) shows no chapters drawer, bookmarks or shelf link, and Esc
+ * or the collapse button closes it.
  */
 
 import { useEffect, useState } from "react";
@@ -79,6 +83,7 @@ export function FullPlayer() {
   const chapterIndex = useListenPlayer((s) => s.chapterIndex);
   const previewEnd = useListenPlayer((s) => s.previewEnd);
   const error = useListenPlayer((s) => s.error);
+  const standalone = useListenPlayer((s) => s.standalone);
   const setExpanded = useListenPlayer((s) => s.setExpanded);
   const close = useListenPlayer((s) => s.close);
   const [drawer, setDrawer] = useState(false);
@@ -101,8 +106,10 @@ export function FullPlayer() {
         s.skip(e.shiftKey ? 30 : 15);
       } else if (e.key === "[") s.prev();
       else if (e.key === "]") s.next();
-      else if (e.key === "Escape") s.setExpanded(false);
-      else if (e.key.toLowerCase() === "b" && s.manifest) {
+      else if (e.key === "Escape") {
+        if (s.standalone) s.close();
+        else s.setExpanded(false);
+      } else if (e.key.toLowerCase() === "b" && s.manifest && !s.standalone) {
         const c = s.manifest.chapters[s.chapterIndex];
         const t = currentTime();
         const p = paragraphAt(c, t);
@@ -124,7 +131,12 @@ export function FullPlayer() {
       className="bg-background text-foreground fixed inset-0 z-50 flex flex-col"
     >
       <header className="flex items-center gap-2 border-b px-3 py-2">
-        <Button variant="ghost" size="icon" aria-label="Collapse player" onClick={() => setExpanded(false)}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={standalone ? "Close player" : "Collapse player"}
+          onClick={() => (standalone ? close() : setExpanded(false))}
+        >
           <ChevronDownIcon />
         </Button>
         <div className="min-w-0 flex-1 text-center">
@@ -134,9 +146,11 @@ export function FullPlayer() {
             {chapter?.title}
           </p>
         </div>
-        <Button variant="ghost" size="icon" aria-label="Chapters and bookmarks" onClick={() => setDrawer(true)}>
-          <ListIcon />
-        </Button>
+        {!standalone && (
+          <Button variant="ghost" size="icon" aria-label="Chapters and bookmarks" onClick={() => setDrawer(true)}>
+            <ListIcon />
+          </Button>
+        )}
         <Button variant="ghost" size="icon" aria-label="Stop and close" onClick={close}>
           <XIcon />
         </Button>
@@ -146,13 +160,17 @@ export function FullPlayer() {
         <div className="flex flex-col justify-center gap-5 border-b p-5 md:border-r md:border-b-0 md:p-8">
           <ListenCover book={manifest.book} size="lg" className="mx-auto hidden w-full max-w-72 md:block" />
           <div className="hidden text-center md:block">
-            <Link
-              to={`/listen/${manifest.book.id}`}
-              onClick={() => setExpanded(false)}
-              className="font-heading text-lg font-semibold hover:underline"
-            >
-              {manifest.book.title}
-            </Link>
+            {standalone ? (
+              <p className="font-heading text-lg font-semibold">{manifest.book.title}</p>
+            ) : (
+              <Link
+                to={`/listen/${manifest.book.id}`}
+                onClick={() => setExpanded(false)}
+                className="font-heading text-lg font-semibold hover:underline"
+              >
+                {manifest.book.title}
+              </Link>
+            )}
             {manifest.book.author && <p className="text-muted-foreground text-sm">{manifest.book.author}</p>}
           </div>
           <Scrubber />
@@ -160,14 +178,14 @@ export function FullPlayer() {
           <div className="flex flex-wrap items-center justify-center gap-1">
             <SpeedControl />
             <SleepTimer />
-            <AddBookmarkButton withLabel />
+            {!standalone && <AddBookmarkButton withLabel />}
           </div>
           {error && <p className="text-destructive text-center text-sm">{error}</p>}
         </div>
         <ReadAlong className="order-first h-full md:order-none" />
       </div>
 
-      <Sheet open={drawer} onOpenChange={setDrawer}>
+      <Sheet open={drawer && !standalone} onOpenChange={setDrawer}>
         <SheetContent side="right" className="flex flex-col gap-3 p-0">
           <SheetHeader>
             <SheetTitle>{manifest.book.title}</SheetTitle>

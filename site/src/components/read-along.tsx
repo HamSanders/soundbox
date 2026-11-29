@@ -10,27 +10,39 @@
  * It claims playback through `player-store` like `SamplePlay`, so starting it
  * pauses every other player on the page and the other way round. The file is
  * not fetched until the first press.
+ *
+ * "Open the reader" hands the scene to the app's full-screen reader
+ * (`carol-reader.tsx`) at the same moment, and closing the reader hands the
+ * position back here, paused.
  */
 
-import { PauseIcon, PlayIcon } from "lucide-react";
+import { Maximize2Icon, PauseIcon, PlayIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { EXAMPLES } from "@/content/examples";
 import { assetUrl } from "@/lib/asset-url";
+import { useListenPlayer } from "@/lib/listen-player-store";
 import { usePlayerStore } from "@/lib/player-store";
 import { cn } from "@/lib/utils";
 
-import { CAROL_CUES, CAROL_VOICES, type Speaker } from "../landers/read-along-carol";
+import {
+  CAROL_CUES,
+  CAROL_DURATION,
+  CAROL_VOICES,
+  type Speaker,
+} from "../landers/read-along-carol";
+import { CAROL_BOOK_ID, CarolReader, openCarolReader } from "./carol-reader";
 
 const EXAMPLE = EXAMPLES["audiobook-carol"];
 const SPEAKERS = Object.keys(CAROL_VOICES) as Speaker[];
 const PARAGRAPHS = Array.from(new Set(CAROL_CUES.map((c) => c.p))).map((p) =>
   CAROL_CUES.map((c, i) => ({ ...c, i })).filter((c) => c.p === p),
 );
-const DURATION = 49.41;
+const DURATION = CAROL_DURATION;
 
 function activeCue(t: number): number {
-  for (let i = CAROL_CUES.length - 1; i >= 0; i--) if (t >= CAROL_CUES[i].start - 0.05) return i;
+  for (let i = CAROL_CUES.length - 1; i >= 0; i--)
+    if (t >= CAROL_CUES[i].start - 0.05) return i;
   return -1;
 }
 
@@ -39,7 +51,13 @@ function clock(t: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export function ReadAlong({ className, id }: { className?: string; id?: string }) {
+export function ReadAlong({
+  className,
+  id,
+}: {
+  className?: string;
+  id?: string;
+}) {
   const storeId = `read-along-${useId()}`;
   const audio = useRef<HTMLAudioElement | null>(null);
   const page = useRef<HTMLDivElement | null>(null);
@@ -50,7 +68,8 @@ export function ReadAlong({ className, id }: { className?: string; id?: string }
   const playingId = usePlayerStore((s) => s.playingId);
 
   useEffect(() => {
-    if (playingId !== storeId && audio.current && !audio.current.paused) audio.current.pause();
+    if (playingId !== storeId && audio.current && !audio.current.paused)
+      audio.current.pause();
   }, [playingId, storeId]);
 
   useEffect(() => {
@@ -60,6 +79,21 @@ export function ReadAlong({ className, id }: { className?: string; id?: string }
       usePlayerStore.getState().stop(storeId);
     };
   }, [storeId]);
+
+  // The reader closing: pick the scene up where it left off, paused.
+  useEffect(() => {
+    let last = 0;
+    return useListenPlayer.subscribe((s, prev) => {
+      if (s.manifest?.book.id === CAROL_BOOK_ID) last = s.position;
+      if (prev.manifest?.book.id === CAROL_BOOK_ID && !s.manifest) {
+        const el = element();
+        el.currentTime = last;
+        setTime(last);
+      }
+    });
+    // element() only creates the audio once; this subscribes for the page's life.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const tick = () => {
     const el = audio.current;
@@ -113,10 +147,18 @@ export function ReadAlong({ className, id }: { className?: string; id?: string }
     if (el.paused) start(el);
   };
 
+  const openReader = () => {
+    audio.current?.pause();
+    usePlayerStore.getState().stop(storeId);
+    openCarolReader(time > 0 && time < DURATION ? time : 0);
+  };
+
   const started = playing || time > 0;
   const current = started ? activeCue(time) : -1;
   const speaking =
-    current >= 0 && time <= CAROL_CUES[current].end + 0.15 ? CAROL_CUES[current].who : null;
+    current >= 0 && time <= CAROL_CUES[current].end + 0.15
+      ? CAROL_CUES[current].who
+      : null;
 
   // Keep the line being read in view inside the page panel, without moving
   // the window: scroll the panel itself, never `scrollIntoView`.
@@ -125,7 +167,10 @@ export function ReadAlong({ className, id }: { className?: string; id?: string }
     if (!box || current < 0) return;
     const line = box.querySelector<HTMLElement>(`[data-cue="${current}"]`);
     if (!line) return;
-    box.scrollTo({ top: Math.max(0, line.offsetTop - box.clientHeight / 3), behavior: "smooth" });
+    box.scrollTo({
+      top: Math.max(0, line.offsetTop - box.clientHeight / 3),
+      behavior: "smooth",
+    });
   }, [current]);
 
   return (
@@ -134,7 +179,10 @@ export function ReadAlong({ className, id }: { className?: string; id?: string }
         {/* ---------------------------------------------------- the book */}
         <div className="flex min-h-[22rem] bg-[#0e0e0d] ring-1 ring-white/10 ring-inset flex-col justify-between rounded-md p-6 text-[#f1ece0] sm:p-8 lg:h-[30rem]">
           <p className="label-caps flex items-center gap-2 text-[#a9a797]">
-            <span aria-hidden="true" className="bg-signal size-2 rounded-full" />
+            <span
+              aria-hidden="true"
+              className="bg-signal size-2 rounded-full"
+            />
             Sample · three voices
           </p>
 
@@ -145,7 +193,9 @@ export function ReadAlong({ className, id }: { className?: string; id?: string }
               Carol
             </p>
             <div aria-hidden="true" className="bg-signal mt-5 h-0.5 w-12" />
-            <p className="readout mt-4 text-sm text-[#a9a797]">Charles Dickens · Stave I</p>
+            <p className="readout mt-4 text-sm text-[#a9a797]">
+              Charles Dickens · Stave I
+            </p>
           </div>
 
           <ul aria-label="Cast" className="space-y-2.5">
@@ -172,9 +222,22 @@ export function ReadAlong({ className, id }: { className?: string; id?: string }
 
         {/* ---------------------------------------------------- the page */}
         <div className="bg-card border-border relative h-[30rem] overflow-hidden rounded-md border">
-          <div ref={page} className="relative h-full overflow-y-auto px-6 pt-8 pb-28 sm:px-10">
+          <button
+            type="button"
+            onClick={openReader}
+            className="bg-background/90 border-border text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-3 right-3 z-10 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium backdrop-blur transition-colors focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <Maximize2Icon className="size-3.5" aria-hidden="true" />
+            Open the reader
+          </button>
+          <div
+            ref={page}
+            className="relative h-full overflow-y-auto px-6 pt-8 pb-28 sm:px-10"
+          >
             <p className="label-caps text-muted-foreground">Stave I</p>
-            <p className="mt-1 text-2xl font-semibold tracking-tight">Marley’s Ghost</p>
+            <p className="mt-1 text-2xl font-semibold tracking-tight">
+              Marley’s Ghost
+            </p>
             <blockquote className="mt-6 space-y-4 text-[0.95rem] leading-relaxed">
               {PARAGRAPHS.map((para) => (
                 <p key={para[0].p}>
@@ -204,9 +267,12 @@ export function ReadAlong({ className, id }: { className?: string; id?: string }
                           }}
                           className={cn(
                             "cursor-pointer rounded-xs underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
-                            state === "now" && "text-foreground decoration-signal underline decoration-2",
-                            (state === "past" || state === "idle") && "text-foreground",
-                            state === "next" && "text-muted-foreground hover:text-foreground",
+                            state === "now" &&
+                              "text-foreground decoration-signal underline decoration-2",
+                            (state === "past" || state === "idle") &&
+                              "text-foreground",
+                            state === "next" &&
+                              "text-muted-foreground hover:text-foreground",
                           )}
                         >
                           {c.text}
@@ -236,7 +302,10 @@ export function ReadAlong({ className, id }: { className?: string; id?: string }
                 {playing ? (
                   <PauseIcon className="size-4" aria-hidden="true" />
                 ) : (
-                  <PlayIcon className="size-4 translate-x-px" aria-hidden="true" />
+                  <PlayIcon
+                    className="size-4 translate-x-px"
+                    aria-hidden="true"
+                  />
                 )}
               </button>
               <div className="min-w-0 flex-1">
@@ -247,7 +316,10 @@ export function ReadAlong({ className, id }: { className?: string; id?: string }
                       ? CAROL_VOICES[speaking]
                       : "Play the scene"}
                 </p>
-                <div className="bg-border relative mt-1.5 h-0.5 rounded-full" aria-hidden="true">
+                <div
+                  className="bg-border relative mt-1.5 h-0.5 rounded-full"
+                  aria-hidden="true"
+                >
                   <div
                     className="bg-signal absolute inset-y-0 left-0 rounded-full"
                     style={{ width: `${(time / DURATION) * 100}%` }}
@@ -261,9 +333,13 @@ export function ReadAlong({ className, id }: { className?: string; id?: string }
           </div>
         </div>
       </div>
+      <CarolReader />
       <figcaption className="text-muted-foreground mt-3 text-xs leading-relaxed">
-        Read by Kokoro, one of the voice models Mirli runs: a narrator, and a voice each for Scrooge
-        and his nephew. Click any line to hear it from there.
+        AI voices and sound, made in Mirli: the narrator, Scrooge and his nephew
+        are voices designed from a written description on VoxCPM2, and the
+        clock, fire, street and score are Stable Audio. Tags like “said Scrooge”
+        are left out, since the voice already tells you who is speaking. Click
+        any line to hear it from there.
       </figcaption>
     </figure>
   );

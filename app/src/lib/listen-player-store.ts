@@ -36,6 +36,12 @@ interface OpenOptions {
   preview?: { chapter_id: string; start_s: number; end_s: number };
   /** Open straight into the full-screen view. */
   expand?: boolean;
+  /**
+   * A book with no server behind it (the website's sample scene): progress is
+   * never saved, and the full player hides bookmarks and closes instead of
+   * collapsing to a mini player that is not there.
+   */
+  standalone?: boolean;
 }
 
 interface ListenPlayerState {
@@ -50,6 +56,8 @@ interface ListenPlayerState {
   sleep: SleepTimer;
   /** When set, playback stops here and progress is not saved. */
   previewEnd: number | null;
+  /** Opened with `standalone`: nothing saved, no bookmarks, no mini player. */
+  standalone: boolean;
   error: string | null;
 
   open: (manifest: ListenManifest, options?: OpenOptions) => void;
@@ -175,7 +183,7 @@ export const useListenPlayer = create<ListenPlayerState>((set, get) => {
   function save(finished?: boolean): void {
     const s = get();
     const c = chapter();
-    if (!s.manifest || !c || s.previewEnd !== null) return;
+    if (!s.manifest || !c || s.previewEnd !== null || s.standalone) return;
     lastSave = Date.now();
     const position = audio?.currentTime ?? s.position;
     void listenApi
@@ -259,6 +267,7 @@ export const useListenPlayer = create<ListenPlayerState>((set, get) => {
     expanded: false,
     sleep: null,
     previewEnd: null,
+    standalone: false,
     error: null,
 
     open(manifest, options = {}) {
@@ -287,6 +296,7 @@ export const useListenPlayer = create<ListenPlayerState>((set, get) => {
         manifest,
         speed,
         previewEnd,
+        standalone: options.standalone ?? false,
         error: null,
         expanded: options.expand ?? prev.expanded,
       });
@@ -301,7 +311,7 @@ export const useListenPlayer = create<ListenPlayerState>((set, get) => {
         delete audio.dataset.chapter;
         audio.load();
       }
-      set({ manifest: null, playing: false, expanded: false, sleep: null, previewEnd: null, position: 0 });
+      set({ manifest: null, playing: false, expanded: false, sleep: null, previewEnd: null, standalone: false, position: 0 });
       usePlayerStore.getState().stop(PLAYER_ID);
     },
 

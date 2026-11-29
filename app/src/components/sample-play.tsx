@@ -25,6 +25,7 @@ const MODEL_NAMES: Record<string, string> = {
   "audiocpp-ace-step": "ACE-Step 1.5 Turbo",
   "audiocpp-chatterbox": "Chatterbox",
   "audiocpp-kokoro": "Kokoro",
+  "audiocpp-voxcpm2": "VoxCPM2",
 };
 
 const KIND_WORD = { sfx: "Sound effect", music: "Music", voice: "Voice" } as const;

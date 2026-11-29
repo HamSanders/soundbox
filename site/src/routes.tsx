@@ -135,7 +135,7 @@ export const routes: RouteRecord[] = [
         entry: "src/routes/mcp.tsx",
       },
       {
-        // Free tools (lead magnets). The vocal remover talks to Mirli Cloud's
+        // Free tools. The vocal remover talks to Mirli Cloud's
         // free-tools API (src/tools/free-api.ts); the BPM and key finder runs
         // entirely in the browser.
         path: "tools/vocal-remover",

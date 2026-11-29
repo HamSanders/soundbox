@@ -13,7 +13,7 @@
  * the split comes back. The original plays from the visitor's own disk.
  */
 
-import { ArrowDownIcon, BookOpenIcon, CpuIcon, DownloadIcon, FileAudioIcon, HelpCircleIcon, ScissorsIcon, ShieldCheckIcon, SlidersHorizontalIcon, TrashIcon, UploadIcon, XIcon } from "lucide-react";
+import { ArrowDownIcon, BookOpenIcon, CpuIcon, DownloadIcon, FileAudioIcon, HelpCircleIcon, ScissorsIcon, ShieldCheckIcon, SlidersHorizontalIcon, TrashIcon, UploadIcon, XIcon } from "@/lib/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -46,7 +46,7 @@ const FAQ = [
   {
     question: "Is it really free?",
     answer:
-      "Yes. There's no account and no watermark. There is a daily allowance per visitor so the GPU bill stays sane. Mirli on your own computer has no limit at all.",
+      "Yes. There's no account and no watermark. Each visitor gets a few splits a day. Mirli on your own computer has no limit at all.",
   },
   {
     question: "What happens to my song?",

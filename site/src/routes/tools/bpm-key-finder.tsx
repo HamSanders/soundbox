@@ -7,7 +7,7 @@
  * src/tools/analyze.ts on this machine.
  */
 
-import { BookOpenIcon, FileAudioIcon, HelpCircleIcon, MicIcon, SlidersHorizontalIcon, SquareIcon, XIcon } from "lucide-react";
+import { BookOpenIcon, FileAudioIcon, HelpCircleIcon, MicIcon, SlidersHorizontalIcon, SquareIcon, XIcon } from "@/lib/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 

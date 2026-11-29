@@ -28,6 +28,7 @@ import {
   AudioLinesIcon as HAudioLinesIcon,
   AudioWaveformIcon as HAudioWaveformIcon,
   BanIcon as HBanIcon,
+  BellRingIcon as HBellRingIcon,
   BookOpenIcon as HBookOpenIcon,
   BotIcon as HBotIcon,
   BoxesIcon as HBoxesIcon,
@@ -57,6 +58,7 @@ import {
   ExpandIcon as HExpandIcon,
   ExternalLinkIcon as HExternalLinkIcon,
   EyeOffIcon as HEyeOffIcon,
+  FileAudioIcon as HFileAudioIcon,
   FileCodeIcon as HFileCodeIcon,
   FileTextIcon as HFileTextIcon,
   FlameIcon as HFlameIcon,
@@ -132,6 +134,7 @@ import {
   SearchIcon as HSearchIcon,
   SendIcon as HSendIcon,
   SettingsIcon as HSettingsIcon,
+  ShieldCheckIcon as HShieldCheckIcon,
   SkipBackIcon as HSkipBackIcon,
   SkipForwardIcon as HSkipForwardIcon,
   SlidersHorizontalIcon as HSlidersHorizontalIcon,
@@ -153,6 +156,7 @@ import {
   Volume2 as HVolume2,
   VolumeXIcon as HVolumeXIcon,
   WandSparklesIcon as HWandSparklesIcon,
+  WavesIcon as HWavesIcon,
   WifiOffIcon as HWifiOffIcon,
   WrenchIcon as HWrenchIcon,
   XCircle as HXCircle,
@@ -202,6 +206,7 @@ export const ArrowUpRightIcon = make(HArrowUpRightIcon, "ArrowUpRight");
 export const AudioLinesIcon = make(HAudioLinesIcon, "AudioLines");
 export const AudioWaveformIcon = make(HAudioWaveformIcon, "AudioWaveform");
 export const BanIcon = make(HBanIcon, "Ban");
+export const BellRingIcon = make(HBellRingIcon, "BellRing");
 export const BookOpenIcon = make(HBookOpenIcon, "BookOpen");
 export const BotIcon = make(HBotIcon, "Bot");
 export const BoxesIcon = make(HBoxesIcon, "Boxes");
@@ -234,6 +239,7 @@ export const EllipsisIcon = make(HEllipsisIcon, "Ellipsis");
 export const ExpandIcon = make(HExpandIcon, "Expand");
 export const ExternalLinkIcon = make(HExternalLinkIcon, "ExternalLink");
 export const EyeOffIcon = make(HEyeOffIcon, "EyeOff");
+export const FileAudioIcon = make(HFileAudioIcon, "FileAudio");
 export const FileJsonIcon = make(HFileCodeIcon, "FileJson");
 export const FileTextIcon = make(HFileTextIcon, "FileText");
 export const FlameIcon = make(HFlameIcon, "Flame");
@@ -318,6 +324,7 @@ export const ScrollTextIcon = make(HScrollTextIcon, "ScrollText");
 export const SearchIcon = make(HSearchIcon, "Search");
 export const SendIcon = make(HSendIcon, "Send");
 export const SettingsIcon = make(HSettingsIcon, "Settings");
+export const ShieldCheckIcon = make(HShieldCheckIcon, "ShieldCheck");
 export const SkipBackIcon = make(HSkipBackIcon, "SkipBack");
 export const SkipForwardIcon = make(HSkipForwardIcon, "SkipForward");
 export const SlidersHorizontalIcon = make(HSlidersHorizontalIcon, "SlidersHorizontal");
@@ -342,6 +349,7 @@ export const Volume2Icon = make(HVolume2, "Volume2");
 export const VolumeXIcon = make(HVolumeXIcon, "VolumeX");
 export const Wand2 = make(HWandSparklesIcon, "Wand2");
 export const WandSparklesIcon = make(HWandSparklesIcon, "WandSparkles");
+export const WavesIcon = make(HWavesIcon, "Waves");
 export const WifiOffIcon = make(HWifiOffIcon, "WifiOff");
 export const WrenchIcon = make(HWrenchIcon, "Wrench");
 export const XIcon = make(HXIcon, "X");

@@ -21,7 +21,7 @@ import {
   SparklesIcon,
   WavesIcon,
   type LucideIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 
@@ -208,7 +208,7 @@ export function Workspace({
     <section
       id="tool"
       aria-label={crumb}
-      className="border-border bg-background mt-6 scroll-mt-20 overflow-hidden rounded-lg border shadow-2xl shadow-black/25"
+      className="border-border bg-background mt-6 scroll-mt-20 overflow-hidden rounded-lg border"
     >
       <div className="border-border/60 flex items-center gap-2 border-b px-3 py-1.5">
         <div className="flex gap-1" aria-hidden="true">

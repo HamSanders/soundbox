@@ -1,6 +1,6 @@
 /** Pieces the free tool pages share: the drop zone, a section block, the funnel. */
 
-import { ArrowDownIcon, UploadIcon } from "lucide-react";
+import { ArrowDownIcon, UploadIcon } from "@/lib/icons";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 

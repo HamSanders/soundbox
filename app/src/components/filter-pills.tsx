@@ -6,7 +6,7 @@
  */
 
 import type { ReactNode } from "react";
-import { ArrowUpDownIcon, ChevronDownIcon, XIcon } from "lucide-react";
+import { ArrowUpDownIcon, ChevronDownIcon, XIcon } from "@/lib/icons";
 
 import {
   DropdownMenu,

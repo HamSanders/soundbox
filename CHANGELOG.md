@@ -13,10 +13,14 @@ to follow [Semantic Versioning](https://semver.org/).
 - **Sort the Library.** A sort menu at the end of the filter row lists sounds newest first, oldest first, longest first, shortest first or by name. The API's `GET /api/sounds` takes the same orders as `sort=newest|oldest|longest|shortest|name`.
 
 ### Changed
+- **New icons.** The app and the website now draw their icons from Hugeicons instead of Lucide: rounder shapes with a slightly lighter line. Eject is the one icon that stays as it was.
+- **Studio has one icon everywhere.** The sidebar, the phone tab bar, the Home quick link and the website's app preview all show Studio as three timeline bars. It used to be chat bubbles in one place, sparkles in another and sliders in a third.
 - **The full sidebar starts at 840 px** instead of 768 px. Between 768 and 839 px you now get the tablet rail, and the Studio and the side panels use their narrow layouts.
 - **The header has no background.** It sits on the page like the panels do, and on pages that scroll it scrolls away with the page instead of staying pinned.
 - **Split stems, Open in Studio and Extend are on every Library row.** They were buried in the ⋯ menu, and Split disappeared when no separator model was installed. Now each row has labelled buttons for them (Extend on music only), and they head the ⋯ menu too. Split stems without a separator says what to install and links to Models. Extend works from the combined Library as well and opens the Music page with the edit set up.
 - **Bigger Library rows.** Taller rows, larger cover tiles, names and filter controls, and a line under the title saying what you can do with a sound.
+- **The desktop app's sidebar has a Home entry.** The desktop window has no logo to click, so Home sits at the top of the sidebar and takes you back to the dashboard.
+- **The desktop title bar lines up with what is under it.** The sidebar button sits above the sidebar's icons, and with the sidebar folded the back button sits above the page's left edge.
 
 ## [0.6.4] - 2026-11-25
 

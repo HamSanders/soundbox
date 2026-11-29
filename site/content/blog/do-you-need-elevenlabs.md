@@ -1,15 +1,14 @@
 ---
-title: "I couldn't afford ElevenLabs, so I listened to 28 voice models"
+title: "ElevenLabs is expensive, so I listened to 28 voice models"
 description: Two scripts, one designed voice, 28 models. ElevenLabs lists at about 80× the cheapest; it doesn't sound 80× better. The clips are here to judge.
 date: 2026-11-21
 author: Anthony Saviano
 tags: [voice, tts, research]
-draft: true
 ---
 
 I definitely paid for ElevenLabs, and that's a lot of the reason I started
-building Mirli: I just couldn't afford to do that, and I figured there's got to
-be better ways. So we put the same two scripts and the same voice through 28
+building Mirli: it's expensive, and I figured there's got to be better
+ways. So we put the same two scripts and the same voice through 28
 voice models, local and cloud, English and Spanish, and the clips on this page
 are what came out. This is about speech for narration, game lines and
 voiceover — not music, sound effects, real-time conversation, training your own

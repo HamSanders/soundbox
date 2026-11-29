@@ -468,7 +468,12 @@ export function LibraryPage({ category }: { category?: LibraryCategory }) {
                     ? startEdit
                     : (kind, s) => {
                         startEdit(kind, s);
-                        navigate("/library/music");
+                        // The Music page reads the same ?sort=, so the list
+                        // you were looking at keeps its order.
+                        navigate({
+                          pathname: "/library/music",
+                          search: sort === "newest" ? "" : `?sort=${sort}`,
+                        });
                       }
               }
               sound={sound}

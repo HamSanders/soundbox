@@ -41,7 +41,7 @@ import {
   SlidersHorizontalIcon,
   StarIcon,
   Trash2Icon,
-} from "lucide-react";
+} from "@/lib/icons";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -326,7 +326,18 @@ interface Work {
   kind: "split" | "split-open" | "open";
 }
 
+/**
+ * Keyed by the sound. A Version row or the parent link leads to another
+ * `/sounds/:id` on the same route, and the router keeps the component mounted
+ * across that, so without the key a split still running, an open dialog or a
+ * half-typed name would carry over and act on the sound you moved to.
+ */
 export function SoundDetailPage() {
+  const { id } = useParams();
+  return <SoundDetail key={id} />;
+}
+
+function SoundDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();

@@ -23,7 +23,7 @@ import {
   UnlockIcon,
   UserRoundPenIcon,
   XIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/empty-state";

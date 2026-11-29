@@ -23,7 +23,7 @@ import {
   SparklesIcon,
   Trash2Icon,
   UploadIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 

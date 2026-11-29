@@ -9,7 +9,7 @@
  */
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { LockIcon, UnlockIcon } from "lucide-react";
+import { LockIcon, UnlockIcon } from "@/lib/icons";
 
 import { BedsPanel } from "@/components/audiobook/beds";
 import { CastPanel } from "@/components/audiobook/cast";

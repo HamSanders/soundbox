@@ -15,7 +15,7 @@ import {
   PencilIcon,
   PlusIcon,
   Trash2Icon,
-} from "lucide-react";
+} from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 import {

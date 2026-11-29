@@ -18,7 +18,7 @@
 /* oxlint-disable only-export-components */
 
 import { useRef, useState } from "react";
-import { MicIcon, SquareIcon, Trash2Icon, UploadIcon } from "lucide-react";
+import { MicIcon, SquareIcon, Trash2Icon, UploadIcon } from "@/lib/icons";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";

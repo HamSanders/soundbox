@@ -10,7 +10,7 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
-import { BookPlusIcon, CheckIcon, ExternalLinkIcon, Loader2Icon, XIcon } from "lucide-react";
+import { BookPlusIcon, CheckIcon, ExternalLinkIcon, Loader2Icon, XIcon } from "@/lib/icons";
 import { Link } from "react-router-dom";
 
 import { importApi } from "@/components/audiobook/import/api";

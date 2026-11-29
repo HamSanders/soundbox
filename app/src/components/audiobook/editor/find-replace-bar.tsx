@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
-import { CaseSensitiveIcon, RegexIcon, WholeWordIcon, XIcon } from "lucide-react";
+import { CaseSensitiveIcon, RegexIcon, WholeWordIcon, XIcon } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

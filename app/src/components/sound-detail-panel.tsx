@@ -6,7 +6,7 @@
  * edited where it's shown.
  */
 
-import { XIcon } from "lucide-react";
+import { XIcon } from "@/lib/icons";
 
 import { DockFrame } from "@/components/dock-frame";
 import { SoundArtifact } from "@/components/sound-artifact";

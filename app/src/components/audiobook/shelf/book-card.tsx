@@ -1,7 +1,7 @@
 /** One book on the shelf: cover, title, author and how much of it is voiced. */
 
 import { Link } from "react-router-dom";
-import { CheckIcon, CopyIcon, FolderIcon, MoreHorizontalIcon, Trash2Icon } from "lucide-react";
+import { CheckIcon, CopyIcon, FolderIcon, MoreHorizontalIcon, Trash2Icon } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 import {

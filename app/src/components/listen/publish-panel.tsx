@@ -5,7 +5,7 @@
  */
 
 import { useState } from "react";
-import { CheckCircle2Icon, CircleAlertIcon, CircleIcon, DownloadIcon, GlobeIcon, RssIcon } from "lucide-react";
+import { CheckCircle2Icon, CircleAlertIcon, CircleIcon, DownloadIcon, GlobeIcon, RssIcon } from "@/lib/icons";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";

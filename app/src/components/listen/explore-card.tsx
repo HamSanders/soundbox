@@ -4,7 +4,7 @@
  * classic's "+" adds it to the library without leaving Explore.
  */
 
-import { CheckIcon, Loader2Icon, PlusIcon } from "lucide-react";
+import { CheckIcon, Loader2Icon, PlusIcon } from "@/lib/icons";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";

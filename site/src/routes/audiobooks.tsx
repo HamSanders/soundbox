@@ -36,7 +36,7 @@
  */
 
 import { Link } from "react-router-dom";
-import { BookOpenIcon, DownloadIcon } from "lucide-react";
+import { BookOpenIcon, DownloadIcon } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 import { SeoHead, softwareAppJsonLd } from "@/components/seo-head";

@@ -9,7 +9,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { keepDetail } from "@/lib/dock";
-import { BookOpenIcon, FileUpIcon, FolderIcon, LibraryIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react";
+import { BookOpenIcon, FileUpIcon, FolderIcon, LibraryIcon, PlusIcon, SearchIcon, XIcon } from "@/lib/icons";
 
 import { ImportWizard } from "@/components/audiobook/import";
 import { importApi } from "@/components/audiobook/import/api";

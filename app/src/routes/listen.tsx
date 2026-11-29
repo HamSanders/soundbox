@@ -7,7 +7,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { HeadphonesIcon, SearchIcon, XIcon } from "lucide-react";
+import { HeadphonesIcon, SearchIcon, XIcon } from "@/lib/icons";
 import { Link } from "react-router-dom";
 
 import { CoverRow } from "@/components/cover-row";

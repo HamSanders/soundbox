@@ -6,7 +6,7 @@
  */
 
 import { useState } from "react";
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, Loader2Icon, PlayIcon, PlusIcon } from "lucide-react";
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, Loader2Icon, PlayIcon, PlusIcon } from "@/lib/icons";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";

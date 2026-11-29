@@ -4,7 +4,7 @@
  * Mounted once in the app shell, alongside the full-screen player.
  */
 
-import { Maximize2Icon, XIcon } from "lucide-react";
+import { Maximize2Icon, XIcon } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 import { useListenPlayer } from "@/lib/listen-player-store";

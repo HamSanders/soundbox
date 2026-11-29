@@ -3,7 +3,7 @@
  * you are. Opens the book page; the play button on hover resumes it in place.
  */
 
-import { CheckIcon, PlayIcon } from "lucide-react";
+import { CheckIcon, PlayIcon } from "@/lib/icons";
 import { Link } from "react-router-dom";
 
 import { formatShort, listenApi, listenedPercent } from "@/lib/listen-api";

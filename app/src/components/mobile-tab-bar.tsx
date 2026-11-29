@@ -2,11 +2,11 @@ import { NavLink, useLocation } from "react-router-dom";
 import {
   HomeIcon,
   LibraryIcon,
-  MessagesSquareIcon,
+  ChartNoAxesGanttIcon,
   MicIcon,
   PlusIcon,
   type LucideIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 
 import { cn } from "@/lib/utils";
 
@@ -39,7 +39,7 @@ type Tab = {
 
 export const TABS: Tab[] = [
   { to: "/dashboard", label: "Home", icon: HomeIcon, match: /^\/(dashboard|chat|console)(\/|$)/ },
-  { to: "/library", label: "Library", icon: LibraryIcon, match: /^\/(library\/?$|sounds\/|projects)/ },
+  { to: "/library", label: "Library", icon: LibraryIcon, match: /^\/(library\/?$|sounds\/)/ },
   {
     to: "/create",
     label: "Create",
@@ -47,7 +47,7 @@ export const TABS: Tab[] = [
     match: /^\/(create|library\/(music|sfx|speech))(\/|$)/,
     primary: true,
   },
-  { to: "/studio", label: "Studio", icon: MessagesSquareIcon, match: /^\/studio(\/|$)/ },
+  { to: "/studio", label: "Studio", icon: ChartNoAxesGanttIcon, match: /^\/studio(\/|$)/ },
   { to: "/voice/lab", label: "Voices", icon: MicIcon, match: /^\/voice(\/|$)/ },
 ];
 

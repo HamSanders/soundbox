@@ -20,7 +20,7 @@ import {
   Trash2Icon,
   TriangleAlertIcon,
   XIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 
 import { DockFrame } from "@/components/dock-frame";
 import { FailureCard } from "@/components/failure-card";

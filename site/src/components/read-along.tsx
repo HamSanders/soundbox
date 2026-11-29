@@ -16,7 +16,7 @@
  * position back here, paused.
  */
 
-import { Maximize2Icon, PauseIcon, PlayIcon } from "lucide-react";
+import { Maximize2Icon, PauseIcon, PlayIcon } from "@/lib/icons";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { EXAMPLES } from "@/content/examples";

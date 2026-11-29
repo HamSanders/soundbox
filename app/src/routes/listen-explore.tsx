@@ -11,7 +11,7 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon, CompassIcon, SearchIcon, XIcon } from "lucide-react";
+import { ArrowLeftIcon, CompassIcon, SearchIcon, XIcon } from "@/lib/icons";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { importApi } from "@/components/audiobook/import/api";

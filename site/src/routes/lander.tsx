@@ -18,7 +18,7 @@
 import { Link } from "react-router-dom";
 
 import { DownloadButton, PlatformPicker } from "@/components/download-cta";
-import { BookOpenIcon } from "lucide-react";
+import { BookOpenIcon } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 import { openCarolReader } from "../components/carol-reader";

@@ -7,7 +7,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangleIcon, ClipboardListIcon, Loader2Icon, PauseIcon, PlayIcon, SquareIcon, WandSparklesIcon } from "lucide-react";
+import { AlertTriangleIcon, ClipboardListIcon, Loader2Icon, PauseIcon, PlayIcon, SquareIcon, WandSparklesIcon } from "@/lib/icons";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 

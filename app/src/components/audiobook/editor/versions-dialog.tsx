@@ -5,7 +5,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { ArrowLeftIcon, GitCompareArrowsIcon, RotateCcwIcon, SaveIcon, Trash2Icon } from "lucide-react";
+import { ArrowLeftIcon, GitCompareArrowsIcon, RotateCcwIcon, SaveIcon, Trash2Icon } from "@/lib/icons";
 
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";

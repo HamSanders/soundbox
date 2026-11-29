@@ -8,7 +8,7 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLinkIcon, Loader2Icon, SearchIcon } from "lucide-react";
+import { ExternalLinkIcon, Loader2Icon, SearchIcon } from "@/lib/icons";
 
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";

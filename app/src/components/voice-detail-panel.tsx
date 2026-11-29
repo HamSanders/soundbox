@@ -15,7 +15,7 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { MicIcon, XIcon } from "lucide-react";
+import { MicIcon, XIcon } from "@/lib/icons";
 
 import { DockFrame } from "@/components/dock-frame";
 import { Button } from "@/components/ui/button";

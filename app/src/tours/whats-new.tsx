@@ -10,7 +10,7 @@
  * itself and never asks twice.
  */
 
-import { SparklesIcon } from "lucide-react";
+import { SparklesIcon } from "@/lib/icons";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";

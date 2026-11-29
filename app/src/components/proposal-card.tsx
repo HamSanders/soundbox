@@ -28,7 +28,7 @@ import {
   TriangleAlertIcon,
   Undo2Icon,
   XIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

@@ -23,7 +23,7 @@ import {
   TimerIcon,
   Trash2Icon,
   UnlockIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 
 import { TakesPopover } from "@/components/audiobook/takes";
 import { Button } from "@/components/ui/button";

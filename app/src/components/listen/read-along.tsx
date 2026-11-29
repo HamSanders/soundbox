@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookmarkIcon, LocateFixedIcon } from "lucide-react";
+import { BookmarkIcon, LocateFixedIcon } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 import { paragraphAt, useAudioClock, useListenPlayer } from "@/lib/listen-player-store";

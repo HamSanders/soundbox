@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { ChevronDownIcon, ListIcon, XIcon } from "lucide-react";
+import { ChevronDownIcon, ListIcon, XIcon } from "@/lib/icons";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";

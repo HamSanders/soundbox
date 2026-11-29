@@ -1,6 +1,6 @@
 /** The voice a paragraph is read with, as a coloured chip that recasts it. */
 
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon } from "@/lib/icons";
 
 import {
   DropdownMenu,

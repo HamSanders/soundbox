@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { MessageSquareTextIcon, Redo2Icon, Undo2Icon } from "lucide-react";
+import { MessageSquareTextIcon, Redo2Icon, Undo2Icon } from "@/lib/icons";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { keepDetail } from "@/lib/dock";
 

@@ -4,7 +4,7 @@
  */
 
 import { useState } from "react";
-import { BookmarkIcon, StickyNoteIcon, Trash2Icon } from "lucide-react";
+import { BookmarkIcon, StickyNoteIcon, Trash2Icon } from "@/lib/icons";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";

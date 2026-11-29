@@ -28,8 +28,8 @@
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",
-    "@fastify/rate-limit": "^11.2.2",
-    "@fastify/static": "^10.1.11",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^10.1.12",
     "@huggingface/hub": "^2.17.11",
     "@modelcontextprotocol/sdk": "^1.13.0",
     "@opentelemetry/api": "~1.9.1",
@@ -50,8 +50,8 @@
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.12",
-    "@types/node": "^25.9.9",
-    "@vitest/ui": "^5.1.0",
+    "@types/node": "^25.9.12",
+    "@vitest/ui": "^5.1.2",
     "tsx": "^4.23.15",
     "typescript": "^5.7.3",
     "vitest": "^5.0.5"

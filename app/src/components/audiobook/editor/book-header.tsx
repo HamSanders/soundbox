@@ -16,7 +16,7 @@ import {
   MoreHorizontalIcon,
   SearchIcon,
   SparklesIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 
 import { ExportDialog } from "@/components/audiobook/export";
 import { RenderBar } from "@/components/audiobook/render";

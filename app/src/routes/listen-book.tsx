@@ -5,7 +5,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { BookmarkIcon, ChevronRightIcon, HeadphonesIcon, MoreHorizontalIcon, PencilIcon, PlayIcon } from "lucide-react";
+import { BookmarkIcon, ChevronRightIcon, HeadphonesIcon, MoreHorizontalIcon, PencilIcon, PlayIcon } from "@/lib/icons";
 import { Link, useParams } from "react-router-dom";
 
 import { BookTile } from "@/components/listen/book-tile";

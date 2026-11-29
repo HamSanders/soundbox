@@ -16,7 +16,7 @@ import {
   SunIcon,
   UserIcon,
   type LucideIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 import { create } from "zustand";
 
 import { ProfileManagerDialog } from "@/components/profile-manager";

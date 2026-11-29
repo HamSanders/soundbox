@@ -13,6 +13,8 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - **Kokoro and KittenTTS say how to get eSpeak-ng.** Both models need eSpeak-ng, which is a separate install. When it is missing, the error now says how to install it instead of showing audio.cpp's raw output. On Windows, Mirli also finds eSpeak NG in its default folder when that folder is not on your PATH, so a read works straight after installing it, without restarting Mirli.
+- **New icons.** The app and the website now draw their icons from Hugeicons instead of Lucide: rounder shapes with a slightly lighter line. Eject is the one icon that stays as it was.
+- **Studio has one icon everywhere.** The sidebar, the phone tab bar, the Home quick link and the website's app preview all show Studio as three timeline bars. It used to be chat bubbles in one place, sparkles in another and sliders in a third.
 - **The full sidebar starts at 840 px** instead of 768 px. Between 768 and 839 px you now get the tablet rail, and the Studio and the side panels use their narrow layouts.
 - **The header has no background.** It sits on the page like the panels do, and on pages that scroll it scrolls away with the page instead of staying pinned.
 - **The desktop app's sidebar has a Home entry.** The desktop window has no logo to click, so Home sits at the top of the sidebar and takes you back to the dashboard.

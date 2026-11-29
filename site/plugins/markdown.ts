@@ -35,6 +35,23 @@ function stripTags(html: string): string {
   return text;
 }
 
+/**
+ * Turn the entities `marked` writes back into characters, for text that goes
+ * somewhere other than HTML. A heading's plain text is handed to React, which
+ * escapes it again, so "can't" left as `can&#39;t` is printed that way in the
+ * contents list and slugged to `can39t`. `&amp;` goes last so `&amp;lt;`
+ * comes out as the `&lt;` the author wrote.
+ */
+function decodeEntities(text: string): string {
+  return text
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&");
+}
+
 /** A heading worth a line in the on-page contents. `h1` is the page title and
  *  `h4`+ is detail nobody navigates by, so the table is h2 and h3. */
 export interface DocHeading {
@@ -147,7 +164,7 @@ export function markdownDocs(): Plugin {
         // The heading's own markdown, rendered — `**bold**` in a heading is
         // rare but a backticked identifier is not.
         const parsed = marked.parseInline(text) as string;
-        const plain = stripTags(parsed);
+        const plain = decodeEntities(stripTags(parsed));
         // The first `# Title` becomes the page's own header, drawn by the
         // route with the site's display type. Rendering it again at the top of
         // the prose would print the same words twice in two different sizes.

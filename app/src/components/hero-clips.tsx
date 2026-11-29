@@ -64,15 +64,19 @@ function Clip({ id, place, detail }: { id: ExampleId; place: string; detail: 0 |
       <button
         type="button"
         onClick={toggle}
-        aria-label={`${playing ? "Pause" : "Play"}: ${example.title}`}
-        aria-pressed={playing}
+        // The label carries the state, so no aria-pressed: both together are
+        // read out as "Pause, pressed". A failed load is part of the name,
+        // because a button's label replaces whatever text is inside it.
+        aria-label={
+          failed
+            ? `${example.title}: the audio did not load`
+            : `${playing ? "Pause" : "Play"}: ${example.title}`
+        }
         title={example.prompt ?? example.text}
         className="group bg-card border-border hover:border-border-strong focus-visible:ring-ring flex aspect-video w-full cursor-pointer flex-col gap-2 rounded-2xl border p-3.5 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
       >
         {failed ? (
-          <span className="label-caps text-danger" role="status">
-            The audio did not load.
-          </span>
+          <span className="label-caps text-danger">The audio did not load.</span>
         ) : (
           <span className="label-caps text-muted-foreground">{KIND_WORD[example.kind]}</span>
         )}

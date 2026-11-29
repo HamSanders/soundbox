@@ -360,7 +360,7 @@ export function NowPlayingBar() {
             onClick={() => setShowRemaining((v) => !v)}
             aria-label={showRemaining ? "Showing time remaining. Show total length." : "Showing total length. Show time remaining."}
             title={showRemaining ? "Time remaining" : "Total length"}
-            className="readout text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 w-10 rounded text-left tabular-nums outline-none focus-visible:ring-2"
+            className="readout text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 min-w-10 rounded text-left whitespace-nowrap tabular-nums outline-none focus-visible:ring-2"
           >
             {showRemaining ? `-${clock(Math.max(0, duration - time))}` : clock(duration)}
           </button>

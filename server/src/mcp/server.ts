@@ -29,7 +29,15 @@ import { z } from "zod";
 
 import { DEFAULT_HOST, DEFAULT_PORT, VERSION } from "../config.js";
 import { allowedHostEntries, isListedHost, isTrustedOrigin } from "../origins.js";
-import type { Job, ModelInfo, McpToolInfo, Origin, Sound, StorySegment } from "../schemas.js";
+import type {
+  Job,
+  ModelInfo,
+  ModelSupports,
+  McpToolInfo,
+  Origin,
+  Sound,
+  StorySegment,
+} from "../schemas.js";
 import type { MirliService } from "../service.js";
 import { findSections } from "../llm/docs.js";
 import { STUDIO_ACTIONS_HELP, applyToStudio, liveContext, resolveStudio } from "../studio-link.js";
@@ -167,6 +175,31 @@ export interface GenerateResult {
   elapsed_s: number;
 }
 
+/**
+ * The slice of `ModelInfo.supports` an agent can act on: one flag per optional
+ * soundbox.generate argument. The rest of that table (`steps`, `cfg`,
+ * `streaming`, …) drives the app's own controls and has no MCP argument, so it
+ * is left out rather than listed for every model on every call.
+ */
+export const MCP_SUPPORTS = [
+  "negative_prompt",
+  "seed",
+  "lyrics",
+  "extend",
+  "cover",
+  "repaint",
+] as const satisfies readonly (keyof ModelSupports)[];
+
+export type SupportsSummary = Record<(typeof MCP_SUPPORTS)[number], boolean>;
+
+/** Shared with the stdio bridge, which builds its list from `GET /api/models`
+ *  and so may be handed a server's JSON rather than a typed `ModelInfo`. */
+export function summariseSupports(supports: Partial<ModelSupports> | null | undefined): SupportsSummary {
+  const out = {} as SupportsSummary;
+  for (const key of MCP_SUPPORTS) out[key] = supports?.[key] === true;
+  return out;
+}
+
 export interface ModelSummary {
   id: string;
   name: string;
@@ -188,6 +221,12 @@ export interface ModelSummary {
   max_duration_s: number;
   sample_rate: number;
   gated: boolean;
+  /**
+   * What soundbox.generate can ask of this model beyond a prompt. `lyrics` on
+   * a model without `supports.lyrics` is dropped without a word and an `edit`
+   * the model does not declare is refused, so this is what to read first.
+   */
+  supports: SupportsSummary;
   /**
    * For a text-to-speech model, the knobs it will actually listen to — pass
    * them as `delivery` to soundbox.speak, add_lines or update_line.
@@ -287,6 +326,7 @@ function summarise(info: ModelInfo): ModelSummary {
     max_duration_s: info.max_duration_s,
     sample_rate: info.sample_rate,
     gated: info.gated,
+    supports: summariseSupports(info.supports),
     delivery:
       info.task === "tts" && info.params.length > 0
         ? info.params.map((p) => ({
@@ -349,7 +389,10 @@ export const MCP_TOOLS: McpToolInfo[] = [
       "licence. `task` says which surface a model belongs to — \"gen\" for " +
       "soundbox.generate, \"tts\" for the speech tools, \"sep\" for " +
       "soundbox.separate — and calling one on the wrong surface is refused. " +
-      "Check `commercial_use` before using output commercially. For a " +
+      "Check `commercial_use` before using output commercially. `supports` " +
+      "says which optional soundbox.generate arguments a model takes: " +
+      "`lyrics`, `negative_prompt`, `seed`, and the `extend` / `cover` / " +
+      "`repaint` edits. For a " +
       "text-to-speech model this is also where the `delivery` knobs it accepts " +
       "come from — the authority on those names, since a wrong one is ignored " +
       "silently rather than rejected.",

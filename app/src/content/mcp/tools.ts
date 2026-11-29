@@ -144,7 +144,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     name: "soundbox.list_models",
     title: "List sound models",
     blurb:
-      "Available models with status and licence. Also lists each speech model's delivery options. A misspelled option is ignored silently, with no error.",
+      "Available models with status, licence and what each one supports: lyrics, a negative prompt, a seed, and the extend, cover and repaint edits. Also lists each speech model's delivery options. A misspelled option is ignored silently, with no error.",
     group: "sounds",
     args: [],
   },

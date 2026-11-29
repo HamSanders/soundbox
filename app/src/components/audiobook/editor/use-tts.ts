@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 
+import type { ComboboxOption } from "@/components/ui/combobox";
 import { isReady } from "@/components/voice-shared";
 import { ttsVoices } from "@/hooks/use-generate-session";
 import type { Model, Voice } from "@/lib/api";
@@ -53,3 +54,33 @@ export function voiceModelName(voice: Pick<Voice, "model_id"> | null | undefined
   if (!voice?.model_id) return null;
   return models.find((m) => m.id === voice.model_id)?.name ?? voice.model_id;
 }
+
+/**
+ * Voices as options for a searchable picker, grouped by the model each reads
+ * on, so typing a model's name narrows the list to it. `none` puts a choice
+ * for "no voice of its own" at the top; a value that is no longer installed
+ * stays listed so the picker never shows a blank.
+ */
+export function voiceOptions(
+  voices: Voice[],
+  models: Model[],
+  opts: { none?: string; current?: string | null; currentName?: string | null } = {},
+): ComboboxOption[] {
+  const out: ComboboxOption[] = [];
+  if (opts.none) out.push({ value: NO_VOICE, label: opts.none });
+  if (opts.current && !voices.some((v) => v.id === opts.current)) {
+    out.push({ value: opts.current, label: opts.currentName ? `${opts.currentName} (not installed)` : "Voice not installed" });
+  }
+  for (const v of voices) {
+    out.push({
+      value: v.id,
+      label: v.name,
+      group: voiceModelName(v, models) ?? "First ready model",
+      keywords: v.notes ?? undefined,
+    });
+  }
+  return out;
+}
+
+/** The picker value that stands for "no voice of its own". */
+export const NO_VOICE = "__none__";

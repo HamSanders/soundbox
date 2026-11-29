@@ -1,8 +1,9 @@
 /**
- * The editor's top bar: cover, title and author, then the book-wide
- * settings: narrator voice, model, cast mode and pacing. The title and
- * author are edited where they're shown; Details opens the rest of the
- * metadata. Export and the render bar come from their areas.
+ * The editor's top bar, one row: cover, title and author on the left; on the
+ * right one button for the book-wide voice settings (narrator, cast mode and
+ * pacing, in a popover), find, a "more" menu (details, versions, cover),
+ * Export, and Render as the one primary action. The title and author are
+ * edited where they're shown. Export and Render come from their areas.
  */
 
 import { memo, useRef, useState } from "react";
@@ -11,15 +12,24 @@ import {
   HistoryIcon,
   ImageIcon,
   InfoIcon,
+  MicIcon,
+  MoreHorizontalIcon,
   SearchIcon,
-  TimerIcon,
-  UsersIcon,
-  UserIcon,
+  SparklesIcon,
 } from "lucide-react";
 
 import { ExportDialog } from "@/components/audiobook/export";
+import { RenderBar } from "@/components/audiobook/render";
 import { BookCover } from "@/components/audiobook/shelf/book-cover";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { InlineEdit } from "@/components/ui/inline-edit";
 import {
   Dialog,
@@ -32,25 +42,17 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { bookProgress, type BookDetail, type BookPatch } from "@/lib/audiobook-api";
 import { useUpdateBook, useUploadCover } from "@/lib/audiobook-queries";
 import type { PacingSettings } from "@/lib/audiobook-types";
 import { formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { audiobookEditorTour } from "@/tours/audiobook-editor";
+import { runTour } from "@/tours/run";
 
-import { useTts, voiceModelName } from "./use-tts";
-import { VoiceLabel } from "./voice-label";
+import { NO_VOICE, useTts, voiceOptions } from "./use-tts";
 import { VersionsDialog } from "./versions-dialog";
-
-const NONE = "__none__";
 
 const PACING_FIELDS: { key: keyof PacingSettings; label: string; hint: string; max: number }[] = [
   { key: "paragraph_gap_s", label: "Between paragraphs", hint: "Silence after each paragraph.", max: 5 },
@@ -170,12 +172,13 @@ function BookHeaderView({
   const pct = bookProgress(book);
   const settings = book.settings;
   const setSettings = (patch: BookPatch["settings"]) => update.mutate({ settings: patch });
+  const narrator = tts.allVoices.find((v) => v.id === settings.narrator_voice_id) ?? null;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-3 pb-2">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
       <button
         type="button"
-        className="group relative w-11 shrink-0"
+        className="group relative w-9 shrink-0"
         onClick={() => file.current?.click()}
         aria-label="Change cover"
         title="Change cover"
@@ -215,66 +218,75 @@ function BookHeaderView({
           />
           <span className="shrink-0 whitespace-pre">
             {" "}· {book.stats.chapters} chapters · {pct}% voiced
-          {book.stats.stale ? ` · ${book.stats.stale} stale` : ""}
-          {book.stats.duration_s > 0 ? ` · ${formatDuration(book.stats.duration_s)}` : ""}
+            {book.stats.stale ? ` · ${book.stats.stale} stale` : ""}
+            {book.stats.duration_s > 0 ? ` · ${formatDuration(book.stats.duration_s)}` : ""}
           </span>
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Select
-          value={settings.narrator_voice_id ?? NONE}
-          onValueChange={(v) => setSettings({ narrator_voice_id: v === NONE ? null : v })}
-        >
-          <SelectTrigger size="sm" className="w-56" aria-label="Narrator voice">
-            <SelectValue placeholder="Narrator voice" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={NONE}>No narrator voice</SelectItem>
-            {/* The model comes with the voice: a voice reads on the model it was made on. */}
-            {tts.allVoices.map((v) => (
-              <SelectItem key={v.id} value={v.id}>
-                <VoiceLabel name={v.name} model={voiceModelName(v, tts.allModels)} />
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <div className="border-input bg-card flex rounded-full border p-0.5" role="radiogroup" aria-label="Cast">
-          {(["single", "multi"] as const).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              role="radio"
-              aria-checked={settings.cast_mode === mode}
-              onClick={() => setSettings({ cast_mode: mode })}
-              title={mode === "single" ? "Narrator reads everything" : "Each character has a voice"}
-              className={cn(
-                "flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs",
-                settings.cast_mode === mode ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {mode === "single" ? <UserIcon className="size-3" /> : <UsersIcon className="size-3" />}
-              {mode === "single" ? "Single cast" : "Multi cast"}
-            </button>
-          ))}
-        </div>
+      {/* One primary action (Render). Everything book-wide that is set once
+          lives in the Voices popover; the rarely used actions are under ⋯. */}
+      <div className="flex items-center gap-1.5">
         <Popover>
           <PopoverTrigger asChild>
-            <Button size="sm" variant="outline">
-              <TimerIcon />
-              Pacing
+            <Button
+              size="sm"
+              variant="ghost"
+              className="max-w-64"
+              title="Narrator, cast and pacing for the whole book"
+              data-tour="ab-voices"
+            >
+              <MicIcon />
+              <span className="truncate">
+                {narrator?.name ?? (settings.narrator_voice_id ? "Voice not installed" : "No narrator")} · {settings.cast_mode === "multi" ? "multi cast" : "single cast"}
+              </span>
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-72 space-y-3">
-            {PACING_FIELDS.map((f) => (
-              <div key={f.key} className="grid grid-cols-[1fr_5rem] items-center gap-2">
-                <div>
-                  <Label htmlFor={`pace-${f.key}`} className="text-sm">
+          <PopoverContent align="end" className="w-80 space-y-4 p-4">
+            <div className="space-y-1.5">
+              <p className="text-muted-foreground text-xs">Narrator</p>
+              {/* The model comes with the voice: a voice reads on the model it was made on. */}
+              <Combobox
+                aria-label="Narrator voice"
+                value={settings.narrator_voice_id ?? NO_VOICE}
+                onChange={(v) => setSettings({ narrator_voice_id: v === NO_VOICE ? null : v })}
+                searchPlaceholder="Search voices and models"
+                options={voiceOptions(tts.allVoices, tts.allModels, {
+                  none: "No narrator voice",
+                  current: settings.narrator_voice_id,
+                })}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <p className="text-muted-foreground text-xs">Cast</p>
+              <div className="bg-muted grid grid-cols-2 rounded-md p-0.5" role="radiogroup" aria-label="Cast">
+                {(["single", "multi"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    role="radio"
+                    aria-checked={settings.cast_mode === mode}
+                    onClick={() => setSettings({ cast_mode: mode })}
+                    className={cn(
+                      "rounded-sm px-2 py-1 text-sm transition-colors",
+                      settings.cast_mode === mode ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {mode === "single" ? "Single" : "Multi"}
+                  </button>
+                ))}
+              </div>
+              <p className="text-muted-foreground text-xs">
+                {settings.cast_mode === "single" ? "The narrator reads everything." : "Each character reads in their own voice."}
+              </p>
+            </div>
+            <div className="border-border/60 space-y-2 border-t pt-4">
+              <p className="text-muted-foreground text-xs">Pacing, in seconds</p>
+              {PACING_FIELDS.map((f) => (
+                <div key={f.key} className="grid grid-cols-[1fr_4.5rem] items-center gap-3">
+                  <Label htmlFor={`pace-${f.key}`} className="text-sm font-normal" title={f.hint}>
                     {f.label}
                   </Label>
-                  <p className="text-muted-foreground text-xs">{f.hint}</p>
-                </div>
-                <div className="flex items-center gap-1">
                   <Input
                     id={`pace-${f.key}`}
                     type="number"
@@ -282,7 +294,7 @@ function BookHeaderView({
                     max={f.max}
                     step={0.25}
                     defaultValue={settings.pacing[f.key] ?? (f.key === "scene_break_s" ? 2 : 0)}
-                    className="h-7 text-right text-sm"
+                    className="readout h-7 text-right"
                     onBlur={(e) => {
                       const n = Math.min(f.max, Math.max(0, Number(e.target.value)));
                       if (!Number.isNaN(n) && n !== settings.pacing[f.key]) {
@@ -290,10 +302,9 @@ function BookHeaderView({
                       }
                     }}
                   />
-                  <span className="text-muted-foreground text-xs">s</span>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </PopoverContent>
         </Popover>
         <Button
@@ -306,16 +317,37 @@ function BookHeaderView({
         >
           <SearchIcon />
         </Button>
-        <Button size="icon-sm" variant="ghost" aria-label="Versions" title="Versions" onClick={() => setVersions(true)}>
-          <HistoryIcon />
-        </Button>
-        <Button size="icon-sm" variant="ghost" aria-label="Book details" title="Book details" onClick={() => setDetails(true)}>
-          <InfoIcon />
-        </Button>
-        <Button size="sm" onClick={() => setExporting(true)}>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button size="icon-sm" variant="ghost" aria-label="More for this book" title="More">
+              <MoreHorizontalIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => setDetails(true)}>
+              <InfoIcon />
+              Book details
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setVersions(true)}>
+              <HistoryIcon />
+              Versions
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => file.current?.click()}>
+              <ImageIcon />
+              Change cover
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => void runTour(audiobookEditorTour)}>
+              <SparklesIcon />
+              Take the tour
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Button size="sm" variant="outline" onClick={() => setExporting(true)} data-tour="ab-export">
           <DownloadIcon />
           Export
         </Button>
+        <RenderBar bookId={book.id} />
       </div>
       <DetailsDialog book={book} open={details} onOpenChange={setDetails} />
       <ExportDialog bookId={book.id} open={exporting} onOpenChange={setExporting} />

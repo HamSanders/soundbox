@@ -12,9 +12,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  ExternalLinkIcon,
+  KeyboardIcon,
   ListMusicIcon,
   LockIcon,
+  MoreHorizontalIcon,
   PlayIcon,
   PlusIcon,
   SquareIcon,
@@ -30,6 +31,12 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Kbd } from "@/components/ui/kbd";
@@ -48,6 +55,20 @@ import { useWindowedList } from "./use-windowed-list";
 import type { BookOps } from "./use-book-ops";
 import { useParagraphPlayer } from "./use-paragraph-player";
 import { resolveModel, useTts } from "./use-tts";
+
+/** The paragraph list's keys, as the chapter's "more" menu lists them. */
+const KEYS: [string, string][] = [
+  ["Next / previous paragraph", "J / K"],
+  ["Edit", "Enter"],
+  ["Split at the cursor", "Alt+Enter"],
+  ["Merge with next", "M"],
+  ["Pause after", "P"],
+  ["Play", "Space"],
+  ["Lock", "L"],
+  ["Generate", "G"],
+  ["Move up / down", "Alt+↑ / ↓"],
+  ["Find", "Ctrl+F"],
+];
 
 function isTyping(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
@@ -74,6 +95,7 @@ export function ChapterPane({
   notes,
   openNotesOnly = false,
   toolbar,
+  menu,
   followId = null,
 }: {
   book: BookDetail;
@@ -91,6 +113,8 @@ export function ChapterPane({
   openNotesOnly?: boolean;
   /** Extra controls at the end of the chapter toolbar. */
   toolbar?: React.ReactNode;
+  /** `DropdownMenuItem`s for the top of the chapter's "more" menu. */
+  menu?: React.ReactNode;
   /** The paragraph the docked timeline is playing: shown as playing and
    *  scrolled into view. */
   followId?: string | null;
@@ -518,29 +542,55 @@ export function ChapterPane({
             <h2 className="min-w-0 flex-1 truncate text-sm font-medium">{chapter.title}</h2>
             {toolbar}
             {player.continuous ? (
-              <Button size="sm" variant="outline" onClick={player.stop}>
+              <Button size="sm" variant="ghost" onClick={player.stop}>
                 <SquareIcon />
                 Stop
               </Button>
             ) : (
               <Button
                 size="sm"
-                variant="outline"
+                variant="ghost"
                 disabled={!lines.some((p) => p.sound)}
                 title="Play from the selected paragraph to the end of the chapter"
                 onClick={() => player.playFrom(lines, selected?.id ?? lines[0]?.id ?? "")}
               >
                 <PlayIcon />
-                Play to end
+                Play
               </Button>
             )}
-            <Button size="sm" variant="ghost" asChild>
-              <Link to={`/studio/script/${chapter.story_id}`}>
-                <ListMusicIcon />
-                Open in timeline
-                <ExternalLinkIcon className="text-muted-foreground" />
-              </Link>
-            </Button>
+            {/* Undo, redo and the timeline have shortcuts or are used now and
+                then, so they sit in one menu and the bar stays a title and Play. */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="icon-sm" variant="ghost" aria-label="More for this chapter" title="More">
+                  <MoreHorizontalIcon />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                {menu}
+                {menu ? <DropdownMenuSeparator /> : null}
+                <DropdownMenuItem asChild>
+                  <Link to={`/studio/script/${chapter.story_id}`}>
+                    <ListMusicIcon />
+                    Open in timeline
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <KeyboardIcon />
+                    Keyboard shortcuts
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="w-56">
+                    {KEYS.map(([what, keys]) => (
+                      <DropdownMenuItem key={what} onSelect={(e) => e.preventDefault()}>
+                        {what}
+                        <DropdownMenuShortcut>{keys}</DropdownMenuShortcut>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </>
         )}
       </div>
@@ -622,7 +672,9 @@ export function ChapterPane({
 
       <div
         id="audiobook-paragraph-keys"
-        className="text-muted-foreground/70 hidden flex-wrap gap-x-3 gap-y-1 px-5 pt-1 pb-2.5 text-[0.7rem] lg:flex"
+        // Read to a screen reader with the list; sighted users find the same
+        // keys under the chapter's "more" menu, so the pane ends on the text.
+        className="sr-only"
       >
         <span><Kbd>j</Kbd>/<Kbd>k</Kbd> move</span>
         <span><Kbd>Enter</Kbd> edit</span>

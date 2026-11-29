@@ -15,6 +15,7 @@ import {
   Loader2Icon,
   MusicIcon,
   PlayIcon,
+  PlusIcon,
   RefreshCwIcon,
   SquareIcon,
   Trash2Icon,
@@ -27,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
@@ -253,21 +255,45 @@ export function BedsPanel({ bookId, chapterId }: { bookId: string; chapterId: st
     return `Paragraphs ${a ?? "?"}–${b ?? "?"}`;
   };
   const isSample = chapter?.kind === "retail_sample";
+  const [adding, setAdding] = useState(false);
 
   return (
-    <section className="space-y-3" aria-label="Beds">
-      <div className="flex items-center justify-between gap-2">
-        <h4 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">Beds</h4>
-        {stale && (
-          <Button size="sm" variant="outline" className="h-7" disabled={m.fit.isPending} onClick={() => m.fit.mutate()}>
-            <RefreshCwIcon className={cn(m.fit.isPending && "animate-spin")} />
-            Fit to chapter
-          </Button>
-        )}
+    <section className="border-border/60 space-y-3 border-t px-4 py-4" aria-label="Beds">
+      <div className="flex min-h-6 items-center justify-between gap-2">
+        <h4 className="label-caps text-muted-foreground">Beds{beds.data?.length ? ` · ${beds.data.length}` : ""}</h4>
+        <div className="flex items-center gap-0.5">
+          {stale && (
+            <Button size="xs" variant="ghost" disabled={m.fit.isPending} onClick={() => m.fit.mutate()}>
+              <RefreshCwIcon className={cn(m.fit.isPending && "animate-spin")} />
+              Fit to chapter
+            </Button>
+          )}
+          <Popover open={adding} onOpenChange={setAdding}>
+            <PopoverTrigger asChild>
+              <Button size="xs" variant="ghost">
+                <PlusIcon />
+                Add
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-80 p-4">
+              <AddBed
+                bookId={bookId}
+                chapterId={chapterId}
+                pending={m.create.isPending}
+                onAdd={(input) => {
+                  m.create.mutate(input);
+                  setAdding(false);
+                }}
+              />
+            </PopoverContent>
+          </Popover>
+        </div>
       </div>
-      <p className="text-muted-foreground text-xs">
-        Music, ambience and effects under the narration. Each bed is its own track in the chapter's timeline.
-      </p>
+      {!beds.isLoading && (beds.data?.length ?? 0) === 0 && (
+        <p className="text-muted-foreground text-sm">
+          No beds yet. Add music, ambience or an effect under the narration; each one is its own track in the timeline.
+        </p>
+      )}
       {isSample && (beds.data?.length ?? 0) > 0 && (
         <p className="text-destructive flex gap-1.5 text-xs" role="alert">
           <TriangleAlertIcon className="mt-0.5 size-3.5 shrink-0" />
@@ -278,7 +304,7 @@ export function BedsPanel({ bookId, chapterId }: { bookId: string; chapterId: st
       {beds.isLoading ? (
         <p className="text-muted-foreground text-xs">Loading beds…</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="divide-border/60 -my-1 divide-y">
           {beds.data?.map((bed) => (
             <BedCard
               key={bed.id}
@@ -298,7 +324,6 @@ export function BedsPanel({ bookId, chapterId }: { bookId: string; chapterId: st
 
       <SoundscapeSuggestions bookId={bookId} chapterId={chapterId} onAccept={(input) => m.create.mutateAsync(input)} />
 
-      <AddBed bookId={bookId} chapterId={chapterId} pending={m.create.isPending} onAdd={(input) => m.create.mutate(input)} />
     </section>
   );
 }
@@ -324,9 +349,9 @@ function BedCard({
   const duck = bed.duck;
 
   return (
-    <li className="bg-muted/40 rounded-md border">
+    <li>
       <Collapsible open={open} onOpenChange={setOpen}>
-        <div className="flex items-center gap-1.5 px-2 py-1.5">
+        <div className="flex items-center gap-1.5 py-1.5">
           <Icon className="text-muted-foreground size-4 shrink-0" aria-hidden />
           <CollapsibleTrigger asChild>
             <button type="button" className="flex min-w-0 flex-1 items-center gap-1 text-left text-sm">
@@ -355,9 +380,9 @@ function BedCard({
             <Trash2Icon />
           </Button>
         </div>
-        {range && <p className="text-muted-foreground -mt-1 px-2 pb-1.5 pl-7.5 text-xs">{range}</p>}
-        {bed.status === "failed" && <p className="text-destructive px-2 pb-1.5 text-xs">{bed.error}</p>}
-        <CollapsibleContent className="space-y-3 border-t px-2 py-2">
+        {range && <p className="readout text-muted-foreground -mt-1 pb-1.5 pl-5.5">{range}</p>}
+        {bed.status === "failed" && <p className="text-destructive pb-1.5 pl-5.5 text-xs">{bed.error}</p>}
+        <CollapsibleContent className="space-y-3 pt-1 pb-3 pl-5.5">
           <DbSlider
             key={`gain-${bed.gain_db}`}
             label="Gain"
@@ -462,21 +487,23 @@ function AddBed({
   const anchorInput = kind === "sfx" && anchor !== "start" ? { anchor_segment_id: anchor } : {};
 
   return (
-    <div className="space-y-2 rounded-md border border-dashed p-2">
-      <div className="flex items-center gap-2">
-        <Label className="text-muted-foreground shrink-0 text-xs">Add</Label>
-        <Select value={kind} onValueChange={(k) => setKind(k as BedKind)}>
-          <SelectTrigger size="sm" className="flex-1" aria-label="Bed kind">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {(Object.keys(KIND_LABEL) as BedKind[]).map((k) => (
-              <SelectItem key={k} value={k}>
-                {KIND_LABEL[k]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+    <div className="space-y-3">
+      <div className="bg-muted grid grid-cols-3 rounded-md p-0.5" role="radiogroup" aria-label="Bed kind">
+        {(Object.keys(KIND_LABEL) as BedKind[]).map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            aria-checked={kind === k}
+            onClick={() => setKind(k)}
+            className={cn(
+              "rounded-sm px-2 py-1 text-sm transition-colors",
+              kind === k ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {KIND_LABEL[k]}
+          </button>
+        ))}
       </div>
       {kind === "sfx" && (
         <Field label="At paragraph">

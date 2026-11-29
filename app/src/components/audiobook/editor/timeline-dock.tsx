@@ -60,6 +60,7 @@ export function TimelineDock({ title, children, className }: { title: string; ch
   return (
     <section
       aria-label="Chapter timeline"
+      data-tour="ab-timeline"
       className={cn("bg-card ring-border/60 flex shrink-0 flex-col overflow-hidden rounded-xl ring-1", className)}
       style={state.open ? { height: Math.min(state.height, max()) } : undefined}
     >

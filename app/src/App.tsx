@@ -23,6 +23,7 @@ import { AmbientBackground } from "@/components/ambient-background";
 import { OnboardingDialog } from "@/components/onboarding/onboarding-dialog";
 import { NowPlayingBar } from "@/components/now-playing-bar";
 import { ListenPlayerHost } from "@/components/listen/mini-player"; // [audiobooks:listen]
+import { TourOffer } from "@/tours/whats-new";
 import { CreatePanel, CreateRedirect } from "@/components/create-panel";
 import { DetailDock } from "@/components/detail-dock";
 import { Button } from "@/components/ui/button";
@@ -280,6 +281,7 @@ function AppShellReady() {
             draws over the sidebar the way a viewport-`fixed` dock would. */}
         <NowPlayingBar />
         <ListenPlayerHost /> {/* [audiobooks:listen] */}
+        <TourOffer />
       </SidebarInset>
       {/* Phones only: the five places you go most, always one tap away.
           Everything else stays in the menu behind the header's button. See

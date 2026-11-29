@@ -107,9 +107,9 @@ export function SoundscapeSuggestions({
   return (
     <div className="space-y-2">
       <Button
-        size="sm"
-        variant="outline"
-        className="w-full"
+        size="xs"
+        variant="ghost"
+        className="-ml-2"
         disabled={suggest.isPending}
         onClick={() => suggest.mutate()}
       >
@@ -138,13 +138,13 @@ export function SoundscapeSuggestions({
               </Button>
             </div>
           )}
-          <ul className="space-y-1.5">
+          <ul className="divide-border/60 divide-y">
             {list.map((s) => {
               const Icon = KIND_ICON[s.kind];
               const prompt = prompts[s.id] ?? s.prompt;
               const working = busy.has(s.id);
               return (
-                <li key={s.id} className="rounded-md border border-dashed p-2">
+                <li key={s.id} className="py-2">
                   <div className="flex items-start gap-1.5">
                     <Icon className="text-muted-foreground mt-0.5 size-4 shrink-0" aria-hidden />
                     <div className="min-w-0 flex-1">

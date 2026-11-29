@@ -1,7 +1,9 @@
 /**
- * Render the book or one chapter: an estimate first, then a persisted run
- * with progress, pause, resume and cancel, and the QC log of every retry.
- * Mounted by core under the book header.
+ * Render the book or one chapter. In the header it is one button: Render
+ * opens a popover with what to render, the two options and the estimate, and
+ * starts the run from there. While a run is going the button shows its
+ * progress, and the popover holds pause, resume, cancel and the QC log.
+ * Mounted by the book header.
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,9 +12,9 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Progress } from "@/components/ui/progress";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { errorMessage } from "@/lib/api";
 import { audiobookApi } from "@/lib/audiobook-api";
@@ -34,6 +36,7 @@ const CHECK_LABEL: Record<string, string> = {
 export function RenderBar({ bookId }: { bookId: string }) {
   const qc = useQueryClient();
   const book = useBook(bookId);
+  const [open, setOpen] = useState(false);
   const [target, setTarget] = useState(BOOK);
   const [overwrite, setOverwrite] = useState(false);
   const [asr, setAsr] = useState(false);
@@ -43,6 +46,7 @@ export function RenderBar({ bookId }: { bookId: string }) {
   const estimate = useQuery({
     queryKey: ["audiobook-voice", "estimate", bookId, chapterId, overwrite],
     queryFn: () => voiceApi.estimate(bookId, chapterId, overwrite),
+    enabled: open,
   });
 
   // Live progress from the book's event stream.
@@ -87,102 +91,143 @@ export function RenderBar({ bookId }: { bookId: string }) {
   const chapters = useMemo(() => [...(book.data?.chapters ?? [])].sort((a, b) => a.position - b.position), [book.data]);
   const est = estimate.data;
   const measured = est?.basis.every((b) => b.measured) ?? false;
+  const handled = active ? active.done + active.failed + active.skipped : 0;
+  const pct = active?.total ? Math.round((handled / active.total) * 100) : 0;
+  const warn = !active && latest !== null && (latest.status === "failed" || latest.failed > 0);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-3 text-xs">
-      {active ? (
-        <RunProgress run={active} onAction={(action) => act.mutate({ id: active.id, action })} busy={act.isPending} />
-      ) : (
-        <>
-          <Select value={target} onValueChange={setTarget}>
-            <SelectTrigger size="sm" className="h-7 w-44 text-xs" aria-label="What to render">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={BOOK}>Whole book</SelectItem>
-              {chapters.map((c) => (
-                <SelectItem key={c.id} value={c.id}>{c.title || "Untitled chapter"}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <label className="text-muted-foreground flex items-center gap-1.5" title="Re-voice paragraphs that already have audio (locked ones are never touched)">
-            <Switch size="sm" checked={overwrite} onCheckedChange={setOverwrite} />
-            Re-voice all
-          </label>
-          {est?.asr_model ? (
-            <label className="text-muted-foreground flex items-center gap-1.5" title="Check each paragraph's words with the installed speech-recognition model. Slower: the models swap per paragraph.">
-              <Switch size="sm" checked={asr} onCheckedChange={setAsr} />
-              Word check
-            </label>
-          ) : null}
-          <span className="text-muted-foreground min-w-0 flex-1" aria-live="polite">
-            {estimate.isLoading ? (
-              "Estimating…"
-            ) : est ? (
-              est.total.to_voice === 0 ? (
-                `Nothing to voice · about ${formatDuration(est.total.audio_s)} of audio`
-              ) : (
-                <>
-                  {est.total.to_voice} paragraph{est.total.to_voice === 1 ? "" : "s"} · {est.total.characters.toLocaleString()} characters · about{" "}
-                  {formatDuration(est.total.audio_s)} of audio · about {formatDuration(est.total.render_s)} to render
-                  {measured ? "" : " (estimated; gets better once some paragraphs are voiced)"}
-                </>
-              )
-            ) : null}
-          </span>
-          {latest ? <LastRun run={latest} /> : null}
-          <Button size="xs" onClick={() => start.mutate()} disabled={start.isPending || (est ? est.total.to_voice === 0 : false)}>
-            {start.isPending ? <Loader2Icon className="animate-spin" /> : <WandSparklesIcon />}
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        {active ? (
+          <Button size="sm" variant="outline" data-tour="ab-render">
+            <Loader2Icon className={active.status === "running" ? "animate-spin" : ""} />
+            {active.status === "paused" ? "Paused" : active.status === "queued" ? "Queued" : "Rendering"} {pct}%
+          </Button>
+        ) : (
+          <Button size="sm" data-tour="ab-render">
+            {warn ? <AlertTriangleIcon /> : <WandSparklesIcon />}
             Render
           </Button>
-        </>
-      )}
-    </div>
+        )}
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-80 gap-0 p-0">
+        {active ? (
+          <RunProgress run={active} pct={pct} onAction={(action) => act.mutate({ id: active.id, action })} busy={act.isPending} />
+        ) : (
+          <div className="space-y-4 p-4">
+            <div className="space-y-1.5">
+              <p className="text-muted-foreground text-xs">What to render</p>
+              <Combobox
+                aria-label="What to render"
+                value={target}
+                onChange={setTarget}
+                searchPlaceholder="Search chapters"
+                options={[
+                  { value: BOOK, label: "Whole book" },
+                  ...chapters.map((c) => ({ value: c.id, label: c.title || "Untitled chapter", group: "Chapters" })),
+                ]}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center justify-between gap-3 text-sm" title="Locked paragraphs are never touched">
+                Re-voice paragraphs that have audio
+                <Switch size="sm" checked={overwrite} onCheckedChange={setOverwrite} />
+              </label>
+              {est?.asr_model ? (
+                <label className="flex items-center justify-between gap-3 text-sm" title="Slower: the models swap per paragraph.">
+                  Check the words with speech recognition
+                  <Switch size="sm" checked={asr} onCheckedChange={setAsr} />
+                </label>
+              ) : null}
+            </div>
+            <p className="readout text-muted-foreground leading-relaxed" aria-live="polite">
+              {estimate.isLoading ? (
+                "Estimating…"
+              ) : est ? (
+                est.total.to_voice === 0 ? (
+                  `Nothing to voice · ${formatDuration(est.total.audio_s)} of audio`
+                ) : (
+                  <>
+                    {est.total.to_voice} paragraph{est.total.to_voice === 1 ? "" : "s"} · about {formatDuration(est.total.audio_s)} of
+                    audio · about {formatDuration(est.total.render_s)} to render
+                    {measured ? "" : " (a first guess; it improves once some paragraphs are voiced)"}
+                  </>
+                )
+              ) : null}
+            </p>
+            {latest ? <LastRun run={latest} /> : null}
+            <Button
+              className="w-full"
+              onClick={() => start.mutate(undefined, { onSuccess: () => setOpen(false) })}
+              disabled={start.isPending || !est || est.total.to_voice === 0}
+            >
+              {start.isPending ? <Loader2Icon className="animate-spin" /> : <WandSparklesIcon />}
+              Start render
+            </Button>
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }
 
-function RunProgress({ run, onAction, busy }: { run: RenderRunView; onAction: (a: "pause" | "resume" | "cancel") => void; busy: boolean }) {
+function RunProgress({
+  run,
+  pct,
+  onAction,
+  busy,
+}: {
+  run: RenderRunView;
+  pct: number;
+  onAction: (a: "pause" | "resume" | "cancel") => void;
+  busy: boolean;
+}) {
   const handled = run.done + run.failed + run.skipped;
-  const pct = run.total ? Math.round((handled / run.total) * 100) : 0;
   return (
-    <>
-      <span className="font-medium">{run.status === "paused" ? "Paused" : run.status === "queued" ? "Queued" : "Rendering"}</span>
-      <Progress value={pct} className="h-1.5 w-40" aria-label="Render progress" />
-      <span className="text-muted-foreground min-w-0 flex-1">
+    <div className="space-y-3 p-4">
+      <div className="flex items-center justify-between gap-2 text-sm font-medium">
+        {run.status === "paused" ? "Paused" : run.status === "queued" ? "Queued" : "Rendering"}
+        <span className="readout text-muted-foreground">{pct}%</span>
+      </div>
+      <Progress value={pct} className="h-1.5" aria-label="Render progress" />
+      <p className="readout text-muted-foreground">
         {handled} of {run.total} paragraphs · {run.done} voiced
         {run.skipped ? ` · ${run.skipped} skipped` : ""}
         {run.failed ? ` · ${run.failed} failed QC` : ""}
-      </span>
-      <QcLog run={run} />
-      {run.status === "paused" ? (
-        <Button size="xs" variant="outline" onClick={() => onAction("resume")} disabled={busy}>
-          <PlayIcon />
-          Resume
+      </p>
+      <div className="flex items-center gap-2">
+        {run.status === "paused" ? (
+          <Button size="sm" variant="outline" onClick={() => onAction("resume")} disabled={busy}>
+            <PlayIcon />
+            Resume
+          </Button>
+        ) : (
+          <Button size="sm" variant="outline" onClick={() => onAction("pause")} disabled={busy}>
+            <PauseIcon />
+            Pause
+          </Button>
+        )}
+        <Button size="sm" variant="ghost" onClick={() => onAction("cancel")} disabled={busy}>
+          <SquareIcon />
+          Cancel
         </Button>
-      ) : (
-        <Button size="xs" variant="outline" onClick={() => onAction("pause")} disabled={busy}>
-          <PauseIcon />
-          Pause
-        </Button>
-      )}
-      <Button size="xs" variant="ghost" onClick={() => onAction("cancel")} disabled={busy}>
-        <SquareIcon />
-        Cancel
-      </Button>
-    </>
+        <span className="flex-1" />
+        <QcLog run={run} />
+      </div>
+    </div>
   );
 }
 
 function LastRun({ run }: { run: RenderRunView }) {
   if (run.status === "done" && !run.failed && !run.log.length) return null;
   return (
-    <span className="text-muted-foreground flex items-center gap-1">
+    <p className="text-muted-foreground flex flex-wrap items-center gap-1 text-xs">
       {run.status === "failed" ? <AlertTriangleIcon className="text-destructive size-3.5" /> : null}
       Last run {run.status === "done" ? "finished" : run.status}
       {run.failed ? `, ${run.failed} failed QC` : ""}
       {run.error ? `: ${run.error}` : ""}
       <QcLog run={run} />
-    </span>
+    </p>
   );
 }
 

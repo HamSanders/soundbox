@@ -4,6 +4,10 @@
  * come before global ones. Play a term in its sentence, take suggestions
  * from the text, and import or export PLS (W3C) and TXT. Every change marks
  * the voiced paragraphs it affects stale. Mounted by core's inspector.
+ *
+ * A rule is two lines you edit in place: the word, and how to say it. Its
+ * type, match options, order and delete are in the row's menu; suggest,
+ * import and export are in the section's menu.
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,6 +16,7 @@ import {
   ArrowUpIcon,
   DownloadIcon,
   Loader2Icon,
+  MoreHorizontalIcon,
   PauseIcon,
   PlayIcon,
   PlusIcon,
@@ -24,10 +29,18 @@ import { toast } from "sonner";
 
 import { useClipPlayer } from "@/components/audiobook/render/use-clip";
 import { voiceApi, type RuleInput } from "@/components/audiobook/render/voice-api";
+import { PanelSection } from "@/components/audiobook/editor/panel-section";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { errorMessage } from "@/lib/api";
 import { abk } from "@/lib/audiobook-queries";
 import type { PronunciationKind, PronunciationRule } from "@/lib/audiobook-types";
@@ -121,73 +134,58 @@ export function PronunciationPanel({ bookId }: { bookId: string }) {
     player.active === k ? player.loading ? <Loader2Icon className="animate-spin" /> : <PauseIcon /> : <PlayIcon />;
 
   return (
-    <div className="space-y-3 p-3">
-      <Tabs value={scope} onValueChange={(v) => setScope(v as "book" | "global")}>
-        <TabsList className="w-full">
-          <TabsTrigger value="book">This book</TabsTrigger>
-          <TabsTrigger value="global">All books</TabsTrigger>
-        </TabsList>
-      </Tabs>
-      <p className="text-muted-foreground text-xs">
-        Applied top to bottom; the first rule that matches a word wins. Book rules come before the shared ones. IPA
-        and CMU rules fall back to a plain respelling on models that only read text.
-      </p>
-
-      <ul className="space-y-1.5" aria-label="Pronunciation rules">
-        {list.map((r, i) => (
-          <RuleRow
-            key={r.id}
-            rule={r}
-            first={i === 0}
-            last={i === list.length - 1}
-            onMove={(by) => move(i, by)}
-            onSave={(patch) => update.mutate({ id: r.id, patch })}
-            onDelete={() => remove.mutate(r.id)}
-            onPlay={() => play(r.id, { rule_id: r.id })}
-            playIcon={playIcon(r.id)}
-          />
-        ))}
-        {list.length === 0 && !rules.isLoading ? (
-          <li className="text-muted-foreground text-xs">No rules yet.</li>
-        ) : null}
-      </ul>
-
-      <form
-        className="border-border/70 space-y-1.5 rounded-lg border border-dashed p-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (draft.term.trim() && draft.replacement.trim()) create.mutate(draft);
-        }}
+    <div>
+      <PanelSection
+        title={
+          <span className="flex items-center gap-2">
+            {(["book", "global"] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={scope === s}
+                onClick={() => setScope(s)}
+                className={cn("transition-colors", scope === s ? "text-foreground" : "hover:text-foreground")}
+              >
+                {s === "book" ? "This book" : "All books"}
+              </button>
+            ))}
+          </span>
+        }
+        action={
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="icon-xs" variant="ghost" aria-label="More for the dictionary" title="More">
+                <MoreHorizontalIcon />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              {scope === "book" ? (
+                <DropdownMenuItem onSelect={() => setShowSuggest(true)}>
+                  <SparklesIcon />
+                  Suggest terms from the text
+                </DropdownMenuItem>
+              ) : null}
+              <DropdownMenuItem onSelect={() => file.current?.click()} disabled={importer.isPending}>
+                <UploadIcon />
+                Import .pls or .txt
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <a href={voiceApi.exportUrl(dict, "pls")} download="pronunciations.pls">
+                  <DownloadIcon />
+                  Export as PLS
+                </a>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <a href={voiceApi.exportUrl(dict, "txt")} download="pronunciations.txt">
+                  <DownloadIcon />
+                  Export as TXT
+                </a>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        }
       >
-        <div className="flex gap-1.5">
-          <Input className="h-7 flex-1 text-xs" placeholder="Term" aria-label="Term" value={draft.term} onChange={(e) => setDraft({ ...draft, term: e.target.value })} />
-          <KindSelect value={draft.kind ?? "alias"} onChange={(kind) => setDraft({ ...draft, kind })} />
-        </div>
-        <div className="flex gap-1.5">
-          <Input className="h-7 flex-1 text-xs" placeholder={PLACEHOLDER[draft.kind ?? "alias"]} aria-label="Replacement" value={draft.replacement} onChange={(e) => setDraft({ ...draft, replacement: e.target.value })} />
-          {scope === "book" ? (
-            <Button size="icon-xs" variant="ghost" type="button" aria-label="Play the draft rule in context" disabled={!draft.term.trim() || !draft.replacement.trim()} onClick={() => play("draft", { draft })}>
-              {playIcon("draft")}
-            </Button>
-          ) : null}
-          <Button size="xs" type="submit" disabled={!draft.term.trim() || !draft.replacement.trim() || create.isPending}>
-            <PlusIcon />
-            Add
-          </Button>
-        </div>
-      </form>
-
-      <div className="flex flex-wrap gap-1.5">
-        {scope === "book" ? (
-          <Button size="xs" variant="outline" onClick={() => setShowSuggest((s) => !s)} aria-expanded={showSuggest}>
-            <SparklesIcon />
-            Suggest terms
-          </Button>
-        ) : null}
-        <Button size="xs" variant="outline" onClick={() => file.current?.click()} disabled={importer.isPending}>
-          <UploadIcon />
-          Import .pls/.txt
-        </Button>
         <input
           ref={file}
           type="file"
@@ -199,31 +197,93 @@ export function PronunciationPanel({ bookId }: { bookId: string }) {
             e.target.value = "";
           }}
         />
-        <Button size="xs" variant="ghost" asChild>
-          <a href={voiceApi.exportUrl(dict, "pls")} download="pronunciations.pls">
-            <DownloadIcon />
-            PLS
-          </a>
-        </Button>
-        <Button size="xs" variant="ghost" asChild>
-          <a href={voiceApi.exportUrl(dict, "txt")} download="pronunciations.txt">
-            <DownloadIcon />
-            TXT
-          </a>
-        </Button>
-      </div>
+        {list.length === 0 && !rules.isLoading ? (
+          <p className="text-muted-foreground text-sm">
+            No rules yet. Add a name or word and how to say it; the first rule that matches a word wins, and this book's
+            rules come before the shared ones.
+          </p>
+        ) : (
+          <ul className="divide-border/60 -my-1 divide-y" aria-label="Pronunciation rules">
+            {list.map((r, i) => (
+              <RuleRow
+                key={r.id}
+                rule={r}
+                first={i === 0}
+                last={i === list.length - 1}
+                onMove={(by) => move(i, by)}
+                onSave={(patch) => update.mutate({ id: r.id, patch })}
+                onDelete={() => remove.mutate(r.id)}
+                onPlay={() => play(r.id, { rule_id: r.id })}
+                playIcon={playIcon(r.id)}
+              />
+            ))}
+          </ul>
+        )}
+
+        <form
+          className="space-y-1.5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (draft.term.trim() && draft.replacement.trim()) create.mutate(draft);
+          }}
+        >
+          <div className="text-muted-foreground focus-within:text-foreground flex items-center gap-2">
+            <PlusIcon className="size-4 shrink-0" aria-hidden="true" />
+            <input
+              className="placeholder:text-muted-foreground h-7 min-w-0 flex-1 bg-transparent text-sm outline-none"
+              placeholder="Add a word or name"
+              aria-label="Term"
+              value={draft.term}
+              onChange={(e) => setDraft({ ...draft, term: e.target.value })}
+            />
+          </div>
+          {draft.term.trim() ? (
+            <div className="flex items-center gap-1.5 pl-6">
+              <Input
+                className="h-8 min-w-0 flex-1"
+                placeholder={PLACEHOLDER[draft.kind ?? "alias"]}
+                aria-label="Replacement"
+                value={draft.replacement}
+                onChange={(e) => setDraft({ ...draft, replacement: e.target.value })}
+              />
+              <KindSelect value={draft.kind ?? "alias"} onChange={(kind) => setDraft({ ...draft, kind })} />
+              {scope === "book" ? (
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  type="button"
+                  aria-label="Play the draft rule in context"
+                  disabled={!draft.replacement.trim()}
+                  onClick={() => play("draft", { draft })}
+                >
+                  {playIcon("draft")}
+                </Button>
+              ) : null}
+              <Button size="sm" type="submit" disabled={!draft.replacement.trim() || create.isPending}>
+                Add
+              </Button>
+            </div>
+          ) : null}
+        </form>
+      </PanelSection>
 
       {showSuggest && scope === "book" ? (
-        <section className="space-y-1.5" aria-label="Suggested terms">
-          <h4 className="text-xs font-medium">Names and invented words in this book</h4>
+        <PanelSection
+          title="Names and unusual words in this book"
+          action={
+            <Button size="xs" variant="ghost" onClick={() => setShowSuggest(false)}>
+              Hide
+            </Button>
+          }
+        >
           {suggestions.isLoading ? <Loader2Icon className="text-muted-foreground size-4 animate-spin" /> : null}
-          {suggestions.data?.length === 0 ? <p className="text-muted-foreground text-xs">Nothing new to suggest.</p> : null}
-          <ul className="space-y-1">
+          {suggestions.data?.length === 0 ? <p className="text-muted-foreground text-sm">Nothing new to suggest.</p> : null}
+          <ul className="space-y-0.5">
             {suggestions.data?.slice(0, 30).map((s) => (
-              <li key={s.term} className="flex items-center gap-2 text-xs">
+              <li key={s.term} className="flex items-center gap-2 text-sm">
                 <span className="min-w-0 flex-1 truncate" title={s.example}>
-                  <span className="font-medium">{s.term}</span>
-                  <span className="text-muted-foreground"> ×{s.count} · {s.reason === "invented" ? "unusual spelling" : "name"}</span>
+                  {s.term}
+                  <span className="readout text-muted-foreground ml-2">×{s.count}</span>
                 </span>
                 <Button size="xs" variant="ghost" onClick={() => setDraft({ term: s.term, kind: "alias", replacement: "" })}>
                   Add rule
@@ -231,7 +291,7 @@ export function PronunciationPanel({ bookId }: { bookId: string }) {
               </li>
             ))}
           </ul>
-        </section>
+        </PanelSection>
       ) : null}
     </div>
   );
@@ -240,18 +300,22 @@ export function PronunciationPanel({ bookId }: { bookId: string }) {
 function KindSelect({ value, onChange }: { value: PronunciationKind; onChange: (k: PronunciationKind) => void }) {
   return (
     <Select value={value} onValueChange={(v) => onChange(v as PronunciationKind)}>
-      <SelectTrigger size="sm" className="h-7 w-20 text-xs" aria-label="Rule type">
+      <SelectTrigger size="sm" className="h-8 w-20" aria-label="Rule type">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {(Object.keys(KIND_LABEL) as PronunciationKind[]).map((k) => (
-          <SelectItem key={k} value={k}>{KIND_LABEL[k]}</SelectItem>
+          <SelectItem key={k} value={k}>
+            {KIND_LABEL[k]}
+          </SelectItem>
         ))}
       </SelectContent>
     </Select>
   );
 }
 
+/** One rule: the word, how to say it under it, play, and a menu for the rest
+ *  (type, match options, order, delete). Both texts edit in place. */
 function RuleRow(props: {
   rule: PronunciationRule;
   first: boolean;
@@ -263,54 +327,63 @@ function RuleRow(props: {
   playIcon: React.ReactNode;
 }) {
   const r = props.rule;
-  const toggle = (on: boolean, label: string, field: "case_sensitive" | "whole_word") => (
-    <button
-      type="button"
-      aria-pressed={on}
-      title={field === "case_sensitive" ? "Match case" : "Whole word only"}
-      className={cn(
-        "rounded border px-1 font-mono text-[10px] leading-4",
-        on ? "border-primary/60 text-foreground" : "border-border text-muted-foreground",
-      )}
-      onClick={() => props.onSave({ [field]: !on })}
-    >
-      {label}
-    </button>
-  );
   return (
-    <li className="border-border/70 space-y-1 rounded-lg border p-1.5">
+    <li className="py-2.5">
       <div className="flex items-center gap-1">
-        <Input
-          className="h-7 flex-1 text-xs font-medium"
+        <input
+          className="min-w-0 flex-1 bg-transparent text-sm font-medium outline-none"
           aria-label="Term"
           defaultValue={r.term}
           onBlur={(e) => e.target.value.trim() && e.target.value !== r.term && props.onSave({ term: e.target.value })}
+          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
         />
-        <KindSelect value={r.kind} onChange={(kind) => props.onSave({ kind })} />
-        <Button size="icon-xs" variant="ghost" aria-label={`Play ${r.term} in context`} title="Play in context" onClick={props.onPlay}>
+        {r.kind !== "alias" ? <span className="readout text-muted-foreground">{KIND_LABEL[r.kind]}</span> : null}
+        <Button size="icon-sm" variant="ghost" aria-label={`Play ${r.term} in context`} title="Play in context" onClick={props.onPlay}>
           {props.playIcon}
         </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button size="icon-sm" variant="ghost" aria-label={`More for ${r.term}`} title="More">
+              <MoreHorizontalIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-52">
+            {(Object.keys(KIND_LABEL) as PronunciationKind[]).map((k) => (
+              <DropdownMenuCheckboxItem key={k} checked={r.kind === k} onCheckedChange={() => props.onSave({ kind: k })}>
+                {k === "alias" ? "Respelling" : KIND_LABEL[k]}
+              </DropdownMenuCheckboxItem>
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuCheckboxItem checked={r.case_sensitive} onCheckedChange={(v) => props.onSave({ case_sensitive: v === true })}>
+              Match case
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem checked={r.whole_word} onCheckedChange={(v) => props.onSave({ whole_word: v === true })}>
+              Whole word only
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem disabled={props.first} onSelect={() => props.onMove(-1)}>
+              <ArrowUpIcon />
+              Move up
+            </DropdownMenuItem>
+            <DropdownMenuItem disabled={props.last} onSelect={() => props.onMove(1)}>
+              <ArrowDownIcon />
+              Move down
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onSelect={props.onDelete}>
+              <Trash2Icon />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-      <div className="flex items-center gap-1">
-        <Input
-          className="h-7 flex-1 text-xs"
-          aria-label={`${r.term} replacement`}
-          defaultValue={r.replacement}
-          placeholder={PLACEHOLDER[r.kind]}
-          onBlur={(e) => e.target.value.trim() && e.target.value !== r.replacement && props.onSave({ replacement: e.target.value })}
-        />
-        {toggle(r.case_sensitive, "Aa", "case_sensitive")}
-        {toggle(r.whole_word, "W", "whole_word")}
-        <Button size="icon-xs" variant="ghost" aria-label="Move up" disabled={props.first} onClick={() => props.onMove(-1)}>
-          <ArrowUpIcon />
-        </Button>
-        <Button size="icon-xs" variant="ghost" aria-label="Move down" disabled={props.last} onClick={() => props.onMove(1)}>
-          <ArrowDownIcon />
-        </Button>
-        <Button size="icon-xs" variant="ghost" aria-label={`Delete rule for ${r.term}`} onClick={props.onDelete}>
-          <Trash2Icon />
-        </Button>
-      </div>
+      <input
+        className="text-muted-foreground placeholder:text-muted-foreground/70 focus:text-foreground w-full bg-transparent text-sm outline-none"
+        aria-label={`${r.term} replacement`}
+        defaultValue={r.replacement}
+        placeholder={PLACEHOLDER[r.kind]}
+        onBlur={(e) => e.target.value.trim() && e.target.value !== r.replacement && props.onSave({ replacement: e.target.value })}
+        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+      />
     </li>
   );
 }

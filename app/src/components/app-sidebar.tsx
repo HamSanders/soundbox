@@ -75,6 +75,7 @@ import { isDesktop } from "@/lib/desktop";
 import { CALLS_ENABLED } from "@/lib/features";
 import { ThemeDialog } from "@/components/theme-dialog";
 import { hidesSidebar, useSidebarPeek } from "@/components/sidebar-peek";
+import { WhatsNew } from "@/tours/whats-new";
 
 /**
  * `Recent` is a dynamic group, not a nav link, and reads as content you're
@@ -750,6 +751,7 @@ export function AppSidebar() {
                 </a>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            <WhatsNew />
             {can.updates && <UpdateNotice />}
             <SidebarMenuItem>
               <ThemeButton />

@@ -1,27 +1,22 @@
 /**
  * The editor's right column. With a paragraph selected: who reads it, its
- * model override, lock and heading, and its delivery. With nothing
- * selected: the chapter, its stats, and the soundscape slot. The cast and
- * pronunciation panels from the voice area sit in their own tabs.
+ * lock and heading, its delivery, and (folded away) a model override. With
+ * nothing selected: the chapter, its stats on one line, and its beds. The
+ * cast and pronunciation panels from the voice area sit in their own tabs.
+ * Every tab is built from `PanelSection`, so the column has one left edge
+ * and hairlines between sections. "Open in timeline" is on the chapter
+ * toolbar, so it is not repeated here.
  */
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ExternalLinkIcon, LockIcon, UnlockIcon } from "lucide-react";
-import { Link } from "react-router-dom";
+import { LockIcon, UnlockIcon } from "lucide-react";
 
 import { BedsPanel } from "@/components/audiobook/beds";
 import { CastPanel } from "@/components/audiobook/cast";
 import { PronunciationPanel } from "@/components/audiobook/pronounce";
 import { DeliveryControls } from "@/components/delivery-controls";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, errorMessage } from "@/lib/api";
@@ -39,21 +34,13 @@ import { toast } from "sonner";
 
 import { characterById } from "./cast-colors";
 import { CastDot } from "./character-chip";
+import { PanelField, PanelRow, PanelSection } from "./panel-section";
 import { StatusBadge } from "./paragraph-row";
 import type { BookOps } from "./use-book-ops";
 import { resolveModel, useTts } from "./use-tts";
 
 const VOICE_MODEL = "__voice__";
 const NARRATOR = "__narrator__";
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1.5">
-      <Label className="text-muted-foreground text-xs">{label}</Label>
-      {children}
-    </div>
-  );
-}
 
 function ParagraphInspector({
   book,
@@ -94,96 +81,50 @@ function ParagraphInspector({
   });
 
   return (
-    <div className="space-y-5 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium">Paragraph {number}</h3>
-        <StatusBadge status={paragraph.status} />
-      </div>
-
-      <Field label="Read by">
-        <Select
-          value={paragraph.character_id ?? NARRATOR}
-          onValueChange={(v) =>
-            void ops.cast([paragraph], v === NARRATOR ? null : v)
+    <div>
+      <PanelSection title={`Paragraph ${number}`} action={<StatusBadge status={paragraph.status} />}>
+        <PanelField
+          label="Read by"
+          hint={
+            <>
+              {voice?.name ?? "No voice set"}
+              {modelId ? ` · ${model?.name ?? `${modelId}, which is not installed`}` : " · no text-to-speech model is installed"}
+              {book.settings.cast_mode === "single" && character ? " · single cast, so the narrator reads it" : ""}
+            </>
           }
         >
-          <SelectTrigger size="sm" className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={NARRATOR}>
-              <CastDot color={0} /> Narrator
-            </SelectItem>
-            {book.characters.map((c) => (
-              <SelectItem key={c.id} value={c.id}>
-                <CastDot color={c.color} /> {c.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="text-muted-foreground text-xs">
-          Voice: {voice?.name ?? "none set"}
-          {modelId ? ` · reads on ${model?.name ?? `${modelId}, which is not installed`}` : " · no text-to-speech model is installed"}
-          {book.settings.cast_mode === "single" && character ? " (single cast: narrator's voice)" : ""}
-        </p>
-      </Field>
-
-      {/* A voice reads on the model it was made on; overriding that is rare,
-          so it sits under Advanced. */}
-      <details className="group" open={paragraph.model_id ? true : undefined}>
-        <summary className="text-muted-foreground hover:text-foreground cursor-pointer text-xs select-none">
-          Advanced{paragraph.model_id ? " · model overridden" : ""}
-        </summary>
-        <div className="mt-2">
-          <Field label="Model for this paragraph">
-            <Select
-              value={paragraph.model_id ?? VOICE_MODEL}
-              onValueChange={(v) =>
-                update.mutate({ id: paragraph.id, patch: { model_id: v === VOICE_MODEL ? null : v } })
-              }
-            >
-              <SelectTrigger size="sm" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={VOICE_MODEL}>The voice's own model</SelectItem>
-                {tts.models.map((m) => (
-                  <SelectItem key={m.id} value={m.id}>
-                    {m.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-muted-foreground text-xs">
-              {paragraph.model_id
-                ? "A cloned voice may not sound like itself on another model."
-                : "Change this only for a line the voice's model gets wrong."}
-            </p>
-          </Field>
+          <Combobox
+            aria-label="Read by"
+            value={paragraph.character_id ?? NARRATOR}
+            onChange={(v) => void ops.cast([paragraph], v === NARRATOR ? null : v)}
+            searchPlaceholder="Search the cast"
+            options={[
+              { value: NARRATOR, label: "Narrator", icon: <CastDot color={0} /> },
+              ...book.characters.map((c) => ({
+                value: c.id,
+                label: c.name,
+                icon: <CastDot color={c.color} />,
+                keywords: c.aliases.join(" "),
+              })),
+            ]}
+          />
+        </PanelField>
+        <div>
+          <PanelRow>
+            Locked
+            <Switch checked={paragraph.locked} onCheckedChange={(locked) => void ops.setLocked([paragraph], locked)} />
+          </PanelRow>
+          <PanelRow>
+            Chapter heading
+            <Switch
+              checked={paragraph.is_heading}
+              onCheckedChange={(is_heading) => update.mutate({ id: paragraph.id, patch: { is_heading } })}
+            />
+          </PanelRow>
         </div>
-      </details>
+      </PanelSection>
 
-      <div className="space-y-2">
-        <label className="flex items-center justify-between gap-2 text-sm">
-          Locked
-          <Switch
-            checked={paragraph.locked}
-            onCheckedChange={(locked) => void ops.setLocked([paragraph], locked)}
-          />
-        </label>
-        <label className="flex items-center justify-between gap-2 text-sm">
-          Chapter heading
-          <Switch
-            checked={paragraph.is_heading}
-            onCheckedChange={(is_heading) => update.mutate({ id: paragraph.id, patch: { is_heading } })}
-          />
-        </label>
-      </div>
-
-      <div className="space-y-2">
-        <h4 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-          Delivery
-        </h4>
+      <PanelSection title="Delivery">
         {model ? (
           <DeliveryControls
             params={model.params}
@@ -194,11 +135,37 @@ function ParagraphInspector({
             onChange={(next) => delivery.mutate(next)}
           />
         ) : (
-          <p className="text-muted-foreground text-xs">
-            Install a text-to-speech model to set how this paragraph is read.
-          </p>
+          <p className="text-muted-foreground text-sm">Install a text-to-speech model to set how this paragraph is read.</p>
         )}
-      </div>
+        {/* A voice reads on the model it was made on; overriding that is rare,
+            so it folds away. */}
+        <details className="group" open={paragraph.model_id ? true : undefined}>
+          <summary className="text-muted-foreground hover:text-foreground cursor-pointer text-xs select-none">
+            Model{paragraph.model_id ? " · overridden" : ""}
+          </summary>
+          <div className="mt-2">
+            <PanelField
+              label="Model for this paragraph"
+              hint={
+                paragraph.model_id
+                  ? "A cloned voice may not sound like itself on another model."
+                  : "Change this only for a line the voice's model gets wrong."
+              }
+            >
+              <Combobox
+                aria-label="Model for this paragraph"
+                value={paragraph.model_id ?? VOICE_MODEL}
+                onChange={(v) => update.mutate({ id: paragraph.id, patch: { model_id: v === VOICE_MODEL ? null : v } })}
+                searchPlaceholder="Search models"
+                options={[
+                  { value: VOICE_MODEL, label: "The voice's own model" },
+                  ...tts.models.map((m) => ({ value: m.id, label: m.name })),
+                ]}
+              />
+            </PanelField>
+          </div>
+        </details>
+      </PanelSection>
     </div>
   );
 }
@@ -206,56 +173,31 @@ function ParagraphInspector({
 function ChapterInspector({ book, chapter }: { book: BookDetail; chapter: ChapterWithStats }) {
   const update = useUpdateChapter(book.id);
   const s = chapter.stats;
+  const kinds = Object.keys(CHAPTER_KIND_LABELS) as ChapterKind[];
   return (
-    <div className="space-y-5 p-3">
-      <div>
+    <div>
+      <PanelSection>
         <h3 className="truncate text-sm font-medium">{chapter.title}</h3>
-        <p className="text-muted-foreground text-xs">{CHAPTER_KIND_LABELS[chapter.kind]}</p>
-      </div>
-      <dl className="grid grid-cols-2 gap-2 text-xs">
-        {[
-          ["Paragraphs", s.paragraphs],
-          ["Voiced", `${s.voiced}/${s.paragraphs}`],
-          ["Locked", s.locked],
-          ["Length", s.duration_s > 0 ? formatDuration(s.duration_s) : "—"],
-          ["Characters", s.characters.toLocaleString()],
-        ].map(([k, v]) => (
-          <div key={k} className="bg-muted/40 rounded-md px-2 py-1.5">
-            <dt className="text-muted-foreground">{k}</dt>
-            <dd className="font-medium tabular-nums">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <Field label="Kind">
-        <Select
-          value={chapter.kind}
-          onValueChange={(kind) => update.mutate({ id: chapter.id, patch: { kind: kind as ChapterKind } })}
-        >
-          <SelectTrigger size="sm" className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {(Object.keys(CHAPTER_KIND_LABELS) as ChapterKind[]).map((k) => (
-              <SelectItem key={k} value={k}>
-                {CHAPTER_KIND_LABELS[k]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </Field>
-      <label className="flex items-center justify-between gap-2 text-sm">
-        Include in render and export
-        <Switch
-          checked={chapter.included}
-          onCheckedChange={(included) => update.mutate({ id: chapter.id, patch: { included } })}
-        />
-      </label>
-      <Button variant="outline" size="sm" className="w-full" asChild>
-        <Link to={`/studio/script/${chapter.story_id}`}>
-          <ExternalLinkIcon />
-          Open in timeline
-        </Link>
-      </Button>
+        {/* One line of readouts, not a grid of tiles. */}
+        <p className="readout text-muted-foreground leading-relaxed">
+          {s.voiced}/{s.paragraphs} voiced
+          {s.locked ? ` · ${s.locked} locked` : ""}
+          {s.duration_s > 0 ? ` · ${formatDuration(s.duration_s)}` : ""} · {s.characters.toLocaleString()} characters
+        </p>
+        <PanelField label="Kind">
+          <Combobox
+            aria-label="Chapter kind"
+            value={chapter.kind}
+            onChange={(kind) => update.mutate({ id: chapter.id, patch: { kind: kind as ChapterKind } })}
+            searchPlaceholder="Search kinds"
+            options={kinds.map((k) => ({ value: k, label: CHAPTER_KIND_LABELS[k] }))}
+          />
+        </PanelField>
+        <PanelRow>
+          Include in render and export
+          <Switch checked={chapter.included} onCheckedChange={(included) => update.mutate({ id: chapter.id, patch: { included } })} />
+        </PanelRow>
+      </PanelSection>
       <BedsPanel bookId={book.id} chapterId={chapter.id} />
     </div>
   );
@@ -280,16 +222,20 @@ export function Inspector({
 }) {
   return (
     <Tabs defaultValue="inspect" className="flex min-h-0 flex-1 flex-col gap-0">
-      <TabsList className="mx-3 mt-3 w-auto">
+      <TabsList className="mx-4 mt-3 w-auto">
         <TabsTrigger value="inspect">Inspect</TabsTrigger>
-        <TabsTrigger value="cast">Cast</TabsTrigger>
-        <TabsTrigger value="pronounce">Pronounce</TabsTrigger>
+        <TabsTrigger value="cast" data-tour="ab-tab-cast">
+          Cast
+        </TabsTrigger>
+        <TabsTrigger value="pronounce" data-tour="ab-tab-pronounce">
+          Pronounce
+        </TabsTrigger>
       </TabsList>
       <TabsContent value="inspect" className="min-h-0 flex-1 overflow-y-auto">
         {selectedCount > 1 ? (
-          <div className="space-y-3 p-3">
+          <div className="space-y-3 p-4">
             <h3 className="text-sm font-medium">{selectedCount} paragraphs selected</h3>
-            <p className="text-muted-foreground text-xs">
+            <p className="text-muted-foreground text-sm">
               Use the bar above the paragraphs to assign a character, or lock them all.
             </p>
             <div className="flex gap-2">
@@ -330,7 +276,7 @@ export function Inspector({
 /** Shown under a slot, and hidden by CSS once the slot renders anything. */
 function SlotPlaceholder({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-muted-foreground p-3 text-xs [&:not(:only-child)]:hidden">
+    <p className="text-muted-foreground p-4 text-sm [&:not(:only-child)]:hidden">
       {children}
     </p>
   );

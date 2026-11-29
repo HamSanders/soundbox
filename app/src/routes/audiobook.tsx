@@ -12,6 +12,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { keepDetail } from "@/lib/dock";
 
 import { BookHeader } from "@/components/audiobook/editor/book-header";
+import { DropdownMenuItem, DropdownMenuShortcut } from "@/components/ui/dropdown-menu";
 import { ChapterList } from "@/components/audiobook/editor/chapter-list";
 import { ChapterPane } from "@/components/audiobook/editor/chapter-pane";
 import { ChapterTimeline } from "@/components/audiobook/editor/chapter-timeline";
@@ -20,7 +21,6 @@ import { Inspector } from "@/components/audiobook/editor/inspector";
 import { announce } from "@/components/audiobook/editor/announce";
 import { LiveRegion } from "@/components/audiobook/editor/announcer";
 import { useBookOps } from "@/components/audiobook/editor/use-book-ops";
-import { RenderBar } from "@/components/audiobook/render";
 import { AssistantChat } from "@/components/assistant-chat";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
@@ -233,10 +233,9 @@ export function AudiobookPage() {
           onToggleFind={toggleFind}
           onRestored={onRestored}
         />
-        <RenderBar bookId={data.id} />
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-2 md:flex-row">
-        <nav className={`${panel} md:w-60 md:shrink-0`} aria-label="Chapters">
+        <nav className={`${panel} md:w-60 md:shrink-0`} aria-label="Chapters" data-tour="ab-chapters">
           <ChapterList
             book={data}
             selectedId={chapter?.id ?? null}
@@ -246,6 +245,7 @@ export function AudiobookPage() {
           />
         </nav>
         <section
+          data-tour="ab-paragraphs"
           className={`${panel} min-h-[50vh] flex-1 md:min-h-0`}
           aria-label="Paragraphs"
         >
@@ -269,29 +269,23 @@ export function AudiobookPage() {
                       onClick={() => setOpenNotesOnly((v) => !v)}
                     >
                       <MessageSquareTextIcon />
-                      Open notes ({chapter.open_notes})
+                      {chapter.open_notes} open note{chapter.open_notes === 1 ? "" : "s"}
                     </Button>
                   )}
-                  <Button
-                    size="icon-sm"
-                    variant="ghost"
-                    aria-label="Undo"
-                    title={history.undoLabel ? `Undo ${history.undoLabel} (Ctrl+Z)` : "Undo (Ctrl+Z)"}
-                    disabled={!history.canUndo}
-                    onClick={undo}
-                  >
+                </>
+              }
+              menu={
+                <>
+                  <DropdownMenuItem disabled={!history.canUndo} onSelect={undo}>
                     <Undo2Icon />
-                  </Button>
-                  <Button
-                    size="icon-sm"
-                    variant="ghost"
-                    aria-label="Redo"
-                    title="Redo (Ctrl+Shift+Z)"
-                    disabled={!history.canRedo}
-                    onClick={redo}
-                  >
+                    {history.undoLabel ? `Undo ${history.undoLabel}` : "Undo"}
+                    <DropdownMenuShortcut>Ctrl+Z</DropdownMenuShortcut>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem disabled={!history.canRedo} onSelect={redo}>
                     <Redo2Icon />
-                  </Button>
+                    Redo
+                    <DropdownMenuShortcut>Ctrl+Shift+Z</DropdownMenuShortcut>
+                  </DropdownMenuItem>
                 </>
               }
               selectedId={selectedId}
@@ -306,7 +300,7 @@ export function AudiobookPage() {
             <EmptyState className="m-4">This book has no chapters. Add one on the left.</EmptyState>
           )}
         </section>
-        <aside className={`${panel} md:w-80 md:shrink-0`} aria-label={side === "assistant" && assistantOn ? "Assistant" : "Inspector"}>
+        <aside data-tour="ab-inspector" className={`${panel} md:w-80 md:shrink-0`} aria-label={side === "assistant" && assistantOn ? "Assistant" : "Inspector"}>
           {assistantOn && (
             <div role="tablist" aria-label="Side panel" className="flex shrink-0 gap-1 px-3 pt-3">
               {(["inspector", "assistant"] as const).map((tab) => (

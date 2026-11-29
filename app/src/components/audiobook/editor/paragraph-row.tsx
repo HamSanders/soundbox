@@ -1,7 +1,8 @@
 /**
  * One paragraph in the editor: its voice chip, its text (double-click or
- * Enter to edit), its status, and play / generate / lock controls. The grip
- * drags it to a new place; the menu splits, merges, inserts and deletes.
+ * Enter to edit), its state as one quiet word, and play / generate / takes
+ * on hover. The grip drags it to a new place; the menu locks, splits, merges,
+ * inserts and deletes.
  */
 
 import { memo, useEffect, useRef, useState } from "react";
@@ -51,22 +52,19 @@ const STATUS_LABEL: Record<ParagraphStatus, string> = {
 };
 
 const STATUS_CLASS: Record<ParagraphStatus, string> = {
-  unvoiced: "text-muted-foreground bg-muted/60",
-  voiced: "text-ok bg-ok/12",
-  stale: "text-warn bg-warn/12",
-  locked: "text-foreground bg-muted",
+  unvoiced: "text-muted-foreground",
+  voiced: "text-ok",
+  stale: "text-warn",
+  locked: "text-muted-foreground",
 };
 
+/** A paragraph's state as one typewritten word. Colour is kept for the two
+ *  states that mean something happened: voiced, and stale (needs redoing). */
 export function StatusBadge({ status }: { status: ParagraphStatus }) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2 py-px text-[0.65rem] font-medium tracking-wide uppercase",
-        STATUS_CLASS[status],
-      )}
-    >
-      {status === "locked" && <LockIcon className="size-2.5" />}
-      {STATUS_LABEL[status]}
+    <span className={cn("readout inline-flex items-center gap-1", STATUS_CLASS[status])}>
+      {status === "locked" && <LockIcon className="size-3" />}
+      {STATUS_LABEL[status].toLowerCase()}
     </span>
   );
 }
@@ -190,6 +188,11 @@ function RowMenu({ p, isLast, actions }: { p: Paragraph; isLast: boolean; action
       <DropdownMenuContent align="end" className="w-56">
         {p.kind === "line" && (
           <>
+            <DropdownMenuItem onSelect={() => actions.lock(p)}>
+              {p.locked ? <UnlockIcon /> : <LockIcon />}
+              {p.locked ? "Unlock" : "Lock"}
+              <DropdownMenuShortcut>L</DropdownMenuShortcut>
+            </DropdownMenuItem>
             <DropdownMenuItem
               disabled={p.locked}
               onSelect={() => {
@@ -414,17 +417,17 @@ export const ParagraphRow = memo(function ParagraphRow({
             onChange={(id) => actions.cast(p.id, id)}
           />
           {p.is_heading && (
-            <span className="text-muted-foreground inline-flex items-center gap-0.5 text-[0.65rem] tracking-wide uppercase">
-              <HeadingIcon className="size-3" />
-              Heading
+            <span className="text-muted-foreground inline-flex" title="Chapter heading">
+              <HeadingIcon className="size-3.5" aria-hidden="true" />
             </span>
           )}
-          <StatusBadge status={p.status} />
-          {p.sound && p.duration_s ? (
-            <span className="text-muted-foreground text-[0.7rem] tabular-nums">
-              {formatDuration(p.duration_s)}
-            </span>
-          ) : null}
+          {/* A voiced paragraph says so with its length; only the states that
+              need something from you are spelled out. */}
+          {p.status === "voiced" && p.sound && p.duration_s ? (
+            <span className="readout text-muted-foreground">{formatDuration(p.duration_s)}</span>
+          ) : (
+            <StatusBadge status={p.status} />
+          )}
           {actions.extra?.(p)}
         </div>
         {editing ? (
@@ -480,16 +483,6 @@ export const ParagraphRow = memo(function ParagraphRow({
           onClick={() => actions.generate(p)}
         >
           {generating ? <Loader2Icon className="animate-spin" /> : <SparklesIcon />}
-        </Button>
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          aria-label={p.locked ? "Unlock paragraph" : "Lock paragraph"}
-          aria-pressed={p.locked}
-          title={p.locked ? "Unlock (L)" : "Lock (L)"}
-          onClick={() => actions.lock(p)}
-        >
-          {p.locked ? <LockIcon /> : <UnlockIcon />}
         </Button>
         <TakesPopover bookId={bookId} segmentId={p.id} />
         <RowMenu p={p} isLast={isLast} actions={actions} />

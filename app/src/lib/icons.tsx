@@ -145,6 +145,7 @@ import {
   TriangleAlertIcon as HTriangleAlertIcon,
   Undo2 as HUndo2,
   UploadIcon as HUploadIcon,
+  UserIcon as HUserIcon,
   UserRoundIcon as HUserRoundIcon,
   UsersIcon as HUsersIcon,
   UsersRoundIcon as HUsersRoundIcon,
@@ -331,6 +332,7 @@ export const Trash2 = Trash2Icon;
 export const TriangleAlertIcon = make(HTriangleAlertIcon, "TriangleAlert");
 export const Undo2Icon = make(HUndo2, "Undo2");
 export const UploadIcon = make(HUploadIcon, "Upload");
+export const UserIcon = make(HUserIcon, "User");
 export const UserRoundIcon = make(HUserRoundIcon, "UserRound");
 export const Users = make(HUsersIcon, "Users");
 export const UsersRoundIcon = make(HUsersRoundIcon, "UsersRound");

@@ -43,11 +43,13 @@ soloed lanes are heard.
 |---|---|---|---|
 | `story_id` | string | Yes | The story |
 | `track_index` | integer | Yes | The lane |
-| `name` | string or null | No | The lane's name |
+| `name` | string or null | No | The lane's name, up to 80 characters |
 | `muted`, `soloed` | boolean | No | |
 | `gain_db` | number | No | −40 to 24 |
 
 **Result:** the lane's settings and `open_in_studio`.
+
+**Errors:** `No story with id <STORY_ID>`.
 
 ### `soundbox.remove_track`
 
@@ -59,6 +61,8 @@ Deletes a lane and every clip on it. The lanes numbered after it each shift by o
 | `track_index` | integer | Yes | The lane |
 
 **Result:** `removed_clips` and the story summary.
+
+**Errors:** `No story with id <STORY_ID>`.
 
 ### `soundbox.add_device`
 
@@ -150,12 +154,12 @@ Applies edits to an open studio through its own controls, so they land on the us
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `actions` | object[] | Yes | Studio actions. See [Studio action vocabulary](./AGENTS-STUDIO-ACTIONS.md) |
+| `actions` | object[] | Yes | 1–50 studio actions, applied in order. See [Studio action vocabulary](./AGENTS-STUDIO-ACTIONS.md) |
 | `story_id` | string | No | Which studio. Omit when one is open |
 | `summary` | string | No | Up to 200 characters, shown in the studio's toast and history |
 | `allow_delete` | boolean | No | Run `delete_clip` actions. Default `false`: they are held |
 
-**Result:** `story_id`, `applied` (the count), `actions` (those sent), `dropped` (actions naming nothing in the
+**Result:** `story_id`, `applied` (the count), `actions` (those applied), `dropped` (actions naming nothing in the
 studio, or malformed), `held_deletes`, `notes` and `open_in_studio`.
 
 **Errors:** as `studio_context`.

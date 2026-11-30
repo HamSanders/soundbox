@@ -69,9 +69,9 @@ Example `studio_apply` arguments that turn lane 2 down, name lane 1 and fade in 
 
 The studio's **Chat** panel turns a typed instruction into the same actions. It applies small edits (mute, solo,
 rename, move, level, fades, devices, panels) at once and lists them in its reply. A plan that deletes a clip, writes
-lines, generates audio or reads lines aloud is shown first and waits for the user to click the apply button, labelled with the count (for example
-**Apply 3 edits**), or **Discard**. Actions that refer to
-something not on the timeline are dropped before the plan is shown, and the reply gives the count.
+lines, generates audio or reads lines aloud is shown first and waits for the user to click the apply button, labelled
+with the count (for example **Apply 3 edits**), or **Discard**. Actions that refer to something not on the timeline
+are dropped before the plan is shown, and the reply gives the count.
 
 While an MCP tool works on a story, an open studio for that story shows a notice and pauses editing; the agent's
 changes stream into the page as they land.

@@ -77,7 +77,8 @@ studio. The call order behind it is in [Sequence story calls](./AGENTS-STORY-CAL
 
 1. Call `soundbox.get_story` with the `story_id`.
 
-   Every line should show `voiced: true`, with a `duration_s` and a `start_s` that follow one another.
+   Both spoken lines show `voiced: true`, with a `duration_s` and a `start_s` that follow one another. The pause has
+   no audio of its own, so it shows `voiced: false`.
 
 2. Give the user the `open_in_studio` link from any of the results, so they can listen and keep editing.
 3. Optional: if the user wants one file, call `soundbox.export_story` with the `story_id`. The result is a library

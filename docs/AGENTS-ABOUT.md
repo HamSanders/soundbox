@@ -30,8 +30,7 @@ change it; only the user can, on the **Models** page.
 
 The sound models respond to physical description (material, action, space, distance) and largely ignore mood words.
 "Scary sound" gives noise, while "low metallic groan of a ship's hull under pressure, distant" gives something
-usable. `enhance_prompt` exists for the cases where an agent only
-has the abstract idea.
+usable. `enhance_prompt` exists for the cases where an agent only has the abstract idea.
 
 ## Why performance is not in the text
 
@@ -54,7 +53,8 @@ touching the rest, and the user can open the same story in the studio and keep w
 `studio_apply` does not write to the database. It hands the actions to the studio page, which runs them through the
 handlers its own buttons use. That is what puts an agent's edits on the user's undo stack, and why every id is checked
 against what the page actually shows: an action that names a clip the user deleted a moment ago is dropped instead of
-resurrecting it. Deletes are held by default, and the tool's description tells the model to confirm them with the user first.
+resurrecting it. Deletes are held by default, and the tool's description tells the model to confirm them with the
+user first.
 
 ## Why devices are not exported
 

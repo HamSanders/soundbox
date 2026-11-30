@@ -64,10 +64,10 @@ Reads one line, or a dialogue, into one finished sound in the library, and block
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `lines` | `{ text, voice_id?, speaker? }[]` | Yes | 1–200 lines. Different `voice_id`s make a dialogue |
+| `lines` | `{ text, voice_id?, speaker? }[]` | Yes | 1–200 lines. `text` is 1–20,000 characters, `speaker` up to 80. Different `voice_id`s make a dialogue |
 | `model` | string | No | One text-to-speech model for every line. See [Shared behaviour](#shared-behaviour) |
 | `gap_s` | number | No | Silence between lines, 0–5. Default `0.4` |
-| `name` | string | No | The sound's name in the library |
+| `name` | string | No | The sound's name in the library, up to 200 characters |
 | `delivery` | object | No | How the read is performed |
 
 **Result:** an array of sounds, each with `models` (lines per model id) when the read spanned model families, and
@@ -83,10 +83,12 @@ Creates an empty story.
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `title` | string | No | The story's title |
+| `title` | string | No | The story's title, up to 200 characters |
 | `delivery` | object | No | The default delivery for every line |
 
 **Result:** the story summary.
+
+**Errors:** none.
 
 ### `soundbox.list_stories`
 
@@ -97,6 +99,8 @@ Lists stories, most recently worked on first.
 | `limit` | integer | No | 1–200. Default `20` |
 
 **Result:** an array of stories.
+
+**Errors:** none.
 
 ### `soundbox.get_story`
 
@@ -112,6 +116,8 @@ line has `id`, `kind`, `position`, `text`, `speaker`, `voice_id`, `track_index`,
 from the studio's MIDI panel (notes, tempo, instrument, cover prompt and strength, dry or cover, `take_id`). MIDI notes
 are read-only over MCP.
 
+**Errors:** `No story with id <STORY_ID>`.
+
 ### `soundbox.add_lines`
 
 Appends lines to a story.
@@ -121,12 +127,12 @@ Appends lines to a story.
 | `story_id` | string | Yes | The story |
 | `lines` | object[] | Yes | 1–200 entries |
 
-Each entry is one of three kinds, and any kind takes `track_index` and `start_s`:
+Each entry is one of three kinds, and any kind takes `track_index` (−16 to 16, default `0`) and `start_s` (≥ 0):
 
 | Kind | Fields |
 |---|---|
-| Spoken line | `text`, `speaker`, `voice_id`, `delivery` |
-| Pause | `kind: "pause"`, `duration_s` |
+| Spoken line | `text` (up to 20,000 characters), `speaker` (up to 80), `voice_id`, `delivery` |
+| Pause | `kind: "pause"`, `duration_s` (0–600) |
 | Library sound | `sound_id` |
 
 An entry without `start_s` starts where its track's last clip ends. A spoken line has no length until it is read.
@@ -156,6 +162,8 @@ Example arguments, two cast lines with a pause between them:
 
 **Result:** `added` (the count) and the story summary.
 
+**Errors:** `No story with id <STORY_ID>`.
+
 ### `soundbox.update_line`
 
 Changes one line. Changing `text` or `delivery` does not re-read it.
@@ -163,17 +171,19 @@ Changes one line. Changing `text` or `delivery` does not re-read it.
 | Argument | Type | Required | Description |
 |---|---|---|---|
 | `line_id` | string | Yes | The line |
-| `text` | string | No | New words |
-| `speaker`, `voice_id` | string or null | No | Recast |
+| `text` | string | No | New words, up to 20,000 characters |
+| `speaker`, `voice_id` | string or null | No | Recast. `speaker` is up to 80 characters |
 | `track_index` | integer | No | −16 to 16 |
-| `start_s` | number | No | Position on the timeline |
+| `start_s` | number | No | Position on the timeline, ≥ 0 |
 | `muted` | boolean | No | |
 | `gain_db` | number | No | −40 to 24 |
-| `duration_s` | number | No | How much of the clip plays |
-| `trim_start_s` | number | No | How far into the source the clip begins |
+| `duration_s` | number | No | How much of the clip plays, 0–600 |
+| `trim_start_s` | number | No | How far into the source the clip begins, ≥ 0 |
 | `delivery` | object | No | Overrides the story's; `{}` removes the override |
 
 **Result:** the line, in the same shape as in `get_story`.
+
+**Errors:** `No line with id <LINE_ID>`.
 
 ### `soundbox.speak_story`
 
@@ -198,6 +208,8 @@ Removes one line from its story. The sound it used stays in the library.
 | `line_id` | string | Yes | The line |
 
 **Result:** the story summary.
+
+**Errors:** `No line with id <LINE_ID>`.
 
 ### `soundbox.split_line`
 

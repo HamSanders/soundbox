@@ -25,7 +25,8 @@ Arguments and results are in [Voice and story tools](./MCP-STORIES.md).
 
    Each line is read on its own voice's model. The call blocks until every silent line is read, one at a time.
 
-6. Call `soundbox.get_story` and check that every line has `voiced: true`.
+6. Call `soundbox.get_story` and check that every spoken line has `voiced: true`. Pauses have no audio and stay
+   `voiced: false`.
 7. Give the user the `open_in_studio` link.
 
 ## Add lines to a story that already has audio

@@ -63,8 +63,8 @@ HTTP API, which is documented in full in [API.md](API.md).
      ```
 
      `npx soundbox` starts the server on port 17494 and serves the web app at
-     the same address. [INSTALL.md](INSTALL.md) covers the CLI and environment
-     variables.
+     the same address. [INSTALL.md](INSTALL.md) covers the CLI, and
+     [INSTALL-ENV.md](INSTALL-ENV.md) the environment variables.
 
 3. **Confirm the server answers.**
 
@@ -76,7 +76,7 @@ HTTP API, which is documented in full in [API.md](API.md).
    `device` is `cpu` on a machine with an NVIDIA GPU, the audio.cpp runtime was
    not matched to the driver; `npx soundbox model status audiocpp` says which
    binary and backend resolved, and
-   [AUDIOCPP.md](AUDIOCPP.md#choosing-a-backend) explains how to force one.
+   [AUDIOCPP-BINARY.md](AUDIOCPP-BINARY.md#choose-a-backend) explains how to force one.
 
 4. **Choose a model with the user.** `GET /api/models` lists every enabled
    model. The four verified ones are `audiocpp-stable-audio-3-sfx` (sound
@@ -129,4 +129,4 @@ HTTP API, which is documented in full in [API.md](API.md).
   Settings; do not ask them for the token in chat.
 - Generation is far slower than expected: it is running on the CPU. See step 3.
 
-Everything else is in [INSTALL.md](INSTALL.md#troubleshooting).
+Everything else is in [INSTALL-TROUBLESHOOTING.md](INSTALL-TROUBLESHOOTING.md).

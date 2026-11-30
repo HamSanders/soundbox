@@ -7,8 +7,6 @@
  * "Start here" half or the reference half.
  */
 
-import * as install from "../../../docs/INSTALL.md?doc";
-import * as architecture from "../../../docs/ARCHITECTURE.md?doc";
 import * as generating from "../../../docs/GENERATING.md?doc";
 import * as studio from "../../../docs/STUDIO.md?doc";
 import * as studioPanels from "../../../docs/STUDIO-PANELS.md?doc";
@@ -28,11 +26,30 @@ import * as studioStems from "../../../docs/STUDIO-STEMS.md?doc";
 import * as studioEffects from "../../../docs/STUDIO-EFFECTS.md?doc";
 import * as library from "../../../docs/LIBRARY.md?doc";
 import * as artwork from "../../../docs/ARTWORK.md?doc";
-import * as endpoints from "../../../docs/ENDPOINTS.md?doc";
-import * as audiocpp from "../../../docs/AUDIOCPP.md?doc";
-import * as desktop from "../../../docs/DESKTOP.md?doc";
 import * as api from "../../../docs/API.md?doc";
 import * as mcp from "../../../docs/MCP.md?doc";
+import * as install from "../../../docs/INSTALL.md?doc";
+import * as installModels from "../../../docs/INSTALL-MODELS.md?doc";
+import * as installCli from "../../../docs/INSTALL-CLI.md?doc";
+import * as installEngines from "../../../docs/INSTALL-ENGINES.md?doc";
+import * as installConfig from "../../../docs/INSTALL-CONFIG.md?doc";
+import * as installEnv from "../../../docs/INSTALL-ENV.md?doc";
+import * as installDocker from "../../../docs/INSTALL-DOCKER.md?doc";
+import * as installDockerImage from "../../../docs/INSTALL-DOCKER-IMAGE.md?doc";
+import * as installRemote from "../../../docs/INSTALL-REMOTE.md?doc";
+import * as installAccess from "../../../docs/INSTALL-ACCESS.md?doc";
+import * as installTroubleshooting from "../../../docs/INSTALL-TROUBLESHOOTING.md?doc";
+import * as desktop from "../../../docs/DESKTOP.md?doc";
+import * as desktopBuild from "../../../docs/DESKTOP-BUILD.md?doc";
+import * as desktopShell from "../../../docs/DESKTOP-SHELL.md?doc";
+import * as audiocpp from "../../../docs/AUDIOCPP.md?doc";
+import * as audiocppBinary from "../../../docs/AUDIOCPP-BINARY.md?doc";
+import * as audiocppModels from "../../../docs/AUDIOCPP-MODELS.md?doc";
+import * as audiocppCatalog from "../../../docs/AUDIOCPP-CATALOG.md?doc";
+import * as endpoints from "../../../docs/ENDPOINTS.md?doc";
+import * as endpointsReference from "../../../docs/ENDPOINTS-REFERENCE.md?doc";
+import * as architecture from "../../../docs/ARCHITECTURE.md?doc";
+import * as architectureReference from "../../../docs/ARCHITECTURE-REFERENCE.md?doc";
 import type { DocHeading } from "../../plugins/markdown";
 import { MCP_TOOLS } from "@/content/mcp/tools";
 
@@ -57,16 +74,6 @@ export interface DocPage {
 }
 
 export const DOC_PAGES: DocPage[] = [
-  {
-    slug: "install",
-    label: "Install",
-    section: "Start here",
-    blurb: "Get Mirli running, with models, on your own machine.",
-    metaTitle: "Install and run Mirli from source on Windows, macOS or Linux",
-    description:
-      "Run Mirli from a clone with Node 22: the audio.cpp runtime and its GPU backends, downloading models, gated models, where files live, and Windows notes.",
-    ...install,
-  },
   {
     slug: "generating",
     label: "Generating sound",
@@ -236,34 +243,200 @@ export const DOC_PAGES: DocPage[] = [
     ...artwork,
   },
   {
-    slug: "endpoints",
-    label: "Custom endpoints",
-    section: "Using Mirli",
-    blurb: "Send generation to a server you already run, such as LocalAI or an OpenAI-compatible speech server.",
-    ...endpoints,
+    slug: "install",
+    label: "Run from source",
+    section: "Run it yourself",
+    kind: "how-to",
+    blurb: "Clone, build and start Mirli from source, with the audio.cpp runtime and one model.",
+    metaTitle: "Run Mirli from source on Windows, macOS or Linux",
+    description:
+      "Build Mirli from a clone with Node 22, install the audio.cpp runtime, download a model and start the server, then check which GPU backend it uses.",
+    ...install,
   },
   {
-    slug: "architecture",
-    label: "Architecture",
-    section: "Internals",
-    blurb:
-      "One process, one port: the app, the API, the MCP server, the database and where your files live.",
-    ...architecture,
+    slug: "install-models",
+    label: "Download models",
+    section: "Run it yourself",
+    parent: "install",
+    kind: "how-to",
+    blurb: "Download, try and remove models with the soundbox command, including gated ones.",
+    ...installModels,
   },
   {
-    slug: "audiocpp",
-    label: "audio.cpp",
-    section: "Internals",
-    blurb:
-      "The inference engine: one binary, no Python and no CUDA install, and how Mirli picks a backend for your machine.",
-    ...audiocpp,
+    slug: "install-cli",
+    label: "Command-line reference",
+    section: "Run it yourself",
+    parent: "install",
+    kind: "reference",
+    blurb: "Every soundbox command and flag, the npm scripts, and how downloads resume.",
+    ...installCli,
+  },
+  {
+    slug: "install-engines",
+    label: "Engines and GPU backends",
+    section: "Run it yourself",
+    parent: "install",
+    kind: "reference",
+    blurb: "The three native engines Mirli fetches, how they are verified and found, and backend detection.",
+    ...installEngines,
+  },
+  {
+    slug: "install-config",
+    label: "Configuration",
+    section: "Run it yourself",
+    parent: "install",
+    kind: "reference",
+    blurb: "The data folder, and loudness and MP3 export.",
+    ...installConfig,
+  },
+  {
+    slug: "install-env",
+    label: "Environment variables",
+    section: "Run it yourself",
+    parent: "install",
+    kind: "reference",
+    blurb: "Every environment variable the server, the CLI, the dev servers and the desktop shell read.",
+    ...installEnv,
+  },
+  {
+    slug: "install-docker",
+    label: "Run in Docker",
+    section: "Run it yourself",
+    parent: "install",
+    kind: "how-to",
+    blurb: "Run the server and web UI in a container, with or without an NVIDIA GPU.",
+    ...installDocker,
+  },
+  {
+    slug: "install-docker-image",
+    label: "Docker image reference",
+    section: "Run it yourself",
+    parent: "install",
+    kind: "reference",
+    blurb: "Image tags, Compose files, volumes, build arguments and what the image sets.",
+    ...installDockerImage,
+  },
+  {
+    slug: "install-remote",
+    label: "Remote access",
+    section: "Run it yourself",
+    parent: "install",
+    kind: "how-to",
+    blurb: "Open Mirli to other machines with an access token, behind a proxy, or for other people.",
+    ...installRemote,
+  },
+  {
+    slug: "install-access",
+    label: "Access control",
+    section: "Run it yourself",
+    parent: "install",
+    kind: "reference",
+    blurb: "The access token, host checks, sandboxed mode and capability switches.",
+    ...installAccess,
+  },
+  {
+    slug: "install-troubleshooting",
+    label: "Troubleshooting",
+    section: "Run it yourself",
+    parent: "install",
+    kind: "how-to",
+    blurb: "Find the server log, and fix the problems people run into most when running from source.",
+    ...installTroubleshooting,
   },
   {
     slug: "desktop",
     label: "Desktop app",
-    section: "Internals",
-    blurb: "Building and shipping Mirli as a Tauri desktop app.",
+    section: "Run it yourself",
+    kind: "reference",
+    blurb: "The installers, first launch on unsigned builds, checking a download, and updates.",
     ...desktop,
+  },
+  {
+    slug: "desktop-build",
+    label: "Build the desktop app",
+    section: "Run it yourself",
+    parent: "desktop",
+    kind: "how-to",
+    blurb: "Run the Tauri shell from a checkout, build an installer, and set up code signing.",
+    ...desktopBuild,
+  },
+  {
+    slug: "desktop-shell",
+    label: "About the desktop shell",
+    section: "Run it yourself",
+    parent: "desktop",
+    kind: "explanation",
+    blurb: "Why the desktop app is a thin shell around the server, and what the shell is responsible for.",
+    ...desktopShell,
+  },
+  {
+    slug: "audiocpp",
+    label: "About audio.cpp",
+    section: "Run it yourself",
+    kind: "explanation",
+    blurb: "The inference engine behind every local model: why one native runtime, and how Mirli drives it.",
+    ...audiocpp,
+  },
+  {
+    slug: "audiocpp-binary",
+    label: "Use your own build",
+    section: "Run it yourself",
+    parent: "audiocpp",
+    kind: "how-to",
+    blurb: "Point Mirli at an audio.cpp binary you built or downloaded, and force a backend.",
+    ...audiocppBinary,
+  },
+  {
+    slug: "audiocpp-models",
+    label: "Add your own model",
+    section: "Run it yourself",
+    parent: "audiocpp",
+    kind: "how-to",
+    blurb: "Add a model in custom.json, replace a shipped one, or turn on a hidden extra.",
+    ...audiocppModels,
+  },
+  {
+    slug: "audiocpp-catalog",
+    label: "Model catalogue reference",
+    section: "Run it yourself",
+    parent: "audiocpp",
+    kind: "reference",
+    blurb: "Catalogue tiers, weights and request fields, component filenames and capabilities.",
+    ...audiocppCatalog,
+  },
+  {
+    slug: "endpoints",
+    label: "Custom endpoints",
+    section: "Run it yourself",
+    kind: "how-to",
+    blurb: "Send generation to a server you already run, a hosted provider, or another Mirli.",
+    ...endpoints,
+  },
+  {
+    slug: "endpoints-reference",
+    label: "Endpoint reference",
+    section: "Run it yourself",
+    parent: "endpoints",
+    kind: "reference",
+    blurb: "Presets, body templates and variables, how responses are read, and the HTTP routes.",
+    ...endpointsReference,
+  },
+  {
+    slug: "architecture",
+    label: "Architecture",
+    section: "Run it yourself",
+    kind: "explanation",
+    blurb: "Why Mirli is one process on one port, why slow work runs as jobs, and the rules to keep.",
+    ...architecture,
+  },
+  {
+    slug: "architecture-reference",
+    label: "Internals reference",
+    section: "Run it yourself",
+    parent: "architecture",
+    kind: "reference",
+    blurb: "Server paths, repository layout, database tables, job kinds and app routes.",
+    ...architectureReference,
   },
   {
     slug: "api",

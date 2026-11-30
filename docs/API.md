@@ -39,7 +39,7 @@ cannot drive the server. A third runs when an access token is set.
   `POST /api/auth/login` sets, or it gets `401`. `GET /api/health`,
   `GET /api/auth/status`, `POST /api/auth/login` and `POST /api/auth/logout`
   stay open. An address that sends 30 wrong tokens in ten minutes gets `429`
-  with `Retry-After`. See [Access token](./INSTALL.md#access-token).
+  with `Retry-After`. See [Access token](./INSTALL-ACCESS.md#access-token).
 
   ```sh
   curl -H "Authorization: Bearer $MIRLI_API_TOKEN" https://gpu-box.example/api/models
@@ -56,7 +56,7 @@ field. A full job queue is `429`.
 ## Endpoint index
 
 The routes the server registers (`server/src/routes/*.ts`), grouped by file.
-The custom endpoint routes are in [ENDPOINTS.md](./ENDPOINTS.md#api).
+The custom endpoint routes are in [the custom endpoint reference](./ENDPOINTS-REFERENCE.md#http-api).
 The sections after this one document the core routes in detail: health,
 models, generation, jobs, the library, sessions, settings, profiles and the
 prompt assistant. For the rest, the zod schema named in the route handler
@@ -269,7 +269,7 @@ off (a path on the host, a local engine, or a URL the server would fetch), which
 `PATCH /api/settings` then ignores. A request a flag turns off gets **403**
 `{"detail": "This server doesn't allow that."}`; without `gpu_status`,
 `/api/health` reports the GPU fields as `null`. See
-[INSTALL.md](./INSTALL.md#running-mirli-for-someone-else).
+[Sandboxed mode](./INSTALL-ACCESS.md#sandboxed-mode).
 
 ## Models
 
@@ -326,7 +326,7 @@ clicked, and it feeds `eta_s` on queued jobs of the same model.
 
 `DELETE /api/models/{id}/weights` → `204`. Deletes cached weights. A model
 whose weights are your own local files (a `custom.json` entry with
-`weights_path`; see [AUDIOCPP.md](./AUDIOCPP.md#bring-your-own-model)) has none
+`weights_path`; see [Add your own model](./AUDIOCPP-MODELS.md)) has none
 to delete and returns `400`.
 
 ## Models (audio.cpp catalogue)
@@ -354,7 +354,7 @@ effect without a restart, or once their weights are already on disk
 (`on_disk: true`). `source: "custom"` marks an entry from your own
 `<data dir>/models/custom.json`; these are always on and never `verified`. Use
 that file to add a model Mirli doesn't ship, including one whose weights are
-already on your disk; see [AUDIOCPP.md](./AUDIOCPP.md#bring-your-own-model).
+already on your disk; see [Add your own model](./AUDIOCPP-MODELS.md).
 
 ## Artwork
 
@@ -461,7 +461,7 @@ Full details, client examples and limits: [STREAMING.md](./STREAMING.md).
 `POST /api/render` runs one job and holds the request open until it finishes,
 then answers with the audio itself. Use it when you want a file back from one
 call: a script, a render farm, or another Mirli that has this one set up as
-a [custom endpoint](./ENDPOINTS.md#another-mirli).
+a [custom endpoint](./ENDPOINTS.md#use-another-mirli).
 
 ```sh
 curl -X POST http://127.0.0.1:17494/api/render \
@@ -505,7 +505,7 @@ a workflow tool, or OpenAI's own SDK) can use Mirli for speech. They run the
 same models through the same queue as `/api/speak` and `/api/transcribe`.
 
 Set the base URL to `http://127.0.0.1:17494/v1`. The API key can be any
-string, unless the server has an [access token](./INSTALL.md#access-token): then
+string, unless the server has an [access token](./INSTALL-ACCESS.md#access-token): then
 the token is the key, since both travel as `Authorization: Bearer ...`.
 
 ```sh
@@ -629,7 +629,7 @@ scripts and SDKs send neither.
 ## Logs
 
 `GET /api/logs?lines=200` → `{ "lines": ["...", ...] }`. The tail of the persistent log file
-(`<data_dir>/soundbox-<port>.log`; see [INSTALL.md](./INSTALL.md#troubleshooting)), oldest first. The app and
+(`<data_dir>/soundbox-<port>.log`; see [Troubleshooting](./INSTALL-TROUBLESHOOTING.md#find-the-server-log)), oldest first. The app and
 MCP clients use it to show recent server activity. For a full trail, `grep` the log file itself.
 
 ## Library

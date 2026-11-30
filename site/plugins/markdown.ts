@@ -264,6 +264,14 @@ function groupTabs(tokens: Token[], shiki: Highlighter, nextId: () => number): T
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
     if (!titled(token)) {
+      // A tab group is often a step of a procedure: look inside list items
+      // and quotes too.
+      if (token.type === "list") {
+        for (const item of (token as Tokens.List).items) item.tokens = groupTabs(item.tokens, shiki, nextId);
+      } else if (token.type === "blockquote" || token.type === "alert") {
+        const inner = token as Tokens.Blockquote;
+        inner.tokens = groupTabs(inner.tokens, shiki, nextId);
+      }
       out.push(token);
       continue;
     }

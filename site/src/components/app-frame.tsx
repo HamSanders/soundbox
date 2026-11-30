@@ -33,9 +33,9 @@ import { docBySlug } from "../docs/pages";
 import { getLander } from "../landers/content";
 import { GROUPS, SiteHeader } from "./site-header";
 
-/** /sfx and /music: pages that draw their own panels and dock a player. */
+/** /sfx, /music and /voices: pages that draw their own panels and dock a player. */
 function drawsOwnPanel(pathname: string): boolean {
-  return /^\/(sfx|music)(\/|$)/.test(pathname);
+  return /^\/(sfx|music|voices)(\/|$)/.test(pathname);
 }
 
 // The top-level pages' names, as the nav names them.

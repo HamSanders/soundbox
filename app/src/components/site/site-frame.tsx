@@ -9,7 +9,7 @@
  * their rail panel sits beside it, so it lives here with them in app/src.
  *
  * `--site-dock` is the height of the player docked along the bottom (set by
- * the frame: 72px on /sfx and /music, 0 elsewhere); panels stop 8px above it.
+ * the frame: 72px on /sfx, /music and /voices, 0 elsewhere); panels stop 8px above it.
  *
  * Unlike the app, the page scrolls the document rather than the panel: the
  * prerendered HTML stays one long page for crawlers and for `#anchor` links,
@@ -51,6 +51,7 @@ function siteCrumbs(pathname: string): Crumb[] {
     if (track) trail.push({ label: track.title, to: `/music/${track.slug}` });
     return trail;
   }
+  if (root === "voices") return [{ label: "Voices", to: "/voices" }];
   return [];
 }
 

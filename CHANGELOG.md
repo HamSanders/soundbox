@@ -14,6 +14,7 @@ to follow [Semantic Versioning](https://semver.org/).
 - **Sort the Library.** A sort menu at the end of the filter row lists sounds newest first, oldest first, longest first, shortest first or by name. The API's `GET /api/sounds` takes the same orders as `sort=newest|oldest|longest|shortest|name`.
 
 ### Changed
+- **The voices page has a cast to listen to.** /voices now works like the music and sound effects pages: eight example agents with portraits, each saying hello, and 28 spoken clips (narration, assistants, game characters, two conversations and six languages) with the exact script beside each one. It also explains the OpenAI-compatible speech API, and has a player docked along the bottom.
 - **The website has pictures, cut as squircles.** The homepage gets eight abstract dusk pictures beside its text sections. Covers on the music and sound effects pages are larger and use the same rounded-square shape, with each title under its cover.
 - **Music and sound effects pages read as landing pages.** Each opens with a short headline, two plain paragraphs and one large picture, and closes with prose on prompting, agents and what it costs. Headings are smaller, and track and cover titles are set in the body typeface.
 - **Track and sample lists are simpler.** The number and licence columns and the column headings are gone. Each row is a picture, title, prompt, model and length. A track's or sample's own page still states its licence.

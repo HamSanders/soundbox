@@ -19,69 +19,129 @@ import { ChevronRightIcon } from "@/lib/icons";
 
 import { cn } from "@/lib/utils";
 import { OnThisPage } from "../components/on-this-page";
-import { DOC_SECTIONS, type DocPage } from "./pages";
+import {
+  AUDIENCES,
+  DOC_SECTIONS,
+  audienceOf,
+  childrenOf,
+  docBySlug,
+  pagesInOrder,
+  rootOf,
+  type Audience,
+  type DocPage,
+} from "./pages";
 import { DocSearch } from "./search";
 
+/** One row of the sidebar. */
+function NavLink({ to, active, nested, children }: { to: string; active: boolean; nested?: boolean; children: React.ReactNode }) {
+  return (
+    <Link
+      to={to}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        // An ink rule down the active item rather than a filled pill: a block
+        // of grey competes with the code blocks.
+        "block border-l-2 py-1 transition-colors",
+        nested ? "pl-6 text-[0.8125rem]" : "pl-3",
+        active
+          ? "border-foreground text-foreground font-medium"
+          : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
+      )}
+    >
+      {children}
+    </Link>
+  );
+}
+
+/**
+ * The tab a page belongs to. The index and the generated reference are not
+ * markdown pages: the index opens on the guides, the reference sits with the
+ * developer docs.
+ */
+function currentAudience(current: string): Audience {
+  if (current === "api-reference") return "developers";
+  const page = docBySlug(current);
+  return page ? audienceOf(page) : "guides";
+}
+
+/**
+ * The docs are three tabs, one per reader (see `AUDIENCES`). The sidebar
+ * shows the current tab's sections only; the three tab names at its top are
+ * links to each tab's first page, so they work before any script runs.
+ */
 function Sidebar({ current }: { current: string }) {
+  const audience = currentAudience(current);
+  const currentPage = docBySlug(current);
+  const family = currentPage ? rootOf(currentPage).slug : null;
+
   return (
     <nav aria-label="Documentation" className="space-y-6 text-sm">
-      <Link
-        to="/docs"
-        aria-current={current === "index" ? "page" : undefined}
-        className={cn(
-          "block border-l-2 py-1 pl-3 transition-colors",
-          current === "index"
-            ? "border-primary text-foreground font-medium"
-            : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
-        )}
-      >
+      <div className="border-border flex gap-4 border-b" role="list" aria-label="Documentation tabs">
+        {AUDIENCES.map((tab) => {
+          const first = pagesInOrder(tab.id)[0];
+          if (!first) return null;
+          const on = tab.id === audience;
+          return (
+            <Link
+              key={tab.id}
+              role="listitem"
+              to={`/docs/${first.slug}`}
+              aria-current={on ? "true" : undefined}
+              className={cn(
+                "-mb-px border-b-2 pb-2 transition-colors",
+                on
+                  ? "border-foreground text-foreground font-medium"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
+      </div>
+
+      <NavLink to="/docs" active={current === "index"}>
         All docs
-      </Link>
-      {DOC_SECTIONS.map((section) => (
+      </NavLink>
+
+      {DOC_SECTIONS.filter((section) => section.audience === audience).map((section) => (
         <div key={section.name}>
-          <p className="label-caps text-muted-foreground mb-2">
-            {section.name}
-          </p>
+          <p className="label-caps text-muted-foreground mb-2">{section.name}</p>
           <ul className="space-y-0.5">
-            {section.pages.map((page) => (
-              <li key={page.slug}>
-                <Link
-                  to={`/docs/${page.slug}`}
-                  aria-current={page.slug === current ? "page" : undefined}
-                  className={cn(
-                    // A teal rule down the active item rather than a filled
-                    // pill: the accent is how this site says "you are here",
-                    // and a block of muted grey competes with the code blocks.
-                    "block border-l-2 py-1 pl-3 transition-colors",
-                    page.slug === current
-                      ? "border-primary text-foreground font-medium"
-                      : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
+            {section.pages.map((page) => {
+              const children = childrenOf(page.slug);
+              const open = family === page.slug;
+              return (
+                <li key={page.slug}>
+                  <NavLink to={`/docs/${page.slug}`} active={page.slug === current}>
+                    {page.label}
+                  </NavLink>
+                  {children.length > 0 && open && (
+                    <ul className="mt-0.5 space-y-0.5">
+                      {children.map((child) => (
+                        <li key={child.slug}>
+                          <NavLink to={`/docs/${child.slug}`} active={child.slug === current} nested>
+                            {child.label}
+                          </NavLink>
+                        </li>
+                      ))}
+                    </ul>
                   )}
-                >
-                  {page.label}
-                </Link>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         </div>
       ))}
-      <div>
-        <p className="label-caps text-muted-foreground mb-2">
-          Generated
-        </p>
-        <Link
-          to="/docs/reference"
-          aria-current={current === "api-reference" ? "page" : undefined}
-          className={cn(
-            "block border-l-2 py-1 pl-3 transition-colors",
-            current === "api-reference"
-              ? "border-primary text-foreground font-medium"
-              : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
-          )}
-        >
-          API &amp; MCP reference
-        </Link>
-      </div>
+
+      {audience === "developers" && (
+        <div>
+          <p className="label-caps text-muted-foreground mb-2">Generated</p>
+          <NavLink to="/docs/reference" active={current === "api-reference"}>
+            API &amp; MCP reference
+          </NavLink>
+        </div>
+      )}
     </nav>
   );
 }

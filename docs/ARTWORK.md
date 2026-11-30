@@ -1,207 +1,101 @@
-# Artwork
+# Add cover art and avatars
 
-Mirli can draw cover art for the music you generate and avatars for your saved
-voices. Artwork is off by default, and nothing is downloaded until you turn it
-on.
+Mirli can draw cover art for your music and avatars for your saved voices, with
+a small image model on your own computer. Artwork is off by default, and nothing
+is downloaded until you turn it on.
 
-Covers and avatars need an image model. Stem icons do not.
+The instrument icons on split stems are drawn by the app itself, so they appear
+with artwork turned off.
 
-## Stem icons need nothing
+## Turn on artwork
 
-When you split a track into stems, each stem gets its instrument's icon
-(vocals, drums, bass, guitar, keys) in the stem list and in the library row.
-The app draws these from a fixed set, because a separator emits a closed set
-of stem names. They appear instantly, look the same every time, and work with
-artwork off. An unrecognised instrument gets a plain note icon.
+1. Go to **Settings > Prompt assistant & artwork**.
+2. Under **Artwork**, in the **Mode** list, select **Local**.
+3. For **Engine**, click **Install**.
+4. Under **Model**, click **Download** for one of the image models. The model
+   table in this section helps you choose.
 
-## Turning artwork on
+![The Artwork settings with Mode set to Local, Install for the engine, and three image models to download, each with its licence badge](../site/public/docs/making/docs-making-artwork.webp)
 
-Go to Settings → Prompt assistant & artwork → Artwork and pick one of three modes (the same three the
-prompt assistant has):
+Until the engine and a model are both installed, the settings say **Artwork
+isn't set up yet**. Once they are, the draw commands appear in the app.
 
-| Mode | What it does |
-| --- | --- |
-| **Off** (default) | No artwork anywhere. |
-| **Local** | Mirli installs [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp)'s `sd-server` and a small checkpoint, and runs them for you. |
-| **External** | Mirli talks to an image server you already run. |
-
-If Automatic1111 or a compatible server is already listening, Mirli finds
-it and offers a one-click switch to External. It probes 127.0.0.1 on 7860,
-1234 and 8080 on every status fetch, with a 400 ms timeout.
-
-### Local
-
-The engine is one native binary, fetched from stable-diffusion.cpp's GitHub
-releases and cached under `<data dir>/bin/sd/<version>/`. It uses the same
-managed-binary system as `audiocpp_cli` and `llama-server`, including the
-`MIRLI_SD_SERVER_BIN` override for your own build. See
-[Engines and GPU backends](./INSTALL-ENGINES.md).
-
-Three models are offered:
-
-| Model | Files | Size | Licence |
+| Model | Size | Licence | Choose it when |
 | --- | --- | --- | --- |
-| SD-Turbo (Q8) | 1 | 2.0 GB | Stability AI Community: commercial below $1M revenue |
-| SDXL-Turbo (Q8) | 1 | 4.1 GB | Stability AI **Non-Commercial** |
-| Stable Diffusion 3.5 Medium | 4 | 11.6 GB | Stability AI Community |
+| **SD-Turbo (Q8)** | about 2 GB | Conditional | You want covers fast: it draws one in a single step. The recommended default. |
+| **SDXL-Turbo (Q8)** | about 4 GB | Non-commercial | You want better composition and will not sell what it draws. |
+| **Stable Diffusion 3.5 Medium** | about 11 GB | Conditional | You want full-size, detailed covers and have a graphics card with 16 GB. |
 
-The licence is shown before you download. The licences differ, and under the
-non-commercial one you cannot ship what the model makes.
+Under a non-commercial licence you cannot ship what the model draws.
 
-The first two are turbo-distilled: a cover takes one to four steps instead of
-twenty-eight. The auto-cover switch is designed around them. SD 3.5 Medium is
-the quality option: 1024px, 28 steps, and most of a 16 GB card. It loads with
-`--clip-on-cpu` so its three text encoders stay off the GPU, which lets it
-share the card with a resident audio model.
+## Use an image server you already run
 
-Weights go in `<data dir>/models/image/<id>/`, beside the audio and LLM model
-directories, and can be deleted independently of both.
+If you run Automatic1111, Forge, ComfyUI's API or another image server, Mirli
+can use it instead of downloading its own. If Mirli finds one on this computer,
+the **Artwork** settings say so; click **Use it**. Otherwise:
 
-### Models made of several files
+1. Go to **Settings > Prompt assistant & artwork**.
+2. Under **Artwork**, in the **Mode** list, select **External**.
+3. In the **API** list, select **Automatic1111** (also for Forge, SD.Next and
+   similar) or **OpenAI-compatible**.
+4. In **Base URL**, enter the server's address, such as `http://localhost:7860`.
+5. Optional: in **Checkpoint (optional)**, enter a model name. Leave it empty to
+   use whatever the server has loaded.
+6. Optional: in **API key (optional)**, enter a key and click **Save**. Most
+   servers on your own computer do not need one.
 
-SD 3.5 is a transformer plus three text encoders, each passed to `sd-server`
-under its own flag:
+Developers can find how the engine is installed and updated in
+[Install](./INSTALL.md).
 
-```
--m sd3.5_medium.safetensors
---clip_l text_encoders/clip_l.safetensors
---clip_g text_encoders/clip_g.safetensors
---t5xxl text_encoders/t5xxl_fp8_e4m3fn.safetensors
-```
+## Draw a cover
 
-A catalogue entry therefore lists its files, each with the flag it loads
-under. Downloads skip files already present, so an interrupted 11.6 GB pull
-resumes file by file.
+1. Open the track's full page: in the library, click **⋯** on its row and
+   select **Open full page**.
+2. On the full page, click **⋯**, and then select **Draw cover**.
 
-The catalogue uses the fp8 T5 instead of the fp16, which halves its 9.8 GB size.
-The T5 encoder mainly helps with prompts that contain text, and cover-art
-prompts avoid text.
+The cover replaces the waveform tile on the track's page and in the library.
+Once a track has a cover, the command reads **Redraw cover**.
 
-### Bring your own image model
+The picture comes from the track's prompt, or its name if it has no prompt, and
+its first few tags. Lyrics are left out, because image models tend to paint
+words as text across the cover. A redraw gives the same picture unless the
+track's prompt, name or tags changed since the last one. If a redraw fails, the
+old cover stays.
 
-Add entries to the same file the audio side uses,
-`<data dir>/models/custom.json`, under an `image_models` key:
+## Draw covers automatically
 
-```json
-{
-  "image_models": [
-    {
-      "id": "sd35-mine",
-      "name": "SD 3.5 (my copy)",
-      "files": [
-        { "flag": "-m", "path": "D:/models/sd3.5_medium.safetensors" },
-        { "flag": "--clip_l", "path": "D:/models/clip_l.safetensors" },
-        { "flag": "--clip_g", "path": "D:/models/clip_g.safetensors" },
-        { "flag": "--t5xxl", "path": "D:/models/t5xxl_fp8_e4m3fn.safetensors" }
-      ],
-      "resolution": 1024,
-      "steps": 28,
-      "cfg": 4.5,
-      "extra_args": ["--sampling-method", "euler", "--clip-on-cpu"]
-    }
-  ]
-}
-```
+To get a cover after every music render, turn on **Draw covers automatically**
+in the **Artwork** settings.
 
-- An **absolute** `path` is a file already on your disk. Nothing is
-  downloaded, and Mirli never deletes weights it did not fetch. A relative
-  path needs an `hf_repo` to resolve against.
-- `flag` is passed to `sd-server` verbatim, so anything it accepts works,
-  including `--vae` and `--diffusion-model`.
-- If you omit `license`, the model shows as **Unspecified / not commercial**,
-  as in the audio catalogue.
-- An id matching a shipped model replaces it. Use this to point an existing
-  entry at your own copy.
-- The file is re-read whenever it changes. A malformed entry is skipped with a
-  console warning.
+It is off by default because the image model needs the same graphics memory as
+the music model. With it on, a cover is drawn only after the track is finished
+and saved, so it never slows the music down, and a cover that fails does not
+affect the track.
 
-Models in **diffusers format** are not supported: a directory of
-`model_index.json`, `transformer/`, `text_encoder/`, `vae/`, the layout the
-Python `diffusers` library downloads. `sd-server` needs single files. Repos
-usually publish the same weights in both layouts, so fetch the single-file
-copies instead of converting.
+## Draw an avatar for a voice
 
-### External
+1. In the sidebar, click **Voice Lab**.
+2. In a voice's **⋯** menu, select **Draw avatar**.
 
-Set the base URL and pick the API it speaks. Image generation has no common
-standard like `/v1/chat/completions` for chat, so you choose the API
-explicitly:
+The avatar is drawn from the voice's **Notes**, or from its name if it has no
+notes. A voice noted as "gravelly old sea captain, mid-Atlantic accent" gets a
+portrait to match; one called "Voice 3" with no notes gets very little. To steer
+the avatar, edit the notes with the voice's **Edit** command, and then select
+**Redraw avatar**. Each redraw gives a new picture.
 
-- **Automatic1111:** `POST /sdapi/v1/txt2img`. Automatic1111, Forge, SD.Next,
-  and stable-diffusion.cpp's own `sd-server`.
-- **OpenAI-compatible:** `POST /v1/images/generations`. OpenAI, LocalAI, most
-  proxies.
+Avatars are drawn as stylised illustrations rather than photographs, so they do
+not look like a real person.
 
-Mirli adds that path to the base URL without doubling it, so
-`http://ai.lan:8080` and `http://ai.lan:8080/v1` (or `…/sdapi/v1` for
-Automatic1111) all work. An error names the full URL it tried.
+## Turn off artwork
 
-An API key is optional and write-only, like the Hugging Face token. The server
-never returns it.
+1. Go to **Settings > Prompt assistant & artwork**.
+2. Under **Artwork**, in the **Mode** list, select **Off**.
 
-On the OpenAI-compatible API Mirli asks for the image inline as base64
-(`response_format: "b64_json"`). An endpoint that answers with a URL is
-refused, so Mirli never fetches from a second host.
+Covers and avatars you already have stay; no new ones are drawn. To free the
+disk space, click the delete icon on a downloaded model's row.
 
-## What gets drawn
+## What's next
 
-**Cover art** comes from the track's generation prompt (or its track name when
-there is no prompt), plus its first four tags. Lyrics are excluded, because image models tend to render words
-as text on the cover. The negative prompt leads with text, typography and
-watermarks for the same reason.
-
-**Voice avatars** come from the voice's *notes* field, falling back to its
-name. A voice annotated "gravelly old sea captain, mid-Atlantic accent" gets a
-portrait of one; a voice called "Voice 3" with no notes gets very little. Fill
-in the notes to control the avatar. Avatars render as stylised illustration,
-not photoreal portraits, so they do not look like a real person.
-
-Prompts are built deterministically, without the prompt assistant, so artwork
-works with the LLM off. A cover is drawn with the sound's own seed, so
-redrawing it changes the picture only when the track's prompt, name or tags
-have changed. An avatar is a new take each time.
-
-## When it runs
-
-By default artwork is drawn only when you ask, with the **Draw cover** action
-on a music track or the **Draw avatar** action on a voice. The *Draw covers automatically* switch queues a
-cover after each music render.
-
-That switch is off by default because the image model needs the same VRAM the
-audio model is using. Artwork is queued only after the generation it belongs
-to has finished and been saved, and a failed render is logged without failing
-the generation. The engine stops after the same idle period that unloads
-audio models (`auto_unload_minutes`), so it does not hold VRAM between covers.
-
-## Where images live
-
-```
-<data dir>/artwork/cover-<uuid>.png
-<data dir>/artwork/avatar-<uuid>.png
-```
-
-Images are served at `/artwork/<file>` and referenced from a sound's
-`artwork` field and a voice's `artwork` field. They are derived files:
-deleting the directory loses only the pictures. Redrawing writes a new file
-and removes the old one only once the new one exists, so a failed redraw keeps
-the existing cover.
-
-## API
-
-```
-GET    /api/image/status                     engine, model, catalogue, detected endpoints
-POST   /api/image/engine/install             -> 202 { job_id }
-POST   /api/image/models/{id}/download       -> 202 { job_id }
-DELETE /api/image/models/{id}                -> 204
-POST   /api/sounds/{id}/artwork              -> 200 Sound (with artwork set)
-DELETE /api/sounds/{id}/artwork              -> 204
-POST   /api/voices/{id}/artwork              -> 200 Voice
-DELETE /api/voices/{id}/artwork              -> 204
-```
-
-The UI shows its draw actions only when `status.ready` is true. It combines
-the mode, whether the engine is installed and whether the checkpoint is
-downloaded. `status.detail` says in words which of those is missing.
-
-Installs run as jobs because they download gigabytes. Generation is
-synchronous because a turbo render takes seconds.
+- [Make music and write lyrics](./GENERATING-MUSIC.md) to put covers on.
+- [Use the Voice Lab](./VOICE-LAB.md) to make and try voices.
+- [Find and manage your sounds](./LIBRARY.md) in the library.

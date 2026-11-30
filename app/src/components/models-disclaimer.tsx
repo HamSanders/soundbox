@@ -28,6 +28,9 @@
 import { CpuIcon, ExternalLinkIcon } from "@/lib/icons";
 
 import { REPO_URL } from "@/lib/marketing-links";
+import { useLocale, useMessages } from "@/i18n/context";
+import { fmt, rich } from "@/i18n/format";
+import { DEFAULT_LOCALE, localeInfo, type Locale } from "@/i18n/locales";
 
 export const AUDIOCPP_REPO = "https://github.com/0xShug0/audio.cpp";
 export const AUDIOCPP_GGUF_REPO = "https://huggingface.co/audio-cpp/audio.cpp-gguf";
@@ -42,38 +45,51 @@ const SOUNDBOX_REPO = REPO_URL;
  */
 export const RESEARCH_DATE = "25 August 2026";
 
+/** `RESEARCH_DATE` as a day, so a translated page can write it its own way. */
+const RESEARCH_DAY = Date.UTC(2026, 7, 25);
+
+/** `RESEARCH_DATE` in `locale`; English gets the constant itself, unchanged. */
+function researchDate(locale: Locale): string {
+  if (locale === DEFAULT_LOCALE) return RESEARCH_DATE;
+  return new Intl.DateTimeFormat(localeInfo(locale).tag, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(RESEARCH_DAY);
+}
+
 /** What audio.cpp is, and the one consequence of it that a reader actually
  *  feels: no Python, no per-model environment. Facts from docs/AUDIOCPP.md and
  *  audio.cpp's own README (read 2026-08-25). */
 export function ModelsEngineNote() {
+  const t = useMessages().models.engine;
   return (
     <div className="bg-card/80 ring-border/60 rounded-2xl p-5 ring-1">
       <div className="flex items-center gap-2">
         <CpuIcon className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
         <h2 className="font-heading text-base font-semibold tracking-tight">
-          Every model here runs through audio.cpp
+          {t.title}
         </h2>
       </div>
       <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-        <a
-          href={AUDIOCPP_REPO}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="hover:text-foreground underline underline-offset-4"
-        >
-          audio.cpp
-        </a>{" "}
-        is a ggml-based C++ inference engine — the audio equivalent of llama.cpp — with CUDA,
-        HIP/ROCm, Metal, Vulkan and CPU backends. It is Apache-2.0 licensed, an independent
-        project that Mirli builds on.
+        {rich(t.about, {
+          repo: (text) => (
+            <a
+              href={AUDIOCPP_REPO}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="hover:text-foreground underline underline-offset-4"
+            >
+              {text}
+            </a>
+          ),
+        })}
       </p>
       <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-        The practical consequence is the whole reason this list looks the way it does:{" "}
-        <span className="text-foreground font-medium">there is no Python in the inference path</span>
-        . No per-model torch pin, no virtualenv per model, no CUDA wheel to match against your
-        driver. One native binary, one quantised GGUF file per model, and adding a model is a
-        catalog entry rather than a new dependency tree. That is why a list this long is
-        maintainable at all.
+        {rich(t.noPython, {
+          strong: (text) => <span className="text-foreground font-medium">{text}</span>,
+        })}
       </p>
       <ul className="text-muted-foreground mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
         <li>
@@ -83,7 +99,7 @@ export function ModelsEngineNote() {
             rel="noreferrer noopener"
             className="hover:text-foreground inline-flex items-center gap-1 underline underline-offset-4"
           >
-            audio.cpp on GitHub
+            {t.github}
             <ExternalLinkIcon className="size-3 shrink-0" aria-hidden="true" />
           </a>
         </li>
@@ -94,7 +110,7 @@ export function ModelsEngineNote() {
             rel="noreferrer noopener"
             className="hover:text-foreground inline-flex items-center gap-1 underline underline-offset-4"
           >
-            The GGUF conversions on Hugging Face
+            {t.gguf}
             <ExternalLinkIcon className="size-3 shrink-0" aria-hidden="true" />
           </a>
         </li>
@@ -105,7 +121,7 @@ export function ModelsEngineNote() {
             rel="noreferrer noopener"
             className="hover:text-foreground inline-flex items-center gap-1 underline underline-offset-4"
           >
-            How Mirli drives it
+            {t.howMirli}
             <ExternalLinkIcon className="size-3 shrink-0" aria-hidden="true" />
           </a>
         </li>
@@ -123,14 +139,11 @@ export function ModelsEngineNote() {
  * corrections) where it is actually load-bearing.
  */
 export function ModelsLicenceNote() {
+  const t = useMessages().models;
+  const locale = useLocale();
   return (
     <p className="text-muted-foreground text-xs leading-relaxed">
-      Licence details on these pages are summaries of the linked source documents, last checked{" "}
-      {RESEARCH_DATE}. They are not legal advice, and Mirli is not affiliated with any model's
-      authors — weights download from Hugging Face under the user's own account and terms.
-      Company and model names identify whose work it is, and belong to their owners. The linked
-      licence text is authoritative; commercial use should be checked against it, per model,
-      before anything ships.
+      {fmt(t.licenceNote, { date: researchDate(locale) })}
     </p>
   );
 }

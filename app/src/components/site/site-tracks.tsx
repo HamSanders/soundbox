@@ -27,6 +27,8 @@ import {
 } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
+import { useMessages } from "@/i18n/context";
+import { fmt } from "@/i18n/format";
 import { SQUIRCLE_BOX } from "@/lib/squircle";
 import { cn } from "@/lib/utils";
 
@@ -166,6 +168,7 @@ export function useSiteAudio(queue: SiteTrack[], initialId?: string): SiteAudio 
  *  carries on. */
 export function SiteScrubber({ audio, className }: { audio: SiteAudio; className?: string }) {
   const { time, duration, seekTo, dragging } = audio;
+  const t = useMessages().tracks.player;
   const pct = duration ? Math.min(100, (time / duration) * 100) : 0;
   const fromPointer = (el: HTMLElement, clientX: number) => {
     if (!duration) return;
@@ -176,11 +179,11 @@ export function SiteScrubber({ audio, className }: { audio: SiteAudio; className
     <div
       role="slider"
       tabIndex={0}
-      aria-label="Position"
+      aria-label={t.position}
       aria-valuemin={0}
       aria-valuemax={Math.round(duration)}
       aria-valuenow={Math.round(time)}
-      aria-valuetext={`${clock(time)} of ${clock(duration)}`}
+      aria-valuetext={fmt(t.positionValue, { time: clock(time), duration: clock(duration) })}
       className={cn(
         "group/scrub focus-visible:ring-ring/50 relative flex h-4 cursor-pointer touch-none items-center rounded outline-none focus-visible:ring-2",
         className,
@@ -235,11 +238,12 @@ export function SitePlayButton({
   size?: "icon" | "icon-lg";
   className?: string;
 }) {
+  const t = useMessages().tracks.player;
   return (
     <Button
       size={size}
       className={cn("relative rounded-full", className)}
-      aria-label={`${playing ? "Pause" : "Play"} ${label}`}
+      aria-label={fmt(playing ? t.pause : t.play, { title: label })}
       onClick={onClick}
     >
       {playing ? <PauseIcon className="fill-current" /> : <PlayIcon className="fill-current" />}
@@ -275,11 +279,12 @@ export function SiteInlinePlayer({ audio, id, label }: { audio: SiteAudio; id: s
  *  because here the page scrolls behind it. */
 export function SiteDock({ audio, trailing }: { audio: SiteAudio; trailing?: ReactNode }) {
   const { current, playing } = audio;
+  const t = useMessages().tracks.player;
   if (!current) return null;
   return (
     <div
       role="region"
-      aria-label="Now playing"
+      aria-label={t.nowPlaying}
       className="bg-sidebar/80 supports-[backdrop-filter]:bg-sidebar/60 fixed inset-x-0 bottom-0 z-40 grid h-[72px] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 backdrop-blur-xl md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]"
     >
       {/* Narrow windows: the timeline runs along the dock's top edge. */}
@@ -307,11 +312,11 @@ export function SiteDock({ audio, trailing }: { audio: SiteAudio; trailing?: Rea
 
       <div className="flex min-w-0 items-center gap-2 md:flex-col md:gap-1">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon-sm" aria-label="Previous" className="max-md:hidden" onClick={() => audio.step(-1)}>
+          <Button variant="ghost" size="icon-sm" aria-label={t.previous} className="max-md:hidden" onClick={() => audio.step(-1)}>
             <SkipBackIcon />
           </Button>
           <SitePlayButton playing={playing} onClick={() => audio.toggle(current.id)} label={current.title} />
-          <Button variant="ghost" size="icon-sm" aria-label="Next" className="max-md:hidden" onClick={() => audio.step(1)}>
+          <Button variant="ghost" size="icon-sm" aria-label={t.next} className="max-md:hidden" onClick={() => audio.step(1)}>
             <SkipForwardIcon />
           </Button>
         </div>
@@ -382,6 +387,7 @@ export function SiteTrackRow({
   actions?: ReactNode;
 }) {
   const active = isCurrent && playing;
+  const t = useMessages().tracks.player;
   return (
     <li
       id={id}
@@ -395,7 +401,7 @@ export function SiteTrackRow({
       <button
         type="button"
         onClick={onPlay}
-        aria-label={`${active ? "Pause" : "Play"} ${title}`}
+        aria-label={fmt(active ? t.pause : t.play, { title })}
         className={cn(
           "group/tile focus-visible:ring-ring/50 relative flex size-14 items-center justify-center overflow-hidden outline-none focus-visible:ring-3",
           SQUIRCLE_BOX.thumb,
@@ -456,9 +462,10 @@ export interface SiteRailGroup {
  * Put it as the first child of `SiteRailLayout`, beside the page's `<main>`.
  */
 export function SiteRail({ groups, cta }: { groups: SiteRailGroup[]; cta?: ReactNode }) {
+  const t = useMessages().tracks.rail;
   return (
     <nav
-      aria-label="On this page"
+      aria-label={t.label}
       className="bg-background ring-border sticky top-2 hidden h-[calc(100svh-1rem-var(--site-dock,0px))] flex-col gap-7 overflow-y-auto rounded-xl px-3 py-5 ring-1 lg:flex"
     >
       {groups.map((group) => (
@@ -526,6 +533,7 @@ export function SiteShelf({
   more?: ReactNode;
   children: ReactNode;
 }) {
+  const t = useMessages().tracks.shelf;
   const track = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
 
@@ -580,7 +588,7 @@ export function SiteShelf({
         className="rounded-full"
         onClick={() => page(-1)}
         disabled={edges.start}
-        aria-label={title ? `Scroll ${title} back` : "Scroll back"}
+        aria-label={title ? fmt(t.backNamed, { title }) : t.back}
       >
         <ChevronLeftIcon />
       </Button>
@@ -590,7 +598,7 @@ export function SiteShelf({
         className="rounded-full"
         onClick={() => page(1)}
         disabled={edges.end}
-        aria-label={title ? `Scroll ${title} forward` : "Scroll forward"}
+        aria-label={title ? fmt(t.forwardNamed, { title }) : t.forward}
       >
         <ChevronRightIcon />
       </Button>

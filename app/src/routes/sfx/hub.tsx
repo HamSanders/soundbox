@@ -38,6 +38,28 @@ import { assetUrl } from "@/lib/asset-url";
 import { SiteShelf, SiteShelfTile } from "@/components/site/site-tracks";
 import { ProjectThumb } from "@/components/project-thumb";
 import { SiteArt } from "@/components/site-art";
+import { useMessages, usePlural } from "@/i18n/context";
+import { fmt, rich } from "@/i18n/format";
+import type { Messages } from "@/i18n/en";
+
+type SfxMessages = Messages["sfx"];
+
+/** The message key for each hub group heading. */
+const GROUP_KEYS: Record<SfxGroup, keyof SfxMessages["groups"]> = {
+  Games: "games",
+  "Film & video": "film",
+  "World & nature": "world",
+  "Foley & materials": "foley",
+  "Vehicles & transport": "vehicles",
+  "Human & voice": "human",
+  "Interface & motion": "interface",
+};
+
+/** A collection's name in the page's language, or the catalogue's English one. */
+function categoryName(t: SfxMessages, category: SfxCategory): string {
+  const names: Partial<Record<string, { name: string }>> = t.categories;
+  return names[category.slug]?.name ?? category.name;
+}
 
 /**
  * What a row is matched against when someone types.
@@ -72,11 +94,13 @@ const PUBLISHED = SFX_CATEGORIES.filter(isPublished);
 const TOTAL_SAMPLES = PUBLISHED.reduce((n, c) => n + sampleCount(c), 0);
 
 function CategoryTile({ category }: { category: SfxCategory }) {
+  const t = useMessages().sfx;
+  const plural = usePlural();
   const count = sampleCount(category);
   return (
     <SiteShelfTile
-      name={category.name}
-      sub={`${count} sample${count === 1 ? "" : "s"}`}
+      name={categoryName(t, category)}
+      sub={plural(t.sampleCount, count)}
       to={`/sfx/${category.slug}`}
       art={
         category.coverImage ? (
@@ -110,18 +134,26 @@ function Prose({ id, title, children }: { id: string; title: string; children: R
 }
 
 export function SfxHubPage() {
+  const t = useMessages().sfx;
+  const plural = usePlural();
   const [query, setQuery] = useState("");
 
   // Indexed once. The taxonomy is a module constant, so there is nothing here
   // that can change between renders — recomputing the haystack on every
   // keystroke would be pure waste.
+  // The translated name and group join the English haystack, so a reader
+  // can search in the page's language too.
   const indexed = useMemo(
     () =>
       SFX_CATEGORIES.filter(isPublished).map((category) => ({
         category,
-        text: haystack(category),
+        text: [
+          haystack(category),
+          categoryName(t, category).toLowerCase(),
+          t.groups[GROUP_KEYS[groupOf(category.slug)]].toLowerCase(),
+        ].join(" "),
       })),
-    [],
+    [t],
   );
 
   // Unwritten categories are listed but never linked, exactly as before: a link
@@ -154,8 +186,11 @@ export function SfxHubPage() {
   return (
     <div className="text-foreground">
       <SeoHead
-        title={`Free AI sound effects generator: ${TOTAL_SAMPLES} samples with prompts | Mirli`}
-        description={`Make sound effects from a text prompt with Mirli, a free, open-source AI sound effects generator. Hear ${TOTAL_SAMPLES} samples across ${PUBLISHED.length} collections, each with the exact prompt that made it, and download the MP3.`}
+        title={fmt(t.seo.title, { samples: TOTAL_SAMPLES })}
+        description={fmt(t.seo.description, {
+          samples: TOTAL_SAMPLES,
+          collections: PUBLISHED.length,
+        })}
         path="/sfx"
       />
 
@@ -166,29 +201,23 @@ export function SfxHubPage() {
           <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
             <div className="min-w-0">
               <span className="label-caps text-muted-foreground">
-                Free · Open source · {TOTAL_SAMPLES} samples to hear
+                {fmt(t.hero.eyebrow, { samples: TOTAL_SAMPLES })}
               </span>
               <h1 className="mt-3 max-w-xl text-4xl leading-none text-balance sm:text-5xl">
-                Free AI sound effects generator
+                {t.hero.title}
               </h1>
               <p className="text-muted-foreground mt-5 max-w-xl text-base leading-relaxed sm:text-lg">
-                Describe a sound and Mirli makes it: a heavy door slamming in
-                a stone corridor, rain on a window, a laser, a level-up
-                chime. It is a free, open-source alternative to ElevenLabs
-                sound effects, with no account and no per-sound cost.
+                {t.hero.lede}
               </p>
               <p className="text-muted-foreground mt-4 max-w-xl text-base leading-relaxed">
-                Browse {PUBLISHED.length} collections below. Each one plays
-                its samples, shows the exact prompt behind every sound and
-                says what tends to go wrong, so you can copy a prompt and
-                make your own.
+                {fmt(t.hero.browseBody, { collections: PUBLISHED.length })}
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Button size="lg" asChild>
-                  <MarketingLink href={GENERATOR_HREF}>Generate your own</MarketingLink>
+                  <MarketingLink href={GENERATOR_HREF}>{t.hero.generate}</MarketingLink>
                 </Button>
                 <Button size="lg" variant="ghost" asChild>
-                  <a href="#collections">Browse collections</a>
+                  <a href="#collections">{t.hero.browse}</a>
                 </Button>
               </div>
             </div>
@@ -204,15 +233,15 @@ export function SfxHubPage() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search collections and samples, e.g. “slam”, “riser”, “rain”"
-              aria-label="Search sound effect collections"
+              placeholder={t.search.placeholder}
+              aria-label={t.search.label}
               className="pr-9 pl-9"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                aria-label="Clear search"
+                aria-label={t.search.clear}
                 className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1"
               >
                 <XIcon className="size-4" />
@@ -222,19 +251,24 @@ export function SfxHubPage() {
 
           <p className="readout text-muted-foreground mt-3" aria-live="polite">
             {needle
-              ? `${matches.length} of ${indexed.length} collections match “${query.trim()}”.`
-              : `${indexed.length} collections, ${totalSamples} samples.`}
+              ? fmt(t.search.matches, {
+                  matches: matches.length,
+                  total: indexed.length,
+                  query: query.trim(),
+                })
+              : fmt(t.search.summary, { collections: indexed.length, samples: totalSamples })}
           </p>
         </header>
 
         {matches.length === 0 && (
           <p className="border-border/60 text-muted-foreground border-t py-12 text-sm">
-            Nothing matches. Collections cover families of sounds, so try a broader word,
-            or{" "}
-            <MarketingLink href={GENERATOR_HREF} className="text-foreground underline">
-              generate it directly
-            </MarketingLink>
-            .
+            {rich(t.search.none, {
+              generate: (text) => (
+                <MarketingLink href={GENERATOR_HREF} className="text-foreground underline">
+                  {text}
+                </MarketingLink>
+              ),
+            })}
           </p>
         )}
 
@@ -245,10 +279,10 @@ export function SfxHubPage() {
             <div key={group} className="py-6">
               <SiteShelf
                 id={`group-${group}`}
-                title={group}
+                title={t.groups[GROUP_KEYS[group]]}
                 more={
                   <span className="readout text-muted-foreground">
-                    {items.length} collection{items.length === 1 ? "" : "s"}
+                    {plural(t.collectionCount, items.length)}
                   </span>
                 }
               >
@@ -260,8 +294,8 @@ export function SfxHubPage() {
                     .filter((c) => groupOf(c.slug) === group)
                     .map((c) => (
                       <li key={c.slug} className="text-muted-foreground/60 flex items-center px-2 text-sm">
-                        {c.name}
-                        <span className="ml-1.5 text-xs">(planned)</span>
+                        {categoryName(t, c)}
+                        <span className="ml-1.5 text-xs">{t.planned}</span>
                       </li>
                     ))}
               </SiteShelf>
@@ -269,53 +303,43 @@ export function SfxHubPage() {
           );
         })}
 
-        <Prose id="prompting" title="How to prompt for a sound effect">
-          <p>
-            Name the material, the action and the space. &ldquo;Scary
-            sound&rdquo; gives a model nothing to work with. &ldquo;Heavy
-            wooden door slamming in a stone corridor&rdquo; tells it what is
-            hit, how hard, and what the room does to the sound afterwards.
-          </p>
-          <p>
-            Every collection on this page is built on that idea. Open one to
-            hear its samples next to the prompts that made them, then change
-            a word and listen to what moves.
-          </p>
+        <Prose id="prompting" title={t.prompting.title}>
+          <p>{t.prompting.body1}</p>
+          <p>{t.prompting.body2}</p>
         </Prose>
 
-        <Prose id="agents" title="Let an agent do the sound pass">
+        <Prose id="agents" title={t.agents.title}>
           <p>
-            Mirli runs an MCP server, so a coding agent can make sound
-            effects the same way you do. It calls{" "}
-            <code className="text-foreground font-mono text-sm">soundbox.generate</code>{" "}
-            with a prompt and gets back the path to a WAV it can drop straight
-            into a game, a video or an app.
+            {rich(
+              t.agents.body,
+              {
+                code: (text) => (
+                  <code className="text-foreground font-mono text-sm">{text}</code>
+                ),
+              },
+              { tool: "soundbox.generate" },
+            )}
           </p>
           <p className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm">
             <Link to="/mcp" className="text-foreground underline underline-offset-4">
-              Connect an agent
+              {t.agents.connect}
             </Link>
             <Link to="/docs/reference" className="text-foreground underline underline-offset-4">
-              API and MCP reference
+              {t.agents.reference}
             </Link>
           </p>
         </Prose>
 
-        <Prose id="free" title="Free, open source and yours to keep">
+        <Prose id="free" title={t.free.title}>
+          <p>{t.free.body1}</p>
           <p>
-            Mirli is MIT-licensed and free. There is no account, no API key
-            and no per-sound cost, and it puts no terms of its own on what
-            you generate.
-          </p>
-          <p>
-            The models are open-weight and run on your own machine, so your
-            prompts and your sounds stay with you. Each sample names the
-            model that made it, because the terms for commercial use come
-            from the model.{" "}
-            <Link to={MODELS_HUB_HREF} className="text-foreground underline underline-offset-4">
-              Read every model&rsquo;s terms
-            </Link>
-            .
+            {rich(t.free.body2, {
+              terms: (text) => (
+                <Link to={MODELS_HUB_HREF} className="text-foreground underline underline-offset-4">
+                  {text}
+                </Link>
+              ),
+            })}
           </p>
         </Prose>
       </div>

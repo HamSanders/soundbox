@@ -46,6 +46,9 @@ import {
 } from "@/lib/installers";
 import { cloudWaitlistHref, REPO_URL } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
+import { useLocale, useMessages } from "@/i18n/context";
+import { fmt, rich } from "@/i18n/format";
+import { localeInfo } from "@/i18n/locales";
 
 interface Repo {
   stargazers_count: number;
@@ -64,16 +67,8 @@ const PROMPTS = [
   "old freight lift starting under load",
 ];
 
-const HEADLINE = [
-  ["A", "free,", "open-source", "alternative"],
-  ["to", "ElevenLabs", "and", "Suno"],
-];
-
-const INSIDE = [
-  ["The desktop app", "and its local server. Nothing leaves your machine."],
-  ["audio.cpp", "the native engine. No Python to install."],
-  ["An MCP server", "so Claude Code and Cursor can make sound too."],
-] as const;
+/** What is in the installer, in order; the words are `download.proof.inside`. */
+const INSIDE = ["app", "engine", "mcp"] as const;
 
 const STYLES = `
 @keyframes dl-draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
@@ -325,11 +320,12 @@ function Stat({
   note?: string;
 }) {
   const shown = useCountUp(value);
+  const tag = localeInfo(useLocale()).tag;
   return (
     <Lit className="bg-background flex-1 p-6">
       <span className="label-caps text-muted-foreground">{label}</span>
       <span className="font-display mt-auto pt-4 text-6xl leading-[0.85] font-extrabold tabular-nums lg:text-7xl">
-        {shown === undefined ? "–" : shown.toLocaleString("en")}
+        {shown === undefined ? "–" : shown.toLocaleString(tag)}
       </span>
       {note ? (
         <span className="readout text-muted-foreground mt-3">{note}</span>
@@ -417,6 +413,11 @@ function SectionHead({
 
 export function DownloadPage() {
   const { release, mine, primary, primaryAsset, assetFor } = useInstallers();
+  const m = useMessages();
+  const t = m.download;
+  const tag = localeInfo(useLocale()).tag;
+  // The headline, one array of words per line, so each word can rise on its own.
+  const headline = t.hero.headline.map((line) => line.split(" "));
   const [repo, setRepo] = useState<Repo | null>(null);
   const [releases, setReleases] = useState<Release[] | null>(null);
 
@@ -444,8 +445,8 @@ export function DownloadPage() {
   return (
     <div className="text-foreground relative overflow-x-clip">
       <SeoHead
-        title="Download Mirli for Windows and macOS | Mirli"
-        description="Download the Mirli desktop app for Windows 10/11 or macOS. Free, open source, no account. Models download from inside the app."
+        title={t.seo.title}
+        description={t.seo.description}
         path="/download"
       />
       <style>{STYLES}</style>
@@ -467,11 +468,11 @@ export function DownloadPage() {
             className="label-caps text-muted-foreground hover:text-foreground dl-rise mx-4 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 transition-colors"
           >
             <span className="bg-foreground text-background rounded-sm px-1.5">
-              {release?.tag_name ?? "Latest"}
+              {release?.tag_name ?? t.hero.latest}
             </span>
-            Free and open source
+            {t.hero.free}
             <span aria-hidden="true">/</span>
-            Windows and macOS
+            {m.common.downloadCta.windowsAndMac}
             <ArrowUpRightIcon className="size-3" aria-hidden="true" />
           </a>
 
@@ -481,10 +482,10 @@ export function DownloadPage() {
             id="download-heading"
             className="mt-4 px-4 text-[clamp(2.3rem,7.9vw,6.5rem)] leading-[0.84] text-balance uppercase"
           >
-            {HEADLINE.map((line, l) => (
+            {headline.map((line, l) => (
               <span key={l} className="block">
                 {line.map((word, w) => (
-                  <span key={word}>
+                  <span key={w}>
                     <span
                       className="dl-rise inline-block"
                       style={
@@ -505,7 +506,7 @@ export function DownloadPage() {
             className="text-muted-foreground dl-rise mt-7 max-w-xl px-4 text-lg leading-relaxed text-pretty sm:text-xl"
             style={{ "--d": "0.8s" } as CSSProperties}
           >
-            Sound effects, music and voices.
+            {t.hero.lede}
           </p>
 
           <div
@@ -518,7 +519,9 @@ export function DownloadPage() {
               className="h-14 w-full px-9 text-base shadow-[0_0_70px_-14px_var(--foreground)] hover:shadow-[0_0_90px_-10px_var(--foreground)] sm:w-auto"
             >
               <ArrowDownIcon className="size-4.5" aria-hidden="true" />
-              {primary ? `Download for ${primary.short}` : "Download Mirli"}
+              {primary
+                ? fmt(m.common.downloadCta.downloadFor, { os: m.common.platforms[primary.id].short })
+                : t.hero.downloadMirli}
             </ButtonLink>
             <ButtonLink
               href={REPO_URL}
@@ -526,10 +529,10 @@ export function DownloadPage() {
               className="h-14 w-full px-7 text-base sm:w-auto"
             >
               <StarIcon className="size-4" aria-hidden="true" />
-              Star on GitHub
+              {t.star}
               {repo ? (
                 <span className="text-muted-foreground tabular-nums">
-                  {repo.stargazers_count.toLocaleString("en")}
+                  {repo.stargazers_count.toLocaleString(tag)}
                 </span>
               ) : null}
             </ButtonLink>
@@ -540,19 +543,19 @@ export function DownloadPage() {
           >
             {primaryAsset
               ? `${megabytes(primaryAsset.size)} MB · ${primaryAsset.name} · `
-              : "One installer, everything inside · "}
+              : `${t.hero.oneInstaller} · `}
             <a
               href="#installers"
               className="hover:text-foreground underline underline-offset-4"
             >
-              every platform
+              {t.hero.everyPlatform}
             </a>
             {" · "}
             <a
               href={cloudWaitlistHref("download-hero")}
               className="hover:text-foreground underline underline-offset-4"
             >
-              no GPU? Mirli Cloud
+              {t.hero.cloud}
             </a>
           </p>
         </div>
@@ -593,19 +596,18 @@ export function DownloadPage() {
         <div className="mx-auto w-full max-w-5xl">
           <SectionHead
             index="01"
-            label="Install"
+            label={t.installers.label}
             id="installers-heading"
-            title="Pick your platform"
+            title={t.installers.title}
           >
-            One installer with everything inside. Models download from the app
-            the first time you use them. Mirli was formerly Soundbox, and the
-            installer files still carry that name.
+            {t.installers.body}
           </SectionHead>
 
           <ul className="bg-border border-border mt-10 grid gap-px border md:grid-cols-3">
             {ordered.map((platform) => {
               const asset = assetFor(platform);
               const isMine = platform.id === mine;
+              const names = m.common.platforms[platform.id];
               return (
                 <Lit
                   as="li"
@@ -622,16 +624,16 @@ export function DownloadPage() {
                         !isMine && "text-muted-foreground",
                       )}
                     >
-                      {platform.detail}
+                      {names.detail}
                     </span>
                     {isMine ? (
                       <span className="label-caps bg-background text-foreground rounded-sm px-1.5">
-                        Yours
+                        {t.installers.yours}
                       </span>
                     ) : null}
                   </div>
                   <h3 className="font-display mt-5 text-6xl leading-[0.85] font-extrabold">
-                    {platform.label}
+                    {names.label}
                   </h3>
                   <div className="mt-auto pt-10">
                     <p
@@ -642,7 +644,7 @@ export function DownloadPage() {
                     >
                       {asset
                         ? `${megabytes(asset.size)} MB · ${asset.name}`
-                        : "Latest release"}
+                        : t.installers.latestRelease}
                     </p>
                     <a
                       href={asset?.browser_download_url ?? LATEST_URL}
@@ -653,7 +655,7 @@ export function DownloadPage() {
                           : "border-border-strong hover:bg-foreground hover:text-background border",
                       )}
                     >
-                      Download
+                      {m.common.downloadCta.download}
                       <ArrowDownIcon className="size-4" aria-hidden="true" />
                     </a>
                   </div>
@@ -663,21 +665,24 @@ export function DownloadPage() {
           </ul>
 
           <p className="text-muted-foreground mt-6 text-sm">
-            On Linux?{" "}
-            <a
-              className="text-foreground underline underline-offset-4"
-              href={`${REPO_URL}#run-from-source`}
-            >
-              Run it from source
-            </a>
-            . Older builds are on the{" "}
-            <a
-              className="text-foreground underline underline-offset-4"
-              href={`${REPO_URL}/releases`}
-            >
-              releases page
-            </a>
-            .
+            {rich(t.installers.linux, {
+              source: (text) => (
+                <a
+                  className="text-foreground underline underline-offset-4"
+                  href={`${REPO_URL}#run-from-source`}
+                >
+                  {text}
+                </a>
+              ),
+              releases: (text) => (
+                <a
+                  className="text-foreground underline underline-offset-4"
+                  href={`${REPO_URL}/releases`}
+                >
+                  {text}
+                </a>
+              ),
+            })}
           </p>
 
           {/* No GPU, or too small a one: the hosted version, while it takes a waitlist. */}
@@ -686,15 +691,13 @@ export function DownloadPage() {
               <div className="max-w-xl">
                 <p className="label-caps text-muted-foreground flex items-center gap-2">
                   <CloudIcon className="size-3.5" aria-hidden="true" />
-                  Mirli Cloud <span aria-hidden="true">/</span> Coming soon
+                  Mirli Cloud <span aria-hidden="true">/</span> {t.cloud.soon}
                 </p>
                 <h3 className="font-display mt-3 text-4xl leading-[0.9] font-extrabold uppercase sm:text-5xl">
-                  No graphics card?
+                  {t.cloud.title}
                 </h3>
                 <p className="text-muted-foreground mt-3 leading-relaxed">
-                  Mirli Cloud runs the models for you, from your browser or
-                  the app, and you pay only for what you make. Join the waitlist
-                  and we'll email you once, when it opens.
+                  {t.cloud.body}
                 </p>
               </div>
               <ButtonLink
@@ -702,7 +705,7 @@ export function DownloadPage() {
                 solid
                 className="h-12 w-full shrink-0 px-7 text-base sm:w-auto"
               >
-                Join the waitlist
+                {t.cloud.cta}
                 <ArrowUpRightIcon className="size-4" aria-hidden="true" />
               </ButtonLink>
             </div>
@@ -715,11 +718,11 @@ export function DownloadPage() {
         <div className="mx-auto w-full max-w-5xl">
           <SectionHead
             index="02"
-            label="In the box"
+            label={t.proof.label}
             id="proof-heading"
-            title="Watch it work"
+            title={t.proof.title}
           >
-            A thirty-second look at the app, with live numbers from GitHub.
+            {t.proof.body}
           </SectionHead>
 
           <div className="bg-border border-border mt-10 grid gap-px border lg:grid-cols-3">
@@ -727,31 +730,33 @@ export function DownloadPage() {
               <SiteVideo
                 src="/media/soundbox-vibe.mp4"
                 poster="/media/posters/vibe.jpg"
-                label="Mirli in thirty seconds: type a prompt, hear sound effects, music and voices, switch models"
+                label={t.proof.video}
                 className="[&>div]:rounded-none [&>div]:border-0"
               />
             </div>
             <div className="bg-border flex flex-col gap-px sm:flex-row lg:flex-col">
-              <Stat value={repo?.stargazers_count} label="GitHub stars" />
+              <Stat value={repo?.stargazers_count} label={t.proof.stars} />
               <Stat
                 value={downloads}
-                label="Downloads, all versions"
+                label={t.proof.downloads}
                 note={
                   thisRelease > 0
-                    ? `${thisRelease.toLocaleString("en")} of the latest release`
+                    ? fmt(t.proof.latestDownloads, { count: thisRelease.toLocaleString(tag) })
                     : undefined
                 }
               />
-              <Stat value={repo?.forks_count} label="Forks" />
+              <Stat value={repo?.forks_count} label={t.proof.forks} />
             </div>
-            {INSIDE.map(([title, rest], i) => (
-              <Lit key={title} className="bg-background p-6 sm:p-7">
+            {INSIDE.map((id, i) => (
+              <Lit key={id} className="bg-background p-6 sm:p-7">
                 <span className="readout text-muted-foreground">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <p className="mt-8 text-lg leading-snug">
-                  <span className="font-semibold">{title}</span>{" "}
-                  <span className="text-muted-foreground">{rest}</span>
+                  {rich(t.proof.inside[id], {
+                    title: (text) => <span className="font-semibold">{text}</span>,
+                    rest: (text) => <span className="text-muted-foreground">{text}</span>,
+                  })}
                 </p>
               </Lit>
             ))}
@@ -773,11 +778,10 @@ export function DownloadPage() {
             id="github-heading"
             className="text-[clamp(3.5rem,13vw,10.5rem)] leading-[0.84] text-balance uppercase"
           >
-            Built in the open.
+            {t.outro.title}
           </h2>
           <p className="text-muted-foreground mt-7 max-w-md text-lg leading-relaxed">
-            Read the code, file an issue, send a pull request. A star helps the
-            next person find it.
+            {t.outro.body}
           </p>
           <div className="mt-9 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
             <ButtonLink
@@ -787,14 +791,14 @@ export function DownloadPage() {
               className="h-14 px-9 text-base"
             >
               <StarIcon className="size-4" aria-hidden="true" />
-              Star on GitHub
+              {t.star}
             </ButtonLink>
             <ButtonLink
               href={`${REPO_URL}/issues`}
               external
               className="h-14 px-7 text-base"
             >
-              Issues
+              {t.outro.issues}
               <ArrowUpRightIcon className="size-4" aria-hidden="true" />
             </ButtonLink>
           </div>

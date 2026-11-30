@@ -88,79 +88,51 @@ import {
 } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
 import { assetUrl } from "@/lib/asset-url";
+import { useMessages } from "@/i18n/context";
+import { fmt, rich } from "@/i18n/format";
 
-const FAQS = [
-  {
-    question: "Can I use this music in a commercial game or video?",
-    answer:
-      "It depends on which model rendered the track; every row names it. The instrumentals come from Stable Audio 3.0 Small Music, under the Stability AI Community License: free for commercial use below USD $1M annual revenue, Enterprise licence required above it. The sung tracks come from ACE-Step 1.5, whose LICENSE file is MIT: commercial use is permitted with no threshold. The game music comes from ACE-Step 1.5 XL Turbo (the trailer choir from ACE-Step 1.5 Turbo), under the same MIT licence. Mirli itself is MIT and imposes no terms on what you generate.",
-  },
-  {
-    question: "How long can a generated track be?",
-    answer:
-      "Stable Audio 3.0 Small Music renders up to 120 seconds in one pass and ACE-Step up to 60. The catalogue tracks are about 20 seconds and the game music runs 8 to 30, loop or cue length. For anything longer than the limit, generate sections and arrange them.",
-  },
-  {
-    question: "Which model should I use for music with vocals?",
-    answer:
-      "ACE-Step. Stable Audio has no vocal path and cannot sing words; ask it for a chorus and you get an instrumental with a lead line where the voice would be. ACE-Step takes a separate lyrics field and sings it verbatim, and the prompt sets genre and instrumentation.",
-  },
-  {
-    question: "Does this run in the cloud?",
-    answer:
-      "No. Both models run on your own machine through audio.cpp, a native binary, from quantised GGUF weights. There is no Python stack, account, API key or per-track billing. Once the weights are downloaded it works with the network off. The tracks on this page were rendered this way on one desktop GPU.",
-  },
-  {
-    question: "Why do the durations not match what was requested?",
-    answer:
-      "Every track here asked for 20 seconds and came back between 10.7 and 20.0. Diffusion audio models render to a latent length that maps only approximately to seconds, so the requested duration is a target. If you need an exact length, generate longer than you need and trim.",
-  },
-  {
-    question: "Can an agent generate these instead of me?",
-    answer:
-      "Yes. Mirli exposes an MCP server, so a coding agent can call soundbox.generate with a prompt and a lyrics block and get back an absolute path to a WAV it can drop into a project. Every track on this page was produced through the HTTP API that server is built on.",
-  },
-];
+/** The questions the page answers, in order; the text is in messages. */
+const FAQ_IDS = ["commercial", "length", "vocals", "cloud", "durations", "agents"] as const;
 
-const CRAFT = [
-  {
-    heading: "Name the instruments and how they are played",
-    body: "“Epic battle music” gives a model nothing to voice. “Staccato low string ostinato, brass ensemble stabs, taiko drum hits on the downbeat” names each part and how it is played, and the render comes back as an arrangement. Naming the parts makes the biggest difference between a first take you keep and one you re-roll.",
-  },
-  {
-    heading: "Set the tempo in BPM",
-    body: "A BPM number moves the output further than “fast”, “driving” and “intense” together, because the model has nothing to interpret. Set it whenever rhythm matters (165 for a racing cue, 68 for a slow blues) and use adjectives for timbre.",
-  },
-  {
-    heading: "Keep lyrics short enough to fit the render",
-    body: "ACE-Step sings the lyrics block verbatim, and a 20-second render has room for a handful of lines. Give it a full verse and it rushes the syllables or silently drops the tail. Use two or four short repeated lines, tagged [verse] or [chorus]. Put the voice description in the prompt: the lyrics field is read only as words to sing.",
-  },
-];
+function useFaqs() {
+  const items = useMessages().music.faq.items;
+  return FAQ_IDS.map((id) => items[id]);
+}
 
-/** The left rail: where a listener goes, then where a reader goes. */
+const CRAFT = ["instruments", "tempo", "lyrics"] as const;
+
+/** The left rail: where a listener goes, then where a reader goes. The labels
+ *  are in messages, by the id of the section each link jumps to. */
 const RAIL = [
   {
-    heading: "Listen",
+    heading: "listen",
     links: [
-      { href: "#featured", label: "Featured", icon: Disc3Icon },
-      { href: "#trending", label: "Popular now", icon: FlameIcon },
-      { href: "#instrumental", label: "Instrumental", icon: MusicIcon },
-      { href: "#vocal", label: "Sung with lyrics", icon: MicVocalIcon },
-      { href: "#game-music", label: "Game music", icon: Gamepad2Icon },
-      { href: "#artists", label: "More samples", icon: ListMusicIcon },
+      { id: "featured", icon: Disc3Icon },
+      { id: "trending", icon: FlameIcon },
+      { id: "instrumental", icon: MusicIcon },
+      { id: "vocal", icon: MicVocalIcon },
+      { id: "game-music", icon: Gamepad2Icon },
+      { id: "artists", icon: ListMusicIcon },
     ],
   },
   {
-    heading: "Learn",
+    heading: "learn",
     links: [
-      { href: "#music-flow", label: "How a track is made", icon: MusicIcon },
-      { href: "#craft", label: "How to prompt", icon: SparklesIcon },
-      { href: "#agents", label: "For agents", icon: BotIcon },
-      { href: "#why", label: "Free and open", icon: WifiOffIcon },
-      { href: "#faq", label: "Questions", icon: BookOpenIcon },
+      { id: "music-flow", icon: MusicIcon },
+      { id: "craft", icon: SparklesIcon },
+      { id: "agents", icon: BotIcon },
+      { id: "why", icon: WifiOffIcon },
+      { id: "faq", icon: BookOpenIcon },
     ],
   },
-];
+] as const;
+
+const RELATED = [
+  { to: "/sfx/8bit-music", id: "8bit" },
+  { to: "/sfx/chiptune-music", id: "chiptune" },
+  { to: "/sfx", id: "sfx" },
+  { to: MODELS_HUB_HREF, id: "models" },
+] as const;
 
 const STYLES = `
 @keyframes mh-eq { 0%,100% { transform: scaleY(.3) } 50% { transform: scaleY(1) } }
@@ -201,13 +173,14 @@ function PlayButton({
   size?: "sm" | "md" | "lg";
 }) {
   const { current, playing, toggle } = usePlayer();
+  const t = useMessages().music.player;
   const active = current?.id === id && playing;
   const Icon = active ? PauseIcon : PlayIcon;
   return (
     <button
       type="button"
       onClick={() => toggle(id)}
-      aria-label={`${active ? "Pause" : "Play"} ${title}`}
+      aria-label={fmt(active ? t.pause : t.play, { title })}
       className={cn(
         "bg-foreground text-background focus-visible:ring-ring/50 inline-flex shrink-0 items-center justify-center rounded-full outline-none transition-transform hover:scale-105 focus-visible:ring-3 active:scale-95",
         size === "sm" && "size-8",
@@ -319,6 +292,7 @@ function Shelf({ tracks }: { tracks: MusicTrack[] }) {
  */
 function ArtistCard({ artist, playable }: { artist: MusicArtist; playable: boolean }) {
   const { current } = usePlayer();
+  const t = useMessages().music.artists;
   const id = `artist-${artist.slug}`;
   const isCurrent = current?.id === id;
   return (
@@ -334,7 +308,7 @@ function ArtistCard({ artist, playable }: { artist: MusicArtist; playable: boole
         {playable ? (
           <PlayButton
             id={id}
-            title={`${artist.name}, signature track`}
+            title={fmt(t.play, { name: artist.name })}
             className={cn(
               "absolute right-4 bottom-4 transition-[opacity,transform] duration-200 group-hover/card:translate-y-0 group-hover/card:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100",
               isCurrent ? "opacity-100" : "translate-y-1.5 opacity-0",
@@ -350,7 +324,7 @@ function ArtistCard({ artist, playable }: { artist: MusicArtist; playable: boole
         </p>
         <CopyButton
           value={artist.sound}
-          label={`Copy the ${artist.name} persona prompt`}
+          label={fmt(t.copy, { name: artist.name })}
           className="-mt-0.5 shrink-0"
         />
       </div>
@@ -368,8 +342,9 @@ function ArtistCard({ artist, playable }: { artist: MusicArtist; playable: boole
  */
 function TrackRow({ track, meta }: { track: MusicTrack; meta?: MusicTrackMeta }) {
   const { current, playing, toggle } = usePlayer();
+  const m = useMessages().music;
   const id = `music-${track.slug}`;
-  const log = [track.genre, track.lyrics ? "sung" : "instrumental"].join(" · ");
+  const log = [track.genre, track.lyrics ? m.kind.sung : m.kind.instrumental].join(" · ");
   return (
     <SiteTrackRow
       id={`track-${track.slug}`}
@@ -387,7 +362,7 @@ function TrackRow({ track, meta }: { track: MusicTrack; meta?: MusicTrackMeta })
       isCurrent={current?.id === id}
       playing={playing}
       onPlay={() => toggle(id)}
-      actions={<CopyButton value={track.prompt} label="Copy prompt" className="shrink-0" />}
+      actions={<CopyButton value={track.prompt} label={m.player.copyPrompt} className="shrink-0" />}
     />
   );
 }
@@ -414,6 +389,7 @@ function GameMusicTile({ entry }: { entry: GameMusicEntry }) {
  */
 function GameMusicRow({ entry }: { entry: GameMusicEntry }) {
   const { current, playing, toggle } = usePlayer();
+  const t = useMessages().music.player;
   const { category, sample } = entry;
   const id = gameMusicId(entry);
   const length = sampleFact(category.slug, sample.slug)?.[0];
@@ -434,7 +410,7 @@ function GameMusicRow({ entry }: { entry: GameMusicEntry }) {
       isCurrent={current?.id === id}
       playing={playing}
       onPlay={() => toggle(id)}
-      actions={<CopyButton value={sample.prompt} label="Copy prompt" className="shrink-0" />}
+      actions={<CopyButton value={sample.prompt} label={t.copyPrompt} className="shrink-0" />}
     />
   );
 }
@@ -466,6 +442,7 @@ function TrackTable({
 /** The prompt of whatever is playing, beside the dock's timeline. */
 function DockPrompt({ queue }: { queue: Playable[] }) {
   const { current } = usePlayer();
+  const t = useMessages().music.player;
   const prompt = queue.find((q) => q.id === current?.id)?.prompt;
   if (!prompt) return null;
   return (
@@ -473,13 +450,19 @@ function DockPrompt({ queue }: { queue: Playable[] }) {
       <p className="text-muted-foreground line-clamp-2 min-w-0 text-right font-mono text-[11px] leading-snug" title={prompt}>
         {prompt}
       </p>
-      <CopyButton value={prompt} label="Copy this track's prompt" className="shrink-0" />
+      <CopyButton value={prompt} label={t.copyCurrent} className="shrink-0" />
     </>
   );
 }
 /* ---------------------------------------------------------------- page */
 
 export function MusicHubPage() {
+  const t = useMessages().music;
+  const faqs = useFaqs();
+  const rail = RAIL.map((group) => ({
+    heading: t.rail[group.heading],
+    links: group.links.map(({ id, icon }) => ({ href: `#${id}`, label: t.rail.links[id], icon })),
+  }));
   const { manifest } = useMusicManifest();
   const { manifest: artistManifest, failed: artistsFailed } =
     useArtistManifest();
@@ -519,7 +502,7 @@ export function MusicHubPage() {
       : MUSIC_ARTISTS.map((artist) => ({
           id: `artist-${artist.slug}`,
           title: artist.name,
-          sub: `More samples · ${artist.genre}`,
+          sub: fmt(t.artists.sub, { genre: artist.genre }),
           tile: (
             <MusicCover
               track={{ title: artist.name, cover: artist.cover }}
@@ -538,16 +521,16 @@ export function MusicHubPage() {
     <PlayerContext.Provider value={player}>
       <div className="text-foreground">
         <SeoHead
-          title="Free AI music generator: songs and instrumentals | Mirli"
-          description={`Make instrumentals and songs with lyrics from a text prompt. Mirli is a free, open-source AI music generator. Hear ${MUSIC_TRACKS.length} tracks, from amapiano and drill to orchestral and chiptune, and copy the exact prompt behind each one.`}
+          title={t.seo.title}
+          description={fmt(t.seo.description, { count: MUSIC_TRACKS.length })}
           path="/music"
           jsonLd={[
-            faqJsonLd(FAQS),
-            breadcrumbJsonLd([{ name: "Music", path: "/music" }]),
+            faqJsonLd(faqs),
+            breadcrumbJsonLd([{ name: t.seo.breadcrumb, path: "/music" }]),
             {
               "@context": "https://schema.org",
               "@type": "MusicPlaylist",
-              name: "Music made with Mirli",
+              name: t.seo.playlist,
               numTracks: MUSIC_TRACKS.length,
               track: MUSIC_TRACKS.map((t) => ({
                 "@type": "MusicRecording",
@@ -564,14 +547,14 @@ export function MusicHubPage() {
         <SiteRailLayout>
           {/* ------------------------------------------------------ rail */}
           <SiteRail
-            groups={RAIL}
+            groups={rail}
             cta={
               <SiteRailCard
-                title="Make your own"
-                body="Every prompt here is yours to copy, edit and render again."
+                title={t.rail.cta.title}
+                body={t.rail.cta.body}
                 action={
                   <Button size="sm" className="w-full" asChild>
-                    <MarketingLink href={GENERATOR_HREF}>Open the generator</MarketingLink>
+                    <MarketingLink href={GENERATOR_HREF}>{t.rail.cta.action}</MarketingLink>
                   </Button>
                 }
               />
@@ -584,28 +567,23 @@ export function MusicHubPage() {
             <section className="grid items-center gap-10 pt-8 pb-2 md:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16 lg:pt-14 xl:grid-cols-[minmax(0,1fr)_26rem]">
               <div className="min-w-0">
                 <p className="label-caps text-muted-foreground">
-                  Free · Open source · {MUSIC_TRACKS.length} tracks to hear
+                  {fmt(t.hero.eyebrow, { count: MUSIC_TRACKS.length })}
                 </p>
                 <h1 className="mt-3 max-w-xl text-4xl leading-none text-balance sm:text-5xl">
-                  Free AI music generator
+                  {t.hero.title}
                 </h1>
                 <p className="text-muted-foreground mt-5 max-w-xl text-base leading-relaxed sm:text-lg">
-                  Describe a track and Mirli makes it: an instrumental from a
-                  style prompt, or a full song that sings the lyrics you
-                  wrote. It is a free, open-source alternative to Suno, with
-                  no account and no per-track billing.
+                  {t.hero.lede}
                 </p>
                 <p className="text-muted-foreground mt-4 max-w-xl text-base leading-relaxed">
-                  Every track on this page comes with the exact prompt that
-                  made it. Press play, copy the prompt, change the
-                  instruments or the tempo, and make your own.
+                  {t.hero.body}
                 </p>
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <Button size="lg" asChild>
-                    <MarketingLink href={GENERATOR_HREF}>Generate your own</MarketingLink>
+                    <MarketingLink href={GENERATOR_HREF}>{t.hero.generate}</MarketingLink>
                   </Button>
                   <Button size="lg" variant="ghost" asChild>
-                    <a href="#featured">Listen first</a>
+                    <a href="#featured">{t.hero.listen}</a>
                   </Button>
                 </div>
               </div>
@@ -627,7 +605,7 @@ export function MusicHubPage() {
                     />
                   </div>
                   <p className="px-2 text-sm">
-                    <span className="label-caps text-muted-foreground mr-2">Featured</span>
+                    <span className="label-caps text-muted-foreground mr-2">{t.hero.featured}</span>
                     <Link
                       to={`/music/${featured.slug}`}
                       className="font-semibold underline-offset-4 hover:underline"
@@ -641,8 +619,8 @@ export function MusicHubPage() {
 
             <Section
               id="featured"
-              title="Featured"
-              lede="A cross-section of the catalogue, from synthwave to orchestral hybrid to sung power pop. Press play on a cover to hear it, or open it to read the prompt and the lyrics."
+              title={t.featured.title}
+              lede={t.featured.lede}
             >
               <Shelf tracks={recommended} />
             </Section>
@@ -655,36 +633,33 @@ export function MusicHubPage() {
                 each one is one click away on the track page. */}
             <Section
               id="trending"
-              title="Popular now"
-              lede={`${trending.length} current scenes, from amapiano and melodic drill to corridos tumbados, hyperpop and UK garage, each a twenty-second take in a genre you already know.`}
+              title={t.trending.title}
+              lede={fmt(t.trending.lede, { count: trending.length })}
             >
               <Shelf tracks={trending} />
               <p className="text-muted-foreground mt-6 max-w-2xl text-base leading-relaxed">
-                The genre list is a snapshot of current scenes. None of these
-                prompts names an artist or a record. They name instruments,
-                rhythms and production techniques, and that is what the models
-                respond to.
+                {t.trending.note}
               </p>
             </Section>
 
             <TrackTable
               id="instrumental"
-              title="Instrumental music"
-              lede={`${instrumental.length} loops and cues built to sit under gameplay, dialogue and film, made with Stable Audio 3.0 Small Music. Each row shows the prompt behind it, so you can copy one and change the instruments, the tempo or the mood.`}
+              title={t.instrumental.title}
+              lede={fmt(t.instrumental.lede, { count: instrumental.length })}
               tracks={instrumental}
               manifest={manifest}
             />
             <TrackTable
               id="vocal"
-              title="Songs with lyrics"
-              lede={`${vocal.length} songs from ACE-Step, the model that takes a lyric sheet and sings it. Write the words, describe the style, and it performs them. Every track page shows the exact lyrics behind the take.`}
+              title={t.vocal.title}
+              lede={fmt(t.vocal.lede, { count: vocal.length })}
               tracks={vocal}
               manifest={manifest}
             />
             <Section
               id="game-music"
-              title="Game music"
-              lede={`${games.length} themes, loops and stings from the sound-effect pages: 8-bit and chiptune scores, boss themes, fanfares and choir cues. Each links to its sample page, where its category's other sounds are.`}
+              title={t.gameMusic.title}
+              lede={fmt(t.gameMusic.lede, { count: games.length })}
               className="min-w-0"
             >
               <SiteTrackList>
@@ -698,8 +673,8 @@ export function MusicHubPage() {
                 signature track rendered from exactly that string. */}
             <Section
               id="artists"
-              title="More samples"
-              lede="Twenty more tracks, each in its own style. Press play to hear one, or copy its prompt and add your own brief to make something like it."
+              title={t.artists.title}
+              lede={t.artists.lede}
             >
               <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 xl:grid-cols-4">
                 {MUSIC_ARTISTS.map((artist) => (
@@ -715,75 +690,59 @@ export function MusicHubPage() {
 
             <Section
               id="craft"
-              title="How to prompt for music"
-              lede="Three habits change the result more than anything else."
+              title={t.craft.title}
+              lede={t.craft.lede}
             >
               <div className="max-w-2xl space-y-7">
-                {CRAFT.map(({ heading, body }) => (
-                  <div key={heading}>
-                    <h3 className="text-base font-semibold tracking-tight">{heading}</h3>
-                    <p className="text-muted-foreground mt-2 text-base leading-relaxed">{body}</p>
+                {CRAFT.map((key) => (
+                  <div key={key}>
+                    <h3 className="text-base font-semibold tracking-tight">{t.craft.items[key].heading}</h3>
+                    <p className="text-muted-foreground mt-2 text-base leading-relaxed">{t.craft.items[key].body}</p>
                   </div>
                 ))}
               </div>
             </Section>
 
-            <Section id="agents" title="Let an agent write the soundtrack">
+            <Section id="agents" title={t.agents.title}>
               <div className="text-muted-foreground max-w-2xl space-y-4 text-base leading-relaxed">
                 <p>
-                  Mirli runs an MCP server, so a coding agent can make music
-                  the same way you do. It calls{" "}
-                  <code className="text-foreground font-mono text-sm">soundbox.generate</code>{" "}
-                  with a prompt, and a lyrics block if the track should be
-                  sung, and gets back the path to a WAV it can drop straight
-                  into a game, a video or an app.
+                  {rich(t.agents.mcp, {
+                    code: (text) => (
+                      <code className="text-foreground font-mono text-sm">{text}</code>
+                    ),
+                  })}
                 </p>
-                <p>
-                  Every track on this page was produced through the HTTP API
-                  that server is built on, so what you hear is what an agent
-                  can make.
-                </p>
+                <p>{t.agents.api}</p>
                 <p className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm">
                   <Link to="/mcp" className="text-foreground underline underline-offset-4">
-                    Connect an agent
+                    {t.agents.connect}
                   </Link>
                   <Link to="/docs/reference" className="text-foreground underline underline-offset-4">
-                    API and MCP reference
+                    {t.agents.reference}
                   </Link>
                 </p>
               </div>
             </Section>
 
-            <Section id="why" title="Free, open source and yours to keep">
+            <Section id="why" title={t.why.title}>
               <div className="text-muted-foreground max-w-2xl space-y-4 text-base leading-relaxed">
+                <p>{t.why.free}</p>
+                <p>{t.why.local}</p>
                 <p>
-                  Mirli is MIT-licensed and free. There is no account, no API
-                  key and no per-track billing, and it puts no terms of its
-                  own on what you generate.
-                </p>
-                <p>
-                  The music models are open-weight and run on your own
-                  machine, so your prompts and your tracks stay with you, and
-                  it keeps working with the network off once the weights are
-                  downloaded.
-                </p>
-                <p>
-                  Each track names the model that made it, because the terms
-                  for commercial use come from the model. The sung tracks use
-                  ACE-Step, which is MIT. The instrumentals use Stable Audio
-                  3.0 Small Music, which is free for commercial use below USD
-                  $1M in annual revenue.{" "}
-                  <Link to={MODELS_HUB_HREF} className="text-foreground underline underline-offset-4">
-                    Read every model&rsquo;s terms
-                  </Link>
-                  .
+                  {rich(t.why.terms, {
+                    terms: (text) => (
+                      <Link to={MODELS_HUB_HREF} className="text-foreground underline underline-offset-4">
+                        {text}
+                      </Link>
+                    ),
+                  })}
                 </p>
               </div>
             </Section>
 
-            <Section id="faq" title="Questions">
+            <Section id="faq" title={t.faq.title}>
               <dl className="divide-border/60 max-w-2xl divide-y">
-                {FAQS.map((faq) => (
+                {faqs.map((faq) => (
                   <div key={faq.question} className="py-5 first:pt-0 last:pb-0">
                     <dt className="text-base font-semibold tracking-tight">
                       {faq.question}
@@ -798,23 +757,18 @@ export function MusicHubPage() {
 
             <Section
               id="related"
-              title="Related collections"
-              lede="More game soundtracks, and the rest of the catalogue."
+              title={t.related.title}
+              lede={t.related.lede}
             >
               <div className="grid gap-3 sm:grid-cols-2">
-                {[
-                  { to: "/sfx/8bit-music", label: "8-bit background music" },
-                  { to: "/sfx/chiptune-music", label: "Chiptune music" },
-                  { to: "/sfx", label: "All sound effect collections" },
-                  { to: MODELS_HUB_HREF, label: "The models Mirli runs" },
-                ].map((link) => (
+                {RELATED.map((link) => (
                   <Link
                     key={link.to}
                     to={link.to}
                     className="bg-card hover:bg-accent group flex items-center justify-between gap-2 rounded-md px-4 py-3 text-sm transition-colors"
                   >
                     <span className="underline-offset-4 group-hover:underline">
-                      {link.label}
+                      {t.related.links[link.id]}
                     </span>
                     <ArrowRightIcon className="text-muted-foreground size-4 shrink-0" />
                   </Link>
@@ -824,18 +778,18 @@ export function MusicHubPage() {
 
             <footer className="border-border/60 text-muted-foreground mt-14 border-t pt-6 text-xs">
               <p className="max-w-3xl">
-                No real artist, release or record is depicted on this page.
-                The audio was made by the models named on each track and
-                encoded to MP3 for the web; each file downloads in full.{" "}
-                <a
-                  href={REPO_URL}
-                  className="hover:text-foreground underline underline-offset-4"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Mirli on GitHub
-                </a>
-                .
+                {rich(t.footer, {
+                  github: (text) => (
+                    <a
+                      href={REPO_URL}
+                      className="hover:text-foreground underline underline-offset-4"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {text}
+                    </a>
+                  ),
+                })}
               </p>
             </footer>
           </main>

@@ -39,6 +39,8 @@ import { GENERATOR_HREF, MODELS_HUB_HREF } from "@/lib/marketing-links";
 import { SamplePlay } from "@/components/sample-play";
 import { MODELS } from "@/content/models/models";
 import { cn } from "@/lib/utils";
+import { useMessages, usePlural } from "@/i18n/context";
+import { fmt, rich } from "@/i18n/format";
 
 /* ------------------------------------------------------------- derived */
 
@@ -166,6 +168,7 @@ function LineClip({
  * lines seen two ways — compressed into one frame.
  */
 function StoryFigure() {
+  const t = useMessages().voices;
   return (
     <figure className="border-border/60 bg-card/80 overflow-hidden rounded-xl border shadow-sm">
       <WindowChrome label="Story: Night shift, scene 2" />
@@ -196,8 +199,7 @@ function StoryFigure() {
         />
       </div>
       <figcaption className="border-border/60 text-muted-foreground border-t px-4 py-2 text-[11px] leading-relaxed">
-        Each line of the script is a clip on its speaker&apos;s lane. Drag one earlier and the
-        script reorders to match: the timeline sets the reading order.
+        {t.storyCaption}
       </figcaption>
     </figure>
   );
@@ -206,6 +208,7 @@ function StoryFigure() {
 /* ------------------------------------------------------------------ hero */
 
 function Hero() {
+  const t = useMessages().voices.hero;
   return (
     <section aria-labelledby="voices-hero-heading" className="relative overflow-hidden px-4">
       {/* Same decorative wash as the studio and landing heroes, same token —
@@ -218,33 +221,29 @@ function Hero() {
       <div className="relative mx-auto w-full max-w-3xl py-16 text-center sm:py-24">
         <span className="text-muted-foreground ring-border bg-card inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1">
           <MicIcon className="size-3.5" aria-hidden="true" />
-          Text to speech · voice cloning · local
+          {t.badge}
         </span>
 
         <h1
           id="voices-hero-heading"
           className="font-heading mt-5 text-4xl font-semibold tracking-tight text-balance sm:text-5xl"
         >
-          Text to speech, voice cloning and scripts
+          {t.title}
         </h1>
 
         <p className="text-muted-foreground mx-auto mt-5 max-w-xl text-base leading-relaxed text-pretty sm:text-lg">
-          Type a line and get it read as a clip in your library. Clone a voice from a WAV you
-          upload or a sound you already made, and use it anywhere a built-in speaker would go.
-          Write a script with speakers, pauses and deliveries, and the studio reads it line by
-          line onto a timeline you can rearrange. It runs on your own machine, with open-weight
-          models you choose and download.
+          {t.lede}
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
           <Button size="lg" variant="outline" asChild>
             <a href={GENERATOR_HREF} target="_blank" rel="noreferrer noopener">
-              Install guide
+              {t.install}
               <ExternalLinkIcon aria-hidden="true" />
             </a>
           </Button>
           <Button size="lg" variant="ghost" asChild>
-            <Link to={MODELS_HUB_HREF}>See the voice models</Link>
+            <Link to={MODELS_HUB_HREF}>{t.models}</Link>
           </Button>
         </div>
       </div>
@@ -255,6 +254,7 @@ function Hero() {
 /* ----------------------------------------------------------------- close */
 
 function Close() {
+  const t = useMessages().voices.close;
   return (
     <section
       aria-labelledby="voices-close-heading"
@@ -263,35 +263,35 @@ function Close() {
       <div className="mx-auto w-full max-w-5xl">
         <div className="max-w-2xl">
           <p className="label-caps text-primary">
-            Running it
+            {t.eyebrow}
           </p>
           <h2
             id="voices-close-heading"
             className="font-heading mt-2 text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
           >
-            Voices ship with the app
+            {t.title}
           </h2>
           <p className="text-muted-foreground mt-3 leading-relaxed">
-            The Voice Studio, stories and the Voice Lab are part of Mirli. They use the same
-            local server on <code className="font-mono text-xs">127.0.0.1:17494</code> and the
-            same library, with no account. Before your first read you need a text-to-speech
-            model. Check its licence first: voice licences vary more than any other category in
-            the catalog.
+            {rich(
+              t.body,
+              { code: (text) => <code className="font-mono text-xs">{text}</code> },
+              { address: "127.0.0.1:17494" },
+            )}
           </p>
         </div>
 
         <div className="mt-8 flex flex-wrap gap-2">
           <Button asChild>
             <a href={GENERATOR_HREF} target="_blank" rel="noreferrer noopener">
-              Install guide
+              {t.install}
               <ExternalLinkIcon aria-hidden="true" />
             </a>
           </Button>
           <Button variant="outline" asChild>
-            <Link to={MODELS_HUB_HREF}>Browse the models</Link>
+            <Link to={MODELS_HUB_HREF}>{t.models}</Link>
           </Button>
           <Button variant="ghost" asChild>
-            <Link to="/studio">The studio</Link>
+            <Link to="/studio">{t.studio}</Link>
           </Button>
         </div>
       </div>
@@ -302,18 +302,22 @@ function Close() {
 /* ------------------------------------------------------------------ page */
 
 export function VoicesPage() {
+  const m = useMessages();
+  const t = m.voices;
+  const plural = usePlural();
+  const num =(text: string) => <span className="text-foreground font-medium">{text}</span>;
   return (
     <div className="text-foreground overflow-x-clip">
       <SeoHead
-        title="Text to speech, voice cloning and scripts | Mirli"
-        description={`Text-to-speech, voice cloning and multi-speaker scripts on your own machine. ${VOICE_STATS.count} open-weight voice models, each listed with its licence. Several are non-commercial.`}
+        title={t.seo.title}
+        description={fmt(t.seo.description, { count: VOICE_STATS.count })}
         path="/voices"
       />
       <a
         href="#main"
         className="bg-card ring-ring sr-only rounded-lg px-3 py-2 text-sm font-medium focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:ring-2"
       >
-        Skip to content
+        {m.common.skipToContent}
       </a>
       <main id="main">
         <Hero />
@@ -325,23 +329,18 @@ export function VoicesPage() {
 
           <Section
             id="one-line"
-            title="One line, one clip"
-            lede="The simplest case is a single read."
+            title={t.oneLine.title}
+            lede={t.oneLine.lede}
           >
             <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
               <div className="text-muted-foreground space-y-4 text-sm leading-relaxed">
+                <p>{t.oneLine.library}</p>
                 <p>
-                  Type a line, pick a voice, press Speak. The result is an ordinary sound in your
-                  library: you can tag it, search for it and export it as WAV, and it stays there
-                  after you leave the page.
-                </p>
-                <p>
-                  Delivery is set separately from the text. Writing{" "}
-                  <code className="font-mono text-xs">(whispering)</code> into the text makes the
-                  model say the word &ldquo;whispering&rdquo; out loud, so delivery has its own
-                  controls. Mirli reads each model family&apos;s parameter table, and the
-                  controls you see are the ones that model accepts. A model with no delivery
-                  controls shows none.
+                  {rich(
+                    t.oneLine.delivery,
+                    { code: (text) => <code className="font-mono text-xs">{text}</code> },
+                    { cue: "(whispering)", word: "whispering" },
+                  )}
                 </p>
               </div>
               <div className="border-border/60 bg-card/80 overflow-hidden rounded-xl border shadow-sm">
@@ -368,8 +367,8 @@ export function VoicesPage() {
 
           <Section
             id="hear"
-            title="Hear a voice"
-            lede="The opening of a post from this site's blog, read by a voice on Chatterbox."
+            title={t.hear.title}
+            lede={t.hear.lede}
           >
             <div className="border-border max-w-xl rounded-md border p-4">
               <SamplePlay id="voice-intro" />
@@ -378,96 +377,54 @@ export function VoicesPage() {
 
           <Section
             id="stories"
-            title="A script that stays"
-            lede="A story is an ordered list of lines. Each line has a place in the script and a position on the timeline."
+            title={t.stories.title}
+            lede={t.stories.lede}
           >
             <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
               <StoryFigure />
               <div className="text-muted-foreground space-y-4 text-sm leading-relaxed">
-                <p>
-                  Write lines, give each a speaker, and voice them one at a time. Generation is
-                  per line, so when one read is wrong (a mispronounced word, a flat take) you
-                  regenerate that line and leave the rest of the script alone.
-                </p>
-                <p>
-                  The lines sit on a multi-track timeline. You can move clips, split them,
-                  reorder them and mute a lane. When you are done, the story exports as one mixed
-                  WAV. Deleting a story keeps its audio in the library unless you choose to remove
-                  that as well.
-                </p>
-                <p>
-                  A story can also start from existing audio: hand it a library sound and it opens
-                  as a story, optionally split into stems with each stem on its own lane.
-                </p>
+                <p>{t.stories.perLine}</p>
+                <p>{t.stories.timeline}</p>
+                <p>{t.stories.fromAudio}</p>
               </div>
             </div>
           </Section>
 
           <Section
             id="cast"
-            title="Building a cast"
-            lede="Voices have a library of their own. Pick a built-in speaker or clone one from a clip."
+            title={t.cast.title}
+            lede={t.cast.lede}
           >
             <div className="text-muted-foreground grid gap-6 text-sm leading-relaxed sm:grid-cols-2">
               <div className="border-border/60 bg-card/80 rounded-xl border p-5">
                 <h3 className="font-heading text-foreground text-sm font-semibold">
-                  Built-in voices
+                  {t.cast.builtIn.title}
                 </h3>
-                <p className="mt-2">
-                  Many model families ship named speakers. Saving one as a voice gives it a name
-                  and notes of your own, so you can cast &ldquo;the tired dispatcher&rdquo; in
-                  every script and get the same speaker.
-                </p>
+                <p className="mt-2">{t.cast.builtIn.body}</p>
               </div>
               <div className="border-border/60 bg-card/80 rounded-xl border p-5">
                 <h3 className="font-heading text-foreground text-sm font-semibold">
-                  Cloned voices
+                  {t.cast.cloned.title}
                 </h3>
-                <p className="mt-2">
-                  Models that support cloning take a reference clip (a sound already in your
-                  library, or a WAV you upload) and read new text in that voice. In the Voice Lab
-                  you audition each voice with a test read before you use it in a script.
-                </p>
+                <p className="mt-2">{t.cast.cloned.body}</p>
               </div>
             </div>
             <p className="text-muted-foreground mt-5 max-w-3xl text-sm leading-relaxed">
-              Almost none of these models&apos; licences require a speaker&apos;s permission
-              before you clone their voice. Getting that consent is your responsibility.
+              {t.cast.consent}
             </p>
           </Section>
 
           <Section
             id="tuning"
-            title="Controls for each model"
-            lede="The parameter panel is built from what each model accepts. Switching models rebuilds the controls."
+            title={t.tuning.title}
+            lede={t.tuning.lede}
           >
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-8">
               <div className="text-muted-foreground space-y-4 text-sm leading-relaxed">
-                <p>
-                  Mirli ships parameter definitions for{" "}
-                  <span className="text-foreground font-medium">29 model families</span>,{" "}
-                  <span className="text-foreground font-medium">165 controls</span> in total,
-                  across sliders, numbers, toggles, choices and text. They are vendored from
-                  audio.cpp&apos;s own parameter file and checked against its per-family source.
-                  Delivery settings (&ldquo;how should this line be said&rdquo;) and sampler
-                  settings (&ldquo;how hard should the sampler work&rdquo;) are grouped
-                  separately.
-                </p>
-                <p>
-                  These are request options, and audio.cpp accepts unknown keys silently, so a
-                  misspelled parameter produces no error. Because the panel is built from the real
-                  definitions, it never shows a control that the model would ignore.
-                </p>
-                <p>
-                  The demo shows two behaviours from the app. Some parameters do nothing until
-                  another is on, so dependent controls grey out until their gate is set. Only
-                  values you change are sent: if you change nothing, the request carries no
-                  options and the model&apos;s own defaults apply.
-                </p>
-                <p className="text-muted-foreground/80">
-                  The same panel drives sound effects and music. It is shown here because voice
-                  models have the most to tune.
-                </p>
+                <p>{rich(t.tuning.definitions, { num })}</p>
+                <p>{t.tuning.unknownKeys}</p>
+                <p>{t.tuning.demo}</p>
+                <p className="text-muted-foreground/80">{t.tuning.shared}</p>
               </div>
 
               <ModelParamsDemo />
@@ -476,52 +433,36 @@ export function VoicesPage() {
 
           <Section
             id="agents"
-            title="Agents can write and voice scripts too"
-            lede="The story tools are on the same MCP surface as everything else in Mirli."
+            title={t.agents.title}
+            lede={t.agents.lede}
           >
             <div className="text-muted-foreground max-w-3xl space-y-4 text-sm leading-relaxed">
-              <p>
-                A connected agent can speak a one-off line, create a story, add lines with
-                speakers and per-line delivery, revise them, and voice the result, through the
-                same endpoints the app uses. Every generated file comes back with an absolute
-                path, so the agent can pass narration to ffmpeg or drop it into a video project.
-              </p>
-              <p>
-                The story page holds a live connection open, so lines an agent writes appear as
-                they are written, without a refresh. The Agents page attributes every call to the
-                client that made it.
-              </p>
+              <p>{t.agents.tools}</p>
+              <p>{t.agents.live}</p>
             </div>
           </Section>
 
           <Section
             id="models"
-            title={`${VOICE_STATS.count} voice models, each with its licence and verified status`}
-            lede={`Voice is the largest category in the catalog: ${VOICE_STATS.count} of ${VOICE_STATS.total} models are text-to-speech, voice conversion or cloning. Their licences also vary the most.`}
+            title={fmt(t.models.title, { count: VOICE_STATS.count })}
+            lede={fmt(t.models.lede, { count: VOICE_STATS.count, total: VOICE_STATS.total })}
           >
             <div className="text-muted-foreground max-w-3xl space-y-4 text-sm leading-relaxed">
               <p>
-                Every voice model in the catalog is opt-in: it appears in the app&apos;s picker
-                only after you enable it on the Models page.{" "}
-                {VOICE_STATS.verified === 1
-                  ? "One of the " + VOICE_STATS.count + " has been verified end to end"
-                  : VOICE_STATS.verified + " of the " + VOICE_STATS.count + " have been verified end to end"}
-                ; the rest come from audio.cpp&apos;s shipped model list and are marked
-                unverified. Each model page says which.
+                {plural(t.models.verified, VOICE_STATS.verified, { total: VOICE_STATS.count })}
               </p>
               <p>
-                The licences vary widely. Of the {VOICE_STATS.count}:{" "}
-                {VOICE_STATS.nonCommercial} are non-commercial,{" "}
-                {VOICE_STATS.conditional} permit commercial use only under conditions (revenue
-                caps, attribution duties, per-speaker voice licences), and{" "}
-                {VOICE_STATS.unknown} have no confirmed licence and are treated as
-                non-commercial. For commercial work, read the entry for the specific model before
-                you generate anything you plan to ship.
+                {fmt(t.models.licences, {
+                  count: VOICE_STATS.count,
+                  nonCommercial: VOICE_STATS.nonCommercial,
+                  conditional: VOICE_STATS.conditional,
+                  unknown: VOICE_STATS.unknown,
+                })}
               </p>
             </div>
             <div className="mt-6">
               <Button variant="outline" asChild>
-                <Link to={MODELS_HUB_HREF}>Read the licence write-ups on /models</Link>
+                <Link to={MODELS_HUB_HREF}>{t.models.cta}</Link>
               </Button>
             </div>
           </Section>

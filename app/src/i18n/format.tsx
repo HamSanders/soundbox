@@ -12,6 +12,34 @@ export function fmt(message: string, values: Record<string, string | number>): s
 }
 
 /**
+ * A count-dependent message. English needs `one` and `other`; Polish needs
+ * `few` and `many` as well, Arabic all six. `other` is the fallback for any
+ * form a language leaves out. Write it in a message file as
+ * `{ one: "{count} sample", other: "{count} samples" } as Plural` so each
+ * translation may add the forms its language uses.
+ */
+export interface Plural {
+  zero?: string;
+  one?: string;
+  two?: string;
+  few?: string;
+  many?: string;
+  other: string;
+}
+
+/** Pick the form `count` takes in `locale` (a BCP 47 tag) and fill `{count}` and `values`. */
+export function plural(
+  forms: Plural,
+  count: number,
+  locale: string,
+  values: Record<string, string | number> = {},
+): string {
+  const category = new Intl.PluralRules(locale).select(count) as keyof Plural;
+  const message = forms[category] ?? forms.other;
+  return fmt(message, { count: count.toLocaleString(locale), ...values });
+}
+
+/**
  * A message with markup in it: `<docs>the docs</docs>` is handed to
  * `tags.docs`, which wraps it (in a link, a `<strong>`). Placeholders work as
  * in `fmt`. Tags do not nest; a message that needs two links has two tags.

@@ -26,6 +26,7 @@ import { useEffect, useRef } from "react";
 import { laneColor } from "@/lib/lanes";
 import { cn } from "@/lib/utils";
 import { WindowChrome } from "@/components/window-chrome";
+import { useMessages } from "@/i18n/context";
 import {
   LOOP_S,
   STUDIO_CLIPS as CLIPS,
@@ -110,6 +111,7 @@ function ClipBlock({ clip }: { clip: Clip }) {
 
 export function TimelineBanner({ className }: { className?: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const t = useMessages().download.timeline;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -185,9 +187,9 @@ export function TimelineBanner({ className }: { className?: string }) {
       // Decorative in the accessibility tree, but not *meaningless* — one
       // sentence is worth more here than nine clip labels read in sequence.
       role="img"
-      aria-label="A Mirli studio timeline: four lanes of generated sound effects — an ambience bed, footsteps, door and glass impacts, and two designed risers — arranged in time as a playhead moves across them."
+      aria-label={t.label}
     >
-      <WindowChrome label="Studio — every sound you generate, arranged" />
+      <WindowChrome label={t.window} />
 
       <div className="relative flex">
         {/* The gutter. Narrower than the app's 168px: these lanes carry a name

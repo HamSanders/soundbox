@@ -64,7 +64,7 @@ HTTP API, which is documented in full in [API.md](API.md).
 
      `npx soundbox` starts the server on port 17494 and serves the web app at
      the same address. [INSTALL.md](INSTALL.md) covers the CLI, and
-     [INSTALL-CONFIG.md](INSTALL-CONFIG.md) the environment variables.
+     [INSTALL-ENV.md](INSTALL-ENV.md) the environment variables.
 
 3. **Confirm the server answers.**
 

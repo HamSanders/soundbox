@@ -18,6 +18,7 @@ import * as installModels from "../../../docs/INSTALL-MODELS.md?doc";
 import * as installCli from "../../../docs/INSTALL-CLI.md?doc";
 import * as installEngines from "../../../docs/INSTALL-ENGINES.md?doc";
 import * as installConfig from "../../../docs/INSTALL-CONFIG.md?doc";
+import * as installEnv from "../../../docs/INSTALL-ENV.md?doc";
 import * as installDocker from "../../../docs/INSTALL-DOCKER.md?doc";
 import * as installDockerImage from "../../../docs/INSTALL-DOCKER-IMAGE.md?doc";
 import * as installRemote from "../../../docs/INSTALL-REMOTE.md?doc";
@@ -135,8 +136,17 @@ export const DOC_PAGES: DocPage[] = [
     section: "Run it yourself",
     parent: "install",
     kind: "reference",
-    blurb: "The data folder, loudness and MP3 export, and every environment variable.",
+    blurb: "The data folder, and loudness and MP3 export.",
     ...installConfig,
+  },
+  {
+    slug: "install-env",
+    label: "Environment variables",
+    section: "Run it yourself",
+    parent: "install",
+    kind: "reference",
+    blurb: "Every environment variable the server, the CLI, the dev servers and the desktop shell read.",
+    ...installEnv,
   },
   {
     slug: "install-docker",

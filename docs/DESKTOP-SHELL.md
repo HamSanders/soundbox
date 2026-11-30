@@ -84,4 +84,4 @@ build on Windows has no console. Everything after the server starts goes to
 the server's own log in the data folder; see
 [Find the server log](./INSTALL-TROUBLESHOOTING.md#find-the-server-log). The
 shell's environment variables are listed in
-[Configuration](./INSTALL-CONFIG.md#development-and-the-desktop-shell).
+[Environment variables](./INSTALL-ENV.md).

@@ -1,61 +1,54 @@
 # Keyboard shortcuts
 
-Every studio shortcut in one table. On Windows and Linux, `⌘/Ctrl` means `Ctrl`; on a Mac it means `⌘`. The *main
-clip* is the selected clip you clicked without `Shift` (see [Arranging clips](./STUDIO-TIMELINE.md#select-clips)).
-Press `?` anywhere outside a text box to see a shorter list inside the app.
+The keys and gestures the studio responds to. The *main clip* is the selected clip that was clicked without
+<kbd>Shift</kbd>. Inside the app, <kbd>?</kbd> outside a text box opens a shorter list.
 
-![The Keyboard shortcuts sheet that opens when you press the question mark key](../site/public/docs/studio/shortcuts.webp)
+![The Keyboard shortcuts sheet that opens with the question mark key](../site/public/docs/studio/shortcuts.webp)
 
-| Keys | What it does | Where |
-| --- | --- | --- |
-| `?` | Show the shortcut sheet | Anywhere outside a text box |
-| `⌘/Ctrl + K` | Command palette: open and close panels | Studio |
-| `⌘/Ctrl + T` | Chat panel (when the prompt assistant is on) | Studio |
-| `⌘/Ctrl + R` | Script panel (Script Builder) | Studio |
-| `⌘/Ctrl + P` | Prompt panel | Studio |
-| `⌘/Ctrl + B` | Library panel | Studio |
-| `⌘/Ctrl + I` | History panel | Studio |
-| `⌘/Ctrl + E` | Sample panel | Studio |
-| `⌘/Ctrl + F` | Devices panel | Studio |
-| `⌘/Ctrl + N` | MIDI panel | Studio |
-| `⌘/Ctrl + O` | Piano roll | Studio |
-| `⌘/Ctrl + G` | Logs panel | Studio |
-| `⌘/Ctrl + L` | Timeline | Studio |
-| `Space` | Play or stop | Timeline |
-| `⌘/Ctrl + Z` | Undo | Timeline |
-| `⌘/Ctrl + Y` or `⌘/Ctrl + Shift + Z` | Redo | Timeline |
-| `⌘/Ctrl + A` | Select every clip | Timeline |
-| `Escape` | Clear the selection, or disarm the scissors | Timeline (click in it first) |
-| `⌘/Ctrl + C` | Copy the main clip | Timeline |
-| `⌘/Ctrl + X` | Copy the main clip and delete the whole selection | Timeline |
-| `⌘/Ctrl + V` | Paste at the playhead, on the copied clip's lane | Timeline |
-| `⌘/Ctrl + D` | Duplicate the whole selection | Timeline |
-| `Delete` or `Backspace` | Delete the whole selection | Timeline |
-| `M` | Mute or unmute the main clip | Timeline |
-| `S` | Split the main clip at the playhead, when the playhead is inside it | Timeline |
-| `Shift` + click | Add a clip to the selection, or take it out | Timeline |
-| `Shift` + drag on the ruler | Mark a loop or repaint region | Timeline |
-| `Alt` while dragging | Turn snapping off | Timeline, piano roll, canvas |
-| `Ctrl` + scroll wheel, or pinch | Zoom around the pointer | Timeline |
-| `Shift` + scroll wheel | Scroll sideways through time | Timeline |
-| `Shift` while dragging a dial | Finer steps | Device rack |
-| Arrow keys on a dial | One step (`Shift` for ten, `Home` and `End` for the ends) | Device rack |
-| Arrow keys | Move the selected note a semitone or one grid step | Piano roll |
-| `Shift` + arrow keys | Move the selected note an octave or four grid steps | Piano roll |
-| `Delete` or `Backspace` | Delete the selected note | Piano roll |
-| `A` to `;`, `W` to `P` | Play the on-screen keyboard after clicking it | MIDI panel |
-| Arrow keys on a card's header | Move the card one grid step | Canvas layout |
-| `Shift` + arrow keys on a card's header | Resize the card one grid step | Canvas layout |
-| `Enter` | Send | Chat panel |
-| `Shift + Enter` | New line | Chat panel |
+| Action | Windows and Linux | macOS | Where |
+| --- | --- | --- | --- |
+| Show the shortcut sheet | <kbd>?</kbd> | <kbd>?</kbd> | Anywhere outside a text box |
+| Open the command palette for panels | <kbd>Ctrl</kbd>+<kbd>K</kbd> | <kbd>Command</kbd>+<kbd>K</kbd> | Studio |
+| Show or hide the **Chat** panel | <kbd>Ctrl</kbd>+<kbd>T</kbd> | <kbd>Command</kbd>+<kbd>T</kbd> | Studio, with the prompt assistant on |
+| Show or hide the **Script** panel | <kbd>Ctrl</kbd>+<kbd>R</kbd> | <kbd>Command</kbd>+<kbd>R</kbd> | Script Builder |
+| Show or hide the **Prompt** panel | <kbd>Ctrl</kbd>+<kbd>P</kbd> | <kbd>Command</kbd>+<kbd>P</kbd> | Studio |
+| Show or hide the **Library** panel | <kbd>Ctrl</kbd>+<kbd>B</kbd> | <kbd>Command</kbd>+<kbd>B</kbd> | Studio |
+| Show or hide the **History** panel | <kbd>Ctrl</kbd>+<kbd>I</kbd> | <kbd>Command</kbd>+<kbd>I</kbd> | Studio |
+| Show or hide the **Sample** panel | <kbd>Ctrl</kbd>+<kbd>E</kbd> | <kbd>Command</kbd>+<kbd>E</kbd> | Studio |
+| Show or hide the **Devices** panel | <kbd>Ctrl</kbd>+<kbd>F</kbd> | <kbd>Command</kbd>+<kbd>F</kbd> | Studio |
+| Show or hide the **MIDI** panel | <kbd>Ctrl</kbd>+<kbd>N</kbd> | <kbd>Command</kbd>+<kbd>N</kbd> | Studio |
+| Show or hide the **Piano roll** | <kbd>Ctrl</kbd>+<kbd>O</kbd> | <kbd>Command</kbd>+<kbd>O</kbd> | Studio |
+| Show or hide the **Logs** panel | <kbd>Ctrl</kbd>+<kbd>G</kbd> | <kbd>Command</kbd>+<kbd>G</kbd> | Studio |
+| Show or hide the **Timeline** | <kbd>Ctrl</kbd>+<kbd>L</kbd> | <kbd>Command</kbd>+<kbd>L</kbd> | Studio |
+| Play or stop | <kbd>Space</kbd> | <kbd>Space</kbd> | Timeline |
+| Undo | <kbd>Ctrl</kbd>+<kbd>Z</kbd> | <kbd>Command</kbd>+<kbd>Z</kbd> | Timeline |
+| Redo | <kbd>Ctrl</kbd>+<kbd>Y</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> | <kbd>Command</kbd>+<kbd>Y</kbd> or <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> | Timeline |
+| Select every clip | <kbd>Ctrl</kbd>+<kbd>A</kbd> | <kbd>Command</kbd>+<kbd>A</kbd> | Timeline |
+| Clear the selection, or disarm the scissors | <kbd>Esc</kbd> | <kbd>Esc</kbd> | Timeline, after clicking in it |
+| Copy the main clip | <kbd>Ctrl</kbd>+<kbd>C</kbd> | <kbd>Command</kbd>+<kbd>C</kbd> | Timeline |
+| Copy the main clip and delete the selection | <kbd>Ctrl</kbd>+<kbd>X</kbd> | <kbd>Command</kbd>+<kbd>X</kbd> | Timeline |
+| Paste at the playhead, on the copied clip's lane | <kbd>Ctrl</kbd>+<kbd>V</kbd> | <kbd>Command</kbd>+<kbd>V</kbd> | Timeline |
+| Duplicate the selection | <kbd>Ctrl</kbd>+<kbd>D</kbd> | <kbd>Command</kbd>+<kbd>D</kbd> | Timeline |
+| Delete the selection | <kbd>Delete</kbd> or <kbd>Backspace</kbd> | <kbd>Delete</kbd> | Timeline |
+| Mute or unmute the main clip | <kbd>M</kbd> | <kbd>M</kbd> | Timeline |
+| Split the main clip at the playhead | <kbd>S</kbd> | <kbd>S</kbd> | Timeline, playhead inside the clip |
+| Add a clip to the selection, or remove it | <kbd>Shift</kbd>+click | <kbd>Shift</kbd>+click | Timeline |
+| Mark a loop or repaint region | <kbd>Shift</kbd>+drag on the ruler | <kbd>Shift</kbd>+drag on the ruler | Timeline |
+| Turn snapping off while dragging | Hold <kbd>Alt</kbd> | Hold <kbd>Option</kbd> | Timeline, piano roll, canvas |
+| Zoom around the pointer | <kbd>Ctrl</kbd>+scroll, or pinch | <kbd>Control</kbd>+scroll, or pinch | Timeline |
+| Scroll through time | <kbd>Shift</kbd>+scroll | <kbd>Shift</kbd>+scroll | Timeline |
+| Finer steps while dragging a dial | Hold <kbd>Shift</kbd> | Hold <kbd>Shift</kbd> | Device rack |
+| Step a dial | Arrow keys; <kbd>Shift</kbd> for ten steps; <kbd>Home</kbd>, <kbd>End</kbd> | The same | Device rack |
+| Move the selected note a semitone or one grid step | Arrow keys | Arrow keys | Piano roll |
+| Move the selected note an octave or four grid steps | <kbd>Shift</kbd>+arrow keys | <kbd>Shift</kbd>+arrow keys | Piano roll |
+| Delete the selected note | <kbd>Delete</kbd> or <kbd>Backspace</kbd> | <kbd>Delete</kbd> | Piano roll |
+| Play the on-screen keyboard | <kbd>A</kbd> to <kbd>;</kbd> and <kbd>W</kbd> to <kbd>P</kbd> | The same | MIDI panel, after clicking the keyboard |
+| Move a card one grid step | Arrow keys on its header | Arrow keys on its header | Canvas layout |
+| Resize a card one grid step | <kbd>Shift</kbd>+arrow keys on its header | <kbd>Shift</kbd>+arrow keys on its header | Canvas layout |
+| Send a message | <kbd>Enter</kbd> | <kbd>Return</kbd> | Chat panel |
+| Start a new line in a message | <kbd>Shift</kbd>+<kbd>Enter</kbd> | <kbd>Shift</kbd>+<kbd>Return</kbd> | Chat panel |
 
-## When shortcuts do not fire
-
-- **While you are typing in a text box, the studio's shortcuts are off**, so `⌘/Ctrl + Z` in the script undoes your
-  typing and `M` types an M.
-- **Holding `Alt` turns the panel shortcuts off**, so `Alt` combinations go to your browser.
-- **`Escape` belongs to the timeline.** Click in the timeline before pressing it.
-- **While an AI agent is working on the story**, undo, redo, playing and selecting still work. Every other editing
-  shortcut waits until it finishes.
-
-Shortcuts pressed in a panel that you popped out into its own window work the same as in the main window.
+The studio's shortcuts are inactive while a text box has focus, so <kbd>Ctrl</kbd>+<kbd>Z</kbd> in the script
+undoes typing. Panel shortcuts are inactive while <kbd>Alt</kbd> (<kbd>Option</kbd>) is held. While an AI agent is
+working on the story, only undo, redo, play and selection respond. Shortcuts pressed in a panel's own window work as
+in the main window.

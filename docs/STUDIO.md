@@ -1,59 +1,69 @@
-# The studio
+# About the studio
 
-The studio turns clips into one finished piece of audio: a trailer, a scene, a podcast segment, a song. You place
-clips on lanes, mix them, add effects, and export the result as one sound in your library.
+The studio is where separate clips become one finished piece of audio: a trailer, a scene, a podcast segment or a
+song. You place clips on lanes, balance the lanes, add effects, and export the result as one sound in your library.
 
-Everything you build here is a **story**: a saved arrangement. Each clip keeps its place in time, so you can
-regenerate one line or one sound without moving anything else.
+## Stories
 
-## Start a story
+Everything you build in the studio is a **story**: a saved arrangement of clips. A clip points at a sound in your
+library and records where it starts, how long it plays and which part of the sound you hear. Editing a clip never
+changes the sound file, and each clip keeps its place in time, so you can regenerate one line or one sound without
+moving anything around it.
 
-There are two ways in.
+## Two builders, one kind of story
 
-1. Open **Studio** in the sidebar and press **New**. Mirli asks *What are you making?*
-   - **Voice & dialogue** opens the **Script Builder**. Write a script, cast each line to a voice, and arrange the
-     reads.
-   - **Music & SFX** opens the **Music Builder**. Describe a track or an effect, then arrange the takes.
-2. On any sound in your library, choose **Open in Studio**. The sound lands on a lane of a new Music Builder story.
-   If a separator model is installed you can split it on the way, and each stem you keep gets its own lane. A sound
-   that has been split already has **Open stems in Studio** on its page.
+You choose a builder when you start a story, in the **What are you making?** dialog:
 
-The builder only decides which panels the story opens with. Both make the same kind of story, so you can drop a
-music bed under a script, or add a spoken line to a story that started as stems.
+- **Voice & dialogue** opens the **Script Builder**, which starts with a script to write and cast.
+- **Music & SFX** opens the **Music Builder**, which starts with a prompt to describe a track or an effect.
+
+The builder decides only which panels open first. Both make the same kind of story, so a script can have a music
+bed under it, and a story that started as stems can have a spoken line added to it.
 
 ## The layout
 
-![The studio with the Chat panel on the left, the Script and Timeline in the middle and the Library on the right, each numbered](../site/public/docs/studio/layout.webp)
+![The studio with the Chat panel, the Script and Timeline panels and the Library panel, each numbered](../site/public/docs/studio/layout.webp)
 
-1. **Chat**: ask for an edit in plain words. It appears when the prompt assistant is switched on.
-2. **Script**: the lines, who reads them, and how. Script Builder only.
-3. **Timeline**: lanes of clips, the toolbar and the track controls.
-4. **Library**: your sounds. Drag one onto a lane to place it.
-5. **Export**: mixes the arrangement down to one sound.
-6. **Panels**: open and close every panel, and switch between the column and canvas layouts.
+1. **Chat**: change the story by asking in plain words. It exists when the prompt assistant is turned on.
+2. **Script**: the lines, who reads them and how. Script Builder only.
+3. **Timeline**: the lanes of clips, with the toolbar and each track's controls.
+4. **Library**: your sounds, ready to drag onto a lane.
+5. **Export**: mixes the story down to one sound.
+6. **Panels**: the menu that opens and closes every panel and switches between the **Columns** and **Canvas**
+   layouts.
 
-More panels (Prompt, Devices, MIDI, Piano roll, Sample, History and Logs) open from the **Panels** menu or with a
-shortcut. Every panel can be moved, resized, closed, or popped out into a window of its own.
+The other panels open from the **Panels** menu:
 
-## Guides
+- **Prompt** generates a sound or music straight onto the timeline.
+- **Devices** holds the effects on one track.
+- **MIDI** and **Piano roll** turn notes you play or draw into a clip.
+- **Sample** shows the selected clip's waveform and what made it.
+- **History** lists every prompt run into this story and every edit applied from Chat.
+- **Logs** shows what the app was doing while the story was made.
 
-| Page | What it covers |
-| --- | --- |
-| [Panels and layout](./STUDIO-PANELS.md) | Opening, resizing and popping out panels; the canvas |
-| [Arranging clips](./STUDIO-TIMELINE.md) | Selecting, moving, trimming, splitting, fading, looping and zooming |
-| [The clip menu](./STUDIO-CLIP-MENU.md) | Regenerating, splitting into stems, extending, covering, repainting |
-| [Adding sound](./STUDIO-ADDING.md) | Generating, dragging from the Library, importing, recording |
-| [Tracks and mixing](./STUDIO-MIXING.md) | Names, mute and solo, volume, adding and removing tracks |
-| [The device rack](./STUDIO-DEVICES.md) | Compressor, EQ, reverb and the other effects on a track |
-| [Playing MIDI](./STUDIO-MIDI.md) | Playing or importing notes, mapping a controller |
-| [The piano roll](./STUDIO-PIANO-ROLL.md) | Drawing and fixing notes, and re-rendering a take you placed |
-| [Instruments](./STUDIO-INSTRUMENTS.md) | Turning notes into an instrument; sampled instruments |
-| [Editing by asking](./STUDIO-CHAT.md) | Using the Chat panel to make edits in plain words |
-| [Exporting](./STUDIO-EXPORT.md) | Mixing the story down to one sound |
-| [Keyboard shortcuts](./STUDIO-SHORTCUTS.md) | Every studio shortcut in one table |
+## Why effects are not in the export
 
-> [!TIP]
-> Press `?` anywhere outside a text box to see the shortcuts inside the app.
+Effects on the device rack run in the studio while you play the story. The export is mixed by the Mirli server,
+which works from the sound files and does not run those effects, so the exported file is the dry mix: clip and
+track volume, mute, solo, trims and fades, without devices.
 
-An AI agent can build and edit stories too, without the studio open. Developers can find the tools in the
-[MCP reference](./MCP.md) and the endpoints in the [HTTP API](./API.md).
+## Tasks in the studio
+
+- [Turn a script into a scene](./STUDIO-SCRIPT.md)
+- [Split a song into stems](./STUDIO-STEMS.md)
+- [Add sound to the timeline](./STUDIO-ADDING.md)
+- [Arrange clips on the timeline](./STUDIO-TIMELINE.md)
+- [Regenerate, extend or repaint a clip](./STUDIO-CLIP-MENU.md)
+- [Mix the tracks](./STUDIO-MIXING.md)
+- [Add effects with the device rack](./STUDIO-DEVICES.md)
+- [Record a MIDI take](./STUDIO-MIDI.md), [edit notes in the piano roll](./STUDIO-PIANO-ROLL.md) and
+  [turn notes into an instrument](./STUDIO-INSTRUMENTS.md)
+- [Edit the story with the Chat panel](./STUDIO-CHAT.md)
+- [Export the mix](./STUDIO-EXPORT.md)
+- [Arrange the studio's panels](./STUDIO-PANELS.md)
+
+The [keyboard shortcuts](./STUDIO-SHORTCUTS.md) and the [studio effects](./STUDIO-EFFECTS.md) are reference
+tables.
+
+An AI agent can also build and edit stories; see the [AI agent docs](./MCP.md). While an agent works on a story,
+the studio shows a notice and pauses editing until it finishes.

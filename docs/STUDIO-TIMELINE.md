@@ -1,110 +1,87 @@
-# Arranging clips
+# Arrange clips on the timeline
 
-A **clip** is one sound placed on a lane: where it starts, how long it plays, and which part of its sound you hear.
-Nothing you do on the timeline changes the sound file itself. Right-click a clip for [the clip menu](./STUDIO-CLIP-MENU.md).
+Move, trim, split, fade and loop the clips in a story. Editing a clip changes only how the story uses the sound,
+never the sound file, so you can always drag a change back or undo it.
 
-![The timeline with five lanes of clips and two dialogue clips selected](../site/public/docs/studio/timeline.webp)
-
-## The toolbar
-
-The buttons along the top of the **Timeline** panel, from left to right:
-
-| Button | What it does |
-| --- | --- |
-| Play | Play or stop from the playhead (`Space`) |
-| Record (circle) | Record from your microphone onto a new track. See [Adding sound](./STUDIO-ADDING.md#record-from-your-microphone) |
-| Add (+) | Write a new line at the playhead |
-| Scissors | Split the selected clip at the playhead |
-| Duplicate | Copy the selected clip |
-| Speaker | Mute or unmute the selected clip |
-| Loop | Loop the marked region, or the selected clip |
-| Undo and Redo | Step back and forward through your edits |
-| Bin | Delete the selected clip |
-| Zoom out and Zoom in | Show more or less time across the lanes |
-
-The toolbar's duplicate, mute and delete buttons act on the main clip (see below). `⌘/Ctrl + D` and `Delete` act on
-everything you have selected.
+![The Timeline panel with five lanes of clips and two dialogue clips selected](../site/public/docs/studio/timeline.webp)
 
 ## Select clips
 
-| To | Do this |
-| --- | --- |
-| Select one clip | Click it |
-| Add or remove a clip | `Shift`-click or `⌘/Ctrl`-click it |
-| Select a group | Drag across an empty part of a lane. Every clip the box touches is selected |
-| Select every clip | `⌘/Ctrl + A` |
-| Clear the selection | `Escape` (click in the timeline first) |
+1. To select one clip, click it.
+2. To add a clip to the selection or take it out, hold <kbd>Shift</kbd> and click it.
+3. To select a group, drag across an empty part of a lane. Every clip the box touches is selected.
 
-One clip in a selection is the **main clip**: the one you clicked without `Shift`, or the first one you selected. The
-**Sample** and **Devices** panels follow it, and copy, mute and split act on it. If you `Shift`-click the main clip out
-of the selection, another selected clip takes its place.
-
-Clicking an empty part of a lane moves the playhead and keeps your selection. A box selection starts once you drag a
-few pixels.
+The clip you clicked without <kbd>Shift</kbd> is the **main clip**. The **Sample** and **Devices** panels follow it,
+and the toolbar's duplicate, mute and delete buttons act on it. To clear the selection, click in the timeline and
+press <kbd>Esc</kbd>.
 
 ## Move clips
 
-Drag a clip to move it in time or onto another lane. Drag any clip in a selection and the whole group moves
-together, keeping its spacing. A group move is one step of undo.
+1. Select the clips you want to move.
+2. Drag any one of them to a new time, a new lane, or both. A selection moves together and keeps its spacing.
 
-In the Script Builder the script reads in timeline order, so moving a line on the timeline moves it in the script
-too.
+A dragged clip snaps to the edges of other clips, the playhead, the start of the story and the marks on the ruler.
+To place it without snapping, hold <kbd>Alt</kbd> (<kbd>Option</kbd> on macOS) while you drag.
 
-**Snapping.** A dragged clip snaps to the starts and ends of other clips, the playhead, the start of the story and
-the nearest marks on the ruler. Both ends of the clip look for something to snap to, so you can butt a clip against the one
-before it or the one after it. Hold `Alt` while you drag to turn snapping off.
+## Trim a clip
 
-## Trim
+1. Point to the start or end edge of the clip until the pointer changes.
+2. Drag the edge inward to hide part of the sound, or outward to bring it back. Dragging the start keeps the rest of
+   the audio where it was in time.
 
-Drag either end of a clip to shorten or lengthen it. Trimming only hides part of the sound: drag the edge back out
-to get it back. Dragging the start keeps the rest of the audio where it was in time. A very narrow clip has no
-trim handles, so you can always grab it to move it.
+## Split a clip
 
-## Split
+1. Click the ruler to put the playhead where you want the cut.
+2. Click the clip to select it.
+3. On the timeline toolbar, click **Split the selected clip at the playhead** (the scissors). The clip becomes two
+   clips.
 
-Put the playhead inside a clip, select the clip, and press `S` or click the scissors. Other ways:
-
-- With the playhead outside the clip, click the scissors to arm them, then click the clip where you want the cut.
-  `Escape` disarms them.
-- Right-click a clip and choose **Split at playhead**.
-- Right-click an empty part of a lane and choose **Split all at playhead**. It cuts every clip the playhead crosses.
-
+To cut every clip the playhead crosses, right-click an empty part of any lane and select **Split all at playhead**.
 Only a clip that has audio can be split.
 
-## Fades and crossfades
+## Fade a clip in or out
 
-Each top corner of a clip has a small fade handle. Drag it inward to fade the clip in or out; the fade is drawn over
-the waveform. A fade can be at most half the clip.
+1. Find the clip's small square fade handles: one just inside its start for a fade in, one just inside its end for
+   a fade out.
+2. Drag the handle toward the middle of the clip. The fade is drawn over the waveform, up to half the clip's length.
 
-Clips that overlap on the same lane crossfade across the overlap on their own, so there is no jump in level and no
-click. To layer two sounds at full level, put them on different lanes.
+Clips that overlap on the same lane crossfade across the overlap without a fade handle. To layer two sounds at full
+level, put them on different lanes.
 
-## Copy, paste, duplicate and delete
+## Copy and paste a clip
 
-| Keys | What it does |
-| --- | --- |
-| `⌘/Ctrl + D` | Duplicate everything selected |
-| `Delete` or `Backspace` | Delete everything selected |
-| `⌘/Ctrl + C` | Copy the main clip |
-| `⌘/Ctrl + X` | Copy the main clip, and delete the whole selection |
-| `⌘/Ctrl + V` | Paste at the playhead, on the copied clip's own lane |
+1. Click the clip.
+2. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> (<kbd>Command</kbd>+<kbd>C</kbd> on macOS).
+3. Right-click an empty part of a lane where you want the copy.
+4. Select **Paste here**. A copied line keeps its words and voice, even if it has not been read yet.
 
-To paste somewhere else, right-click an empty part of a lane and choose **Paste here**. A copied line keeps its words
-and its voice, even if it has not been read yet.
+To place a copy straight after the original instead, click **Duplicate the selected clip** on the toolbar.
 
-## Mute and loop
+## Mute or delete a clip
 
-Press `M` to mute or unmute the main clip. A muted clip is left out of the export.
+1. Click the clip.
+2. On the timeline toolbar, click **Mute the selected clip** or **Delete the selected clip**.
 
-To loop part of the story, hold `Shift` and drag along the ruler to mark a region, then press the loop button. With
-no region marked, the loop button loops the selected clip. Turning the loop off keeps the marks, drawn dashed, so you
-can come back to the same region.
+A muted clip stays on the timeline but is left out of playback and the export. Deleting a clip takes it off the
+timeline only; its sound stays in your library.
 
-## Zoom and scroll
+## Loop part of the story
 
-| To | Do this |
-| --- | --- |
-| Zoom around the pointer | `Ctrl` + scroll wheel, or pinch on a trackpad |
-| Zoom in steps | The zoom buttons in the toolbar |
-| Scroll sideways through time | `Shift` + scroll wheel, or a two-finger swipe |
-| Move the playhead | Click or drag on the ruler, or click an empty part of a lane |
+1. Hold <kbd>Shift</kbd> and drag along the ruler to mark the region.
+2. On the timeline toolbar, click **Loop the marked region**. Playback repeats the region.
+
+With no region marked, the same button loops the selected clip. Turning the loop off keeps the region, drawn dashed,
+so you can loop it again later.
+
+## Zoom in and out
+
+1. On the timeline toolbar, click **Zoom in** or **Zoom out**.
+
+To zoom around a point, hold <kbd>Ctrl</kbd> (<kbd>Control</kbd> on macOS) and scroll, or pinch on a trackpad. To
+scroll through time, hold <kbd>Shift</kbd> and scroll.
+
+## What's next
+
+- [Regenerate, extend or repaint a clip](./STUDIO-CLIP-MENU.md) to change the audio inside a clip.
+- [Mix the tracks](./STUDIO-MIXING.md) to set the level of each lane.
+- [Keyboard shortcuts](./STUDIO-SHORTCUTS.md) to do all of this from the keyboard.

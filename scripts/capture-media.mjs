@@ -294,6 +294,64 @@ const SHOTS = [
     },
     clip: (page) => unionBox(page, [page.getByRole("dialog")], 12),
   },
+  {
+    name: "docs-studio-new",
+    route: "#/studio",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "New", exact: true }).first().click();
+      await page.getByRole("dialog").waitFor();
+    },
+    clip: (page) => unionBox(page, [page.getByRole("dialog")], 4),
+  },
+  {
+    name: "docs-studio-script",
+    route: STUDIO,
+    prepare: async (page) => {
+      // Type "/" at the end of a line: the voice menu opens under it.
+      const line = page.locator('section[aria-label="Script"] textarea').nth(2);
+      await line.click();
+      await line.press("End");
+      await line.type("/");
+      await page.waitForTimeout(400);
+    },
+    clip: (page) => unionBox(page, [page.locator('section[aria-label="Script"]')], 0),
+  },
+  {
+    name: "docs-studio-paste",
+    route: STUDIO,
+    prepare: async (page) => {
+      const script = page.locator('section[aria-label="Script"]');
+      await script.getByRole("button", { name: "Paste a script" }).click();
+      await page
+        .getByRole("textbox", { name: "Script or passage to turn into lines" })
+        .fill(
+          [
+            "MARA: The vault door is open.",
+            "REYES: Then someone opened it.",
+            "MARA: We should go.",
+            "REYES: Not before we see what got out.",
+          ].join("\n"),
+        );
+      await page.waitForTimeout(400);
+    },
+    clip: (page) => unionBox(page, [page.locator('section[aria-label="Script"]')], 0),
+  },
+  {
+    name: "docs-studio-stems",
+    route: "#/library",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "More actions for Ember Run (main theme)" }).first().click();
+      await page.getByRole("menuitem", { name: "Split and open in Studio…" }).click();
+      await page.getByRole("dialog").waitFor();
+      // Keep vocals and drums, so the "what about the rest" choice shows.
+      const dialog = page.getByRole("dialog");
+      // The four stem buttons, in order: vocals, drums, bass, other.
+      await dialog.locator("button[aria-pressed]").nth(2).click();
+      await dialog.locator("button[aria-pressed]").nth(3).click();
+      await page.waitForTimeout(300);
+    },
+    clip: (page) => unionBox(page, [page.getByRole("dialog")], 4),
+  },
 ];
 
 /* ------------------------------------------------------- docs: studio */

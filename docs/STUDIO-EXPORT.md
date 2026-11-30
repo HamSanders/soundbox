@@ -1,47 +1,43 @@
-# Exporting
+# Export the mix
 
-**Export** mixes the whole story down to one sound. The result goes into your library like any other sound, so you
-can play it, download it, or drop it onto another story's timeline.
+Mix a whole story down to one sound in your library, ready to play, download, or drop onto another story.
 
-![The studio's top bar with the Export button highlighted, beside the layout button and the Panels menu](../site/public/docs/studio/export.webp)
+![The studio header with the Export button highlighted, beside the layout button and the Panels menu](../site/public/docs/studio/export.webp)
+
+## Before you begin
+
+- Read or place at least one clip with audio. **Export** stays unavailable until the story has one, and while an AI
+  agent is working on the story.
 
 ## Export a story
 
-1. Press **Export** at the top right of the studio.
-2. A progress card appears under the top bar while the mix is made.
-3. When it is done, *Story exported to the library* pops up, and the card shows the new sound with a player.
+1. Optional: to keep the level exactly as you hear it, go to **Settings** and turn off **Normalise loudness**.
+   Otherwise the mix is brought to the loudness set there, which can make it louder or quieter overall.
+2. In the studio header, click **Export**. A progress card appears while the mix is made.
+3. Wait for the message *Story exported to the library*. The card shows the new sound, named after the story, with
+   a player.
 
-The new sound is named after the story. Export is greyed out until at least one clip has audio, and while an AI agent
-is working on the story.
+The exported sound includes:
 
-## What the mix includes
+- every clip at its place in time, with silence in the gaps;
+- the clips on every track, mixed together, with crossfades where clips overlap on a track;
+- each clip's trims and fades, clip volume and track volume.
 
-| Included | Left out |
-| --- | --- |
-| Every clip at its place in time, with silence in the gaps | Muted clips |
-| Clips on different tracks, mixed together | Muted tracks, and every unsoloed track once any track is soloed |
-| Crossfades where clips overlap on a track | Effects from the [device rack](./STUDIO-DEVICES.md) |
-| Each clip's trim and fades | |
-| Clip volume and track volume | |
+It leaves out muted clips, muted tracks, every unsoloed track once any track is soloed, and the effects on the device
+rack. To see why effects are left out, read [About the studio](./STUDIO.md#why-effects-are-not-in-the-export).
 
-> [!IMPORTANT]
-> Effects are not in the export. Compressors, EQs, reverbs and the rest are heard while you play the story in the
-> studio, but the exported file is the dry mix. If an effect matters to the finished piece, use another tool on the
-> exported file for now.
-
-The finished mix is brought to the loudness set under **Settings**, **Normalise loudness**, as a whole. The balance
-between clips is kept, but the overall level can differ from what you heard while playing. Switch **Normalise
-loudness** off to keep the level as it is.
-
-## After exporting
-
-- The story itself is unchanged, so you can keep editing and export again. Each export is a new sound.
-- Find the exported sound in your [library](./LIBRARY.md), or drag it from the studio's **Library** panel onto a lane
-  of another story.
+The story is unchanged, so you can keep editing and export again. Each export is a new sound.
 
 ## Delete a story
 
-The **⋯** button at the far right of the top bar has two ways to delete the story:
+> [!WARNING]
+> **Delete story and its audio** also deletes the sounds the story generated. You cannot undo it.
 
-- **Delete story, keep audio** removes the arrangement and leaves every sound it used in your library.
-- **Delete story and its audio** also deletes the sounds the story generated.
+1. In the studio header, click the three-dot icon.
+2. Select **Delete story, keep audio** to remove only the arrangement, or **Delete story and its audio** to remove
+   the generated sounds too.
+
+## What's next
+
+- [Your library](./LIBRARY.md) to find, download or reuse the exported sound.
+- [Mix the tracks](./STUDIO-MIXING.md) to change the balance and export again.

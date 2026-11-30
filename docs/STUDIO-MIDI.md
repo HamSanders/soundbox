@@ -1,87 +1,78 @@
-# Playing MIDI
+# Record a MIDI take
 
-The **MIDI** panel lets you play a melody in, or bring one in from a MIDI file, and turn it into a clip. You can
-place it as it is, with a simple synth sound, or have a music model play it as the instrument you describe.
+Play a melody in, or import one from a MIDI file, tidy its timing, and place it on the timeline. The **MIDI** panel
+records notes; the [piano roll](./STUDIO-PIANO-ROLL.md) edits the same notes.
 
-> [!NOTE]
-> The MIDI panels are new and may change.
+![The MIDI panel with an imported phrase on its strip, the instrument controls, the on-screen keyboard and the Place dry and Generate instrument buttons](../site/public/docs/studio/midi.webp)
 
-![The MIDI panel with an imported phrase drawn on its strip, the instrument controls, the on-screen keyboard and the Place dry and Generate instrument buttons](../site/public/docs/studio/midi.webp)
+## Before you begin
 
-## Play a take
+- Optional: connect a MIDI keyboard. It needs Web MIDI, which Chromium-based browsers such as Chrome and Edge have.
+  The macOS desktop app does not have it; play on screen there.
 
-1. Open the **MIDI** panel with `⌘/Ctrl + N`. It sits under the timeline, beside the device rack.
-2. Press **Record**, play, and press **Stop**. The notes are drawn on the strip as they arrive.
-3. Press **Preview** to hear the take, or **Clear** to throw it away and start again.
+## Record a take
 
-There are three ways to play:
+1. In the **Panels** menu, select **MIDI**.
+2. Optional: to use a MIDI keyboard, click **Connect MIDI** and allow MIDI when asked. If several devices are
+   connected, select one in the list, or **All MIDI inputs**.
+3. Click **Record**.
+4. Play on your MIDI keyboard or on the on-screen keyboard. To play the on-screen keyboard from your computer
+   keyboard, click it once, then use the keys from <kbd>A</kbd> to <kbd>;</kbd> for white keys and <kbd>W</kbd>,
+   <kbd>E</kbd>, <kbd>T</kbd>, <kbd>Y</kbd>, <kbd>U</kbd>, <kbd>O</kbd> and <kbd>P</kbd> for black keys. The notes
+   are drawn on the strip as they arrive.
+5. Click **Stop**.
+6. Click **Preview** to hear the take. To start again, click **Clear**.
 
-| Way | How |
-| --- | --- |
-| A MIDI keyboard | Press **Connect MIDI** and allow MIDI when asked. If several devices are connected, pick one or **All MIDI inputs** |
-| The on-screen keyboard | Click the keys. Or click the keyboard once and play from your computer keyboard: `A S D F G H J K L ;` are the white keys and `W E T Y U O P` the black ones. **−** and **+** shift the octave |
-| A MIDI file | **Import** a `.mid` file to bring in a piece of music without playing it |
+If Chrome has blocked MIDI for the site, the panel says *Blocked for this site*. Allow MIDI devices in the padlock
+menu in the address bar, then reload the page.
 
-A MIDI keyboard needs Web MIDI, which Chromium-based browsers such as Chrome and Edge have. The macOS desktop app
-does not; play on screen there.
+## Import a MIDI file
 
-> [!TIP]
-> If Chrome has blocked MIDI for the site, the panel says *Blocked for this site*. Allow MIDI devices from the padlock
-> menu in the address bar, then reload.
+1. In the **MIDI** panel, click **Import**.
+2. Choose a `.mid` file. Its notes replace the take, and a message gives the note count and length.
 
 ## Tidy the timing
 
-**Quantise** moves each note's start onto a grid, picked in **Quantise to**: 0.25, 0.125 or 0.0625 seconds. It
-changes the take itself, so what you see is what will be rendered. Note ends stay where you played them.
+1. In the **Quantise to** list, select a grid: **0.25s**, **0.125s** or **0.0625s**.
+2. Click **Quantise**. Each note's start moves onto the grid; its end stays where you played it.
 
-For finer editing, open the [piano roll](./STUDIO-PIANO-ROLL.md) (`⌘/Ctrl + O`). It shows the same take.
+## Place the take on the timeline
 
-## Put it on the timeline
+1. Click the ruler to put the playhead where the take should start.
+2. In the **Instrument** list, select the sound that plays the notes.
+3. Click **Place dry**. The take is rendered and lands on a new track at the playhead.
 
-The bottom of the panel shows how many notes you have, how long they last, and where they will land (the playhead).
-
-- **Place dry** renders the notes with the instrument picked under **Instrument** and puts the clip on a new track at
-  the playhead.
-- **Generate instrument** places the dry clip and then has a music model play it as what you wrote in **Play it
-  as**. The model's version lands on the next track.
-
-[Instruments](./STUDIO-INSTRUMENTS.md) explains the second step, the **Keep the notes** slider, and the sampled
-instruments behind **Samples**.
+To have a music model play the take as a real instrument instead, see
+[Turn notes into an instrument](./STUDIO-INSTRUMENTS.md).
 
 ## Save the take as a MIDI file
 
-**Export** saves the take as `take.mid`, so you can play it on an instrument in another music program. Drag the
-rendered audio back onto a lane when you are done. The file keeps each note's velocity and uses the piano roll's
-tempo, so the bars in your other program line up with the roll's bars. The piano roll's header has the same export
-button.
+1. In the **MIDI** panel, click **Export**. The take is saved as `take.mid`, with each note's velocity and the piano
+   roll's tempo, so another music program shows the same bars.
 
-## Map your controller's knobs, pads and pedal
+## Map a controller's knobs, pads and pedal
 
-![The Mapping section open under the MIDI panel, with the monitor line, the Controller layout menu set to General MIDI, and a row per action with a Learn button](../site/public/docs/studio/midi-mapping.webp)
+1. In the **MIDI** panel, click **Mapping**.
+2. Move a control on your controller and read the monitor line. It shows the last message the panel received, so
+   you can tell whether anything is arriving.
+3. In the **Controller layout** list, select the closest match:
+   - **General MIDI**: the mod wheel, volume and the sustain pedal, which every keyboard agrees on.
+   - **M-Vave SMK-25 / 25 II**: the sustain pedal, the eight pads, and two knobs for cover strength and roll tempo.
+   - **Sustain pedal only**: the pedal and nothing else.
+   - **Nothing mapped**: keys and wheels only.
+4. For each action that does not respond, click **Learn** on its row, then move the control you want for it. Notes
+   are not recorded while **Learn** is waiting.
 
-Press **Mapping**, at the right of the keyboard row, to make a controller's knobs, pads, wheels and pedal do
-something. Controls you have not mapped do nothing.
+![The Mapping options with the monitor line, the Controller layout list set to General MIDI, and a row per action with a Learn button](../site/public/docs/studio/midi-mapping.webp)
 
-1. Check the **monitor** line first. It shows the last message your controller sent and which control it was, so you
-   can see whether anything is arriving at all.
-2. Pick a starting point under **Controller layout**:
+A control drives one action at a time; learning it for a new action moves it off the old one. The mapping belongs
+to your controller, so it applies to every story and is kept in this browser or this copy of the desktop app.
 
-   | Layout | What it sets up |
-   | --- | --- |
-   | **General MIDI** | Only the controls every keyboard agrees on: mod wheel, volume and the sustain pedal |
-   | **M-Vave SMK-25 / 25 II** | The sustain pedal, the eight pads, and the first two knobs (cover strength and roll tempo) |
-   | **Sustain pedal only** | Just the pedal |
-   | **Nothing mapped** | Keys and wheels only; you learn the rest |
+You can map **Sustain**, **Record**, **Preview**, **Clear**, **Quantise**, **Octave −**, **Octave +**, **Place
+dry**, **Generate instrument**, **Cover strength** and **Roll tempo**.
 
-3. For anything that does not respond, press **Learn** on its row and move the control you want for it. Notes are not
-   played or recorded while Learn is waiting, so setting up does not add stray notes to your take.
+## What's next
 
-A control drives one action at a time: learning it for a new action moves it off the old one. The M-Vave layout
-assumes the pads and knobs are on their factory settings; if you have changed them in M-Vave's own editor, use Learn.
-
-You can map **Sustain**, **Record**, **Preview**, **Clear**, **Quantise**, **Octave −**, **Octave +**, **Place dry**,
-**Generate instrument**, **Cover strength** and **Roll tempo**. **Sustain** works like a piano's pedal: a key you let
-go of while it is down keeps sounding, and the take records it as a held note.
-
-The mapping belongs to your controller, not to the story, so it applies to every story and survives a reload. It is
-kept in this browser or this copy of the desktop app.
+- [Edit notes in the piano roll](./STUDIO-PIANO-ROLL.md) to fix a wrong note.
+- [Turn notes into an instrument](./STUDIO-INSTRUMENTS.md) to have the take played as a violin, a flute or anything
+  you describe.

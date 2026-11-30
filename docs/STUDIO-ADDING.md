@@ -1,86 +1,73 @@
-# Adding sound
+# Add sound to the timeline
 
-There are five ways to get audio onto the timeline: generate it from a description, drag it from your library,
-import a file from your computer, write a line to be spoken, or record from your microphone. Right-click an empty part
-of a lane to reach most of them from one menu.
+Put audio into a story: generate it from a description, drag it from your library, import a file, record your
+microphone, or write a line to be spoken.
 
-![The right-click menu on an empty part of a lane, headed with the time and track, listing Create voice line, New recording, New prompt, Insert sample, Import from computer, Split all at playhead, Paste here and Add track](../site/public/docs/studio/lane-menu.webp)
+## Before you begin
 
-The menu is headed with the time and the track you clicked, which is where most of these land.
+- Open a story in the studio. To start one, see [Turn a script into a scene](./STUDIO-SCRIPT.md) or, for music and
+  sound effects, click **Studio**, then **New**, then **Music & SFX**.
 
-## Generate a sound or music
+New audio does not land on top of audio you already placed unless you drop it there, because clips that overlap on
+one lane crossfade into each other. Each procedure says where its audio lands.
 
-![The Prompt panel with a model picker, a Styles box and the Generate & insert button](../site/public/docs/studio/prompt.webp)
+## Generate a sound or music into the story
 
-1. Open the **Prompt** panel with `⌘/Ctrl + P`, or choose **New prompt** from the lane menu.
-2. Pick a model and describe what you want. The panel is the same form as the music and sound-effect pages under
-   **Create**.
-3. Press **Generate & insert**.
+1. In the **Panels** menu, select **Prompt**.
+2. In the **Prompt** panel, select a model in the **Model** list.
+3. Describe the sound or music you want. For how to write a prompt each model understands, see
+   [Generating](./GENERATING.md).
+4. Optional: to choose the lane, click a clip on that lane first. The sound goes onto that lane if the stretch it
+   needs is free, and onto a new track if not.
+5. Click **Generate & insert**. A placeholder clip shows while it renders. The finished sound lands on the timeline
+   and in your library, and the attempt is listed in the **History** panel.
 
-While it renders, a placeholder clip shows on its lane. The finished take lands on the timeline and in your library.
-For how to write a prompt each model understands, see [Generating](./GENERATING.md).
+![The Prompt panel with the Model list, the Styles box and the Generate & insert button](../site/public/docs/studio/prompt.webp)
 
-If you asked for the result to be separated into stems, each stem gets its own lane below the others. If you asked
-for several variations, only the first goes on the timeline; the rest are in the **Library** panel for you to drag
-in.
+The sound starts at the playhead while the story is playing, otherwise at the start of the selected clip, otherwise
+at the beginning. If you asked for several variations, only the first goes on the timeline and the rest wait in the
+**Library** panel. If you asked for the result to be separated, each stem gets its own new lane.
 
-## Drag from the library
+## Drag in a sound from your library
 
-Open the **Library** panel (`⌘/Ctrl + B`, or **Insert sample** in the lane menu) and drag a sound onto a lane. It
-starts where you let go. If that stretch of the lane is already taken, the sound goes onto a new track instead.
+1. In the **Panels** menu, select **Library**.
+2. Drag a sound from the **Library** panel onto a lane. It starts where you let go. If that stretch of the lane is
+   taken, it goes onto a new track instead.
 
 ## Import a file from your computer
 
-Choose **Import from computer…** from the lane menu, or drop an audio file from your desktop straight onto a lane.
-The file is added to your library and placed exactly where you put it.
+1. Right-click an empty part of a lane, at the time you want the file to start.
+2. Select **Import from computer…**.
+3. Choose the audio file. It is added to your library and placed exactly where you clicked.
 
-## Write a spoken line
+You can also drag an audio file from your desktop straight onto a lane.
 
-In the Script Builder, write lines in the **Script** panel. To add one at a particular spot instead:
-
-1. Right-click an empty part of a lane and choose **Create voice line**, or click **+** in the timeline's toolbar to
-   add one at the playhead.
-2. Type what the line says and press `Enter`.
-3. Right-click the new clip and choose **Read this line**.
-
-This works in the Music Builder too, which has no Script panel.
+![The menu for an empty part of a lane, headed 26s · track 1, with Create voice line, New recording, New prompt, Insert sample, Import from computer, Split all at playhead, Paste here and Add track](../site/public/docs/studio/lane-menu.webp)
 
 ## Record from your microphone
 
-1. Put the playhead where the take should start.
-2. Press the record button (the circle) in the timeline's toolbar, or choose **New recording** from the lane menu.
-3. Allow the microphone if your browser or the desktop app asks.
-4. Watch the counter and the level meter beside the button. If the meter does not move, the microphone is not
+1. Click the ruler to put the playhead where the take should start.
+2. On the timeline toolbar, click **Record onto a new track at the playhead** (the circle).
+3. If your browser or the desktop app asks, allow the microphone.
+4. Check that the level meter that appears with the timer moves while you speak. If it stays still, the microphone is not
    picking you up.
-5. Press the record button again to stop.
+5. To stop, click **Stop recording**. The take goes onto a new track starting at the playhead, and into your library
+   as *Take* followed by the time, such as *Take 14:32*.
 
-The take goes onto a **new track** starting at the playhead, even if you chose **New recording** on a lane that has
-room. Moving the playhead while you record does not move the take. The take is saved to your library as *Take*
-followed by the time, such as *Take 14:32*.
+If recording cannot start, point to the record button: its tooltip says why, such as permission denied or no
+microphone found.
 
-> [!NOTE]
-> If recording cannot start, the record button's tooltip says why: permission was denied, no microphone was found,
-> or the browser cannot record. There is no pop-up message, so hover the button to find out.
+## Add a spoken line at a particular spot
 
-## Where new audio lands
+1. Right-click an empty part of a lane at the time you want the line.
+2. Select **Create voice line**.
+3. In the box, enter what the line says and press <kbd>Enter</kbd>. A written line appears on the lane.
+4. Right-click the new clip and select **Read this line**. The line is read in the story's default voice.
 
-New audio never lands on top of audio you already placed unless you put it there yourself, because clips that
-overlap on one lane crossfade into each other.
+This works in a Music Builder story too, which has no **Script** panel.
 
-| What you add | Where it goes |
-| --- | --- |
-| A recording or a MIDI take | A new track below the others, at the playhead |
-| A generated sound | The lane the Devices panel points at, if that stretch is free; otherwise a new track |
-| A sound dragged from the Library | The lane you aimed at, where you let go; a new track if that stretch is taken |
-| A file you imported | Exactly where you put it |
+## What's next
 
-A generated sound starts at the playhead while the story is playing, otherwise at the start of the selected clip,
-otherwise at the very beginning. Selecting a clip also points the Devices panel at its lane, so selecting a clip is
-the quickest way to choose where a generated sound goes.
-
-You can always drag a clip to another lane afterwards.
-
-## The History panel
-
-The **History** panel (`⌘/Ctrl + I`) lists every prompt you have run into this story, finished or failed, and every
-edit applied from the Chat panel. It is kept with the story, so it is still there after a reload.
+- [Arrange clips on the timeline](./STUDIO-TIMELINE.md) to move, trim and fade what you added.
+- [Mix the tracks](./STUDIO-MIXING.md) to balance the lanes.
+- [Record a MIDI take](./STUDIO-MIDI.md) to play a melody in.

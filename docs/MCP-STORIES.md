@@ -1,88 +1,127 @@
-# Speech and stories over MCP
+# Voice and story tools
 
-Spoken words take a separate path from `soundbox.generate`, which will not say them. `speak` is a one-off read. A
-story is a persistent script: each line has a place in time, can be re-read on its own, and stays in the library after
-the conversation ends. Use a story for anything you want to keep, re-read or rearrange.
+Tools that read text aloud and build stories. A story is a persistent script whose lines each carry a lane, a start
+time and, once read, a sound. For the order an agent calls them in, see
+[Sequence MCP calls](./AGENTS-WORKFLOWS.md).
+
+| Tool | Description |
+|---|---|
+| [`soundbox.list_voices`](#soundboxlist_voices) | List saved voices |
+| [`soundbox.speak`](#soundboxspeak) | Read a line or a dialogue into one sound |
+| [`soundbox.create_story`](#soundboxcreate_story) | Start a story |
+| [`soundbox.list_stories`](#soundboxlist_stories) | List stories |
+| [`soundbox.get_story`](#soundboxget_story) | Read a story |
+| [`soundbox.add_lines`](#soundboxadd_lines) | Add lines, pauses or sounds |
+| [`soundbox.update_line`](#soundboxupdate_line) | Edit or move a line |
+| [`soundbox.speak_story`](#soundboxspeak_story) | Read every silent line |
+| [`soundbox.delete_line`](#soundboxdelete_line) | Delete a line |
+| [`soundbox.split_line`](#soundboxsplit_line) | Split a voiced line in two |
+| [`soundbox.export_story`](#soundboxexport_story) | Mix a story to one sound |
+
+## Shared behaviour
+
+**Model selection.** `speak` and `speak_story` choose a model for each line, first match wins:
+
+| Order | Model | When |
+|---|---|---|
+| 1 | The `model` argument | Passed |
+| 2 | The line's voice's `model_id` | That model is installed |
+| 3 | A ready text-to-speech model, preferring the loaded one; never one that bills per read | Otherwise |
+
+A line that falls to order 3 although its voice has a model gets an entry in the result's `notes`.
+
+**Delivery.** `delivery` is an object of parameter names to values, taken from the model's `delivery` list in
+`list_models`. Unknown names are ignored without an error. The narrowest level wins:
+
+| Set on | Applies to |
+|---|---|
+| `create_story` | Every line without its own |
+| `add_lines`, per line | That line |
+| `update_line` | That line; `{}` returns it to the story's |
+| `speak` | The whole read |
+
+Changing a delivery does not re-read a line.
+
+**Story summary.** `create_story`, `add_lines`, `speak_story`, `delete_line`, `split_line`, `remove_track` and
+`open_in_studio` return `story_id`, `title`, `lines`, `pauses`, `voiced`, `tracks` (when more than one), `duration_s`,
+`delivery` (when set) and `open_in_studio`, a URL that opens the story in the app.
+
+**Errors.** Every story tool fails with `No story with id <STORY_ID>` or `No line with id <LINE_ID>` for an unknown id.
 
 ## Voices
 
-| Tool | Arguments | What it does |
-|---|---|---|
-| `soundbox.list_voices` | none | The saved voices a script can be read in. Each voice's `model_id` is the model it was made on |
-| `soundbox.speak` | `lines`, `model`, `gap_s`, `name`, `delivery` | One read, saved to the library. **Blocks until the audio is written** |
+### `soundbox.list_voices`
 
-Call `list_voices` before writing a script, so lines are cast to real voice ids.
+Lists the saved voices a line can be cast to. Takes no arguments.
 
-`speak` takes:
+**Result:** an array of voices with `id`, `name`, `kind`, `model_id` (the model the voice was made on) and `notes`.
 
-| Argument | Type | Default | Notes |
+**Errors:** none.
+
+### `soundbox.speak`
+
+Reads one line, or a dialogue, into one finished sound in the library, and blocks until the audio is on disk.
+
+| Argument | Type | Required | Description |
 |---|---|---|---|
-| `lines` | `{ text, voice_id?, speaker? }[]` | required | 1–200. Several lines with different `voice_id`s make a dialogue |
-| `model` | string | per line | A text-to-speech model for every line. See [Which model reads a line](#which-model-reads-a-line) |
-| `gap_s` | number | `0.4` | Silence between lines, 0–5 |
-| `name` | string | none | The resulting sound's name in the library |
-| `delivery` | object | none | How to read it. See [Delivery](#delivery) |
+| `lines` | `{ text, voice_id?, speaker? }[]` | Yes | 1–200 lines. Different `voice_id`s make a dialogue |
+| `model` | string | No | One text-to-speech model for every line. See [Shared behaviour](#shared-behaviour) |
+| `gap_s` | number | No | Silence between lines, 0–5. Default `0.4` |
+| `name` | string | No | The sound's name in the library |
+| `delivery` | object | No | How the read is performed |
 
-`speak` produces one finished WAV that cannot be edited afterwards.
+**Result:** an array of sounds, each with `models` (lines per model id) when the read spanned model families, and
+`notes`.
 
-### Which model reads a line
-
-`speak` and `speak_story` pick a model per line, in this order:
-
-1. `model`, when you pass it. Every line is read on it.
-2. The line's voice's `model_id`, when that model is installed. A clone read on another family does not sound like the
-   voice.
-3. A ready text-to-speech model, preferring the one already loaded. This covers a line with no voice and a voice saved
-   before voices carried a model. A model that bills per read is never picked here.
-
-Lines cast to voices on different models are each read on their own. When a voice's model is not installed, the line
-falls back to step 3 and the result carries a `notes` entry saying so; pass that on to the user. `speak_story` returns
-`models`, a count of lines read per model id; a `speak` dialogue across families returns the same next to `model`.
-
-## Delivery
-
-Set how a line is performed with `delivery`, not in the text. Writing `(whispering)` into a line makes the model say
-the word "whispering" aloud. The names are per model family, and `list_models` returns them as `delivery`. An unknown
-name is ignored silently rather than rejected, so take them from there.
-
-| Where | Applies to |
-|---|---|
-| `soundbox.create_story` | Every line in the story that doesn't override it |
-| `soundbox.add_lines` | One line, set as it is written |
-| `soundbox.update_line` | One line, afterwards. `{}` puts it back on the story's |
-| `soundbox.speak` | The whole one-off read |
-
-The narrowest level wins: a line's own delivery overrides the story's. Changing a delivery does not re-read anything;
-voice the line again to hear it.
+**Errors:** no text-to-speech model ready; the read failed.
 
 ## Stories
 
-| Tool | Arguments | What it does |
-|---|---|---|
-| `soundbox.create_story` | `title`, `delivery` | Start an empty story |
-| `soundbox.list_stories` | `limit` (1–200, default 20) | Stories, most recently worked on first |
-| `soundbox.get_story` | `story_id` | Every line, plus each touched track's mix and device chain |
-| `soundbox.add_lines` | `story_id`, `lines` | Append spoken lines, pauses or library sounds |
-| `soundbox.update_line` | `line_id` and the fields to change | Words, voice, delivery, position, gain, mute, trim |
-| `soundbox.speak_story` | `story_id`, `model`, `regenerate` | Read every silent line. **The slowest tool** |
-| `soundbox.delete_line` | `line_id` | Remove a line. Its audio stays in the library |
-| `soundbox.split_line` | `line_id`, `at_s` | Cut a voiced line into two clips |
-| `soundbox.export_story` | `story_id` | Mix the arrangement down to one sound. **Blocks** |
+### `soundbox.create_story`
 
-`create_story`, `add_lines`, `speak_story`, `delete_line`, `split_line`, `remove_track` and `open_in_studio` return the
-same summary: `story_id`, `title`, the counts `lines`, `pauses` and `voiced`, `tracks` when there is more than one,
-`duration_s`, the story's `delivery` when set, and an `open_in_studio` URL that opens the story in the app. Use `get_story` to read the lines themselves.
+Creates an empty story.
 
-### `get_story`
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `title` | string | No | The story's title |
+| `delivery` | object | No | The default delivery for every line |
 
-Each line carries its text, voice, track, start, and whether it has been voiced yet. A clip placed from the studio's
-MIDI panel also carries `midi`: its notes, tempo, dry instrument, cover prompt and strength, whether it is the dry
-render or the cover, and the `take_id` the two share. The notes are read-only over MCP; they are edited in the
-studio's piano roll.
+**Result:** the story summary.
 
-### `add_lines`
+### `soundbox.list_stories`
 
-`lines` holds 1–200 entries. Each is one of three kinds:
+Lists stories, most recently worked on first.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `limit` | integer | No | 1–200. Default `20` |
+
+**Result:** an array of stories.
+
+### `soundbox.get_story`
+
+Reads a story with every line and every touched lane.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `story_id` | string | Yes | The story |
+
+**Result:** the story's fields, `open_in_studio`, `tracks` (each touched lane's mix and device chain) and `lines`. Each
+line has `id`, `kind`, `position`, `text`, `speaker`, `voice_id`, `track_index`, `start_s`, `duration_s`,
+`trim_start_s`, `muted`, `gain_db`, `voiced`, `sound_id`, its own `delivery` when set, and `midi` for a clip placed
+from the studio's MIDI panel (notes, tempo, instrument, cover prompt and strength, dry or cover, `take_id`). MIDI notes
+are read-only over MCP.
+
+### `soundbox.add_lines`
+
+Appends lines to a story.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `story_id` | string | Yes | The story |
+| `lines` | object[] | Yes | 1–200 entries |
+
+Each entry is one of three kinds, and any kind takes `track_index` and `start_s`:
 
 | Kind | Fields |
 |---|---|
@@ -90,15 +129,9 @@ studio's piano roll.
 | Pause | `kind: "pause"`, `duration_s` |
 | Library sound | `sound_id` |
 
-Any of them can take `track_index` (the lane) and `start_s` (the position). Omit `start_s` and the line starts where
-that track's last clip ends.
+An entry without `start_s` starts where its track's last clip ends. A spoken line has no length until it is read.
 
-> [!WARNING]
-> A spoken line has no length until it is voiced. In a new story that does not matter, because the lines are laid end
-> to end as they are read. Lines appended together to a track that already has audio all get the same start, so give
-> each one a `start_s`, or move them with `update_line` after `speak_story`.
-
-Arguments for two cast lines with a beat between them:
+Example arguments, two cast lines with a pause between them:
 
 ```json title="soundbox.add_lines arguments"
 {
@@ -119,36 +152,75 @@ Arguments for two cast lines with a beat between them:
 }
 ```
 
-`<STORY_ID>` comes from `create_story`, and the voice ids from `list_voices`.
+`<STORY_ID>` comes from `create_story`; the voice ids come from `list_voices`.
 
-### `update_line`
+**Result:** `added` (the count) and the story summary.
 
-Takes `line_id` plus whatever you are changing:
+### `soundbox.update_line`
 
-| Field | Notes |
-|---|---|
-| `text`, `speaker`, `voice_id` | `speaker` and `voice_id` accept `null` |
-| `track_index` | −16 to 16 |
-| `start_s` | Position on the timeline |
-| `muted` | boolean |
-| `gain_db` | −40 to 24 |
-| `duration_s` | How much of the clip plays. Shortens it without deleting audio |
-| `trim_start_s` | How far into the source the clip begins |
-| `delivery` | Overrides the story's. `{}` puts it back |
+Changes one line. Changing `text` or `delivery` does not re-read it.
 
-Changing the words or the delivery does not re-read the line. The existing audio stays until the line is voiced again.
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `line_id` | string | Yes | The line |
+| `text` | string | No | New words |
+| `speaker`, `voice_id` | string or null | No | Recast |
+| `track_index` | integer | No | −16 to 16 |
+| `start_s` | number | No | Position on the timeline |
+| `muted` | boolean | No | |
+| `gain_db` | number | No | −40 to 24 |
+| `duration_s` | number | No | How much of the clip plays |
+| `trim_start_s` | number | No | How far into the source the clip begins |
+| `delivery` | object | No | Overrides the story's; `{}` removes the override |
 
-### `speak_story`
+**Result:** the line, in the same shape as in `get_story`.
 
-Reads every silent line in its assigned voice, on that voice's model, one at a time. `regenerate: true` also re-reads
-lines that already have audio (default `false`). A forty-line script is forty reads, so expect minutes.
+### `soundbox.speak_story`
 
-### `split_line`
+Reads every line that has no audio yet, one line at a time, and blocks until all are read.
 
-`at_s` is seconds into the clip as it plays, after any trim, and must be greater than 0. The line must already be
-voiced. The text stays with the first clip, since Mirli cannot tell which words fall on each side of the cut.
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `story_id` | string | Yes | The story |
+| `model` | string | No | One model for every line. See [Shared behaviour](#shared-behaviour) |
+| `regenerate` | boolean | No | Also re-read lines that have audio. Default `false` |
 
-### `export_story`
+**Result:** `read` (the count), `models` (lines per model id), `notes`, and the story summary.
 
-Mixes the whole arrangement down to one sound, honouring where each clip sits, its trim, its gain and whether it is
-muted. Returns the resulting sound with an absolute path. It mixes dry: devices on the lanes are not applied.
+**Errors:** a read failed, or ran past 15 minutes for one line.
+
+### `soundbox.delete_line`
+
+Removes one line from its story. The sound it used stays in the library.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `line_id` | string | Yes | The line |
+
+**Result:** the story summary.
+
+### `soundbox.split_line`
+
+Cuts a voiced line into two clips. The text stays with the first.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `line_id` | string | Yes | The line |
+| `at_s` | number | Yes | Seconds into the clip as it plays, after any trim. Greater than 0 |
+
+**Result:** `halves` (the two lines) and the story summary.
+
+**Errors:** the line has not been read yet; `at_s` falls outside the clip; the line's audio is missing.
+
+### `soundbox.export_story`
+
+Mixes the arrangement to one sound, honouring each clip's position, trim, gain and mute, and blocks until it is on
+disk. Devices on the lanes are not applied.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `story_id` | string | Yes | The story |
+
+**Result:** the new sound and `open_in_studio`.
+
+**Errors:** the export failed or produced no audio.

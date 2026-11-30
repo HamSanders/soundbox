@@ -1,131 +1,174 @@
 # Sound tools
 
-The sounds group makes, splits and finds sounds in the library, plus `search_docs` for Mirli's own documentation. Every
-sound in a result carries an absolute path to a WAV on this machine. For speech, see
-[Speech and stories](./MCP-STORIES.md): `generate` does not say words.
+Tools that make, split, find and delete sounds in the library, plus `search_docs`. A sound in a result carries an
+absolute `path` to a WAV on the server's machine, a `url` under `/files/`, and its `id`, `name`, `model`, `prompt`,
+`duration_s`, `sample_rate`, `channels`, `seed`, `tags` and `parent_id`.
 
-| Tool | What it does | Waits on a job |
-|---|---|---|
-| `soundbox.generate` | Render one or more sounds from a text description | Yes |
-| `soundbox.separate` | Split a library sound into stems | Yes |
-| `soundbox.enhance_prompt` | Rewrite a vague prompt into concrete ones | No |
-| `soundbox.list_models` | Models with status, licence, capabilities and `delivery` | No |
-| `soundbox.list_sounds` | Search the library | No |
-| `soundbox.get_sound` | One sound by id, with its path | No |
-| `soundbox.delete_sound` | Permanently delete a sound and its file | No |
-| `soundbox.search_docs` | Search the README and `docs/` | No |
+| Tool | Description |
+|---|---|
+| [`soundbox.generate`](#soundboxgenerate) | Render sounds from a text description |
+| [`soundbox.separate`](#soundboxseparate) | Split a sound into stems |
+| [`soundbox.enhance_prompt`](#soundboxenhance_prompt) | Rewrite a prompt for a sound model |
+| [`soundbox.list_models`](#soundboxlist_models) | List models with licence and capabilities |
+| [`soundbox.list_sounds`](#soundboxlist_sounds) | Search the library |
+| [`soundbox.get_sound`](#soundboxget_sound) | Get one sound |
+| [`soundbox.delete_sound`](#soundboxdelete_sound) | Delete a sound and its file |
+| [`soundbox.search_docs`](#soundboxsearch_docs) | Search Mirli's documentation |
 
-## `soundbox.generate`
+## Sounds
 
-Generates one or more sounds and saves them to the library. It **blocks until the audio is written to disk**, which
-can be seconds to a minute depending on model and length. See
-[Progress and timeouts](./MCP-CONNECT.md#progress-and-timeouts) for long renders.
+### `soundbox.generate`
 
-| Argument | Type | Default | Notes |
+Renders one or more sounds from a text description, saves them to the library, and blocks until the audio is on disk.
+
+| Argument | Type | Required | Description |
 |---|---|---|---|
-| `prompt` | string | required | Describe material, action and space. With `lyrics`, it sets genre and instrumentation instead |
-| `duration_s` | number | `5.0` | 0.5–300. A value above the model's `max_duration_s` (see `list_models`) is refused with an error |
-| `model` | string | loaded model | Falls back to the first installed one. A model that bills per render (an off-network custom endpoint) is never picked by default; name it to use it |
-| `negative_prompt` | string | none | Ignored by models that don't support it |
-| `seed` | integer ≥ 0 | random | For reproducibility |
-| `variations` | integer | `1` | 1–4 distinct takes |
-| `tags` | string[] | none | Library tags |
-| `lyrics` | string | none | Up to 4,000 characters for a lyrics-conditioned music model to sing, e.g. `[verse]\nGame over`. Omit for an instrumental |
-| `track_name` | string | none | The track's title, used only with `lyrics` |
-| `source_sound_id` | string | none | Edit an existing sound instead of rendering fresh. The result's `parent_id` is this sound |
-| `edit` | `extend` / `cover` / `repaint` | none | What to do with `source_sound_id` |
-| `edit_options` | object | none | Options for the edit, listed with the edits |
+| `prompt` | string | Yes | Material, action and space. With `lyrics`, genre and instrumentation instead |
+| `duration_s` | number | No | 0.5–300. Default `5.0` |
+| `model` | string | No | Model id. Default: the loaded model, else the first installed one. A model that bills per render is used only when named |
+| `negative_prompt` | string | No | What to avoid. Ignored by models without `supports.negative_prompt` |
+| `seed` | integer | No | ≥ 0. Default random |
+| `variations` | integer | No | 1–4 takes. Default `1` |
+| `tags` | string[] | No | Library tags |
+| `lyrics` | string | No | Up to 4,000 characters to sing, e.g. `[verse]\nGame over`. Ignored by models without `supports.lyrics` |
+| `track_name` | string | No | Track title, used only with `lyrics` |
+| `source_sound_id` | string | No | Edit this sound instead of rendering fresh. The result's `parent_id` is this id |
+| `edit` | `extend`, `cover`, `repaint` | No | The edit to apply to `source_sound_id` |
+| `edit_options` | object | No | Options for the edit |
 
-The three edits:
-
-| `edit` | Result | Options |
+| `edit` | Result | `edit_options` |
 |---|---|---|
-| `extend` | Continues the source so the result is `duration_s` long, which must exceed the source. The original stays intact at the start | none |
-| `cover` | Re-renders the source in the style of `prompt` (and `lyrics`) at the source's length | `cover_strength` 0–1: 1 stays close to the source |
-| `repaint` | Regenerates the span from `repaint_start_s` to `repaint_end_s` | Both bounds required; `repaint_mode` (`balanced`, `conservative`, `aggressive`) and `repaint_strength` 0–1 optional |
+| `extend` | The source continued to `duration_s`, which must exceed the source's length. The original stays intact at the start | None |
+| `cover` | The source re-rendered in the style of `prompt` and `lyrics`, at the source's length | `cover_strength` 0–1; 1 stays close to the source |
+| `repaint` | The span from `repaint_start_s` to `repaint_end_s` regenerated | `repaint_start_s` and `repaint_end_s` required; `repaint_mode` (`balanced`, `conservative`, `aggressive`) and `repaint_strength` 0–1 optional |
 
-`lyrics` is ignored by a model that does not take lyrics. An `edit` on a model that does not support it fails with an
-error. `list_models` reports both as `supports`. In the shipped catalogue the ACE-Step models support lyrics, extend,
-cover and repaint, and MiniMax Music 3 supports lyrics only.
-
-Arguments for two takes of a three-second effect:
+Example arguments:
 
 ```json title="soundbox.generate arguments"
 {
   "prompt": "heavy wooden door slamming in a stone corridor",
   "duration_s": 3,
-  "variations": 2,
-  "tags": ["door", "dungeon"]
+  "variations": 2
 }
 ```
 
-## `soundbox.separate`
+**Result:** `sounds` (one per variation), `model` (the id used) and `elapsed_s`.
 
-Splits a library sound into its stems (vocals, drums, bass, other), each saved as its own sound with its own absolute
-path. **Blocks until the audio is on disk.** Needs a separation model installed: `task: "sep"` in `list_models`.
+**Errors:**
 
-| Argument | Type | Default | Notes |
+- `duration_s` greater than the model's `max_duration_s`.
+- A model whose `task` is not `gen`.
+- An `edit` the model does not support. In the shipped catalogue the ACE-Step models support all three edits and
+  lyrics; MiniMax Music 3 supports lyrics only.
+- No model installed, or only models that bill per render and none named.
+- The job failed, was cancelled, or ran past 15 minutes.
+
+### `soundbox.separate`
+
+Splits a library sound into stems (vocals, drums, bass, other), saves each as its own sound, and blocks until the audio
+is on disk.
+
+| Argument | Type | Required | Description |
 |---|---|---|---|
-| `sound_id` | string | required | The library sound to split |
-| `model` | string | installed separator | Prefers one already loaded |
-| `stems` | string[] | all | Which stems to keep, e.g. `["vocals"]`. A name nothing answers to is reported back, not dropped |
-| `rest` | `discard` / `merge` | `discard` | What happens to the stems not named. `merge` sums them into one "rest" sound: the original minus what you took out. Ignored when `stems` is omitted |
+| `sound_id` | string | Yes | The sound to split |
+| `model` | string | No | A model with `task: "sep"`. Default: an installed separator, preferring a loaded one |
+| `stems` | string[] | No | Stems to keep, e.g. `["vocals"]`. Default all. A name no stem answers to is reported in the result |
+| `rest` | `discard`, `merge` | No | What happens to the stems not named. `merge` sums them into one "rest" sound. Default `discard`; ignored without `stems` |
 
-## `soundbox.enhance_prompt`
+**Result:** `sounds` (the stems, each with `stem_name`), `model` and `elapsed_s`.
 
-Rewrites a vague prompt ("scary sound") into one or more concrete ones. It returns the rewrites and a few suggested
-library tags, which go in `generate`'s `tags`, not in the prompt.
+**Errors:** no separation model installed; no sound with that id; the job failed or was cancelled.
 
-| Argument | Type | Default | Notes |
+### `soundbox.enhance_prompt`
+
+Rewrites a vague prompt into one or more concrete ones for a sound model.
+
+| Argument | Type | Required | Description |
 |---|---|---|---|
-| `prompt` | string | required | 1–2,000 characters |
-| `n` | integer | `1` | 1–5 variations |
-| `category` | `sfx` / `music` | `sfx` | Which kind of model the prompt is for |
-| `lyrics` | boolean | none | True when the prompt sets the genre for a model that will sing lyrics |
-| `model` | string | none | The id you intend to generate with, so the rewrite follows that model's prompting conventions |
+| `prompt` | string | Yes | 1–2,000 characters |
+| `n` | integer | No | 1–5 variations. Default `1` |
+| `category` | `sfx`, `music` | No | Default `sfx` |
+| `lyrics` | boolean | No | True when the prompt sets genre for a model that will sing lyrics |
+| `model` | string | No | The id to generate with. The rewrite follows that model's prompting conventions |
 
-It requires the prompt assistant to be on, local or external. When it is off, the tool returns a plain-text explanation
-instead of an error; surface that reply to the user.
+**Result:** `variations` (the rewritten prompts) and `tags` (suggested library tags, for `generate`'s `tags`).
 
-## `soundbox.list_models`
+**Errors:** none. When the prompt assistant is off, or it fails, the tool returns a plain-text explanation instead of
+JSON.
 
-No arguments. Returns every model, generation and otherwise, with its status and licence.
+### `soundbox.list_models`
 
-| Field | Meaning |
+Lists every model, generation and otherwise, with its status and licence. Takes no arguments.
+
+**Result:** an array of models:
+
+| Field | Description |
 |---|---|
-| `task` | `gen` for `generate`, `tts` for the speech tools, `sep` for `separate`. Calling a model on the wrong surface is refused |
-| `commercial_use` | `yes`, `no` or `conditional`. Check it before generating for a commercial project |
-| `max_duration_s` | The longest `duration_s` the model accepts |
-| `supports` | Six booleans for `generate`'s optional arguments: `negative_prompt`, `seed`, `lyrics`, `extend`, `cover`, `repaint` |
-| `delivery` | Text-to-speech models only: the parameters the model accepts, each with its range and default |
+| `id`, `name`, `vendor`, `description` | Identity |
+| `task` | `gen` (`generate`), `tts` (speech tools) or `sep` (`separate`) |
+| `status` | Install and load state |
+| `license`, `commercial_use` | Licence name, and `yes`, `no` or `conditional` |
+| `max_duration_s`, `sample_rate` | Limits of the output |
+| `gated` | Whether the download needs an access token |
+| `supports` | Booleans: `negative_prompt`, `seed`, `lyrics`, `extend`, `cover`, `repaint` |
+| `delivery` | Text-to-speech models only: each parameter's name, group, default, range or choices |
 
-`delivery` is read from audio.cpp's own parameter table. Use these names: audio.cpp accepts unknown options silently, so
-a name taken from a model card raises no error and has no effect. A model with no `delivery` list has no such
-parameters, and only its text and voice control the output.
+`delivery` is read from audio.cpp's own parameter table. audio.cpp accepts unknown options without an error, so only
+these names have an effect. The stdio bridge returns `supports` but not `task`, `description`, `gated` or `delivery`.
 
-The stdio bridge returns the same `supports` flags.
+**Errors:** none.
 
-## `soundbox.list_sounds`, `get_sound`, `delete_sound`
+### `soundbox.list_sounds`
 
-| Tool | Arguments | Returns |
-|---|---|---|
-| `list_sounds` | `q` (matches prompt or name), `tag`, `voice_id`, `limit` (1–100, default 20) | Matching sounds |
-| `get_sound` | `sound_id` | One sound with its absolute path |
-| `delete_sound` | `sound_id` | `Deleted <SOUND_ID>` |
+Searches the library.
 
-Searching before generating is usually faster than regenerating. `voice_id` answers "what has this voice already said"
-without re-reading it; a multi-voice dialogue is not filed under any one speaker.
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `q` | string | No | Text to match in the prompt or name |
+| `tag` | string | No | A library tag |
+| `voice_id` | string | No | Only sounds read in this saved voice. A multi-voice dialogue is filed under no single voice |
+| `limit` | integer | No | 1–100. Default `20` |
 
-> [!CAUTION]
-> `delete_sound` **permanently** removes the row and the file on disk. Sounds derived from it are kept. A sound that is
-> on a story's timeline is refused with an error that names the story.
+**Result:** an array of sounds.
 
-## `soundbox.search_docs`
+**Errors:** none.
 
-Needs no studio open. Returns the sections of Mirli's README and `docs/` that match, each with its `source` file,
-`heading` and `text`, so an agent can quote the manual instead of guessing.
+### `soundbox.get_sound`
 
-| Argument | Type | Default |
-|---|---|---|
-| `query` | string | required |
-| `limit` | integer | `4`, range 1–8 |
+Gets one sound by id.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `sound_id` | string | Yes | The sound |
+
+**Result:** the sound, with its absolute `path`.
+
+**Errors:** `No sound with id <SOUND_ID>`.
+
+### `soundbox.delete_sound`
+
+Permanently deletes a sound's row and its file on disk. Sounds derived from it are kept and lose the link.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `sound_id` | string | Yes | The sound |
+
+**Result:** the text `Deleted <SOUND_ID>`.
+
+**Errors:** `No sound with id <SOUND_ID>`; the sound is on a story's timeline (the error names the story).
+
+## Documentation
+
+### `soundbox.search_docs`
+
+Finds the sections of Mirli's README and `docs/` that match a question. Needs no studio open.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `query` | string | Yes | 1–500 characters |
+| `limit` | integer | No | 1–8. Default `4` |
+
+**Result:** `sections`, each with `source` (the file), `heading` and `text` (cut at 4,000 characters). With no match,
+an empty list and a `note`.
+
+**Errors:** none.

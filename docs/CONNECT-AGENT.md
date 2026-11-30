@@ -1,4 +1,4 @@
-# Connect an AI agent
+# Connect an AI agent to Mirli
 
 Connect Claude Code, Cursor, Codex or another AI assistant to Mirli so it can make sound for you: effects written
 straight into your project, or a voiced scene laid out in the studio for you to keep editing. It all runs on your
@@ -210,6 +210,6 @@ Mirli makes one sound at a time, so ten sounds take ten times as long as one.
 
 ## What's next
 
+- [About AI agents in Mirli](./AGENTS.md): what an assistant can do, and when to use the HTTP API instead.
 - [The studio](./STUDIO.md): edit what your assistant arranged.
 - [MCP server reference](./MCP.md): every tool and argument, for developers building on Mirli.
-- [MCP transports](./MCP-CONNECT.md): the stdio bridge, access tokens and remote hosts.

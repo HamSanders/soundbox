@@ -22,8 +22,12 @@ import * as mcpConnect from "../../../docs/MCP-CONNECT.md?doc";
 import * as mcpSounds from "../../../docs/MCP-SOUNDS.md?doc";
 import * as mcpStories from "../../../docs/MCP-STORIES.md?doc";
 import * as mcpStudio from "../../../docs/MCP-STUDIO.md?doc";
-import * as mcpAuthors from "../../../docs/MCP-AUTHORS.md?doc";
+import * as mcpSkills from "../../../docs/MCP-SKILLS.md?doc";
 import * as connectAgent from "../../../docs/CONNECT-AGENT.md?doc";
+import * as agents from "../../../docs/AGENTS.md?doc";
+import * as agentsWorkflows from "../../../docs/AGENTS-WORKFLOWS.md?doc";
+import * as agentsStudioActions from "../../../docs/AGENTS-STUDIO-ACTIONS.md?doc";
+import * as agentsAbout from "../../../docs/AGENTS-ABOUT.md?doc";
 import type { DocHeading } from "../../plugins/markdown";
 import { MCP_TOOLS } from "@/content/mcp/tools";
 
@@ -92,17 +96,6 @@ export const DOC_PAGES: DocPage[] = [
     ...artwork,
   },
   {
-    slug: "connect-agent",
-    label: "Connect an AI agent",
-    section: "Agents",
-    kind: "how-to",
-    blurb: "Let Claude Code, Cursor, Codex or another assistant make sound with Mirli.",
-    metaTitle: "Connect Claude Code, Cursor or Codex to Mirli",
-    description:
-      "Set up Claude Code, Codex, Cursor, VS Code, Claude Desktop and other AI assistants to generate sound effects, music and speech with Mirli on your own computer.",
-    ...connectAgent,
-  },
-  {
     slug: "endpoints",
     label: "Custom endpoints",
     section: "Using Mirli",
@@ -140,9 +133,28 @@ export const DOC_PAGES: DocPage[] = [
     ...api,
   },
   {
+    slug: "agents",
+    label: "AI agents in Mirli",
+    section: "Agents",
+    kind: "explanation",
+    blurb: "What an AI assistant can do with Mirli, and when to use MCP, the HTTP API or the Chat panel.",
+    ...agents,
+  },
+  {
+    slug: "connect-agent",
+    label: "Connect an AI agent",
+    section: "Agents",
+    kind: "how-to",
+    blurb: "Let Claude Code, Cursor, Codex or another assistant make sound with Mirli.",
+    metaTitle: "Connect Claude Code, Cursor or Codex to Mirli",
+    description:
+      "Set up Claude Code, Codex, Cursor, VS Code, Claude Desktop and other AI assistants to generate sound effects, music and speech with Mirli on your own computer.",
+    ...connectAgent,
+  },
+  {
     slug: "mcp",
     label: "MCP tools",
-    section: "Reference",
+    section: "MCP tools",
     kind: "reference",
     blurb: "The tools an agent gets when it connects to Mirli over MCP.",
     metaTitle: "MCP server reference: tools and connecting a client",
@@ -152,7 +164,7 @@ export const DOC_PAGES: DocPage[] = [
   {
     slug: "mcp-connect",
     label: "Transports",
-    section: "Reference",
+    section: "MCP tools",
     parent: "mcp",
     kind: "reference",
     blurb: "Streamable HTTP, the stdio bridge, access tokens, allowed hosts and progress notifications.",
@@ -161,7 +173,7 @@ export const DOC_PAGES: DocPage[] = [
   {
     slug: "mcp-sounds",
     label: "Sound tools",
-    section: "Reference",
+    section: "MCP tools",
     parent: "mcp",
     kind: "reference",
     blurb: "generate, separate, enhance_prompt, list_models, the library tools and search_docs.",
@@ -169,30 +181,54 @@ export const DOC_PAGES: DocPage[] = [
   },
   {
     slug: "mcp-stories",
-    label: "Speech and stories",
-    section: "Reference",
+    label: "Voice and story tools",
+    section: "MCP tools",
     parent: "mcp",
     kind: "reference",
-    blurb: "Voices, speak, delivery, and the tools that build and voice a story.",
+    blurb: "list_voices, speak, model selection, delivery, and the nine story tools.",
     ...mcpStories,
   },
   {
     slug: "mcp-studio",
-    label: "The studio",
-    section: "Reference",
+    label: "Studio tools",
+    section: "MCP tools",
     parent: "mcp",
     kind: "reference",
     blurb: "Lanes, the device rack, and reading and editing the studio the user has open.",
     ...mcpStudio,
   },
   {
-    slug: "mcp-authors",
-    label: "Behaviour and telemetry",
-    section: "Reference",
+    slug: "mcp-skills",
+    label: "Skills and call logs",
+    section: "MCP tools",
     parent: "mcp",
     kind: "reference",
-    blurb: "Queueing, errors, prompt style, licences, skills, logging and OpenTelemetry.",
-    ...mcpAuthors,
+    blurb: "The bundled agent skills, call attribution, the call log and OpenTelemetry export.",
+    ...mcpSkills,
+  },
+  {
+    slug: "agents-workflows",
+    label: "Sequence MCP calls",
+    section: "Recipes",
+    kind: "how-to",
+    blurb: "Call orders for an agent: sound effects, a voiced scene, reworking lines, mixing, the open studio, a sound pass.",
+    ...agentsWorkflows,
+  },
+  {
+    slug: "agents-studio-actions",
+    label: "Studio action vocabulary",
+    section: "Recipes",
+    kind: "reference",
+    blurb: "Every action studio_apply and the Chat panel use, the selectors, and how actions are checked.",
+    ...agentsStudioActions,
+  },
+  {
+    slug: "agents-about",
+    label: "About Mirli for agents",
+    section: "Recipes",
+    kind: "explanation",
+    blurb: "Why the MCP server queues, returns paths, keeps delivery out of the text and exports dry.",
+    ...agentsAbout,
   },
 ];
 

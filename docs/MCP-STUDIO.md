@@ -1,57 +1,79 @@
-# The studio over MCP
+# Studio tools
 
-A story is also a timeline: lanes of clips, each lane with a mix and a device rack. Two groups of tools work on it. The
-arrangement tools change the saved story and need nothing open. The open-studio tools work on the studio as the user
-sees it right now, through its own controls.
+Tools for a story's lanes and device racks, and for the studio the user has open. The arrangement tools change the
+saved story and need nothing open. The open-studio tools work on a live studio through its own controls.
 
-## What the user sees
+| Tool | Description |
+|---|---|
+| [`soundbox.open_in_studio`](#soundboxopen_in_studio) | Lay a sound out on a new timeline |
+| [`soundbox.mix_track`](#soundboxmix_track) | Name, mute, solo or set the level of a lane |
+| [`soundbox.remove_track`](#soundboxremove_track) | Delete a lane and its clips |
+| [`soundbox.add_device`](#soundboxadd_device) | Add a device to a lane's rack |
+| [`soundbox.set_device`](#soundboxset_device) | Change or bypass a device |
+| [`soundbox.remove_device`](#soundboxremove_device) | Remove a device |
+| [`soundbox.studio_context`](#soundboxstudio_context) | Read the open studio |
+| [`soundbox.studio_apply`](#soundboxstudio_apply) | Edit the open studio |
 
-An agent can build and edit a story without the studio being open. When it is open, the agent's changes stream into
-the page as they happen, with no refresh. While a tool is working on a story, the studio shows a notice and pauses
-editing so the two cannot race; the work usually takes seconds.
-
-`studio_apply` goes further: its edits run through the same handlers a click uses, so they land on the user's undo
-stack. Device-rack changes and adding a track are not undoable, whoever makes them.
+`track_index` runs from −16 to 16 on every tool. An unknown `story_id` fails with `No story with id <STORY_ID>`.
 
 ## Arrangement
 
-| Tool | Arguments | What it does |
-|---|---|---|
-| `soundbox.open_in_studio` | `sound_id`, `separate`, `stems`, `rest` | Lay a library sound out on a new timeline, split into stems where possible. **Waits on the split** |
-| `soundbox.mix_track` | `story_id`, `track_index`, `name`, `muted`, `soloed`, `gain_db` | Name, mute, solo or set the level of one lane |
-| `soundbox.remove_track` | `story_id`, `track_index` | Delete a lane and everything on it |
-| `soundbox.add_device` | `story_id`, `track_index`, `kind`, `params`, `bypassed`, `position` | Put a device on a lane's rack |
-| `soundbox.set_device` | `story_id`, `track_index`, `device`, `params`, `bypassed` | Turn a device's knobs, or bypass it |
-| `soundbox.remove_device` | `story_id`, `track_index`, `device` | Take a device off |
+### `soundbox.open_in_studio`
 
-`track_index` runs from −16 to 16 and `gain_db` from −40 to 24.
+Lays a library sound out on a new story's timeline, split into stems on separate lanes where possible, and blocks until
+the split is done. Stems the sound already has are reused.
 
-### `open_in_studio`
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `sound_id` | string | Yes | The sound |
+| `separate` | boolean | No | Split into stems first. Default `true`; ignored for a stem or an edit |
+| `stems` | string[] | No | Stems that get a lane, up to 16. Default all |
+| `rest` | `discard`, `merge` | No | What happens to stems not named. `merge` puts them on one "rest" lane. Default `discard` |
 
-`separate` (default `true`) splits the sound into stems first; it is ignored for a sound that is already a stem or an
-edit. `stems` picks which ones get a track (omit for all), and `rest` either discards (default) or merges the ones you
-didn't name onto one "rest" track. It reuses stems the sound already has instead of separating it again.
+**Result:** the story summary of the new story. See [Story summary](./MCP-STORIES.md#shared-behaviour).
 
-### `mix_track` and `remove_track`
+**Errors:** the split failed; nothing was opened.
 
-These settings apply to the lane as a whole; the clips on it keep their own. With any track soloed, only soloed tracks
-are heard.
+### `soundbox.mix_track`
 
-> [!CAUTION]
-> `remove_track` **deletes the lane and everything on it**, and higher-numbered lanes move up one. Call `get_story`
-> first if you are not certain what is on it.
+Sets one lane's name, mute, solo or level. These belong to the lane, not to its clips. With any lane soloed, only
+soloed lanes are heard.
 
-### The device rack
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `story_id` | string | Yes | The story |
+| `track_index` | integer | Yes | The lane |
+| `name` | string or null | No | The lane's name |
+| `muted`, `soloed` | boolean | No | |
+| `gain_db` | number | No | −40 to 24 |
 
-`kind` is one of eight: `compressor`, `eq`, `reverb`, `delay`, `distortion`, `gate`, `limiter`, `autotune`. A new
-device starts at its defaults, so `params` only needs the knobs you mean to change. `position` is the place in the
-chain, from 0; omit it to add the device last.
+**Result:** the lane's settings and `open_in_studio`.
 
-`device` in `set_device` and `remove_device` is the id `add_device` returned, or the kind when the lane has only one
-device of that kind. With two EQs on a lane, the error lists their ids. `bypassed: true` takes a device out of the
-signal path and keeps its settings.
+### `soundbox.remove_track`
 
-Arguments that put a compressor on lane 2 with two knobs changed:
+Deletes a lane and every clip on it. The lanes numbered after it each shift by one to close the gap.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `story_id` | string | Yes | The story |
+| `track_index` | integer | Yes | The lane |
+
+**Result:** `removed_clips` and the story summary.
+
+### `soundbox.add_device`
+
+Adds a device to a lane's rack at its defaults, with any `params` applied.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `story_id` | string | Yes | The story |
+| `track_index` | integer | Yes | The lane |
+| `kind` | string | Yes | `compressor`, `eq`, `reverb`, `delay`, `distortion`, `gate`, `limiter` or `autotune` |
+| `params` | object | No | Knob values in stored units: seconds, dB, 0–1 for mixes. The input schema lists every knob's range and default |
+| `bypassed` | boolean | No | Out of the signal path, settings kept |
+| `position` | integer | No | Place in the chain from 0. Default last |
+
+Example arguments, a compressor on lane 2 with two knobs changed:
 
 ```json title="soundbox.add_device arguments"
 {
@@ -65,92 +87,75 @@ Arguments that put a compressor on lane 2 with two knobs changed:
 }
 ```
 
-`<STORY_ID>` comes from `create_story`, `list_stories` or `open_in_studio`.
+**Result:** `story_id`, `track_index`, `device` (the new id), `clamped` (knobs set past their range, placed at the
+end), `devices` (the lane's whole chain), `note` and `open_in_studio`. Devices are heard in the studio's playback;
+`export_story` mixes without them.
 
-Knob values are in the units the device stores: seconds for times (an attack of 6 ms is `0.006`), dB for levels and
-thresholds, `0`–`1` for mixes. The names, ranges and defaults are in the `params` description of each tool's input
-schema, built from the same table as the rack. A value past the end of a knob's range lands at the end, and the result
-lists it under `clamped`. A knob the device does not have is an error rather than being ignored.
+**Errors:** a knob the device does not have (the error lists its knobs).
 
-Every call returns the lane's whole chain, so the next call can use an id from it. `get_story` returns the chains too,
-under `tracks`.
+### `soundbox.set_device`
 
-> [!IMPORTANT]
-> Devices are heard in the studio's timeline playback only. `export_story` mixes dry, without them. Tell the user if
-> they are about to export.
+Changes a device's knobs, bypasses it, or both.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `story_id` | string | Yes | The story |
+| `track_index` | integer | Yes | The lane |
+| `device` | string | Yes | The device's id, or its kind when the lane has one of that kind |
+| `params` | object | No | Knob values |
+| `bypassed` | boolean | No | |
+
+**Result:** the same shape as `add_device`.
+
+**Errors:** neither `params` nor `bypassed` passed; no such device (the error lists the chain); a kind with several
+devices on the lane (the error lists their ids); an unknown knob.
+
+### `soundbox.remove_device`
+
+Removes one device from a lane's chain.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `story_id` | string | Yes | The story |
+| `track_index` | integer | Yes | The lane |
+| `device` | string | Yes | Id, or kind when the lane has one of that kind |
+
+**Result:** the same shape as `add_device`.
+
+**Errors:** as `set_device`.
 
 ## The open studio
 
-`studio_context` and `studio_apply` need Mirli open in a browser or the desktop app with a studio showing. The server
-asks that tab and waits a few seconds for its answer. Both take an optional `story_id`: omit it when one studio is open;
-with several open, the error lists them.
+These need Mirli open in a browser or the desktop app with a studio showing. The server asks that page and waits a few
+seconds for its answer.
 
-### `studio_context`
+### `soundbox.studio_context`
 
-Returns what the studio shows:
+Reads what an open studio shows.
 
-- the lanes, each with name, muted, soloed and the effect kinds on its rack
-- every clip with its `id`, lane, start, length and label (the line's words, or the sound's name)
-- the playhead in seconds and the selected clip ids
-- the voices a line can be cast to
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `story_id` | string | No | Which studio. Omit when one is open |
 
-Read it before `studio_apply`: its ids are the only ones that will apply.
+**Result:** `story_id`, `title`, `open_in_studio`, and the live state: lanes (name, muted, soloed, effect kinds), every
+clip (`id`, lane, start, length, label), the playhead in seconds, the selected clip ids, and the voices a line can be
+cast to.
 
-### `studio_apply`
+**Errors:** no studio open; the named story is not open in a studio; several studios open and no `story_id` (the error
+lists them); the page sent a context the server cannot read.
 
-| Argument | Notes |
-|---|---|
-| `actions` | Required. See [Actions](#actions) |
-| `story_id` | Omit when one studio is open |
-| `summary` | One line shown in the studio's toast and history |
-| `allow_delete` | `delete_clip` actions are held unless this is true. Confirm with the user first |
+### `soundbox.studio_apply`
 
-#### Actions
+Applies edits to an open studio through its own controls, so they land on the user's undo stack.
 
-The actions are the vocabulary the studio's own Chat panel uses. Each is an object with a `type`:
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `actions` | object[] | Yes | Studio actions. See [Studio action vocabulary](./AGENTS-STUDIO-ACTIONS.md) |
+| `story_id` | string | No | Which studio. Omit when one is open |
+| `summary` | string | No | Up to 200 characters, shown in the studio's toast and history |
+| `allow_delete` | boolean | No | Run `delete_clip` actions. Default `false`: they are held |
 
-| `type` | Fields | What it does |
-|---|---|---|
-| `set_track` | `track_index`, `muted`, `soloed`, `gain_db` | Mute, solo or set a track's gain |
-| `rename_track` | `track_index`, `name` | Give a track a name |
-| `move_clip` | `clip_id`, `start_s`, `track_index` | Move a clip in time, onto another track, or both |
-| `set_clip` | `clip_id`, `muted`, `text`, `speaker`, `voice_id`, `gain_db`, `fade_in_s`, `fade_out_s`, `duration_s`, `trim_start_s` | Mute a clip, rewrite or recast its line, set gain, fades and trim |
-| `delete_clip` | `clip_id` | Remove a clip. Held unless `allow_delete` |
-| `add_clip` | `track_index`, `start_s`, `text` | Write a new line onto a track at a time |
-| `add_lines` | `lines` (spoken lines and `{"kind": "pause", "duration_s": 0.6}`) | Write several script lines and pauses, in order |
-| `speak_lines` | `clip_ids` | Read written lines aloud |
-| `add_device`, `remove_device` | `track_index`, `kind` | Put a device on a track's rack, or take it off |
-| `set_device` | `track_index`, `kind`, `params` | Turn a device's knobs |
-| `generate_clip` | `track_index`, `start_s`, `prompt` | Generate audio from a prompt and place it |
-| `show_panel` | `panel` (`script`, `insert`, `library`, `history`, `sample`, `devices`), `open` | Open or close a panel |
-| `start_recording` | none | Start a take |
+**Result:** `story_id`, `applied` (the count), `actions` (those sent), `dropped` (actions naming nothing in the
+studio, or malformed), `held_deletes`, `notes` and `open_in_studio`.
 
-#### Selecting many clips
-
-Any clip action can take `select` instead of `clip_id` to mean many clips. The selectors combine with AND:
-
-| `select` | Matches |
-|---|---|
-| `{"scope": "all"}` | Every clip |
-| `{"scope": "selected"}` | The user's selection |
-| `{"from_track": 2}` | Every clip on track 2 |
-| `{"matching": "vocal"}` | Clips whose label contains the text |
-
-Arguments that turn lane 2 down, name lane 1 and fade in every clip on lane 3:
-
-```json title="soundbox.studio_apply arguments"
-{
-  "summary": "Quieter drums, named lanes",
-  "actions": [
-    { "type": "set_track", "track_index": 2, "gain_db": -6 },
-    { "type": "rename_track", "track_index": 1, "name": "Narration" },
-    { "type": "set_clip", "select": { "from_track": 3 }, "fade_in_s": 0.5 }
-  ]
-}
-```
-
-Every action is checked against the live studio before anything is sent. An action naming a clip, lane, voice or
-effect that is not there is dropped and counted under `dropped`; `add_clip` may name the next free lane, and
-`generate_clip` with an unknown lane goes on the next free one. `delete_clip` is held, and counted under
-`held_deletes`, unless `allow_delete` is true. Generating and reading lines run in the background: read the context
-again to see the clips fill in.
+**Errors:** as `studio_context`.

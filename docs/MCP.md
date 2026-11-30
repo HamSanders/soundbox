@@ -10,8 +10,9 @@ daemon, so Mirli has to be running for a client to connect. The endpoint, on the
 http://127.0.0.1:17494/mcp
 ```
 
-To connect a particular assistant (Claude Code, Cursor, Codex and ten more), follow the guide
-[Connect an AI agent](./CONNECT-AGENT.md). This reference covers the transport, the tools and how they behave.
+This reference covers the transports and every tool. To connect a particular assistant, see
+[Connect an AI agent to Mirli](./CONNECT-AGENT.md); for call orders written for agents, see
+[Sequence MCP calls](./AGENTS-WORKFLOWS.md).
 
 ## Pages
 
@@ -19,9 +20,9 @@ To connect a particular assistant (Claude Code, Cursor, Codex and ten more), fol
 |---|---|
 | [Transports](./MCP-CONNECT.md) | Streamable HTTP, the stdio bridge, access tokens, allowed hosts, progress notifications |
 | [Sound tools](./MCP-SOUNDS.md) | `generate`, `separate`, `enhance_prompt`, `list_models`, the library tools, `search_docs` |
-| [Speech and stories](./MCP-STORIES.md) | Voices, `speak`, which model reads a line, `delivery`, and the story tools |
-| [The studio over MCP](./MCP-STUDIO.md) | Lanes, the device rack, and reading and editing the studio the user has open |
-| [Behaviour, skills and telemetry](./MCP-AUTHORS.md) | Queueing, errors, prompt style, licences, skills, logging and OpenTelemetry |
+| [Voice and story tools](./MCP-STORIES.md) | `list_voices`, `speak`, model selection, `delivery`, and the nine story tools |
+| [Studio tools](./MCP-STUDIO.md) | Lanes, the device rack, and reading and editing the open studio |
+| [Skills and call logs](./MCP-SKILLS.md) | The bundled skills, call attribution, the call log and OpenTelemetry |
 
 ## The tools
 
@@ -30,10 +31,10 @@ There are twenty-seven tools in six groups. Every name is prefixed `soundbox.`, 
 | Group | Tools | Page |
 |---|---|---|
 | Sounds | `generate`, `separate`, `enhance_prompt`, `list_models`, `list_sounds`, `get_sound`, `delete_sound` | [Sound tools](./MCP-SOUNDS.md) |
-| Voices | `list_voices`, `speak` | [Speech and stories](./MCP-STORIES.md#voices) |
-| Stories | `create_story`, `list_stories`, `get_story`, `add_lines`, `update_line`, `speak_story`, `delete_line`, `split_line`, `export_story` | [Speech and stories](./MCP-STORIES.md#stories) |
-| Arrangement | `open_in_studio`, `mix_track`, `remove_track`, `add_device`, `set_device`, `remove_device` | [The studio over MCP](./MCP-STUDIO.md#arrangement) |
-| The open studio | `studio_context`, `studio_apply` | [The studio over MCP](./MCP-STUDIO.md#the-open-studio) |
+| Voices | `list_voices`, `speak` | [Voice and story tools](./MCP-STORIES.md#voices) |
+| Stories | `create_story`, `list_stories`, `get_story`, `add_lines`, `update_line`, `speak_story`, `delete_line`, `split_line`, `export_story` | [Voice and story tools](./MCP-STORIES.md#stories) |
+| Arrangement | `open_in_studio`, `mix_track`, `remove_track`, `add_device`, `set_device`, `remove_device` | [Studio tools](./MCP-STUDIO.md#arrangement) |
+| The open studio | `studio_context`, `studio_apply` | [Studio tools](./MCP-STUDIO.md#the-open-studio) |
 | Documentation | `search_docs` | [Sound tools](./MCP-SOUNDS.md#soundboxsearch_docs) |
 
 Six of them wait on a render or a split before they answer: `generate`, `separate`, `speak`, `speak_story`,
@@ -58,4 +59,4 @@ Over the stdio bridge a sound comes back as the HTTP API's object instead, with 
 
 - [HTTP API](./API.md): the same operations as REST endpoints, including `/api/mcp/status` and `/api/mcp/calls`.
 - The bundled skills in `server/skills/` teach an agent how to use these tools. See
-  [Skills](./MCP-AUTHORS.md#skills).
+  [Skills](./MCP-SKILLS.md#skills).

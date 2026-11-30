@@ -2,7 +2,7 @@
 
 Mirli serves MCP two ways: Streamable HTTP on the app's own port, and a stdio bridge for clients that cannot speak
 HTTP. HTTP covers every tool; the bridge covers six. Step-by-step setup for thirteen named clients is in the how-to
-guide [Connect an AI agent](./CONNECT-AGENT.md).
+guide [Connect an AI agent to Mirli](./CONNECT-AGENT.md).
 
 ## Streamable HTTP
 

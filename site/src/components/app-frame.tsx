@@ -45,6 +45,7 @@ const PAGE_NAMES: Record<string, string> = {
   blog: "Blog",
   press: "Press",
   download: "Download",
+  video: "Video",
 };
 
 /** Where a site page sits, for the panel bar: `Mirli / Docs / Install`. */

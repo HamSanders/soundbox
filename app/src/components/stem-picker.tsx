@@ -115,6 +115,105 @@ export function StemPickerDialog({
 }
 
 /**
+ * Taking a sound to the Studio: whole on one track, or split first with a
+ * lane per stem. One button on the Library row instead of "Split stems" and
+ * "Open in Studio" side by side, because both answer "where do I work on
+ * this", and the split-then-open path was otherwise buried in the ··· menu.
+ *
+ * Whole is the default, so Enter (or the Open button) does what the old
+ * one-click button did. Without a separator model the stems option stays
+ * visible and says what is missing, rather than disappearing.
+ */
+export function OpenInStudioDialog({
+  open,
+  onOpenChange,
+  soundName,
+  canSplit,
+  busy = false,
+  onOpen,
+  onGetModel,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  soundName: string;
+  /** False when no separator model is installed. */
+  canSplit: boolean;
+  busy?: boolean;
+  /** `null` opens it whole; a selection splits first. */
+  onOpen: (selection: StemSelection | null) => void;
+  /** Where to send someone who picked stems without a separator model. */
+  onGetModel: () => void;
+}) {
+  const stems = COMMON_STEM_NAMES;
+  const [mode, setMode] = useState<"whole" | "stems">("whole");
+  const [picked, setPicked] = useState<string[]>(stems);
+  const [rest, setRest] = useState<"discard" | "merge">("discard");
+
+  useEffect(() => {
+    if (open) {
+      setMode("whole");
+      setPicked(stems);
+      setRest("discard");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const blocked = mode === "stems" && (!canSplit || picked.length === 0);
+  const confirm = () => {
+    if (busy || blocked) return;
+    onOpen(mode === "whole" ? null : toSelection(picked, rest, stems));
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Open in Studio</DialogTitle>
+          <DialogDescription>&ldquo;{soundName}&rdquo; opens on a new timeline.</DialogDescription>
+        </DialogHeader>
+
+        <div className="flex gap-2">
+          <RestOption
+            on={mode === "whole"}
+            onClick={() => setMode("whole")}
+            label="Whole"
+            hint="One track, as it is."
+          />
+          <RestOption
+            on={mode === "stems"}
+            onClick={() => setMode("stems")}
+            label="Split into stems"
+            hint="A lane per stem you keep."
+          />
+        </div>
+
+        {mode === "stems" &&
+          (canSplit ? (
+            <StemChoice stems={stems} picked={picked} onPicked={setPicked} rest={rest} onRest={setRest} />
+          ) : (
+            <div className="text-muted-foreground flex items-center justify-between gap-3 text-sm">
+              <span>Splitting needs a separator model. HTDemucs is a small download.</span>
+              <Button size="sm" variant="outline" onClick={onGetModel}>
+                Open Models
+              </Button>
+            </div>
+          ))}
+
+        <DialogFooter>
+          <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button autoFocus disabled={busy || blocked} onClick={confirm}>
+            {busy && <Loader2Icon className="animate-spin" />}
+            {busy ? <LoadingVerb /> : mode === "whole" ? "Open" : "Split and open"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
  * A selection, as the API wants it.
  *
  * Everything picked is sent as "no choice at all" rather than as a list of

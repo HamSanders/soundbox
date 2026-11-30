@@ -1,11 +1,9 @@
 /**
  * `/docs` — the way in.
  *
- * It says first which part of the docs is for whom, the way the docs people
- * praise open (Django names its four kinds of page on its front page;
- * Next.js and Ollama split by reader). Three columns, one per tab, each with
- * its sections and their pages, so a reader picks a door and is one click
- * from the page they came for.
+ * A title and three doors, one per reader, each with the few pages people
+ * start from. The full contents are one click away in the sidebar, so the
+ * front page does not repeat them.
  */
 
 import { Link } from "react-router-dom";
@@ -13,32 +11,52 @@ import { ArrowRightIcon } from "@/lib/icons";
 
 import { SeoHead } from "@/components/seo-head";
 import { DocsShell } from "../docs/shell";
-import { AUDIENCES, DOC_SECTIONS, pagesInOrder } from "../docs/pages";
+import { AUDIENCES, docBySlug, type Audience } from "../docs/pages";
+
+/** Where each reader usually starts. */
+const START: Record<Audience, { slug: string; label?: string }[]> = {
+  guides: [
+    { slug: "get-started" },
+    { slug: "requirements", label: "Will it run on my computer?" },
+    { slug: "studio", label: "The studio" },
+    { slug: "troubleshooting" },
+  ],
+  developers: [
+    { slug: "install" },
+    { slug: "api-quickstart", label: "API quickstart" },
+    { slug: "api", label: "HTTP API reference" },
+  ],
+  agents: [
+    { slug: "connect-agent" },
+    { slug: "mcp", label: "MCP tool reference" },
+    { slug: "agents-sound-pass" },
+  ],
+};
+
+/** One line under each door. */
+const LEDE: Record<Audience, string> = {
+  guides: "Make sounds, music and speech in the app.",
+  developers: "Run Mirli from source and call its HTTP API.",
+  agents: "Let Claude Code, Cursor or Codex use Mirli.",
+};
 
 export function DocsIndexPage() {
   return (
     <div className="text-foreground">
       <SeoHead
-        title="Documentation: guides, developer docs and AI agents | Mirli"
-        description="How to use Mirli: your first sound, music, voices, the studio and models; running it from source and the HTTP API; and connecting AI agents over MCP."
+        title="Documentation | Mirli"
+        description="Guides for the Mirli app, developer docs for the HTTP API, and how to connect AI agents over MCP."
         path="/docs"
       />
       <DocsShell current="index">
-        <header className="mb-10">
-          <p className="label-caps text-muted-foreground">Documentation</p>
-          <h1 className="font-heading mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            Mirli documentation
-          </h1>
-          <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed text-pretty sm:text-lg">
-            Mirli makes sound effects, music and speech with open models on your own computer. The docs are in
-            three parts. Pick the one that fits what you are doing.
-          </p>
-        </header>
+        <h1 className="font-heading mb-10 text-3xl font-semibold tracking-tight sm:text-4xl">Documentation</h1>
 
         <div className="grid gap-6 lg:grid-cols-3">
           {AUDIENCES.map((tab) => {
-            const first = pagesInOrder(tab.id)[0];
-            const sections = DOC_SECTIONS.filter((section) => section.audience === tab.id);
+            const links = START[tab.id]
+              .map((start) => ({ page: docBySlug(start.slug), label: start.label }))
+              .filter((link) => link.page !== null);
+            const first = links[0]?.page;
             if (!first) return null;
             return (
               <section key={tab.id} className="border-border bg-card rounded-md border p-5">
@@ -48,41 +66,19 @@ export function DocsIndexPage() {
                     <ArrowRightIcon className="text-muted-foreground size-4 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </h2>
-                <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">{tab.blurb}</p>
-                <div className="mt-5 space-y-4">
-                  {sections.map((section) => (
-                    <div key={section.name}>
-                      <p className="label-caps text-muted-foreground">{section.name}</p>
-                      <ul className="mt-1.5 space-y-1 text-sm">
-                        {section.pages.map((page) => (
-                          <li key={page.slug}>
-                            <Link
-                              to={`/docs/${page.slug}`}
-                              className="hover:decoration-foreground underline decoration-transparent underline-offset-4 transition-colors"
-                            >
-                              {page.label}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                <p className="text-muted-foreground mt-1.5 text-sm">{LEDE[tab.id]}</p>
+                <ul className="mt-4 space-y-1.5 text-sm">
+                  {links.map(({ page, label }) => (
+                    <li key={page!.slug}>
+                      <Link
+                        to={`/docs/${page!.slug}`}
+                        className="hover:decoration-foreground underline decoration-transparent underline-offset-4 transition-colors"
+                      >
+                        {label ?? page!.label}
+                      </Link>
+                    </li>
                   ))}
-                  {tab.id === "developers" && (
-                    <div>
-                      <p className="label-caps text-muted-foreground">Generated</p>
-                      <ul className="mt-1.5 text-sm">
-                        <li>
-                          <Link
-                            to="/docs/reference"
-                            className="hover:decoration-foreground underline decoration-transparent underline-offset-4"
-                          >
-                            API &amp; MCP reference
-                          </Link>
-                        </li>
-                      </ul>
-                    </div>
-                  )}
-                </div>
+                </ul>
               </section>
             );
           })}

@@ -860,7 +860,7 @@ export const DOC_PAGES: DocPage[] = [
   },
   {
     slug: "mcp",
-    label: "MCP tools",
+    label: "Tool reference",
     section: "MCP tools",
     kind: "reference",
     blurb: "The tools an agent gets when it connects to Mirli over MCP.",
@@ -982,11 +982,10 @@ export const DOC_PAGES: DocPage[] = [
  */
 export type Audience = "guides" | "developers" | "agents";
 
-export const AUDIENCES: { id: Audience; label: string; blurb: string; sections: string[] }[] = [
+export const AUDIENCES: { id: Audience; label: string; sections: string[] }[] = [
   {
     id: "guides",
     label: "Guides",
-    blurb: "Using the app: your first sound, making music and speech, the studio, models, and fixing problems.",
     sections: [
       "Get started",
       "Making sound",
@@ -1003,13 +1002,11 @@ export const AUDIENCES: { id: Audience; label: string; blurb: string; sections: 
   {
     id: "developers",
     label: "Developers",
-    blurb: "Running Mirli from source, Docker and desktop builds, the internals, and the local HTTP API.",
     sections: ["Run it yourself", "HTTP API", "Internals", "Reference"],
   },
   {
     id: "agents",
     label: "AI agents",
-    blurb: "Connecting Claude Code, Cursor, Codex and other agents over MCP, the tool reference, and recipes.",
     sections: ["Agents", "MCP tools", "Recipes"],
   },
 ];

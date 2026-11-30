@@ -44,6 +44,27 @@ import * as library from "../../../docs/LIBRARY.md?doc";
 import * as libraryEditing from "../../../docs/LIBRARY-EDITING.md?doc";
 import * as artwork from "../../../docs/ARTWORK.md?doc";
 import * as api from "../../../docs/API.md?doc";
+import * as apiQuickstart from "../../../docs/API-QUICKSTART.md?doc";
+import * as apiErrors from "../../../docs/API-ERRORS.md?doc";
+import * as apiGenerate from "../../../docs/API-GENERATE.md?doc";
+import * as apiJobs from "../../../docs/API-JOBS.md?doc";
+import * as apiSpeech from "../../../docs/API-SPEECH.md?doc";
+import * as apiVoices from "../../../docs/API-VOICES.md?doc";
+import * as apiSounds from "../../../docs/API-SOUNDS.md?doc";
+import * as apiSessions from "../../../docs/API-SESSIONS.md?doc";
+import * as apiStories from "../../../docs/API-STORIES.md?doc";
+import * as apiSegments from "../../../docs/API-SEGMENTS.md?doc";
+import * as apiTracks from "../../../docs/API-TRACKS.md?doc";
+import * as apiModels from "../../../docs/API-MODELS.md?doc";
+import * as apiAudiocpp from "../../../docs/API-AUDIOCPP.md?doc";
+import * as apiArtwork from "../../../docs/API-ARTWORK.md?doc";
+import * as apiInstruments from "../../../docs/API-INSTRUMENTS.md?doc";
+import * as apiServer from "../../../docs/API-SERVER.md?doc";
+import * as apiSettings from "../../../docs/API-SETTINGS.md?doc";
+import * as apiAgents from "../../../docs/API-AGENTS.md?doc";
+import * as apiAssistant from "../../../docs/API-ASSISTANT.md?doc";
+import * as apiConversations from "../../../docs/API-CONVERSATIONS.md?doc";
+import * as apiOpenai from "../../../docs/API-OPENAI.md?doc";
 import * as mcp from "../../../docs/MCP.md?doc";
 import * as install from "../../../docs/INSTALL.md?doc";
 import * as installModels from "../../../docs/INSTALL-MODELS.md?doc";
@@ -609,10 +630,200 @@ export const DOC_PAGES: DocPage[] = [
   },
   {
     slug: "api",
-    label: "HTTP API",
-    section: "Reference",
-    blurb: "The local server's endpoints, and what they take and return.",
+    label: "Overview",
+    section: "HTTP API",
+    kind: "reference",
+    blurb: "Base URL, request rules, access tokens and conventions, with an index of every endpoint group.",
     ...api,
+  },
+  {
+    slug: "api-quickstart",
+    label: "Quickstart",
+    section: "HTTP API",
+    parent: "api",
+    kind: "how-to",
+    blurb: "Send one request and save the sound it returns, with curl, Python or JavaScript.",
+    ...apiQuickstart,
+  },
+  {
+    slug: "api-errors",
+    label: "Errors",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "Status codes, error bodies, the failure object, and the errors every endpoint can return.",
+    ...apiErrors,
+  },
+  {
+    slug: "api-generate",
+    label: "Generation",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "Render and wait, generate, split into stems and repaint.",
+    ...apiGenerate,
+  },
+  {
+    slug: "api-jobs",
+    label: "Jobs",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "The job object, and listing, following and cancelling jobs.",
+    ...apiJobs,
+  },
+  {
+    slug: "api-speech",
+    label: "Speech",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "Speech from a script, streaming speech, voice conversion and transcription.",
+    ...apiSpeech,
+  },
+  {
+    slug: "api-voices",
+    label: "Voices",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "Saved voices, their reference clips and transcripts, export and import.",
+    ...apiVoices,
+  },
+  {
+    slug: "api-sounds",
+    label: "Sounds",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "The sound object, library search, uploads, edits and audio files.",
+    ...apiSounds,
+  },
+  {
+    slug: "api-sessions",
+    label: "Sessions and projects",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "The two ways sounds are grouped: sessions and projects.",
+    ...apiSessions,
+  },
+  {
+    slug: "api-stories",
+    label: "Stories",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "Scripts and studio timelines: create, read, update, export and live events.",
+    ...apiStories,
+  },
+  {
+    slug: "api-segments",
+    label: "Story segments",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "Lines, pauses, placed clips and MIDI takes on a story's timeline.",
+    ...apiSegments,
+  },
+  {
+    slug: "api-tracks",
+    label: "Story tracks",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "A story's lanes: name, mute, solo, gain and the device chain.",
+    ...apiTracks,
+  },
+  {
+    slug: "api-models",
+    label: "Models",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "The model object, downloads, self-tests, loading and deleting weights.",
+    ...apiModels,
+  },
+  {
+    slug: "api-audiocpp",
+    label: "audio.cpp runtime",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "The audio.cpp model catalogue, the resolved runtime and installing the engine.",
+    ...apiAudiocpp,
+  },
+  {
+    slug: "api-artwork",
+    label: "Artwork",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "Cover art, voice avatars, the image engine and image models.",
+    ...apiArtwork,
+  },
+  {
+    slug: "api-instruments",
+    label: "Instruments",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "The sampled instruments the studio's MIDI render plays.",
+    ...apiInstruments,
+  },
+  {
+    slug: "api-server",
+    label: "Server",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "Health, capabilities, signing in with an access token, updates and logs.",
+    ...apiServer,
+  },
+  {
+    slug: "api-settings",
+    label: "Settings and profiles",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "The settings object, folder browsing, and profiles as separate libraries.",
+    ...apiSettings,
+  },
+  {
+    slug: "api-agents",
+    label: "MCP activity",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "Connection status, recorded tool calls and installing the bundled skills.",
+    ...apiAgents,
+  },
+  {
+    slug: "api-assistant",
+    label: "Prompt assistant",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "Prompt rewriting, lyrics, the assistant chat, studio commands and the language model.",
+    ...apiAssistant,
+  },
+  {
+    slug: "api-conversations",
+    label: "Chat history",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "Saved assistant conversations and their entries.",
+    ...apiConversations,
+  },
+  {
+    slug: "api-openai",
+    label: "OpenAI-compatible",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "Speech and transcription in OpenAI's request shapes, with a supported-fields table.",
+    ...apiOpenai,
   },
   {
     slug: "mcp",

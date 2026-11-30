@@ -1,200 +1,130 @@
 /**
- * /video: Mirli for people who make videos.
+ * /video: an ad for Mirli's sound effects, aimed at people who cut video.
  *
- * The layout borrows one idea from video-to-sound landing pages: lead with a
- * row of films and let the visitor turn the sound on. The films are Mirli's
- * own launch cuts, and every sound in them was made in the app, so the reel
- * is the proof rather than a mock-up.
+ * The header is the homepage's: the same box, type scale and scatter of
+ * cards around the headline (see `components/hero-clips.tsx`). Here each card
+ * is a still from a shot that needs a sound, and pressing it plays a real
+ * render from `content/examples.ts` that fits the shot. The stills are
+ * generated placeholders for frames from real videos, in the site's art style
+ * (`public/art`); swap them for real screengrabs when there are some.
  *
- * What the page does not say matters as much. Mirli does not take a video in
- * and hand a soundtrack back (yet); you make the effects, the music and the
- * voice, then lay them under your edit. Nothing here implies an upload box.
- *
- * Like `SiteVideo`, nothing autoplays: a muted loop shows the wrong half of a
- * film about sound. A thumbnail press swaps the stage and plays it with sound.
+ * What the page does not say: Mirli does not take a video in and hand a
+ * soundtrack back. You describe the moment and drop the WAV on your timeline.
  */
 
-import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { DownloadButton } from "@/components/download-cta";
-import { SamplePlay } from "@/components/sample-play";
 import { SeoHead } from "@/components/seo-head";
+import { Button } from "@/components/ui/button";
 import { type ExampleId } from "@/content/examples";
 import { assetUrl } from "@/lib/asset-url";
+import { useExamplePlayer } from "@/lib/example-player";
+import { PauseIcon, PlayIcon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------- data */
 
-interface Film {
-  id: string;
-  title: string;
-  src: string;
-  poster: string;
-  /** One line under the stage: what you hear in it. */
-  note: string;
+interface Shot {
+  sound: ExampleId;
+  still: string;
+  /** What is in the frame, for anyone who cannot see it. */
+  alt: string;
 }
 
-/** Posters are the press kit's, cut from each film's own frames. */
-const FILMS: Film[] = [
+/** In slot order; the second and fifth slots are the large cards. */
+const SHOTS: Shot[] = [
+  { sound: "chip-impact", still: "/art/video/crate-drop.webp", alt: "A wooden crate landing on a warehouse floor" },
+  { sound: "door-heavy-vault", still: "/art/video/vault-door.webp", alt: "A round steel vault door swinging open" },
+  { sound: "chip-footsteps", still: "/art/video/boots-gravel.webp", alt: "Boots on a wet gravel path at night" },
+  { sound: "laser-plasma-bolt", still: "/art/video/plasma-bolt.webp", alt: "A plasma bolt down a dark spaceship corridor" },
+  { sound: "chip-ambience", still: "/art/video/rain-tin-roof.webp", alt: "A tin-roofed shed in heavy rain" },
+  { sound: "chip-machinery", still: "/art/video/freight-lift.webp", alt: "An old freight lift in a brick shaft" },
+];
+
+/**
+ * The homepage's slots (`hero-clips.tsx`), so the two headers match. The
+ * scatter starts at `xl`; below that the cards are one row that scrolls.
+ */
+const SLOTS = [
+  "xl:top-11 xl:left-[22%] xl:w-[16.5%]",
+  "xl:-top-2.5 xl:left-[71.5%] xl:w-[27%]",
+  "xl:top-[286px] xl:left-[7%] xl:w-[17%]",
+  "xl:top-[390px] xl:left-[76%] xl:w-[19%]",
+  "xl:-bottom-2.5 xl:left-[9%] xl:w-[27%]",
+  "xl:top-[640px] xl:left-[62%] xl:w-[16%]",
+];
+
+const STEPS = [
   {
-    id: "haunted-house",
-    title: "Haunted house",
-    src: "/media/soundbox-haunted-house.mp4",
-    poster: "/press/poster-haunted-house.jpg",
-    note: "A silent haunted house gets seven sound effects and a music bed.",
+    title: "Watch your cut",
+    body: "Note the moments that sound flat: a door, footsteps, rain outside, a hit.",
   },
   {
-    id: "3d-models",
-    title: "3D creature",
-    src: "/media/soundbox-3d-models.mp4",
-    poster: "/press/poster-3d-models.jpg",
-    note: "A Blender creature wakes up, chatters and roars.",
+    title: "Describe the moment",
+    body: "Type what is on screen, like “heavy steel vault door, slow swing”. Not right? Run it again for another take.",
   },
   {
-    id: "games",
-    title: "Small game",
-    src: "/media/soundbox-games.mp4",
-    poster: "/press/poster-games.jpg",
-    note: "Six sounds made and wired into a small Godot game.",
-  },
-  {
-    id: "playlist",
-    title: "Playlist",
-    src: "/media/soundbox-playlist.mp4",
-    poster: "/press/poster-playlist.jpg",
-    note: "Six tracks from three models, two of them sung.",
-  },
-  {
-    id: "vibe",
-    title: "Launch film",
-    src: "/media/soundbox-vibe.mp4",
-    poster: "/press/poster-vibe.jpg",
-    note: "Cut to a song that was generated in Mirli.",
+    title: "Drop it on your timeline",
+    body: "Every sound lands in your library as a WAV, ready for Premiere, Resolve, CapCut or whatever you edit in.",
   },
 ];
 
-interface Layer {
-  label: string;
-  title: string;
-  body: string;
-  sample: ExampleId;
-  href: string;
-  linkText: string;
-}
+/* ------------------------------------------------------------------ cards */
 
-const LAYERS: Layer[] = [
-  {
-    label: "01",
-    title: "Sound effects",
-    body: "Describe the thing on screen, like boots on wet gravel or a crate hitting concrete, and get a few takes to pick from.",
-    sample: "chip-footsteps",
-    href: "/sfx",
-    linkText: "Browse sound effects",
-  },
-  {
-    label: "02",
-    title: "Music",
-    body: "A bed under the whole cut, or a build that lands on your last shot. Set the genre, tempo and length.",
-    sample: "inst-trailer",
-    href: "/music",
-    linkText: "Hear the music",
-  },
-  {
-    label: "03",
-    title: "Voiceover",
-    body: "Type the script and pick a voice, or clone your own from a short recording. Each line can be read again on its own.",
-    sample: "voice-intro",
-    href: "/voices",
-    linkText: "Meet the voices",
-  },
-];
-
-/* ------------------------------------------------------------------- reel */
-
-function Reel() {
-  const [current, setCurrent] = useState(FILMS[0]);
-  const stage = useRef<HTMLVideoElement>(null);
-
-  function pick(film: Film) {
-    setCurrent(film);
-    // Wait for React to swap the source, then play with sound: the press
-    // is the user's gesture, so the browser allows it.
-    requestAnimationFrame(() => {
-      const v = stage.current;
-      if (!v) return;
-      v.load();
-      void v.play().catch(() => {});
-    });
-  }
+function StillCard({ shot, place }: { shot: Shot; place: string }) {
+  const { example, playing, progress, failed, toggle } = useExamplePlayer(shot.sound);
+  const Icon = playing ? PauseIcon : PlayIcon;
 
   return (
-    <div className="mx-auto w-full max-w-4xl">
-      <figure>
-        <div className="border-border overflow-hidden rounded-md border bg-dusk">
-          <video
-            ref={stage}
-            key={current.id}
-            controls
-            playsInline
-            preload="none"
-            poster={assetUrl(current.poster)}
-            aria-label={`${current.title}, a film with every sound made in Mirli`}
-            width={1920}
-            height={1080}
-            className="block aspect-video w-full bg-dusk object-cover"
-          >
-            <source src={assetUrl(current.src)} type="video/mp4" />
-            <a href={assetUrl(current.src)}>Download the video</a>
-          </video>
-        </div>
-        <figcaption className="text-muted-foreground mt-3 flex items-baseline justify-between gap-4 text-sm">
-          <span>{current.note}</span>
-          <span className="label-caps shrink-0">Sound on</span>
-        </figcaption>
-      </figure>
-
-      <ul
-        className="mt-6 flex snap-x gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-5 sm:overflow-visible sm:pb-0"
-        aria-label="Films"
+    <li className={cn("w-64 shrink-0 snap-start xl:absolute", place)}>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={
+          failed
+            ? `${example.title}: the audio did not load`
+            : `${playing ? "Pause" : "Play"} the sound: ${example.title}`
+        }
+        title={example.prompt}
+        className="group border-border hover:border-border-strong focus-visible:ring-ring bg-dusk relative block aspect-video w-full cursor-pointer overflow-hidden rounded-2xl border text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
       >
-        {FILMS.map((film) => {
-          const active = film.id === current.id;
-          return (
-            <li key={film.id} className="w-36 shrink-0 snap-start sm:w-auto">
-              <button
-                type="button"
-                onClick={() => pick(film)}
-                aria-pressed={active}
-                className="group block w-full text-left"
-              >
-                <img
-                  src={assetUrl(film.poster)}
-                  alt=""
-                  loading="lazy"
-                  width={320}
-                  height={180}
-                  className={cn(
-                    "border-border block aspect-video w-full rounded-md border object-cover transition-opacity",
-                    active ? "opacity-100" : "opacity-60 group-hover:opacity-100",
-                  )}
-                />
-                <span
-                  className={cn(
-                    "mt-2 block text-xs underline-offset-4",
-                    active
-                      ? "text-foreground decoration-signal underline decoration-2"
-                      : "text-muted-foreground group-hover:text-foreground",
-                  )}
-                >
-                  {film.title}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+        <img
+          src={assetUrl(shot.still)}
+          alt={shot.alt}
+          width={640}
+          height={360}
+          className={cn(
+            "absolute inset-0 size-full object-cover transition-opacity",
+            playing ? "opacity-100" : "opacity-85 group-hover:opacity-100",
+          )}
+        />
+        {/* A scrim so the white label reads on any frame. */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/75 to-transparent"
+        />
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute top-1/2 left-1/2 flex size-9 -translate-1/2 items-center justify-center rounded-full transition-colors",
+            playing ? "bg-white text-black" : "bg-black/55 text-white group-hover:bg-black/70",
+          )}
+        >
+          <Icon className={cn("size-4", !playing && "translate-x-px")} />
+        </span>
+        <span className="absolute inset-x-3 bottom-2.5 flex items-baseline justify-between gap-2 text-white">
+          <span className="truncate text-sm font-semibold">{example.title}</span>
+          {failed ? <span className="label-caps shrink-0">Did not load</span> : null}
+        </span>
+        {/* The playhead: a thin beak-yellow line along the bottom edge. */}
+        <span
+          aria-hidden="true"
+          className="bg-signal absolute bottom-0 left-0 h-0.5"
+          style={{ width: `${(playing || progress > 0 ? progress : 0) * 100}%` }}
+        />
+      </button>
+    </li>
   );
 }
 
@@ -204,55 +134,80 @@ export function VideoPage() {
   return (
     <main id="main">
       <SeoHead
-        title="Sound for video: effects, music and voiceover | Mirli"
-        description="Make the sound effects, music and voiceover for your video in one free, open-source app. Every sound in the films on this page was made in Mirli."
+        title="Sound effects for video | Mirli"
+        description="Describe what is on screen and Mirli makes the sound effect: footsteps, doors, rain, machines, impacts. A free, open-source app."
         path="/video"
       />
 
-      <section aria-labelledby="video-h1" className="px-4">
-        <div className="mx-auto w-full max-w-3xl pt-16 pb-12 text-center sm:pt-24">
-          <p className="label-caps text-muted-foreground">Sound for video</p>
-          <h1 id="video-h1" className="mt-4 text-4xl text-balance sm:text-6xl">
-            Give your video its sound
-          </h1>
-          <p className="text-muted-foreground mx-auto mt-5 max-w-xl text-base leading-relaxed text-pretty sm:text-lg">
-            Sound effects, a music bed and a voiceover for your edit, made in one free app. Every
-            sound in the films below came out of Mirli.
-          </p>
-          <DownloadButton pickerHref="/download" className="mt-8" />
+      <section
+        aria-labelledby="video-h1"
+        className="border-border/60 relative overflow-hidden border-b"
+      >
+        <div
+          aria-hidden="true"
+          className="bg-primary/12 pointer-events-none absolute -top-48 left-1/2 size-[34rem] -translate-x-1/2 rounded-full blur-3xl"
+        />
+        <div className="relative mx-auto w-full max-w-[90rem] xl:h-[780px]">
+          <div className="relative z-10 mx-auto max-w-[41rem] px-4 pt-16 pb-10 text-center xl:px-0 xl:pt-44 xl:pb-0">
+            <p className="label-caps text-muted-foreground inline-flex items-center gap-2">
+              <span aria-hidden="true" className="bg-signal size-1.5 rounded-full" />
+              Press play on any shot
+            </p>
+            <h1
+              id="video-h1"
+              className="font-heading mt-4 text-5xl leading-[0.98] font-semibold tracking-tight text-balance xl:text-7xl"
+            >
+              Sound effects for your videos
+            </h1>
+            <p className="text-muted-foreground mx-auto mt-5 max-w-xl text-base leading-relaxed text-pretty sm:text-lg">
+              Describe what is on screen and Mirli makes the sound.
+            </p>
+            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row sm:items-start">
+              <DownloadButton pickerHref="/download" />
+              <Button size="lg" variant="outline" asChild>
+                <Link to="/sfx">Browse sound effects</Link>
+              </Button>
+            </div>
+          </div>
+
+          <ul
+            aria-label="Shots with sound made in Mirli"
+            className="flex snap-x gap-3 overflow-x-auto px-4 pb-10 xl:absolute xl:inset-0 xl:block xl:overflow-visible xl:p-0"
+          >
+            {SHOTS.map((shot, i) => (
+              <StillCard key={shot.sound} shot={shot} place={SLOTS[i]} />
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section aria-label="Films made with Mirli" className="px-4 pb-16 sm:pb-24">
-        <Reel />
-      </section>
-
-      <section
-        aria-labelledby="layers-h"
-        className="border-border/60 border-t px-4 py-16 sm:py-20"
-      >
+      <section aria-labelledby="steps-h" className="px-4 py-16 sm:py-20">
         <div className="mx-auto w-full max-w-4xl">
-          <h2 id="layers-h" className="text-3xl text-balance sm:text-4xl">
-            Three layers, one app
+          <h2 id="steps-h" className="text-3xl text-balance sm:text-4xl">
+            From silent cut to finished sound
           </h2>
           <ol className="border-border mt-8 grid border-t border-l sm:grid-cols-3">
-            {LAYERS.map((layer) => (
-              <li key={layer.title} className="border-border flex flex-col gap-3 border-r border-b p-5">
+            {STEPS.map((step, i) => (
+              <li key={step.title} className="border-border flex flex-col gap-3 border-r border-b p-5">
                 <span className="readout text-muted-foreground text-xs" aria-hidden="true">
-                  {layer.label}
+                  {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="text-base font-semibold tracking-tight">{layer.title}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">{layer.body}</p>
-                <SamplePlay id={layer.sample} compact className="mt-auto pt-2" />
-                <Link
-                  to={layer.href}
-                  className="text-muted-foreground hover:text-foreground text-sm underline underline-offset-4"
-                >
-                  {layer.linkText}
-                </Link>
+                <h3 className="text-base font-semibold tracking-tight">{step.title}</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">{step.body}</p>
               </li>
             ))}
           </ol>
+          <p className="text-muted-foreground mt-6 text-sm">
+            Need a music bed or a voiceover too? Mirli makes{" "}
+            <Link to="/music" className="text-foreground underline underline-offset-4">
+              music
+            </Link>{" "}
+            and{" "}
+            <Link to="/voices" className="text-foreground underline underline-offset-4">
+              voices
+            </Link>{" "}
+            in the same app.
+          </p>
         </div>
       </section>
 

@@ -2,7 +2,7 @@ import { createContext, useContext, type ReactNode } from "react";
 
 import { en, type Messages } from "./en";
 import { plural, type Plural } from "./format";
-import { DEFAULT_LOCALE, localeInfo, localePath, type Locale } from "./locales";
+import { DEFAULT_LOCALE, intlLocale, localePath, type Locale } from "./locales";
 
 interface I18n {
   locale: Locale;
@@ -40,6 +40,6 @@ export function useLocalePath(): (path: string) => string {
 
 /** `plural` bound to the page's language: `plural(t.sampleCount, 12)`. */
 export function usePlural(): (forms: Plural, count: number, values?: Record<string, string | number>) => string {
-  const tag = localeInfo(useLocale()).tag;
+  const tag = intlLocale(useLocale());
   return (forms, count, values) => plural(forms, count, tag, values);
 }

@@ -1,0 +1,128 @@
+import type { Messages } from "../en";
+
+const common: Messages["common"] = {
+  nav: {
+    create: "Criar",
+    developers: "Desenvolvedores",
+    sfx: { label: "Efeitos sonoros", blurb: "Foley, impactos, sons de interface e ambiência a partir de um prompt." },
+    music: { label: "Música", blurb: "Instrumentais e faixas cantadas, cada uma com o prompt que a gerou." },
+    voices: { label: "Vozes", blurb: "Narração e diálogo com vozes clonadas ou criadas." },
+    forAgents: {
+      label: "Para agentes de IA",
+      blurb: "Instalação, configuração MCP, todas as ferramentas e a API em uma página.",
+    },
+    models: { label: "Modelos", blurb: "Todos os modelos abertos que ele roda, com a licença de cada um." },
+    mcp: { label: "MCP", blurb: "Deixe o Claude Code ou o Cursor criar os sons para você." },
+    docs: { label: "Docs", blurb: "Instalação, a API e como cada parte funciona." },
+    studio: "Studio",
+    blog: "Blog",
+    press: "Imprensa",
+    download: "Baixar",
+    cloud: "Mirli Cloud",
+    waitlist: "Lista de espera",
+    openMenu: "Abrir menu",
+    closeMenu: "Fechar menu",
+    primary: "Principal",
+  },
+  rail: {
+    home: "Início do Mirli",
+    downloadMirli: "Baixar o Mirli",
+    lightTheme: "Tema claro",
+    darkTheme: "Tema escuro",
+    toLight: "Mudar para o tema claro",
+    toDark: "Mudar para o tema escuro",
+  },
+  panel: {
+    back: "Voltar",
+    forward: "Avançar",
+    breadcrumb: "Trilha de navegação",
+    reference: "Referência",
+  },
+  language: {
+    label: "Idioma",
+    englishOnly: "Esta página está em inglês.",
+  },
+  downloadCta: {
+    downloadFor: "Baixar para {os}",
+    download: "Baixar",
+    windowsAndMac: "Windows e macOS",
+    otherPlatforms: "outras plataformas",
+    pickPlatform: "escolha uma plataforma",
+    yourSystem: "Seu sistema",
+    downloadForLabel: "Baixar para {platform}",
+    linux:
+      "No Linux, <source>rode a partir do código-fonte</source>. Versões anteriores estão na <releases>página de releases</releases>.",
+  },
+  platforms: {
+    windows: { label: "Windows", short: "Windows", detail: "Windows 10 e 11, x64" },
+    "mac-arm": { label: "macOS", short: "Mac", detail: "Apple silicon, M1 ou mais recente" },
+    "mac-intel": { label: "macOS Intel", short: "Mac Intel", detail: "Macs mais antigos, x64" },
+  },
+  examples: {
+    "door-heavy-vault": "Porta de cofre",
+    "laser-plasma-bolt": "Disparo de plasma",
+    "gameover-sad-trombone": "Trombone triste",
+    "chip-impact": "Caixa caindo",
+    "chip-footsteps": "Botas no cascalho",
+    "chip-machinery": "Elevador de carga",
+    "chip-ambience": "Chuva no telhado de zinco",
+    "chip-ui": "Cliques de botão",
+    "chip-whoosh": "Golpe de lâmina",
+    "coin-chime": "Moeda coletada",
+    "song-own-machine": "Own Machine",
+    "inst-lofi": "Batida lo-fi",
+    "inst-trailer": "Crescendo de trailer",
+    "voice-intro": "Uma voz, lida em voz alta",
+  },
+  clips: {
+    kinds: { sfx: "Efeito sonoro", music: "Música", voice: "Voz" },
+    play: "Tocar: {title}",
+    pause: "Pausar: {title}",
+    failedLabel: "{title}: o áudio não carregou",
+    failed: "O áudio não carregou.",
+    lyrics: "Letra",
+    list: "Sons feitos com o Mirli",
+  },
+  shots: {
+    tablist: "Telas",
+    library: {
+      label: "Library",
+      alt: "A Library do Mirli: abas por tipo, uma caixa de busca com filtros de tag, modelo, favoritos e agente, música, efeitos sonoros e fala em uma só lista, cada item com suas tags, selo de licença, modelo e duração, e o player na parte de baixo tocando Low Tide.",
+      caption:
+        "Tudo o que foi gerado, em uma só lista, com o prompt, o modelo e a seed guardados ao lado. Uma linha marcada com o nome de um agente foi criada via MCP.",
+    },
+    create: {
+      label: "Criar",
+      alt: "A página Music: o painel Create com seletor de modelo, uma chave de instrumental, um prompt de estilos com sugestões, andamento e um botão Create, ao lado de sete faixas e do player tocando o tema principal.",
+      caption: "Música, SFX e fala em um só painel, ao lado das versões que ele já gerou.",
+    },
+    details: {
+      label: "Detalhes",
+      alt: "O painel de detalhes encaixado ao lado da Library: a forma de onda de Rain on tin roof com ferramentas de corte e efeitos, e as configurações de geração: modelo, prompt, seed, passos, CFG e duração.",
+      caption: "Abra qualquer versão para ver a forma de onda, fazer edições rápidas e conferir as configurações exatas que a geraram.",
+    },
+    "voice-clone": {
+      label: "Clonar uma voz",
+      alt: "Clonar uma voz: uma área para enviar ou gravar até cinco clipes de uma mesma pessoa, um cronômetro de clipe e campos para o nome, o modelo e as notas da voz.",
+      caption: "Alguns segundos de uma única pessoa falando com clareza bastam para começar uma voz clonada.",
+    },
+    "voice-lab": {
+      label: "Voice Lab",
+      alt: "Voice Lab: cinco vozes em cartões e uma tabela com todas as vozes, com o tipo, o modelo e quantas leituras cada uma já fez.",
+      caption: "Todas as vozes que você clonou ou escolheu de um modelo, com as leituras de cada uma.",
+    },
+  },
+  art: {
+    sfx: "Chuva escorrendo por uma janela escura, com uma luz âmbar atrás.",
+    music: "Cordas tensas em close, uma delas desfocada enquanto vibra.",
+    voice: "Ondas se espalhando na água parada ao entardecer.",
+    agents: "Linhas finas de luz sobre um fundo escuro, uma delas âmbar.",
+    compare: "Duas luzes suaves lado a lado, uma cinza-azulada e fraca, outra âmbar e forte.",
+    questions: "Um feixe fino de luz curvando-se na neblina.",
+    download: "Uma única gota caindo em direção à água parada.",
+    cloud: "Faixas suaves de nuvens ao entardecer, fora de foco.",
+  },
+  skipToContent: "Pular para o conteúdo",
+};
+
+export default common;

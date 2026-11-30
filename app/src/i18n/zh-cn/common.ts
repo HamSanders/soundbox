@@ -1,0 +1,128 @@
+import type { Messages } from "../en";
+
+const common: Messages["common"] = {
+  nav: {
+    create: "创作",
+    developers: "开发者",
+    sfx: { label: "音效", blurb: "用提示词生成拟音、撞击声、界面音效和环境音。" },
+    music: { label: "音乐", blurb: "纯音乐和带人声的歌曲，每首都附上生成它的提示词。" },
+    voices: { label: "语音", blurb: "用克隆或设计的声音生成旁白和对白。" },
+    forAgents: {
+      label: "AI 智能体",
+      blurb: "安装、MCP 配置、全部工具和 API，都在一页里。",
+    },
+    models: { label: "模型", blurb: "它能运行的每个开放模型，以及各自的许可证。" },
+    mcp: { label: "MCP", blurb: "让 Claude Code 或 Cursor 替你生成声音。" },
+    docs: { label: "文档", blurb: "安装、API，以及各部分的工作原理。" },
+    studio: "Studio",
+    blog: "博客",
+    press: "媒体",
+    download: "下载",
+    cloud: "Mirli Cloud",
+    waitlist: "候补名单",
+    openMenu: "打开菜单",
+    closeMenu: "关闭菜单",
+    primary: "主导航",
+  },
+  rail: {
+    home: "Mirli 首页",
+    downloadMirli: "下载 Mirli",
+    lightTheme: "浅色主题",
+    darkTheme: "深色主题",
+    toLight: "切换到浅色主题",
+    toDark: "切换到深色主题",
+  },
+  panel: {
+    back: "后退",
+    forward: "前进",
+    breadcrumb: "面包屑导航",
+    reference: "参考",
+  },
+  language: {
+    label: "语言",
+    englishOnly: "本页面只有英文版。",
+  },
+  downloadCta: {
+    downloadFor: "下载 {os} 版",
+    download: "下载",
+    windowsAndMac: "Windows 和 macOS",
+    otherPlatforms: "其他平台",
+    pickPlatform: "选择平台",
+    yourSystem: "你的系统",
+    downloadForLabel: "下载 {platform} 版",
+    linux:
+      "Linux 用户请<source>从源码运行</source>。旧版本可在<releases>发布页面</releases>找到。",
+  },
+  platforms: {
+    windows: { label: "Windows", short: "Windows", detail: "Windows 10 和 11，x64" },
+    "mac-arm": { label: "macOS", short: "Mac", detail: "Apple 芯片，M1 及更新机型" },
+    "mac-intel": { label: "macOS Intel", short: "Intel Mac", detail: "较早的 Mac，x64" },
+  },
+  examples: {
+    "door-heavy-vault": "金库大门",
+    "laser-plasma-bolt": "等离子光弹",
+    "gameover-sad-trombone": "悲伤长号",
+    "chip-impact": "木箱落地",
+    "chip-footsteps": "靴子踩碎石",
+    "chip-machinery": "货运升降机",
+    "chip-ambience": "雨打铁皮屋顶",
+    "chip-ui": "按钮点击",
+    "chip-whoosh": "挥刀破风",
+    "coin-chime": "拾取金币",
+    "song-own-machine": "Own Machine",
+    "inst-lofi": "Lo-fi 节拍",
+    "inst-trailer": "预告片渐强",
+    "voice-intro": "朗读示例",
+  },
+  clips: {
+    kinds: { sfx: "音效", music: "音乐", voice: "语音" },
+    play: "播放：{title}",
+    pause: "暂停：{title}",
+    failedLabel: "{title}：音频加载失败",
+    failed: "音频加载失败。",
+    lyrics: "歌词",
+    list: "用 Mirli 生成的声音",
+  },
+  shots: {
+    tablist: "界面",
+    library: {
+      label: "Library",
+      alt: "Mirli 的 Library：类型标签页，带标签、模型、收藏和智能体筛选的搜索框；音乐、音效和语音在同一个列表里，每条都显示标签、许可证徽章、模型和时长；底部播放器正在播放 Low Tide。",
+      caption:
+        "生成的所有内容都在一个列表里，提示词、模型和种子就保存在旁边。标有智能体名字的条目是通过 MCP 生成的。",
+    },
+    create: {
+      label: "Create",
+      alt: "Music 页面：Create 面板包含模型选择器、纯音乐开关、带建议标签的风格提示词、速度和 Create 按钮，旁边是七首曲目，播放器正在播放主题曲。",
+      caption: "音乐、音效和语音共用一个面板，旁边就是已经生成的版本。",
+    },
+    details: {
+      label: "Details",
+      alt: "停靠在 Library 旁边的详情面板：Rain on tin roof 的波形，带裁剪和效果工具，以及它的生成设置：模型、提示词、种子、步数、CFG 和时长。",
+      caption: "打开任意一条，就能看到波形、快速编辑工具和生成它的确切设置。",
+    },
+    "voice-clone": {
+      label: "克隆声音",
+      alt: "克隆声音：可上传或录制同一说话人最多五段音频的区域、片段计时器，以及声音名称、模型和备注字段。",
+      caption: "只需一位说话人几秒钟的清晰录音，就能开始克隆声音。",
+    },
+    "voice-lab": {
+      label: "Voice Lab",
+      alt: "Voice Lab：五个声音卡片，以及一张列出所有声音的表格，包含类型、模型和朗读次数。",
+      caption: "你克隆的或从模型中选的每个声音，以及它们读过的内容。",
+    },
+  },
+  art: {
+    sfx: "雨水划过一扇昏暗的窗户，窗后亮着一盏琥珀色的灯。",
+    music: "紧绷琴弦的特写，其中一根因振动而模糊。",
+    voice: "黄昏时分，涟漪在平静的水面上扩散。",
+    agents: "暗色背景上几道细细的光线，其中一道是琥珀色。",
+    compare: "并排的两团柔光，一团暗淡的石板灰，一团明亮的琥珀色。",
+    questions: "一道细光在雾中弯曲穿过。",
+    download: "一滴水正落向平静的水面。",
+    cloud: "黄昏时柔和的云带，焦点虚化。",
+  },
+  skipToContent: "跳到正文",
+};
+
+export default common;

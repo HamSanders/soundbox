@@ -1,0 +1,128 @@
+import type { Messages } from "../en";
+
+const common: Messages["common"] = {
+  nav: {
+    create: "Buat",
+    developers: "Developer",
+    sfx: { label: "Efek suara", blurb: "Foley, benturan, suara UI, dan ambience dari sebuah prompt." },
+    music: { label: "Musik", blurb: "Instrumental dan lagu bervokal, lengkap dengan prompt-nya." },
+    voices: { label: "Suara", blurb: "Narasi dan dialog dari suara hasil kloning atau rancangan." },
+    forAgents: {
+      label: "Untuk agen AI",
+      blurb: "Instalasi, konfigurasi MCP, semua tool, dan API dalam satu halaman.",
+    },
+    models: { label: "Model", blurb: "Semua model terbuka yang bisa dijalankan, beserta lisensinya." },
+    mcp: { label: "MCP", blurb: "Biarkan Claude Code atau Cursor membuat suara untuk Anda." },
+    docs: { label: "Dokumentasi", blurb: "Instalasi, API, dan cara kerja setiap bagian." },
+    studio: "Studio",
+    blog: "Blog",
+    press: "Pers",
+    download: "Unduh",
+    cloud: "Mirli Cloud",
+    waitlist: "Daftar tunggu",
+    openMenu: "Buka menu",
+    closeMenu: "Tutup menu",
+    primary: "Utama",
+  },
+  rail: {
+    home: "Beranda Mirli",
+    downloadMirli: "Unduh Mirli",
+    lightTheme: "Tema terang",
+    darkTheme: "Tema gelap",
+    toLight: "Beralih ke tema terang",
+    toDark: "Beralih ke tema gelap",
+  },
+  panel: {
+    back: "Kembali",
+    forward: "Maju",
+    breadcrumb: "Breadcrumb",
+    reference: "Referensi",
+  },
+  language: {
+    label: "Bahasa",
+    englishOnly: "Halaman ini tersedia dalam bahasa Inggris.",
+  },
+  downloadCta: {
+    downloadFor: "Unduh untuk {os}",
+    download: "Unduh",
+    windowsAndMac: "Windows dan macOS",
+    otherPlatforms: "platform lain",
+    pickPlatform: "pilih platform",
+    yourSystem: "Sistem Anda",
+    downloadForLabel: "Unduh untuk {platform}",
+    linux:
+      "Di Linux, <source>jalankan dari kode sumber</source>. Build lama ada di <releases>halaman rilis</releases>.",
+  },
+  platforms: {
+    windows: { label: "Windows", short: "Windows", detail: "Windows 10 dan 11, x64" },
+    "mac-arm": { label: "macOS", short: "Mac", detail: "Apple silicon, M1 dan yang lebih baru" },
+    "mac-intel": { label: "macOS Intel", short: "Mac Intel", detail: "Mac lama, x64" },
+  },
+  examples: {
+    "door-heavy-vault": "Pintu brankas",
+    "laser-plasma-bolt": "Tembakan plasma",
+    "gameover-sad-trombone": "Trombon sedih",
+    "chip-impact": "Peti jatuh",
+    "chip-footsteps": "Sepatu bot di atas kerikil",
+    "chip-machinery": "Lift barang",
+    "chip-ambience": "Hujan di atap seng",
+    "chip-ui": "Klik tombol",
+    "chip-whoosh": "Ayunan pedang",
+    "coin-chime": "Ambil koin",
+    "song-own-machine": "Own Machine",
+    "inst-lofi": "Beat lo-fi",
+    "inst-trailer": "Musik trailer",
+    "voice-intro": "Sebuah suara, dibacakan",
+  },
+  clips: {
+    kinds: { sfx: "Efek suara", music: "Musik", voice: "Suara" },
+    play: "Putar: {title}",
+    pause: "Jeda: {title}",
+    failedLabel: "{title}: audio gagal dimuat",
+    failed: "Audio gagal dimuat.",
+    lyrics: "Lirik",
+    list: "Suara yang dibuat dengan Mirli",
+  },
+  shots: {
+    tablist: "Layar",
+    library: {
+      label: "Library",
+      alt: "Library Mirli: tab jenis, kotak pencarian dengan filter tag, model, favorit, dan agen, musik, efek suara, dan ucapan dalam satu daftar, masing-masing dengan tag, lencana lisensi, model, dan durasinya, serta pemutar di bawah yang memutar Low Tide.",
+      caption:
+        "Semua hasil generate dalam satu daftar, dengan prompt, model, dan seed tersimpan di sampingnya. Baris yang ditandai nama agen dibuat lewat MCP.",
+    },
+    create: {
+      label: "Create",
+      alt: "Halaman Music: panel Create dengan pemilih model, sakelar instrumental, prompt gaya dengan chip saran, tempo, dan tombol Create, di samping tujuh trek dan pemutar yang memutar tema utama.",
+      caption: "Musik, SFX, dan ucapan dalam satu panel, di samping hasil yang sudah dibuat.",
+    },
+    details: {
+      label: "Details",
+      alt: "Panel detail di samping library: waveform Rain on tin roof dengan alat potong dan efek, serta pengaturan generate-nya: model, prompt, seed, steps, CFG, dan durasi.",
+      caption: "Buka hasil mana pun untuk melihat waveform, edit cepat, dan pengaturan persis yang membuatnya.",
+    },
+    "voice-clone": {
+      label: "Kloning suara",
+      alt: "Kloning suara: area untuk mengunggah atau merekam hingga lima klip dari satu pembicara, penghitung waktu klip, dan kolom nama, model, dan catatan suara.",
+      caption: "Beberapa detik suara jernih dari satu pembicara sudah cukup untuk mulai mengkloning suara.",
+    },
+    "voice-lab": {
+      label: "Voice Lab",
+      alt: "Voice Lab: lima suara dalam bentuk kartu, dan tabel semua suara dengan jenis, model, dan jumlah pembacaan masing-masing.",
+      caption: "Semua suara yang sudah Anda kloning atau pilih dari model, beserta hasil bacaannya.",
+    },
+  },
+  art: {
+    sfx: "Hujan mengalir di jendela gelap, dengan satu lampu kuning di belakangnya.",
+    music: "Senar tegang dari dekat, salah satunya kabur karena bergetar.",
+    voice: "Riak melingkar di permukaan air yang tenang saat senja.",
+    agents: "Garis-garis tipis cahaya di atas latar gelap, salah satunya kuning.",
+    compare: "Dua cahaya lembut berdampingan, satu kelabu dan redup, satu kuning dan terang.",
+    questions: "Seberkas cahaya tipis melengkung menembus kabut.",
+    download: "Setetes air jatuh ke permukaan air yang tenang.",
+    cloud: "Lapisan awan lembut saat senja, tidak fokus.",
+  },
+  skipToContent: "Langsung ke konten",
+};
+
+export default common;

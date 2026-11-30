@@ -19,6 +19,12 @@ export interface LocaleInfo {
   code: string;
   /** The `lang` and `hreflang` value. */
   tag: string;
+  /**
+   * The locale for `Intl` number and date formatting, when it is not `tag`.
+   * Arabic text on the site writes Western digits, and plain "ar" would format
+   * page-filled numbers as Arabic-Indic ones (٣) beside them.
+   */
+  intl?: string;
   /** What the language calls itself, for the language menu. */
   name: string;
   /** The `og:locale` value, which wants an underscore and a region. */
@@ -33,7 +39,7 @@ export const LOCALES = [
   { code: "pt-br", tag: "pt-BR", name: "Português (Brasil)", og: "pt_BR", dir: "ltr" },
   { code: "zh-cn", tag: "zh-CN", name: "简体中文", og: "zh_CN", dir: "ltr" },
   { code: "fr", tag: "fr", name: "Français", og: "fr_FR", dir: "ltr" },
-  { code: "ar", tag: "ar", name: "العربية", og: "ar_AR", dir: "rtl" },
+  { code: "ar", tag: "ar", intl: "ar-u-nu-latn", name: "العربية", og: "ar_AR", dir: "rtl" },
   { code: "ja", tag: "ja", name: "日本語", og: "ja_JP", dir: "ltr" },
   { code: "ko", tag: "ko", name: "한국어", og: "ko_KR", dir: "ltr" },
   { code: "tr", tag: "tr", name: "Türkçe", og: "tr_TR", dir: "ltr" },
@@ -50,6 +56,12 @@ const BY_CODE = new Map<string, LocaleInfo>(LOCALES.map((l) => [l.code, l]));
 
 export function localeInfo(locale: Locale): LocaleInfo {
   return BY_CODE.get(locale) ?? LOCALES[0];
+}
+
+/** The locale to hand `Intl` (and `toLocaleString`) for `locale`. */
+export function intlLocale(locale: Locale): string {
+  const info = localeInfo(locale);
+  return info.intl ?? info.tag;
 }
 
 export function isLocale(value: string): value is Locale {

@@ -30,7 +30,7 @@ import { CpuIcon, ExternalLinkIcon } from "@/lib/icons";
 import { REPO_URL } from "@/lib/marketing-links";
 import { useLocale, useMessages } from "@/i18n/context";
 import { fmt, rich } from "@/i18n/format";
-import { DEFAULT_LOCALE, localeInfo, type Locale } from "@/i18n/locales";
+import { DEFAULT_LOCALE, intlLocale, type Locale } from "@/i18n/locales";
 
 export const AUDIOCPP_REPO = "https://github.com/0xShug0/audio.cpp";
 export const AUDIOCPP_GGUF_REPO = "https://huggingface.co/audio-cpp/audio.cpp-gguf";
@@ -51,7 +51,7 @@ const RESEARCH_DAY = Date.UTC(2026, 7, 25);
 /** `RESEARCH_DATE` in `locale`; English gets the constant itself, unchanged. */
 function researchDate(locale: Locale): string {
   if (locale === DEFAULT_LOCALE) return RESEARCH_DATE;
-  return new Intl.DateTimeFormat(localeInfo(locale).tag, {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     day: "numeric",
     month: "long",
     year: "numeric",

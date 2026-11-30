@@ -1,0 +1,128 @@
+import type { Messages } from "../en";
+
+const common: Messages["common"] = {
+  nav: {
+    create: "Üret",
+    developers: "Geliştiriciler",
+    sfx: { label: "Ses efektleri", blurb: "Bir istemden foley, darbe, arayüz ve ortam sesleri." },
+    music: { label: "Müzik", blurb: "Enstrümantal ve sözlü parçalar, her birinin istemiyle birlikte." },
+    voices: { label: "Sesler", blurb: "Klonlanmış ya da tasarlanmış seslerle anlatım ve diyalog." },
+    forAgents: {
+      label: "Yapay zekâ ajanları için",
+      blurb: "Kurulum, MCP yapılandırması, tüm araçlar ve API tek sayfada.",
+    },
+    models: { label: "Modeller", blurb: "Çalıştırdığı tüm açık modeller ve lisansları." },
+    mcp: { label: "MCP", blurb: "Sesleri Claude Code ya da Cursor sizin için üretsin." },
+    docs: { label: "Belgeler", blurb: "Kurulum, API ve her parçanın nasıl çalıştığı." },
+    studio: "Studio",
+    blog: "Blog",
+    press: "Basın",
+    download: "İndir",
+    cloud: "Mirli Cloud",
+    waitlist: "Bekleme listesi",
+    openMenu: "Menüyü aç",
+    closeMenu: "Menüyü kapat",
+    primary: "Ana menü",
+  },
+  rail: {
+    home: "Mirli ana sayfası",
+    downloadMirli: "Mirli'yi indir",
+    lightTheme: "Açık tema",
+    darkTheme: "Koyu tema",
+    toLight: "Açık temaya geç",
+    toDark: "Koyu temaya geç",
+  },
+  panel: {
+    back: "Geri",
+    forward: "İleri",
+    breadcrumb: "Sayfa yolu",
+    reference: "Başvuru",
+  },
+  language: {
+    label: "Dil",
+    englishOnly: "Bu sayfa İngilizcedir.",
+  },
+  downloadCta: {
+    downloadFor: "{os} için indir",
+    download: "İndir",
+    windowsAndMac: "Windows ve macOS",
+    otherPlatforms: "diğer platformlar",
+    pickPlatform: "bir platform seçin",
+    yourSystem: "Sisteminiz",
+    downloadForLabel: "{platform} için indir",
+    linux:
+      "Linux'ta <source>kaynak koddan çalıştırın</source>. Eski sürümler <releases>sürümler sayfasında</releases>.",
+  },
+  platforms: {
+    windows: { label: "Windows", short: "Windows", detail: "Windows 10 ve 11, x64" },
+    "mac-arm": { label: "macOS", short: "Mac", detail: "Apple silicon, M1 ve sonrası" },
+    "mac-intel": { label: "macOS Intel", short: "Intel Mac", detail: "Eski Mac'ler, x64" },
+  },
+  examples: {
+    "door-heavy-vault": "Kasa kapısı",
+    "laser-plasma-bolt": "Plazma atışı",
+    "gameover-sad-trombone": "Hüzünlü trombon",
+    "chip-impact": "Düşen sandık",
+    "chip-footsteps": "Çakıl üstünde botlar",
+    "chip-machinery": "Yük asansörü",
+    "chip-ambience": "Teneke çatıda yağmur",
+    "chip-ui": "Düğme tıklamaları",
+    "chip-whoosh": "Kılıç savurma",
+    "coin-chime": "Jeton toplama",
+    "song-own-machine": "Own Machine",
+    "inst-lofi": "Lo-fi ritim",
+    "inst-trailer": "Fragman yükselişi",
+    "voice-intro": "Sesli okunan bir metin",
+  },
+  clips: {
+    kinds: { sfx: "Ses efekti", music: "Müzik", voice: "Ses" },
+    play: "Oynat: {title}",
+    pause: "Duraklat: {title}",
+    failedLabel: "{title}: ses yüklenemedi",
+    failed: "Ses yüklenemedi.",
+    lyrics: "Şarkı sözleri",
+    list: "Mirli ile yapılmış sesler",
+  },
+  shots: {
+    tablist: "Ekranlar",
+    library: {
+      label: "Library",
+      alt: "Mirli kitaplığı: tür sekmeleri, etiket, model, favori ve ajan filtreleri olan bir arama kutusu, tek listede müzik, ses efektleri ve konuşma (her birinin etiketleri, lisans rozeti, modeli ve süresiyle) ve altta Low Tide'ı çalan oynatıcı.",
+      caption:
+        "Üretilen her şey tek listede, istemi, modeli ve seed değeri yanında. Bir ajanın adıyla işaretlenmiş satır MCP üzerinden yapılmıştır.",
+    },
+    create: {
+      label: "Create",
+      alt: "Music sayfası: model seçici, enstrümantal anahtarı, öneri çipleriyle bir stil istemi, tempo ve Create düğmesi olan Create paneli; yanında yedi parça ve ana temayı çalan oynatıcı.",
+      caption: "Müzik, SFX ve konuşma tek panelde, daha önce ürettiği kayıtların yanında.",
+    },
+    details: {
+      label: "Ayrıntılar",
+      alt: "Kitaplığın yanına yerleşmiş ayrıntılar paneli: Rain on tin roof için kırpma ve efekt araçlarıyla bir dalga biçimi ve üretim ayarları: model, istem, seed, adım, CFG ve süre.",
+      caption: "Herhangi bir kaydı açıp dalga biçimini, hızlı düzenlemeleri ve onu üreten ayarların tam hâlini görün.",
+    },
+    "voice-clone": {
+      label: "Ses klonla",
+      alt: "Ses klonlama: tek bir konuşmacıdan en fazla beş klip yüklemek ya da kaydetmek için bir alan, klip sayacı ve sesin adı, modeli ve notları için alanlar.",
+      caption: "Tek bir net konuşmacıdan birkaç saniyelik kayıt, ses klonlamaya başlamak için yeterli.",
+    },
+    "voice-lab": {
+      label: "Voice Lab",
+      alt: "Voice Lab: kart olarak beş ses ve her sesin türünü, modelini ve kaç okuma yaptığını gösteren bir tablo.",
+      caption: "Klonladığınız ya da bir modelden seçtiğiniz tüm sesler, yaptıkları okumalarla birlikte.",
+    },
+  },
+  art: {
+    sfx: "Karanlık bir pencereden süzülen yağmur, arkasında tek bir kehribar ışık.",
+    music: "Yakından gerili teller, biri titreşirken bulanık.",
+    voice: "Alacakaranlıkta durgun suda yayılan halkalar.",
+    agents: "Karanlık bir zeminde ince ışık çizgileri, biri kehribar renginde.",
+    compare: "Yan yana iki yumuşak ışık: biri arduvaz renginde ve sönük, biri kehribar ve parlak.",
+    questions: "Sisin içinde kıvrılan ince bir ışık huzmesi.",
+    download: "Durgun suya düşen tek bir damla.",
+    cloud: "Alacakaranlıkta yumuşak, odak dışı bulut şeritleri.",
+  },
+  skipToContent: "İçeriğe geç",
+};
+
+export default common;

@@ -48,7 +48,7 @@ import { cloudWaitlistHref, REPO_URL } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
 import { useLocale, useMessages } from "@/i18n/context";
 import { fmt, rich } from "@/i18n/format";
-import { localeInfo } from "@/i18n/locales";
+import { intlLocale } from "@/i18n/locales";
 
 interface Repo {
   stargazers_count: number;
@@ -320,7 +320,7 @@ function Stat({
   note?: string;
 }) {
   const shown = useCountUp(value);
-  const tag = localeInfo(useLocale()).tag;
+  const tag = intlLocale(useLocale());
   return (
     <Lit className="bg-background flex-1 p-6">
       <span className="label-caps text-muted-foreground">{label}</span>
@@ -415,7 +415,7 @@ export function DownloadPage() {
   const { release, mine, primary, primaryAsset, assetFor } = useInstallers();
   const m = useMessages();
   const t = m.download;
-  const tag = localeInfo(useLocale()).tag;
+  const tag = intlLocale(useLocale());
   // The headline, one array of words per line, so each word can rise on its own.
   const headline = t.hero.headline.map((line) => line.split(" "));
   const [repo, setRepo] = useState<Repo | null>(null);

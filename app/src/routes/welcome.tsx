@@ -44,7 +44,8 @@ import { cloudWaitlistHref, MODELS_HUB_HREF, REPO_URL, repoFile } from "@/lib/ma
 import { cn } from "@/lib/utils";
 import { assetUrl } from "@/lib/asset-url";
 import { SiteArt, type ArtSlot } from "@/components/site-art";
-import { useMessages } from "@/i18n/context";
+import { useLocale, useMessages } from "@/i18n/context";
+import { intlLocale } from "@/i18n/locales";
 import { rich } from "@/i18n/format";
 import { LanguageLinks } from "@/i18n/language-links";
 
@@ -227,6 +228,7 @@ function HeroShot() {
 function Hero() {
   const stars = useStars();
   const m = useMessages().home.hero;
+  const numbers = intlLocale(useLocale());
 
   return (
     <>
@@ -269,7 +271,7 @@ function Hero() {
                   {m.star}
                   {stars !== null ? (
                     <span className="text-muted-foreground tabular-nums">
-                      {stars.toLocaleString("en")}
+                      {stars.toLocaleString(numbers)}
                     </span>
                   ) : null}
                 </a>

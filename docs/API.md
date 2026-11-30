@@ -35,7 +35,7 @@ A request with no body therefore sends the header:
 curl -X POST -H 'X-Soundbox: 1' http://127.0.0.1:17494/api/sessions
 ```
 
-[Access token](./INSTALL.md#access-token) describes how to set a token.
+[Access token](./INSTALL-ACCESS.md#access-token) describes how to set a token.
 
 ## Conventions
 
@@ -78,7 +78,7 @@ The endpoints are grouped as `server/src/routes/` registers them:
 
 | Route | Where it is described |
 |---|---|
-| `/api/endpoints` | [Custom endpoints](./ENDPOINTS.md#api) |
+| `/api/endpoints` | [Custom endpoints](./ENDPOINTS-REFERENCE.md#http-api) |
 | `/mcp` | [MCP tools](./MCP.md) |
 | `/api/calls`, `/api/characters` | Registered only with `MIRLI_CALLS=1`; `live/README.md` |
 | `GET /` | The built app when it is staged in `server/web`, otherwise a JSON stub |

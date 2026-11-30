@@ -21,7 +21,7 @@ its buttons open the place to fix it:
 
 | Card title or message | What to do |
 |---|---|
-| "… runs on the audio.cpp binary, which isn't on this machine yet" | Mirli needs its engine, audio.cpp, before it can download a model, and the app cannot install it for you yet. Install it once as [audio.cpp: Installing it](./AUDIOCPP.md#installing-it) describes, then download again. |
+| "… runs on the audio.cpp binary, which isn't on this machine yet" | Mirli needs its engine, audio.cpp, before it can download a model, and the app cannot install it for you yet. Install it once as [audio.cpp: Installing it](./AUDIOCPP.md#how-mirli-picks-a-build) describes, then download again. |
 | **Hugging Face refused the download** | The model is gated. Follow [Install a gated model](./MODELS.md#install-a-gated-model). |
 | **The server could not reach huggingface.co** | Check your internet connection, VPN or proxy, then click **Retry**. Models already downloaded keep working offline. |
 | **The download stopped receiving data** | Check your connection, then click **Retry**. The download continues from where it stopped. |
@@ -121,7 +121,7 @@ Open an issue on [GitHub](https://github.com/HamSanders/soundbox/issues) and inc
 4. Your Mirli version, shown in **Settings > Updates & telemetry**.
 5. The last lines of the app log, or the start-up log if Mirli did not start.
 
-Developers running Mirli from source have their own list in [Install: Troubleshooting](./INSTALL.md#troubleshooting).
+Developers running Mirli from source have their own list in [Install: Troubleshooting](./INSTALL-TROUBLESHOOTING.md).
 
 ## What's next
 

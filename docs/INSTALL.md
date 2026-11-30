@@ -5,7 +5,7 @@ runtime and one sound-effects model, and starts the server. If you want the
 app rather than the code, download the installer from
 [mirli.app/download](https://mirli.app/download/) instead. To check whether
 your computer can run the models, see the
-[requirements guide](https://mirli.app/docs/requirements/).
+[requirements guide](./REQUIREMENTS.md).
 
 ## Before you begin
 

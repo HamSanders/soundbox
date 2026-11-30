@@ -6,7 +6,7 @@ or OpenAI's own SDK) can use Mirli for speech and transcription. They run the
 same models through the same queue as the [speech endpoints](./API-SPEECH.md).
 
 The base URL is `http://127.0.0.1:17494/v1`. The API key can be any string,
-unless the server has an [access token](./INSTALL.md#access-token); then the
+unless the server has an [access token](./INSTALL-ACCESS.md#access-token); then the
 token is the key, since both travel as `Authorization: Bearer <TOKEN>`.
 
 Each endpoint lists the errors it returns itself. Every error here, the common

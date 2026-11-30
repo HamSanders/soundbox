@@ -111,12 +111,12 @@ When the server is started with an access token, `/mcp` requires it like every o
 ```
 
 `<TOKEN>` is the value of `MIRLI_API_TOKEN` on the server. Over the stdio bridge, `MIRLI_API_TOKEN` in the bridge's
-environment does the same. See [Access token](./INSTALL.md#access-token).
+environment does the same. See [Access token](./INSTALL-ACCESS.md#access-token).
 
 `/mcp` checks the `Host` header against DNS rebinding. A client that reaches it by any name other than `localhost`,
 `127.0.0.1` or `[::1]` needs that name in `MIRLI_ALLOWED_HOSTS` on the server, or the endpoint answers `403`. This
 holds even when the server is bound to `0.0.0.0`. See
-[Reverse proxy or another machine](./INSTALL.md#reverse-proxy-or-another-machine).
+[Reverse proxy or another machine](./INSTALL-REMOTE.md#put-mirli-behind-a-reverse-proxy).
 
 ## Progress and timeouts
 

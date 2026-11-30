@@ -4,7 +4,7 @@ A story is a script that persists and gets arranged: each line has a place in
 the reading order and a place on the timeline. The studio's timelines are
 stories too. Lines, clips and lanes are on
 [Story segments and tracks endpoints](./API-SEGMENTS.md). Agents reach the same
-work through the [MCP tools](./MCP.md#stories).
+work through the [MCP tools](./MCP-STORIES.md#stories).
 
 Each endpoint lists the errors it returns itself. Any endpoint can also return
 the [common errors](./API-ERRORS.md#common-errors).

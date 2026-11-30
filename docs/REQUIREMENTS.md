@@ -21,7 +21,7 @@ Music, Kokoro 82M, Chatterbox Turbo and HTDemucs 6-stem.
 |---|---|
 | NVIDIA | The graphics card, through CUDA. The fastest option. |
 | Apple silicon | The Mac's graphics, through Metal. |
-| AMD or Intel | The processor. Developers can try the graphics card through the [Vulkan backend](./AUDIOCPP.md#choosing-a-backend). |
+| AMD or Intel | The processor. Developers can try the graphics card through the [Vulkan backend](./AUDIOCPP-BINARY.md#choose-a-backend). |
 | None | The processor. |
 
 ## Memory and download size by model

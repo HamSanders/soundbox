@@ -28,7 +28,7 @@ disk enable a model in every profile.
 `<data dir>/models/custom.json`. These entries are always on, never
 `verified`, and replace a built-in entry with the same id. That file adds a
 model Mirli does not ship, including one whose weights are already on disk;
-see [Bring your own model](./AUDIOCPP.md#bring-your-own-model).
+see [Bring your own model](./AUDIOCPP-MODELS.md).
 
 This request lists the catalogue:
 

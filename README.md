@@ -108,7 +108,7 @@ model downloads when you pick it, with its licence shown first.
 | Hardware | What to expect |
 |---|---|
 | NVIDIA GPU (Windows, Linux) | CUDA. A few GB of VRAM covers the verified models; MiniMax Music 3 wants about 10 GB. |
-| AMD or Intel GPU | Runs on the CPU unless you set `MIRLI_AUDIOCPP_BACKEND=vulkan` ([how](docs/AUDIOCPP.md#choosing-a-backend)). Vulkan is not yet confirmed on the verified models; reports welcome. |
+| AMD or Intel GPU | Runs on the CPU unless you set `MIRLI_AUDIOCPP_BACKEND=vulkan` ([how](docs/AUDIOCPP-BINARY.md#choose-a-backend)). Vulkan is not yet confirmed on the verified models; reports welcome. |
 | Apple silicon | Metal. Installers exist; none of the verified models has been confirmed on a Mac yet. |
 | No dedicated GPU | Works, slowly. A clip that takes seconds on a GPU takes minutes on the CPU. |
 
@@ -228,7 +228,7 @@ To build from the checkout instead, add `-f docker-compose.build.yml`
 There is no authentication unless you set `MIRLI_API_TOKEN`, so keep the
 port on localhost, or set a token and serve it over HTTPS, and set
 `MIRLI_ALLOWED_HOSTS` to the name you reach it by. Details are in
-[docs/INSTALL-REMOTE.md](docs/INSTALL-REMOTE.md#access-token).
+[docs/INSTALL-ACCESS.md](docs/INSTALL-ACCESS.md#access-token).
 
 **HTTP API.** Everything the app does is available on port 17494:
 

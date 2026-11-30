@@ -76,7 +76,7 @@ HTTP API, which is documented in full in [API.md](API.md).
    `device` is `cpu` on a machine with an NVIDIA GPU, the audio.cpp runtime was
    not matched to the driver; `npx soundbox model status audiocpp` says which
    binary and backend resolved, and
-   [AUDIOCPP.md](AUDIOCPP.md#choosing-a-backend) explains how to force one.
+   [AUDIOCPP-BINARY.md](AUDIOCPP-BINARY.md#choose-a-backend) explains how to force one.
 
 4. **Choose a model with the user.** `GET /api/models` lists every enabled
    model. The four verified ones are `audiocpp-stable-audio-3-sfx` (sound

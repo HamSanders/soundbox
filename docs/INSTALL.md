@@ -1,93 +1,115 @@
-# Run from source
+# Run Mirli from source
 
-This page gets Mirli running from a clone of the repository. If you only want
-to use the app, download the installer from
-[mirli.app/download](https://mirli.app/download/) instead; it carries its own
-Node and server.
+This guide builds Mirli from a clone of the repository, installs the audio.cpp
+runtime and one sound-effects model, and starts the server. If you want the
+app rather than the code, download the installer from
+[mirli.app/download](https://mirli.app/download/) instead.
 
-Mirli is a Node server (TypeScript on Fastify) that also serves the web app
-and the MCP server. Every model that runs on your machine runs through
-[audio.cpp](./AUDIOCPP.md), a native binary. There is no Python to install.
+## Before you begin
 
-## What you need
-
-| Need | For |
-|---|---|
-| Node 22.12 or newer, and `git` | Everything: server, web app, CLI and MCP server. `.nvmrc` says `22`, so `nvm use` works. |
-| `ffmpeg` on `PATH` | Optional. MP3 export, and endpoints that answer in MP3. |
-| Rust and the Tauri 2 prerequisites | Only for the desktop shell. See [Build the desktop app](./DESKTOP-BUILD.md). |
-
-## Clone, build and run
-
-```bash
-git clone https://github.com/HamSanders/soundbox
-cd soundbox
-npm install
-npm run build
-npx soundbox model install audiocpp
-npx soundbox pull audiocpp-stable-audio-3-sfx
-npx soundbox run audiocpp-stable-audio-3-sfx "glass breaking" --out test.wav
-npx soundbox
-```
-
-In order, these:
-
-1. Install the workspaces and link the `soundbox` command.
-2. Build the web app into `server/web` and the server into `server/dist`.
-3. Download and verify the audio.cpp runtime for your OS and GPU.
-4. Download one model, the sound-effects model, which needs no account.
-5. Render a test sound without starting the server.
-6. Start the server. Open <http://127.0.0.1:17494> for the app; the MCP
-   endpoint is `http://127.0.0.1:17494/mcp`.
+- Install Node 22.12 or later, and `git`. The repository's `.nvmrc` pins Node
+  22, so `nvm use` picks a matching version.
+- Make sure you have free disk space for model weights. Each model takes one
+  to ten gigabytes.
+- Optional: Put `ffmpeg` on your `PATH` if you want MP3 export.
 
 The commands are the same on Windows, macOS and Linux.
 
-> [!TIP]
-> Until you run `npm run build`, `npx soundbox` stops with a line telling you
-> to build first. To skip the build, run the TypeScript source directly:
-> `npx tsx server/src/cli.ts`. It takes the same subcommands.
+## Build and start Mirli
 
-The rest of these pages write `soundbox` for whichever of the two you use.
+1. Clone the repository and go into it:
 
-## Check that it found your GPU
+   ```bash
+   git clone https://github.com/HamSanders/soundbox
+   cd soundbox
+   ```
 
-```bash
-curl http://127.0.0.1:17494/api/health
-```
+2. Install the dependencies, which also links the `soundbox` command:
 
-The `device` field is the backend Mirli asks audio.cpp to use: `cuda`,
-`metal` or `cpu`, for example. If it says `cpu` on a machine with a GPU, see
-[Engines and GPU backends](./INSTALL-ENGINES.md).
+   ```bash
+   npm install
+   ```
 
-## Work on the code
+3. Build the web app and the server:
+
+   ```bash
+   npm run build
+   ```
+
+   The web app is built into `server/web` and the server into `server/dist`.
+
+4. Install the audio.cpp runtime:
+
+   ```bash
+   npx soundbox model install audiocpp
+   ```
+
+   Mirli downloads the build for your OS and GPU and verifies its checksum.
+
+5. Download the sound-effects model, which needs no account:
+
+   ```bash
+   npx soundbox pull audiocpp-stable-audio-3-sfx
+   ```
+
+6. Optional: Render a test sound without starting the server:
+
+   ```bash
+   npx soundbox run audiocpp-stable-audio-3-sfx "glass breaking" --out test.wav
+   ```
+
+   A file named `test.wav` appears in the current folder.
+
+7. Start the server:
+
+   ```bash
+   npx soundbox
+   ```
+
+   The server prints the app's address, `http://127.0.0.1:17494`, and the
+   MCP endpoint, `http://127.0.0.1:17494/mcp`.
+
+8. Open `http://127.0.0.1:17494` in your browser.
+
+> [!NOTE]
+> To skip the build, run the TypeScript source with
+> `npx tsx server/src/cli.ts` in place of `npx soundbox`. It takes the same
+> subcommands. The rest of these pages write `soundbox` for either one.
+
+## Check which GPU backend is in use
+
+1. With the server running, ask it for its health report:
+
+   ```bash title="macOS / Linux"
+   curl http://127.0.0.1:17494/api/health
+   ```
+
+   ```powershell title="Windows"
+   Invoke-RestMethod http://127.0.0.1:17494/api/health
+   ```
+
+2. Read the `device` field. It names the backend Mirli asks audio.cpp to
+   use, such as `cuda`, `metal` or `cpu`.
+
+If `device` is `cpu` on a machine with a GPU, see
+[Choose a backend](./AUDIOCPP-BINARY.md#choose-a-backend).
+
+## Start the development servers
+
+To work on the code, start the server and the Vite dev server for the UI
+together:
 
 ```bash
 npm run dev
 ```
 
-This starts the server on 17494 and the Vite dev server for the UI on
-<http://localhost:5174>, which proxies `/api`, `/mcp`, `/files` and
-`/artwork` to the server. Edits to the UI reload in the browser.
+Then open `http://localhost:5174`. Vite reloads the page when you edit the
+UI, and forwards `/api`, `/mcp`, `/files` and `/artwork` to the server on
+port 17494. The other npm scripts are listed in the
+[command-line reference](./INSTALL-CLI.md#npm-scripts).
 
-| Command | What it runs |
-|---|---|
-| `npm run dev:ui` | Vite alone. Start the server yourself, or every `/api` call answers 502. |
-| `npm run dev:mock` | The UI against an in-browser fake backend. No server, no models. |
-| `npm run typecheck`, `npm run lint`, `npm test` | The checks CI runs. |
+## What's next
 
-## Next
-
-| Page | What it covers |
-|---|---|
-| [Models and downloads](./INSTALL-MODELS.md) | The CLI's model commands, interrupted downloads, gated models and the Hugging Face token. |
-| [Engines and GPU backends](./INSTALL-ENGINES.md) | The three native binaries, how they are verified and found, and picking a backend. |
-| [Configuration](./INSTALL-CONFIG.md) | The data folder, loudness and MP3, and every environment variable. |
-| [Docker](./INSTALL-DOCKER.md) | The server in a container, with or without an NVIDIA GPU. |
-| [Remote access](./INSTALL-REMOTE.md) | Access tokens, reverse proxies, and running Mirli for other people. |
-| [Troubleshooting](./INSTALL-TROUBLESHOOTING.md) | Logs, and the problems people hit most. |
-
-## Troubleshooting
-
-The server log is `<data dir>/soundbox-<port>.log`, and the server prints its
-path at startup. For the common problems, see
-[Troubleshooting](./INSTALL-TROUBLESHOOTING.md).
+- [Download models from the command line](./INSTALL-MODELS.md)
+- [Run Mirli in Docker](./INSTALL-DOCKER.md)
+- [Troubleshoot a source install](./INSTALL-TROUBLESHOOTING.md)

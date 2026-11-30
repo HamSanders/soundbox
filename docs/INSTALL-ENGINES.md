@@ -1,93 +1,69 @@
 # Engines and GPU backends
 
-Mirli ships and vendors no native binaries. It uses three, each fetched from
-its upstream GitHub releases when you ask for it and cached under your data
-folder. Nothing is installed system-wide.
+Mirli ships and vendors no native binaries. It uses three engines, each
+fetched from its upstream GitHub releases on request and cached under the
+data folder. Nothing is installed system-wide.
 
-| Binary | Upstream | What it is | Fetched by |
+## Engines
+
+| Binary | Upstream | Role | Installed by |
 |---|---|---|---|
-| `audiocpp_cli` | [`0xShug0/audio.cpp`](https://github.com/0xShug0/audio.cpp) | The audio inference runtime | `soundbox model install audiocpp` |
-| `llama-server` | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | The optional prompt assistant | `soundbox model install llm`, or the app when the prompt assistant is set to *managed* |
-| `sd-server` | [`leejet/stable-diffusion.cpp`](https://github.com/leejet/stable-diffusion.cpp) | The optional artwork generator | Turning artwork on in the setup wizard or in Settings → Prompt assistant & artwork (`POST /api/image/engine/install`) |
+| `audiocpp_cli` | [`0xShug0/audio.cpp`](https://github.com/0xShug0/audio.cpp) | Audio inference runtime | `soundbox model install audiocpp` |
+| `llama-server` | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | Optional prompt assistant | `soundbox model install llm`, or the app when the prompt assistant is set to managed |
+| `sd-server` | [`leejet/stable-diffusion.cpp`](https://github.com/leejet/stable-diffusion.cpp) | Optional artwork generator | The app, when artwork is turned on in the setup wizard or in **Settings > Prompt assistant & artwork** (`POST /api/image/engine/install`) |
 
-## Install and check
+The install and status commands and their flags are in the
+[command-line reference](./INSTALL-CLI.md#soundbox-model).
 
-```bash
-soundbox model status audiocpp
-soundbox model install audiocpp
-soundbox model install audiocpp --backend cuda --version v0.9.6
-soundbox model status llm
-soundbox model install llm
-soundbox model install llm --engine-only
-```
+## Install location
 
-| Command | What it does |
-|---|---|
-| `model status audiocpp` | The version, the detected backend and the resolved path. |
-| `model install audiocpp` | Download the build for this machine. |
-| `--backend`, `--version` | Download a different build. `--version` takes the release tag exactly as upstream's releases page shows it (`v0.9.6`, not `0.9.6`). |
-| `model status llm` | The same for `llama-server`, plus the prompt-assistant models and whether each is downloaded. |
-| `model install llm` | The engine plus the default model. `--engine-only` skips the weights. |
-
-`status` says whether the binary is managed or your own. A managed install
-reports its version. A binary of yours reports `external (env)` or
-`external (PATH)` with no version, since Mirli did not install it.
-
-For audio.cpp's own details (CUDA toolkit builds, Homebrew, building from
-source), see [audio.cpp](./AUDIOCPP.md).
-
-## Where they go
+Each engine version gets its own folder:
 
 ```text
-<data dir>/bin/audiocpp/<version>/    audiocpp_cli, plus any companion runtime libraries
-<data dir>/bin/llama/<version>/       llama-server, same layout
-<data dir>/bin/sd/<version>/          sd-server, same layout
+<DATA_DIR>/bin/audiocpp/<VERSION>/    audiocpp_cli and its runtime libraries
+<DATA_DIR>/bin/llama/<VERSION>/       llama-server, same layout
+<DATA_DIR>/bin/sd/<VERSION>/          sd-server, same layout
 ```
 
-The engines live beside `models/`, not inside it, so you can clear runtimes
-and weights separately: deleting your models keeps the engine, and
-reinstalling the engine keeps your weights. Each version gets its own folder
-and the most recently installed one wins, so an upgrade never overwrites the
-copy you are running. Uninstalling means deleting a folder.
+`<DATA_DIR>` is the data folder and `<VERSION>` the release tag.
+
+- The engines live beside `models/`, not inside it. Deleting models keeps the
+  engines, and reinstalling an engine keeps the weights.
+- The most recently installed version is used. An upgrade never overwrites
+  the copy that is running.
+- Uninstalling an engine means deleting its folder.
 
 ## Checksums
 
-Every download is checked before anything is unpacked: against GitHub's
-SHA-256 digest for the asset, and against the release's checksum manifest
-when it publishes one. An asset covered by neither is refused. A checksum
-mismatch is always refused.
+Every download is checked before anything is unpacked:
 
-To install a release with no published checksum anyway, set
-`MIRLI_ALLOW_UNVERIFIED_BINARIES=1` for that run, or download the binary
-yourself and point the environment override at it.
+- against GitHub's SHA-256 digest for the release asset, and
+- against the release's checksum manifest, when the release publishes one.
 
-## How Mirli finds a binary
+An asset covered by neither is refused unless
+`MIRLI_ALLOW_UNVERIFIED_BINARIES=1` is set for that run. A checksum mismatch
+is always refused.
 
-When Mirli needs one of the three, it checks, in order:
+## Resolution order
 
-1. The environment override, an absolute path to a binary of yours:
-   `MIRLI_AUDIOCPP_BIN`, `MIRLI_LLAMA_SERVER_BIN` or `MIRLI_SD_SERVER_BIN`.
-2. The managed install under `<data dir>/bin/`.
+When Mirli needs an engine, it uses the first of these that exists:
+
+1. The environment override: an absolute path in `MIRLI_AUDIOCPP_BIN`,
+   `MIRLI_LLAMA_SERVER_BIN` or `MIRLI_SD_SERVER_BIN`.
+2. The managed install under `<DATA_DIR>/bin/`.
 3. `PATH`.
-4. On macOS, `/opt/homebrew/bin` and `/usr/local/bin` directly. A server
-   started from a desktop launcher often inherits a `PATH` without Homebrew.
+4. On macOS, `/opt/homebrew/bin` and `/usr/local/bin`. A server started from a
+   desktop launcher often inherits a `PATH` without Homebrew.
 
-The managed install comes before `PATH`, so a binary you installed through
-Mirli wins over a stray system-wide copy.
+The managed install comes before `PATH`, so a binary installed through Mirli
+wins over a system-wide copy. `soundbox model status` reports which one was
+used: a managed install shows its version, an override shows
+`external (env)`, and a binary found on `PATH` shows `external (PATH)`.
 
-```bash title="macOS / Linux"
-export MIRLI_AUDIOCPP_BIN=/path/to/audiocpp_cli
-soundbox
-```
+## Backend detection
 
-```powershell title="Windows"
-$env:MIRLI_AUDIOCPP_BIN = "C:\tools\audiocpp\audiocpp_cli.exe"
-npx soundbox
-```
-
-## Backends
-
-The backend is detected per machine:
+The backend is detected once per machine and decides which release asset is
+downloaded:
 
 | Machine | audio.cpp | `llama-server`, `sd-server` |
 |---|---|---|
@@ -95,13 +71,16 @@ The backend is detected per machine:
 | `nvidia-smi` answers | CUDA | CUDA |
 | Anything else | CPU | Vulkan |
 
-The detected backend decides which release asset is downloaded. To download
-another build, pass `--backend` to `install`.
+`--backend` on `install` downloads another build. Separately, these variables
+change what is reported or requested at run time without changing the
+download:
 
-`MIRLI_AUDIOCPP_BACKEND` is a separate setting. It sets the backend audio.cpp
-is asked to run with and does not change the download. See
-[Choosing a backend](./AUDIOCPP.md#choosing-a-backend).
+| Variable | Effect |
+|---|---|
+| `MIRLI_AUDIOCPP_BACKEND` | The backend audio.cpp is asked to run with. `GET /api/health` reports it as `device`. |
+| `MIRLI_LLAMA_SERVER_BACKEND` | The backend reported for `llama-server`. |
+| `MIRLI_SD_SERVER_BACKEND` | The backend reported for `sd-server`. |
 
-> [!TIP]
-> If generation is far slower than you expect, it is usually running on CPU.
-> `GET /api/health` reports the backend in force as `device`.
+For audio.cpp's CUDA builds and ROCm, see [About audio.cpp](./AUDIOCPP.md).
+To use a binary of your own, see
+[Use your own audio.cpp build](./AUDIOCPP-BINARY.md).

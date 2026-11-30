@@ -1,79 +1,88 @@
-# Models and downloads
+# Download models from the command line
 
-You can download models from the Models page in the app or with the
-`soundbox` CLI. Both use the same catalogue and the same download code. The
-CLI works without the server or the app running.
+The `soundbox` command downloads, tries and removes models without the server
+or the app running. The **Models** page in the app uses the same catalogue and
+the same downloader.
 
-## From the command line
+## Before you begin
+
+- Build Mirli and install the audio.cpp runtime, as described in
+  [Run Mirli from source](./INSTALL.md).
+- If your data folder is not in the default place, set `MIRLI_DATA_DIR`.
+  These commands do not read the server's `--data-dir` flag.
+
+## Download and try a model
+
+1. List the catalogue:
+
+   ```bash
+   soundbox list
+   ```
+
+   Each line shows a model's id and whether it is downloaded.
+
+2. Download a model's weights:
+
+   ```bash
+   soundbox pull <MODEL_ID>
+   ```
+
+   Replace `<MODEL_ID>` with an id from the list, such as
+   `audiocpp-stable-audio-3-sfx`. Mirli downloads only the model's own files,
+   not the whole Hugging Face repository.
+
+3. Render a sound to check the model works:
+
+   ```bash
+   soundbox run <MODEL_ID> "heavy wooden door slamming" --out test.wav
+   ```
+
+   A file named `test.wav` appears in the current folder.
+
+Each model shows its licence before you download it. Some licences allow open
+use of the weights but forbid selling what the model makes.
+
+## Remove a model
+
+To free the disk space a model uses, delete its weights:
 
 ```bash
-soundbox list
-soundbox pull audiocpp-stable-audio-3-sfx
-soundbox run audiocpp-stable-audio-3-sfx "glass breaking" --out test.wav
-soundbox rm audiocpp-stable-audio-3-sfx
+soundbox rm <MODEL_ID>
 ```
 
-| Command | What it does |
-|---|---|
-| `list` | The catalogue, with what you have downloaded. |
-| `pull <id>` | Download a model's weights. |
-| `run <id> "<prompt>" --out <file>` | Render one sound. Offers to pull a model you don't have; `--yes` skips the question. |
-| `rm <id>` | Delete a model's weights. |
+## Download a gated model
 
-These commands read `MIRLI_DATA_DIR`, not `--data-dir`, which applies to the
-server only. Set the variable if your data folder is somewhere other than the
-default. See [Configuration](./INSTALL-CONFIG.md).
+None of the audio models is gated. The optional Stable Diffusion 3.5 Medium
+artwork model is, and so is any custom model you point at a gated
+repository. If a download fails with 401 or 403, the repository is gated and
+Mirli needs your Hugging Face token. Mirli cannot accept the terms for you.
 
-## What a model is
-
-Each model is an audio.cpp package of GGUF files. The catalogue entry's
-`weights_glob` names the files, and Mirli downloads only those, not the whole
-Hugging Face repo. To add your own model, see
-[Adding models](./AUDIOCPP-MODELS.md).
-
-The catalogue has two tiers:
-
-- **Listed** models appear in the model pickers and are ready to download.
-- **Extras** are catalogued but stay out of the pickers until you click
-  **Add** on their row on the Models page. They run through the same code,
-  and adding one puts it in the pickers immediately.
-
-Every model shows its licence before you download it. Some licences allow
-open use of the weights but forbid selling what the model makes.
-
-## When a download is interrupted
-
-Models are large, and a download that stops partway picks up where it left
-off. Mirli's own downloader handles the prompt assistant, the artwork models
-and the engines. It also handles audio models when the audio.cpp runtime has
-no package manager of its own. When it has one, audio.cpp does the transfer
-and Mirli reports its progress.
-
-Mirli's downloader works like this:
-
-| Stage | What happens |
-|---|---|
-| Before it starts | It compares what is left to download, plus 2 GB to keep free, with the free space on the drive that holds the models folder. If it won't fit, nothing is downloaded and the message names the three sizes and the folder. Engines and sampled instruments are checked without the 2 GB margin. |
-| While it runs | Bytes go to `<file>.part`, with a small `<file>.part.meta` beside it that records which version of the file they came from. The progress line shows the rate and the time left. |
-| Connection drops, stalls, 429 or 5xx | It waits and tries again, up to five tries, waiting longer each time. A `Retry-After` of a minute or less is followed. A 401, 403 or 404 is not retried; see [Gated models](#gated-models). |
-| Each new try | It continues from the `.part` with an HTTP `Range` request. If the file changed upstream, or the server can't continue it, it starts again from the beginning. |
-| Finished | The file is checked for size, and against its SHA-256 where the source publishes one, before it is renamed into place. |
-| Every try failed | The `.part` is kept. The model shows as **Incomplete** on the Models page with the reason, and **Repair** continues from where it stopped, even after a restart. The reason is kept in `models/download-failures.json` until a download succeeds, the weights are deleted or you dismiss it. |
-| Cancelled, disk full, wrong size or checksum | The `.part` is removed, so nothing half-written is left behind. |
-
-## Gated models
-
-The audio models come from public GGUF repos on Hugging Face, most of them
-from `audio-cpp/audio.cpp-gguf`. None is gated: their licences still apply,
-but there is nothing to sign. One optional artwork model, Stable Diffusion 3.5
-Medium, is gated, as is any custom catalogue entry that points at a gated
-repo. Mirli cannot accept the terms for you.
-
-1. Sign in to Hugging Face and accept the licence on the model's page
-   (`huggingface.co/stabilityai/stable-diffusion-3.5-medium`).
-2. Create a **read** token at <https://huggingface.co/settings/tokens>.
-3. Paste it into Settings in the app, or set `HF_TOKEN` in the server's
+1. Sign in to Hugging Face and accept the licence on the model's page, such
+   as `huggingface.co/stabilityai/stable-diffusion-3.5-medium`.
+2. Create a token with **read** access at
+   <https://huggingface.co/settings/tokens>.
+3. In the app, go to **Settings > Models & engines > Hugging Face token** and
+   paste the token. Alternatively, set `HF_TOKEN` in the server's
    environment.
+4. Run `soundbox pull <MODEL_ID>` again.
 
-The token is stored in `~/.mirli/settings.json` and the API never returns it.
-`GET /api/settings` reports only the boolean `hf_token_set`.
+The server stores the token in its `settings.json` and never returns it over
+the API.
+
+## Resume an interrupted download
+
+If a download stops partway, the partial file is kept.
+
+1. Run `soundbox pull <MODEL_ID>` again, or on the **Models** page, click
+   **Repair** on the model.
+
+   The download continues from where it stopped.
+
+For what Mirli does at each stage of a download, see
+[Download behaviour](./INSTALL-CLI.md#download-behaviour).
+
+## What's next
+
+- [Add your own model](./AUDIOCPP-MODELS.md)
+- [Configuration](./INSTALL-CONFIG.md)
+- [Command-line reference](./INSTALL-CLI.md)

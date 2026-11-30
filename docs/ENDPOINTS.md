@@ -1,146 +1,85 @@
-# Custom endpoints
+# Send generation to another server
 
 A custom endpoint sends generation to a server you already run, or to a
 hosted provider with your own key, instead of a model Mirli downloads and
-runs itself. Use one when:
-
-- a machine on your network already serves the model (LocalAI, an
-  OpenAI-compatible speech server, a gateway),
-- the machine running Mirli can't download weights, or
-- it has no GPU and you'd rather pay a provider such as ElevenLabs or fal for
-  each render.
+runs. Use one when a machine on your network already serves the model, when
+the machine running Mirli can't download weights, or when it has no GPU and
+you would rather pay a provider for each render.
 
 Each endpoint appears as one model in the pickers, with the id
-`endpoint:<id>`. Sounds made with it go into the library like any other, and
+`endpoint:<ID>`. Sounds made with it go into the library like any other, and
 work in the editor, the studio and over MCP the same way.
 
-## Adding one
+> [!IMPORTANT]
+> An endpoint sends your prompts, lyrics and any voice clip to the host in
+> its URL. An endpoint outside your local network is marked **Off-network**.
+> Hosted providers bill your account for every render, including **Test**.
 
-Go to **Settings → Models & engines → Custom endpoints → Add endpoint**. Pick
-a preset or start blank, then check four fields:
+## Before you begin
 
-| Field | What it is |
-|---|---|
-| **Used for** | Sound effects, Music or Speech. This decides which picker the endpoint appears in. |
-| **URL** | The full URL to POST to, path included, such as `http://192.168.1.20:8080/v1/sound-generation`. It may contain `{{voice}}` or `{{language}}`, filled URL-encoded. |
-| **API key** | Optional. See [API keys](#api-keys). |
-| **Body template** | The JSON request body, with `{{variables}}` for what Mirli fills in. See [Templates and responses](./ENDPOINTS-TEMPLATES.md). |
+- Know the URL your server or provider takes requests on, with its path.
+- Have its API key, if it needs one.
+- For a provider or server that answers in MP3, FLAC, Opus or AAC, put
+  `ffmpeg` on the `PATH` of the machine running Mirli.
 
-Press **Test** before saving. It sends one short request with the form as it
-stands and reports the length and format of the audio that came back, or the
-server's error. Nothing is added to the library.
+## Add an endpoint
 
-### API keys
+1. Go to **Settings > Models & engines > Custom endpoints** and click
+   **Add endpoint**.
+2. Optional: In the **Start from** list, select a preset. The presets are
+   listed in the [endpoint reference](./ENDPOINTS-REFERENCE.md#presets).
+3. In **Used for**, select what the endpoint makes: sound effects, music or
+   speech. This decides which picker it appears in.
+4. In **URL**, enter the full URL to POST to, path included, such as
+   `http://192.168.1.20:8080/v1/sound-generation`.
+5. Optional: In **API key (optional)**, enter the key. It is sent as
+   `Authorization: Bearer <KEY>` unless you change **Key header** and
+   **Before the key**. For ElevenLabs, set **Key header** to `xi-api-key` and
+   leave **Before the key** empty; for fal, set **Before the key** to `Key `.
+6. In **Body template**, check the JSON request body. Placeholders such as
+   `{{prompt}}` are filled in for each render; see
+   [Templates](./ENDPOINTS-REFERENCE.md#templates).
+7. If the server wraps the audio in JSON, enter where it is in
+   **Response path (JSON only)**, such as `audio.url`.
+8. For speech, list the server's voices in **Voices**.
+9. Click **Test**.
 
-- The key is sent as `Authorization: Bearer <key>` unless you change **Key
-  header** and **Before the key**. ElevenLabs takes `xi-api-key` with
-  nothing before the key; fal takes `Authorization` with `Key ` before it.
-- Once saved, the key is never shown or returned again. Leave the field blank
-  when editing to keep it.
-- If you change the URL to a different host, the saved key is dropped and has
-  to be typed again.
+   Mirli sends one short request and reports the length and format of the
+   audio that came back, or the server's error. Nothing is added to the
+   library.
 
-## Presets
+10. Click **Save**.
 
-| Preset | Endpoint | Notes |
-|---|---|---|
-| LocalAI ACE-Step music | `POST /v1/sound-generation` | Sends `model_id`, `caption`, `lyrics`, `instrumental`, `bpm`, `keyscale` and `duration_seconds`. LocalAI's ACE-Step example uses `model` instead; if your server rejects `model_id`, rename it. |
-| LocalAI sound effects | `POST /v1/sound-generation` | ElevenLabs-shaped: `model_id`, `text`, `duration_seconds`. |
-| OpenAI-compatible speech | `POST /v1/audio/speech` | Works with LocalAI, OpenAI-compatible servers and most proxies. Asks for `response_format: "wav"`, so ffmpeg is not needed. List your server's voices in **Voices**. |
-| Another Mirli (music, sound effects, speech) | `POST /api/render` | A Mirli on another machine. See [Another Mirli](#another-mirli). |
+Once saved, the key is never shown again. To keep it while editing, leave
+**API key (optional)** blank. If you change the URL to another host, the
+saved key is dropped and you have to enter it again.
 
-Any other server can be added by hand. Servers that expose the same path
-don't agree on the body: one `/v1/audio/music` implementation takes `prompt`
-and `duration_seconds`, another takes `input` and `duration`. That is why the
-body is a template and not a fixed format.
+## Use another Mirli
 
-### Hosted providers, with your own key
+A Mirli can send its renders to another Mirli, such as a desktop with a big
+GPU or a rented GPU server. The far machine does the work through its
+[`/api/render`](./API.md#render-and-wait) route, and the result lands in the
+near machine's library.
 
-These presets use your own account with the provider, and the provider bills
-you for every render, including **Test**. Mirli does not resell the service,
-takes no cut and never sees the bill. Each preset links to the provider's
-price page.
-
-| Preset | Endpoint | Notes |
-|---|---|---|
-| ElevenLabs sound effects | `POST https://api.elevenlabs.io/v1/sound-generation` | Up to 30 seconds. Answers in MP3, so ffmpeg is needed. On a plan that allows it, change `output_format` in the URL to `wav_44100`. |
-| ElevenLabs music | `POST https://api.elevenlabs.io/v1/music` | From 3 seconds. ElevenLabs allows up to 10 minutes, but Mirli's own limit is 5 minutes per render. MP3, so ffmpeg is needed. Sends no lyrics; describe vocals in the prompt. |
-| ElevenLabs speech | `POST https://api.elevenlabs.io/v1/text-to-speech/{{voice}}` | Voices are ElevenLabs voice IDs, which go in the URL. The preset holds the ID from ElevenLabs' own example; replace it with IDs from your Voices page. MP3, so ffmpeg is needed. |
-| fal ACE-Step music | `POST https://fal.run/fal-ai/ace-step/prompt-to-audio` | fal answers with JSON holding a link to a WAV. The response path `audio.url` points at it, and Mirli downloads it. fal writes the tags and lyrics from the prompt. |
-
-These were written from each provider's API reference in November 2026. A
-provider can rename a model or a field, and **Test** is the quickest way to
-find out.
-
-## Another Mirli
-
-A Mirli can use another Mirli as an endpoint: a laptop sends its renders to a
-desktop with a big GPU, or to a rented GPU server. The far side does the work
-through its [`/api/render`](./API.md#render-and-wait) route, and the result
-lands in the near side's library like any other sound.
-
-On the far machine:
-
-1. Install the models you want to use there.
-2. Start it where the near machine can reach it, for example
-   `soundbox --host 0.0.0.0`. If you bind one address instead, or put it
-   behind a proxy, list the name you will reach it by in
-   `MIRLI_ALLOWED_HOSTS`; otherwise it answers `403 Forbidden host`.
-3. Give it an [access token](./INSTALL-REMOTE.md#access-token) if anything
-   other than your own machines can reach that port.
-
-On the near machine, add an endpoint from one of the **Another Mirli**
-presets, then:
-
-- Change `gpu-box:17494` in the URL to the far machine's address.
-- Change `"model"` in the template to the id of a model installed there. Its
-  Models page shows the ids, or `GET /api/models`.
-- Put the far machine's access token, if it has one, in **API key**.
-- For speech, list voices saved on the far machine in **Voices**, by name.
-  Leave the list empty to use the model's default voice.
+1. On the far machine, install the models you want to use.
+2. On the far machine, start Mirli where the near machine can reach it, with
+   an access token, as described in
+   [Reach Mirli from another machine](./INSTALL-REMOTE.md).
+3. On the near machine, add an endpoint, and in **Start from**, select one of
+   the **Another Mirli** presets.
+4. In **URL**, replace `gpu-box:17494` with the far machine's address.
+5. In **Body template**, set `"model"` to the id of a model installed on the
+   far machine. Its **Models** page shows the ids, as does `GET /api/models`.
+6. In **API key (optional)**, enter the far machine's access token.
+7. For speech, list voices saved on the far machine in **Voices**, by name.
+   Leave the list empty to use the model's default voice.
+8. Click **Test**, then click **Save**.
 
 The presets send `"keep": false`, so the far machine does not keep a second
-copy of every render. Remove it from the template to keep them there too.
+copy of every render. To keep them there too, remove it from the template.
 
-## Where requests go
+## What's next
 
-Mirli is local-first, and an endpoint sends your prompt to whatever host its
-URL names. (The prompt assistant and artwork each have an External mode that
-does the same for their own requests.) If an endpoint's URL is not on this
-machine or your local network, the form and the model's description say so,
-and the endpoint is marked **Off-network** in the list. Prompts, lyrics and
-any voice clip used with that endpoint are sent to that host.
-
-"Local" is judged from the hostname. These count as local:
-
-- `localhost` and loopback
-- private IPv4 ranges: `127.*`, `10.*`, `172.16–31.*`, `192.168.*`,
-  `169.254.*`
-- the `100.64–127.*` range and `.ts.net` names that Tailscale uses
-- IPv6 local addresses
-- names without a dot, such as `homeserver`
-- names ending in `.local`, `.lan`, `.home`, `.internal` or `.home.arpa`
-
-A public name that resolves to a LAN address counts as off-network.
-
-## Limits
-
-- An endpoint can't extend, cover or repaint an existing sound, split stems,
-  or convert a voice. Those still need a local model.
-- There is no streaming progress. The job shows "Waiting for <name>" until
-  the response arrives.
-- Requests time out after 10 minutes, and cancelling the job aborts the
-  request.
-- Endpoints are per profile. They are stored in that profile's
-  `settings.json`, under `audio_endpoints`.
-
-## API
-
-| Method | Path | Body and answer |
-|---|---|---|
-| `GET` | `/api/endpoints` | Returns `{ endpoints, presets, variables }`. Keys appear only as `api_key_set`. |
-| `PUT` | `/api/endpoints/:id` | Creates or replaces one endpoint. Leaving out `api_key` keeps the saved key while the URL's origin is unchanged; `""` clears it. |
-| `DELETE` | `/api/endpoints/:id` | Removes it. Sounds made with it stay in the library. |
-| `POST` | `/api/endpoints/test` | The same body as `PUT`, plus optional `id` (a saved endpoint whose key to use) and `prompt`. Returns `{ duration_s, sample_rate, channels }`. |
-
-Ids are lower-case letters, digits and hyphens, up to 48 characters.
+- [Custom endpoint reference](./ENDPOINTS-REFERENCE.md)
+- [Reach Mirli from another machine](./INSTALL-REMOTE.md)
+- [Run Mirli in Docker](./INSTALL-DOCKER.md#run-without-local-models)

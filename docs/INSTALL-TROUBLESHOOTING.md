@@ -1,130 +1,139 @@
-# Troubleshooting
+# Troubleshoot a source install
 
-Start with the log. Most problems below name themselves there.
+This guide fixes the problems people run into most when they run Mirli from
+source or in Docker. Start with the server log: most of these problems name
+themselves there.
 
-## Logs
+## Find the server log
 
-Every run writes a rotating log file alongside the console output:
+1. Look for the log path in the server's startup output. By default it is:
 
-```text
-<data dir>/soundbox-<port>.log
-```
+   ```text
+   <DATA_DIR>/soundbox-<PORT>.log
+   ```
 
-It rotates at 10 MB and keeps three older files, so `.1`, `.2` and `.3` may
-exist too. The server prints the exact path at startup. `--data-dir` or
-`MIRLI_DATA_DIR` moves it with the rest of the data folder.
+   `<DATA_DIR>` is the data folder, `~/.mirli` by default, and `<PORT>` the
+   server's port, 17494 by default. The file rotates at 10 MB and keeps three
+   older copies, `.1` to `.3`.
 
-Every job-related line is tagged with its job id, so one `grep` shows
-everything that happened in one generation:
+2. To see everything that happened in one generation, search the log for the
+   job's id:
+
+   ```bash
+   grep <JOB_ID> soundbox-17494.log
+   ```
+
+   Every line about a job carries its id. Without shell access,
+   `GET /api/logs?lines=200` returns the end of the same file as JSON.
+
+3. Optional: For more detail, restart the server with
+   `MIRLI_LOG_LEVEL=debug`. Each request to the prompt assistant, artwork and
+   custom endpoints is then logged with its URL, status and timing. Keys,
+   headers, prompts and lyrics are never logged.
+
+For the desktop app, set `MIRLI_LOG_LEVEL` as a user environment variable on
+Windows, or with `launchctl setenv` on macOS, then restart the app. The
+desktop shell writes its own startup lines to a separate file; see
+[About the desktop shell](./DESKTOP-SHELL.md#logs).
+
+## The Models page is empty or every request answers 502
+
+The server is not running, so Vite on port 5174 has nothing to forward to.
+
+1. Stop the dev servers.
+2. Start both together from the repository root:
+
+   ```bash
+   npm run dev
+   ```
+
+If you started Vite alone with `npm run dev:ui`, start the server separately
+instead.
+
+## The audio.cpp runtime is not installed
+
+If `soundbox model status audiocpp` says not installed, install it:
 
 ```bash
-grep <job-id> soundbox-17494.log
+soundbox model install audiocpp
 ```
 
-Without shell access, `GET /api/logs?lines=200` returns the tail of the same
-file as JSON.
+To use a binary you built or downloaded instead, see
+[Use your own audio.cpp build](./AUDIOCPP-BINARY.md).
 
-For more detail, set `MIRLI_LOG_LEVEL=debug`. Every request to the prompt
-assistant, artwork and custom endpoints is then logged with its full URL,
-HTTP status and timing, and custom endpoints also log the body's field
-names. Keys, headers, prompts and lyrics are never logged. The startup banner
-shows the level in force.
+## Generation is much slower than expected
 
-For the desktop app, set the variable as a user environment variable on
-Windows, or with `launchctl setenv` on macOS, then restart the app. The
-desktop shell's own startup lines are in a separate file; see
-[Logs](./DESKTOP-BUILD.md#logs).
+Generation is probably running on the CPU.
 
-## Install and engine
+1. Check the `device` field of `GET /api/health`.
+2. If it says `cpu` on a machine with a GPU, follow
+   [Choose a backend](./AUDIOCPP-BINARY.md#choose-a-backend).
 
-### The UI loads but the Models page is empty, or everything answers 502
+## CUDA runs out of memory
 
-The server is not running. Vite serves the frontend on 5174, but its proxy
-target on 17494 is down. `npm run dev` from the repo root starts both. If you
-started Vite alone with `npm run dev:ui`, start the server separately.
+Only one model is loaded at a time, but a long clip can still fill a small
+card. Shorten the clip, or on the **Models** page, click **Unload** on the
+model and load it again.
 
-### `soundbox model status audiocpp` says not installed
+## A model is installed but fails to load
 
-Run `soundbox model install audiocpp`, or set `MIRLI_AUDIOCPP_BIN` to a
-binary you built or downloaded yourself. See
-[Engines and GPU backends](./INSTALL-ENGINES.md).
+1. On the **Models** page, open the model and read the error it shows.
+2. For the full audio.cpp output, read the server log.
 
-### Generation is far slower than expected
+A download that stopped partway shows as **Incomplete**, not installed.
 
-It is probably running on CPU. `GET /api/health` reports the backend in
-force as `device`. See [Choosing a backend](./AUDIOCPP.md#choosing-a-backend).
+## A model shows as Incomplete
 
-### CUDA out of memory
+A download stopped before every file arrived. The **Models** page shows why.
 
-Only one model is resident at a time, but a long clip can still exhaust a
-small card. Shorten the clip, or unload the model.
+1. On the **Models** page, click **Repair** on the model.
 
-## Models and downloads
+   Mirli downloads only what is missing and continues a half-fetched file.
 
-### A model says Installed but Load fails
+## A download says there is not enough disk space
 
-Open the model on the Models page and read the error shown there. The server
-log has the full audio.cpp output. A download that stopped partway shows as
-Incomplete, not Installed.
+The message gives the size still to download, the 2 GB Mirli keeps free, the
+free space and the folder. Free space on that drive, or move the weights to a
+larger one in either of these ways:
 
-### A model says Incomplete
+- Move the whole data folder with `MIRLI_DATA_DIR`. See
+  [Data folder](./INSTALL-CONFIG.md#data-folder).
+- Go to **Settings > Models & engines > Audio engine**, select **External**,
+  and set **Models folder** to the new place.
 
-A download stopped before every file arrived, and the Models page shows why.
-Click **Repair**: it downloads only what is missing and continues a
-half-fetched file. See
-[When a download is interrupted](./INSTALL-MODELS.md#when-a-download-is-interrupted).
+## A download fails with 401 or 403
 
-### "Not enough disk space"
+The repository is gated, and you have not accepted its terms or the token is
+missing. Follow [Download a gated model](./INSTALL-MODELS.md#download-a-gated-model).
 
-The message gives the size still to download, the 2 GB kept free, the free
-space and the folder. Free space on that drive, or put the weights on a
-larger one:
+## Windows says the path cannot be found during a download
 
-- move the whole data folder with `MIRLI_DATA_DIR`, or
-- set Settings → Models & engines → Audio engine to External and point
-  **Models folder** at the new place.
+The data folder path is too long for Windows' 260-character limit. Move the
+data folder somewhere short, such as `C:\mirli`, with `MIRLI_DATA_DIR`.
 
-### Downloads fail with 401 or 403
+## A job stays queued for a long time
 
-The repo is gated and you have not accepted its terms, or the token is
-missing. See [Gated models](./INSTALL-MODELS.md#gated-models).
+The job queue runs one generation at a time, first in first out, so every job
+waits for the one ahead of it.
 
-### "The system cannot find the path specified" on Windows
+1. Check what is running with `GET /api/jobs`, or in the log.
+2. For a queued job, `GET /api/jobs/<JOB_ID>` reports `queue_position` and a
+   rough `eta_s`. The app's job panel shows the same.
 
-The data folder path is too deep for Windows' 260-character limit. Move it
-somewhere short such as `C:\mirli`; see
-[The data folder](./INSTALL-CONFIG.md#the-data-folder).
+## An MCP client cannot connect
 
-## Jobs and playback
+1. Check the client uses `http://127.0.0.1:17494/mcp`.
+2. If you started the server with `--host` on another address, add the name
+   the client uses to `MIRLI_ALLOWED_HOSTS`, then restart the server.
 
-### A job sits in Queued for a long time
+## A reverse proxy gets 403 Forbidden host
 
-The job queue is a single worker, first in first out. The GPU runs one
-generation at a time, so everything behind the current job waits.
-`GET /api/jobs/{id}` (and the app's job panel) reports `queue_position` and a
-rough `eta_s` for queued jobs. Check what is `running` with `GET /api/jobs`,
-or in the log, before assuming something is wrong.
+The proxy forwards a `Host` header the server does not know. Add that name to
+`MIRLI_ALLOWED_HOSTS` and restart the server. See
+[Put Mirli behind a reverse proxy](./INSTALL-REMOTE.md#put-mirli-behind-a-reverse-proxy).
 
-### A sound plays but you hear nothing, and the clock stays at 0.0s
+## What's next
 
-The output device your browser uses has stopped taking audio. The usual cause
-is a wireless headset that is off or out of range. Windows still lists the
-device as present, so playback starts, the button flips to Pause, no error is
-raised, and the position never moves. Mirli detects this and tells you. Go to
-**Settings → Sound & files → Playback device**, pick another output, and
-click **Play test tone** to confirm.
-
-## Network
-
-### An MCP client can't connect
-
-The endpoint is `http://127.0.0.1:17494/mcp`. If you bound a non-loopback
-host with `--host`, also set `MIRLI_ALLOWED_HOSTS=your.host` (or
-`your.host:port` to accept only that port), or the MCP endpoint's
-DNS-rebinding check answers 403.
-
-### 403 "Forbidden host" through a reverse proxy
-
-The proxy forwards a `Host` the server does not know. List it in
-`MIRLI_ALLOWED_HOSTS`; see
-[Reverse proxy or another machine](./INSTALL-REMOTE.md#reverse-proxy-or-another-machine).
+- [Configuration](./INSTALL-CONFIG.md)
+- [Access control](./INSTALL-ACCESS.md)
+- [Command-line reference](./INSTALL-CLI.md)

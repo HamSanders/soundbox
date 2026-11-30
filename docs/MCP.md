@@ -214,12 +214,12 @@ Set `MIRLI_URL` if the server listens somewhere other than
 `http://127.0.0.1:17494`, and `MIRLI_API_TOKEN` if that server requires an
 access token. Over HTTP, send the token as a header instead:
 `claude mcp add --transport http soundbox <url>/mcp --header "Authorization: Bearer <token>"`.
-See [Access token](./INSTALL-REMOTE.md#access-token).
+See [Access token](./INSTALL-ACCESS.md#access-token).
 
 A client that reaches `/mcp` by any name other than `localhost`, `127.0.0.1` or
 `[::1]` also needs that name in `MIRLI_ALLOWED_HOSTS` on the server, or the
 endpoint answers `403`. This holds even when the server is bound to `0.0.0.0`.
-See [Reverse proxy or another machine](./INSTALL-REMOTE.md#reverse-proxy-or-another-machine).
+See [Put Mirli behind a reverse proxy](./INSTALL-REMOTE.md#put-mirli-behind-a-reverse-proxy).
 
 ## Tools
 

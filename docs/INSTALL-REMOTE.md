@@ -1,150 +1,119 @@
-# Remote access
+# Reach Mirli from another machine
 
-By default Mirli listens on loopback only and has no login of any kind.
-Anyone who can reach the port can generate audio, read and delete your
-library, change settings and drive every MCP tool. This page covers opening
-it up safely: to a rented GPU, a box on your LAN, a reverse proxy, or people
-who don't own the machine.
-
-Anything you open up needs authentication: an [access token](#access-token),
-a proxy that has its own, or both.
-
-## Access token
-
-```bash title="macOS / Linux"
-export MIRLI_API_TOKEN="$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")"
-soundbox --host 0.0.0.0
-```
-
-```powershell title="Windows"
-$env:MIRLI_API_TOKEN = node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-npx soundbox --host 0.0.0.0
-```
-
-For Docker, pass `-e MIRLI_API_TOKEN=...`. The token must be at least 16
-characters; a shorter one stops the server at startup. The banner shows
-`Access token -> required` when one is in force.
-
-With a token set, every request to `/api/*`, `/v1/*`, `/mcp`, `/files/*` and
-`/artwork/*` needs it, or the server answers **401**.
-
-| Client | How it sends the token |
-|---|---|
-| The web UI | A sign-in screen. Paste the token once and the browser stays signed in for 30 days with an HttpOnly cookie. The cookie holds a value derived from the token, not the token itself, and changing the token signs every browser out. |
-| Scripts, MCP clients, other Mirli servers | `Authorization: Bearer <token>` |
-| The stdio MCP bridge, `soundbox ps`, `soundbox enhance` | Sent when `MIRLI_API_TOKEN` is set in their own environment. |
-
-For Claude Code:
-
-```bash
-claude mcp add --transport http soundbox https://gpu-box.example/mcp --header "Authorization: Bearer $MIRLI_API_TOKEN"
-```
-
-Three things stay open without a token: `GET /api/health` (the Docker health
-check and the desktop app's startup probe call it, and it says nothing about
-your library), the sign-in routes, and the web UI's static files.
-
-Wrong tokens are rate limited. After 30 from one address in ten minutes, by
-bearer header, cookie or the sign-in form, that address gets **429** until
-the ten minutes are up, even with the right token. Requests with no token, or
-with the right one, don't count.
+This guide opens a Mirli server to other machines, such as a rented GPU or a
+box on your LAN, with an access token so that only you can use it. It also
+covers putting the server behind a reverse proxy and running it for other
+people.
 
 > [!WARNING]
-> Behind a reverse proxy every client shares the proxy's address, so one
-> guesser can lock everyone out for the ten minutes.
+> Without a token, anyone who can reach the port can generate audio, read and
+> delete your library, change settings and call every MCP tool. Set a token
+> before you bind any address other than loopback.
 
-Use HTTPS. Over plain `http://` the token and the cookie cross the network
-unencrypted. A reverse proxy with a certificate, a tunnel such as Tailscale,
-or a GPU host's own HTTPS proxy all work. Behind a proxy that terminates
-HTTPS, the cookie is marked `Secure` when the proxy sends
-`X-Forwarded-Proto: https`.
+## Before you begin
 
-The token does not replace the `Host` check below. Behind a proxy or on a
-specific `--host`, still list the name you reach the server by in
-`MIRLI_ALLOWED_HOSTS`.
+- Build Mirli as described in [Run Mirli from source](./INSTALL.md), or run
+  the [Docker image](./INSTALL-DOCKER.md).
+- Plan how the connection is encrypted: a reverse proxy with a certificate, a
+  tunnel such as Tailscale, or a GPU host's own HTTPS proxy. Over plain
+  `http://`, the token crosses the network unencrypted.
 
-## Reverse proxy or another machine
+## Start the server with an access token
 
-The server answers **403 Forbidden host** to a request whose `Host` header is
-not `localhost`, `127.0.0.1` or `::1`. That is the defence against DNS
-rebinding.
+1. Generate a random token and put it in `MIRLI_API_TOKEN`:
 
-### The built app behind Caddy or nginx
+   ```bash title="macOS / Linux"
+   export MIRLI_API_TOKEN="$(node -p "crypto.randomBytes(32).toString('hex')")"
+   ```
 
-Keep the server on `127.0.0.1` and list the name the proxy forwards as
-`Host`:
+   ```powershell title="Windows"
+   $env:MIRLI_API_TOKEN = node -p "crypto.randomBytes(32).toString('hex')"
+   ```
 
-```bash
-MIRLI_ALLOWED_HOSTS=soundbox.example.lan soundbox
-```
+   The token must be at least 16 characters. For Docker, pass it with
+   `-e MIRLI_API_TOKEN=<TOKEN>`.
 
-That one list feeds every check:
+2. Start the server on every interface:
 
-- the `Host` allowlist for the UI and `/api/*`
-- the MCP endpoint's `Host` check
-- the trusted browser origins (CORS and the MCP `Origin` check)
+   ```bash
+   soundbox --host 0.0.0.0
+   ```
 
-A bare `host` matches that name on any port. `host:port` matches only that
-port, so write `soundbox.example.lan:8443` to accept nothing else. Binding a
-specific address with `--host 192.168.1.20` also accepts that address as
-`Host` for the UI and `/api/*`, but `/mcp` still wants it listed.
+   The startup banner shows `Access token -> required`.
 
-### Dev mode
+3. Open the server's address in a browser and paste the token on the sign-in
+   screen. The browser stays signed in for 30 days.
 
-Under `npm run dev`, Vite serves the UI on localhost:5174 and proxies `/api`,
-`/mcp`, `/files` and `/artwork` to the server, which stays on `127.0.0.1`.
-Two variables open it up:
+4. Optional: Connect an MCP client with the token in a header. For Claude
+   Code:
 
-| Variable | What it does |
-|---|---|
-| `SOUNDBOX_DEV_HOST` | The address Vite listens on: `0.0.0.0` for every interface, or one LAN IP. Unset, Vite stays on localhost. `scripts/dev.mjs` warns when it is set to anything else. |
-| `SOUNDBOX_ALLOWED_HOSTS` | Also handed to Vite's `server.allowedHosts` (ports dropped), so Vite stops answering "Blocked request" for those names, and the server trusts them as origins. |
+   ```bash
+   claude mcp add --transport http soundbox https://<HOST>/mcp \
+     --header "Authorization: Bearer $MIRLI_API_TOKEN"
+   ```
 
-```bash
-SOUNDBOX_DEV_HOST=0.0.0.0 SOUNDBOX_ALLOWED_HOSTS=soundbox.example.lan npm run dev
-```
+   Replace `<HOST>` with the name or address you reach the server by. If that
+   is anything other than `localhost` or `127.0.0.1`, also list it in
+   `MIRLI_ALLOWED_HOSTS`, or `/mcp` answers 403.
 
-Behind a proxy on the same machine, `SOUNDBOX_ALLOWED_HOSTS` alone is enough;
-point the proxy at `127.0.0.1:5174`. Vite accepts IP addresses as `Host` on
-its own, so a LAN IP only needs `SOUNDBOX_DEV_HOST`.
+What the token protects, and the rate limit on wrong tokens, are described in
+[Access control](./INSTALL-ACCESS.md#access-token).
 
-For the container, where the server binds `0.0.0.0`, see
-[Docker](./INSTALL-DOCKER.md#allowed-hosts-and-the-mcp-endpoint).
+## Put Mirli behind a reverse proxy
 
-## Running Mirli for someone else
+1. Start the server on loopback, listing the host name the proxy forwards in
+   the `Host` header:
 
-When the people using Mirli don't own the machine it runs on (a shared
-server, a NAS, a container behind a proxy that signs them in), set
-`MIRLI_SANDBOXED=1` as well as `MIRLI_API_TOKEN`. The UI then offers nothing
-that touches the host, and the server answers **403** if asked anyway:
+   ```bash
+   MIRLI_ALLOWED_HOSTS=mirli.lan soundbox
+   ```
 
-- folder browsing, folder settings, "Show in folder", and making or removing
-  profiles
-- model, engine and sample downloads, and models run on this machine
-- custom endpoints, so the server never fetches a URL a page hands it
-- the update check, the GPU readout, the server log, the connection details
-  for agents, and installing agent skills
-- first-run setup
+   To accept that name on one port only, write `mirli.lan:8443`.
 
-Settings that name a path, a device, an engine or a URL are locked.
-Generation still works through whatever model sources the server has.
+2. Point Caddy or nginx at `127.0.0.1:17494`, and have it forward the
+   original `Host` header.
 
-### Turning off single capabilities
+3. If the proxy terminates HTTPS, have it send
+   `X-Forwarded-Proto: https`, so the sign-in cookie is marked `Secure`.
 
-To turn off only some of these, list them in `MIRLI_DISABLE` instead:
+Use an access token as well, or a proxy that authenticates (basic auth,
+Authelia or Authentik).
 
-```bash
-MIRLI_DISABLE=reveal,updates soundbox
-```
+## Open the dev servers to your network
 
-The names are the flags `GET /api/capabilities` reports:
+Under `npm run dev`, the server stays on `127.0.0.1` and only Vite listens
+more widely.
 
-| Name | Name | Name |
-|---|---|---|
-| `filesystem` | `reveal` | `downloads` |
-| `local_models` | `custom_endpoints` | `updates` |
-| `gpu_status` | `agent_connect` | `skills_install` |
-| `logs` | `setup_wizard` | |
+1. Start the dev servers with Vite listening on every interface, and list the
+   name you reach it by:
 
-Turning off `custom_endpoints` also locks the prompt assistant's and
-artwork's external URLs and the OpenTelemetry endpoint.
+   ```bash
+   SOUNDBOX_DEV_HOST=0.0.0.0 SOUNDBOX_ALLOWED_HOSTS=mirli.lan npm run dev
+   ```
+
+2. Open `http://<HOST>:5174` from the other machine.
+
+Behind a proxy on the same machine, set only `SOUNDBOX_ALLOWED_HOSTS` and
+point the proxy at `127.0.0.1:5174`. For a LAN IP address, set only
+`SOUNDBOX_DEV_HOST`. The dev servers have no authentication.
+
+## Run Mirli for other people
+
+When the people using Mirli don't own the machine it runs on, such as a shared
+server or a NAS:
+
+1. Set an access token, as in
+   [Start the server with an access token](#start-the-server-with-an-access-token).
+2. Set `MIRLI_SANDBOXED=1` in the server's environment.
+3. Restart the server.
+
+The UI then offers nothing that touches the host, and settings that name a
+path, a device, an engine or a URL are locked. To turn off only some of this,
+set `MIRLI_DISABLE` instead. Both are described in
+[Access control](./INSTALL-ACCESS.md#sandboxed-mode).
+
+## What's next
+
+- [Access control](./INSTALL-ACCESS.md)
+- [Run Mirli in Docker](./INSTALL-DOCKER.md)
+- [Use another Mirli as an endpoint](./ENDPOINTS.md#use-another-mirli)

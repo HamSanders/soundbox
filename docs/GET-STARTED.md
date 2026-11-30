@@ -5,7 +5,7 @@ creaking open, wind outside" into a ten-second WAV file on your computer.
 
 You need:
 
-| | |
+| Need | Amount |
 |---|---|
 | Download | The app, plus 1.7 GB for the model |
 | Memory | About 2.5 GB of video memory, or the same amount of free system memory (RAM) on a computer without a graphics card |
@@ -24,14 +24,15 @@ system:
 
 ```text title="Windows"
 1. Run Soundbox_<VERSION>_x64-setup.exe.
-2. In the "Windows protected your PC" dialog, click More info, then click Run anyway.
+2. In the "Windows protected your PC" dialog, click More info,
+   then click Run anyway.
 ```
 
 ```text title="macOS"
 1. Open the .dmg file and drag Soundbox to Applications.
 2. Open Soundbox. macOS refuses the first time.
-3. Go to System Settings > Privacy & Security, find the message about Soundbox,
-   and click Open Anyway.
+3. Go to System Settings > Privacy & Security, find the message
+   about Soundbox, and click Open Anyway.
 ```
 
 ```bash title="Linux"

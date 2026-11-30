@@ -76,7 +76,7 @@ the reason. Follow the steps for your system:
 ```text title="Windows"
 "Windows protected your PC": click More info, then Run anyway.
 "Mirli did not start in time": quit Mirli and open it again.
-If it happens again, report it with the logs listed in "Find the logs".
+If it happens again, report it with the logs in "Find the logs".
 ```
 
 ```bash title="macOS"
@@ -86,9 +86,10 @@ xattr -dr com.apple.quarantine /Applications/Soundbox.app
 ```
 
 ```text title="Linux"
-A blank window or "Error 71": some NVIDIA drivers cause this. See the link
-after this block.
-The AppImage needs FUSE 2: libfuse2 on Ubuntu 22.04, libfuse2t64 on 24.04.
+A blank window or "Error 71": some NVIDIA drivers cause this.
+See the link after this block.
+The AppImage needs FUSE 2: libfuse2 on Ubuntu 22.04,
+libfuse2t64 on 24.04.
 ```
 
 For the NVIDIA fix, see [Linux: blank window or crash on NVIDIA](./DESKTOP.md#linux-blank-window-or-crash-on-nvidia).

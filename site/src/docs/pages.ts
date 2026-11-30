@@ -10,8 +10,13 @@
 import * as install from "../../../docs/INSTALL.md?doc";
 import * as architecture from "../../../docs/ARCHITECTURE.md?doc";
 import * as generating from "../../../docs/GENERATING.md?doc";
+import * as generatingSfx from "../../../docs/GENERATING-SFX.md?doc";
+import * as generatingMusic from "../../../docs/GENERATING-MUSIC.md?doc";
+import * as generatingSpeech from "../../../docs/GENERATING-SPEECH.md?doc";
+import * as generatingVoices from "../../../docs/GENERATING-VOICES.md?doc";
 import * as studio from "../../../docs/STUDIO.md?doc";
 import * as library from "../../../docs/LIBRARY.md?doc";
+import * as libraryEditing from "../../../docs/LIBRARY-EDITING.md?doc";
 import * as artwork from "../../../docs/ARTWORK.md?doc";
 import * as endpoints from "../../../docs/ENDPOINTS.md?doc";
 import * as audiocpp from "../../../docs/AUDIOCPP.md?doc";
@@ -26,6 +31,10 @@ export interface DocPage {
   /** Sidebar label. Usually shorter than the document's own `# Title`. */
   label: string;
   section: string;
+  /** The page this one sits under in the sidebar, by slug. */
+  parent?: string;
+  /** The Diátaxis type: decides how the page is written. */
+  kind?: "tutorial" | "how-to" | "reference" | "explanation";
   title: string;
   html: string;
   headings: DocHeading[];
@@ -50,11 +59,57 @@ export const DOC_PAGES: DocPage[] = [
   },
   {
     slug: "generating",
-    label: "Generating sound",
-    section: "Using Mirli",
-    blurb:
-      "Prompt, model, seed and takes: how a generation runs, and what each parameter changes.",
+    label: "Make a sound",
+    section: "Making sound",
+    kind: "how-to",
+    blurb: "Sound effects, music and speech all start in the Create panel. Make one, and find the guide for each kind.",
     ...generating,
+  },
+  {
+    slug: "generating-sfx",
+    label: "Sound effects",
+    section: "Making sound",
+    parent: "generating",
+    kind: "how-to",
+    blurb: "Write a prompt that works, make several takes, refine one with a locked seed, and keep the best.",
+    ...generatingSfx,
+  },
+  {
+    slug: "generating-music",
+    label: "Music",
+    section: "Making sound",
+    parent: "generating",
+    kind: "how-to",
+    blurb: "Styles, lyrics and settings for a track, then make it longer with Extend or restyle it with Cover.",
+    ...generatingMusic,
+  },
+  {
+    slug: "generating-speech",
+    label: "Speech",
+    section: "Making sound",
+    parent: "generating",
+    kind: "how-to",
+    blurb: "Pick a voice, enter the words and have them read aloud. For a whole script, use the studio.",
+    ...generatingSpeech,
+  },
+  {
+    slug: "generating-voices",
+    label: "Voice Lab",
+    section: "Making sound",
+    parent: "generating",
+    kind: "how-to",
+    blurb: "Try and compare your voices, clone a new one from a recording, or move one to another computer.",
+    ...generatingVoices,
+  },
+  {
+    // GENERATING.md and API.md both link here; without a page those links
+    // were dead on the site.
+    slug: "artwork",
+    label: "Cover art and avatars",
+    section: "Making sound",
+    kind: "how-to",
+    blurb: "Turn on artwork, then draw a cover for a track or an avatar for a voice.",
+    ...artwork,
   },
   {
     slug: "studio",
@@ -66,20 +121,20 @@ export const DOC_PAGES: DocPage[] = [
   },
   {
     slug: "library",
-    label: "Library & projects",
-    section: "Using Mirli",
-    blurb:
-      "Where everything you make goes, how to find it again, and how editing works without destroying the original.",
+    label: "Library",
+    section: "Your library",
+    kind: "how-to",
+    blurb: "Find, play, rename and delete what you made, file it into projects, and find the files on disk.",
     ...library,
   },
   {
-    // GENERATING.md and API.md both link here; without a page those links
-    // were dead on the site.
-    slug: "artwork",
-    label: "Artwork",
-    section: "Using Mirli",
-    blurb: "Cover art for generated music, avatars for saved voices, and the image models behind them.",
-    ...artwork,
+    slug: "library-editing",
+    label: "Editing and stems",
+    section: "Your library",
+    parent: "library",
+    kind: "how-to",
+    blurb: "Trim, reverse, change volume, EQ, pitch or speed, and split a track into stems, without losing the original.",
+    ...libraryEditing,
   },
   {
     slug: "endpoints",

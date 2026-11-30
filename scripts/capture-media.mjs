@@ -114,6 +114,86 @@ const SHOTS = [
   { name: "app-agents", route: "#/agents" },
   { name: "app-voice-new", route: "#/voice/new" },
   { name: "app-voice-clone", route: "#/voice/new/clone" },
+  // docs: making
+  // The kind pages also render a phone composer, hidden at this width, so ids
+  // like #prompt match twice: everything below is scoped to the Create panel.
+  {
+    name: "docs-making-create",
+    route: "#/library/sfx",
+    prepare: (page) =>
+      page.locator('aside[aria-label="Create"]').locator("#prompt").fill("heavy wooden door slamming shut in a cold stone corridor"),
+  },
+  {
+    name: "docs-making-sfx-seed",
+    route: "#/library/sfx",
+    prepare: async (page) => {
+      await page.locator('aside[aria-label="Create"]').locator("#prompt").fill("glass bottle shattering on concrete, close mic");
+      await page.locator('aside[aria-label="Create"]').getByRole("button", { name: /^Seed: / }).click();
+      await page.getByRole("button", { name: "Lock seed to reuse it" }).click();
+      await page.locator("#seed").fill("4182");
+    },
+  },
+  {
+    name: "docs-making-music",
+    route: "#/library/music",
+    prepare: async (page) => {
+      await page.locator('aside[aria-label="Create"]').locator("#instrumental").click();
+      await page.locator('aside[aria-label="Create"]')
+        .locator("#prompt")
+        .fill("synthwave, 110 BPM, analog bass arpeggio, gated reverb drums, airy female vocal");
+      await page.locator('aside[aria-label="Create"]')
+        .locator("#lyrics")
+        .fill("[verse]\nNeon on the water\nCity never sleeps\n\n[chorus]\nRun, run, Ember Run");
+    },
+  },
+  {
+    name: "docs-making-music-extend",
+    route: "#/library/music",
+    prepare: (page) =>
+      page.getByRole("button", { name: "Extend: Ember Run (main theme)", exact: true }).click(),
+  },
+  {
+    name: "docs-making-speech",
+    route: "#/library/speech",
+    prepare: async (page) => {
+      await page.locator('aside[aria-label="Create"]').getByRole("button", { name: /^Voice: / }).click();
+      await page.getByRole("button", { name: /Narrator/ }).first().click();
+      await page.locator('aside[aria-label="Create"]').locator("#prompt").fill("Some doors are closed for a reason.");
+    },
+  },
+  {
+    name: "docs-making-voice-lab",
+    route: "#/voice/lab",
+    prepare: (page) => page.getByRole("button", { name: "Details for Mara", exact: true }).click(),
+  },
+  { name: "docs-making-voice-clone", route: "#/voice/new/clone" },
+  {
+    name: "docs-making-library-menu",
+    route: "#/library",
+    prepare: (page) =>
+      page.getByRole("button", { name: "More actions for Vault door slam", exact: true }).click(),
+  },
+  { name: "docs-making-sound-page", route: "#/sounds/snd-demo-theme" },
+  {
+    name: "docs-making-stems",
+    route: "#/sounds/snd-demo-theme",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "Split into stems", exact: true }).click();
+      await page.getByRole("dialog").getByRole("button", { name: /vocals/i }).first().click();
+    },
+  },
+  {
+    name: "docs-making-artwork",
+    route: "#/settings",
+    prepare: async (page) => {
+      await page.locator("#image-mode").click();
+      await page.getByRole("option", { name: "Local", exact: true }).click();
+      // The row's own scroll margin leaves room for its heading above it.
+      await page.locator("#setting-artwork").evaluate((row) => row.scrollIntoView({ block: "start" }));
+      // Keep the "Settings saved" toast out of the frame.
+      await page.addStyleTag({ content: "[data-sonner-toaster] { display: none !important; }" });
+    },
+  },
 ];
 
 /* ------------------------------------------------------------------ args */

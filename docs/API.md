@@ -198,7 +198,7 @@ Clips, transcripts, `tidy` and the export format are described under
 | GET / POST | `/api/conversations/{id}/entries` | Read or append (`{ entries: [{ role, content?, actions?, sound_ids?, job_id? }] }`) |
 
 **Sampled instruments** (`routes/instruments.ts`): the VSCO 2 CE samples the
-Studio's MIDI dry render can play. See [the studio](./STUDIO.md#sampled-instruments).
+Studio's MIDI dry render can play. See [Instruments](./STUDIO-INSTRUMENTS.md#sampled-instruments).
 
 | Method | Path | What it does |
 |---|---|---|

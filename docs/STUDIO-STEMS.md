@@ -13,6 +13,9 @@ one part.
 1. Go to the **Library** page.
 2. On the sound you want to split, click the three-dot icon to open its menu.
 3. Select **Split and open in Studio…**.
+
+   ![A library sound's menu open from its three-dot icon, with Split and open in Studio highlighted under Split into stems](../site/public/docs/studio/stems-menu.webp)
+
 4. In the **Split into stems** dialog, click each stem you want to keep: **Vocals**, **Drums**, **Bass** or
    **Other**. A tick marks the stems that are kept.
 5. If you left some stems out, under **The stems you didn’t pick**, click **Scrap them** to drop them, or **Keep as

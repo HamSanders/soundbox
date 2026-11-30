@@ -48,6 +48,8 @@ Only a clip that has audio can be split.
 Clips that overlap on the same lane crossfade across the overlap without a fade handle. To layer two sounds at full
 level, put them on different lanes.
 
+![Close-up of a clip's start, with the trim strip along its edge and the small square fade handle outlined](../site/public/docs/studio/fade-trim.webp)
+
 ## Copy and paste a clip
 
 1. Click the clip.
@@ -72,6 +74,8 @@ timeline only; its sound stays in your library.
 
 With no region marked, the same button loops the selected clip. Turning the loop off keeps the region, drawn dashed,
 so you can loop it again later.
+
+![A region marked on the ruler with a Shift-drag, shaded across the lanes, over two dialogue clips](../site/public/docs/studio/ruler-region.webp)
 
 ## Zoom in and out
 

@@ -51,6 +51,8 @@ chapter** in the **Into** list instead.
 
 A line's delivery and words take effect the next time the line is read.
 
+![A script line's sliders icon clicked, opening the line's delivery settings; this voice's model, Kokoro, takes none, so the panel says so](../site/public/docs/studio/delivery.webp)
+
 ## Read the lines
 
 1. Point to a line in the **Script** panel.

@@ -54,6 +54,8 @@ You can also drag an audio file from your desktop straight onto a lane.
 5. To stop, click **Stop recording**. The take goes onto a new track starting at the playhead, and into your library
    as *Take* followed by the time, such as *Take 14:32*.
 
+![The timeline toolbar while recording: the record button lit, the elapsed time at 3.0s and the level meter](../site/public/docs/studio/recording.webp)
+
 If recording cannot start, point to the record button: its tooltip says why, such as permission denied or no
 microphone found.
 

@@ -21,7 +21,7 @@ its buttons open the place to fix it:
 
 | Card title or message | What to do |
 |---|---|
-| "… runs on the audio.cpp binary, which isn't on this machine yet" | Mirli needs its engine, audio.cpp, before it can download a model, and the app cannot install it for you yet. Install it once as [audio.cpp: Installing it](./AUDIOCPP.md#how-mirli-picks-a-build) describes, then download again. |
+| "… runs on the audio.cpp binary, which isn't on this machine yet" | Mirli needs its engine, audio.cpp, before it can download a model, and the app cannot install it for you yet. Install it once as [How Mirli picks a build](./AUDIOCPP.md#how-mirli-picks-a-build) describes, and then download again. |
 | **Hugging Face refused the download** | The model is gated. Follow [Install a gated model](./MODELS.md#install-a-gated-model). |
 | **The server could not reach huggingface.co** | Check your internet connection, VPN or proxy, then click **Retry**. Models already downloaded keep working offline. |
 | **The download stopped receiving data** | Check your connection, then click **Retry**. The download continues from where it stopped. |
@@ -71,28 +71,29 @@ If you hear the test tone but not your sounds, check the volume of your system a
 ## Mirli does not start
 
 While Mirli starts, it shows a splash screen. If starting fails, the splash says **Mirli could not start** and gives
-the reason. Follow the steps for your system:
+the reason. Find what you see for your system.
 
-```text title="Windows"
-"Windows protected your PC": click More info, then Run anyway.
-"Mirli did not start in time": quit Mirli and open it again.
-If it happens again, report it with the logs in "Find the logs".
-```
+**Windows:**
 
-```bash title="macOS"
-# If macOS says "Soundbox is damaged and can't be opened", clear the
-# download's quarantine flag, then open the app again:
-xattr -dr com.apple.quarantine /Applications/Soundbox.app
-```
+- If you see **Windows protected your PC**, click **More info**, and then click **Run anyway**.
+- If the splash says Mirli did not start in time, quit Mirli and open it again. If it happens again,
+  [report a bug](#report-a-bug) with the [logs](#find-the-logs).
 
-```text title="Linux"
-A blank window or "Error 71": some NVIDIA drivers cause this.
-See the link after this block.
-The AppImage needs FUSE 2: libfuse2 on Ubuntu 22.04,
-libfuse2t64 on 24.04.
-```
+**macOS:**
 
-For the NVIDIA fix, see [Linux: blank window or crash on NVIDIA](./DESKTOP.md#linux-blank-window-or-crash-on-nvidia).
+- If macOS says Soundbox is damaged and can't be opened, the download is still marked as quarantined. Open
+  **Terminal**, enter this command, and then open the app again:
+
+  ```bash
+  xattr -dr com.apple.quarantine /Applications/Soundbox.app
+  ```
+
+**Linux:**
+
+- If the window is blank, or Mirli stops with "Error 71", some NVIDIA drivers cause this. Follow
+  [Linux: blank window or crash on NVIDIA](./DESKTOP.md#linux-blank-window-or-crash-on-nvidia).
+- If the AppImage does not open at all, install FUSE 2: the `libfuse2` package on Ubuntu 22.04, or `libfuse2t64` on
+  Ubuntu 24.04.
 
 If the window opens but stops responding, go to **Activity** in the sidebar and click **Restart backend**. The
 window stays open.
@@ -104,8 +105,8 @@ clicking a job id there shows only that job. The start-up log records only what 
 
 | System | App log | Start-up log |
 |---|---|---|
-| Windows | `C:\Users\<YOU>\.mirli\soundbox-17494.log` | `soundbox-desktop.log` in your `%TEMP%` folder |
-| macOS | `~/.mirli/soundbox-17494.log` | `soundbox-desktop.log` in your `$TMPDIR` folder |
+| Windows | `C:\Users\<YOU>\.mirli\soundbox-17494.log` | `C:\Users\<YOU>\AppData\Local\Temp\soundbox-desktop.log` |
+| macOS | `~/.mirli/soundbox-17494.log` | `soundbox-desktop.log` in your user temporary folder |
 | Linux | `~/.mirli/soundbox-17494.log` | `/tmp/soundbox-desktop.log` |
 
 `<YOU>` is your user name. An install from before Mirli's rename uses a `.soundbox` folder instead of `.mirli`. Older
@@ -115,11 +116,11 @@ app logs sit beside the current one with `.1`, `.2` or `.3` added to the name.
 
 Open an issue on [GitHub](https://github.com/HamSanders/soundbox/issues) and include:
 
-1. What you did, and what you expected to happen.
-2. The text from **Copy diagnostic** on the failure card, if there was one.
-3. Your system: Windows, macOS or Linux, and your graphics card.
-4. Your Mirli version, shown in **Settings > Updates & telemetry**.
-5. The last lines of the app log, or the start-up log if Mirli did not start.
+- What you did, and what you expected to happen.
+- The text from **Copy diagnostic** on the failure card, if there was one.
+- Your system: Windows, macOS or Linux, and your graphics card.
+- Your Mirli version, shown in **Settings > Updates & telemetry**.
+- The last lines of the app log, or the start-up log if Mirli did not start.
 
 Developers running Mirli from source have their own list in [Install: Troubleshooting](./INSTALL-TROUBLESHOOTING.md).
 

@@ -52,9 +52,6 @@ With a model on your computer, nothing leaves it. The one exception is a
 [custom endpoint](./ENDPOINTS.md): if you set one up, your prompt is sent to
 that server.
 
-Developers can run the same generations over the [HTTP API](./API.md) or from
-an agent over [MCP](./MCP.md).
-
 ## What's next
 
 - [Find and manage your sounds](./LIBRARY.md) in the library.

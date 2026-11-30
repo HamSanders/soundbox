@@ -82,7 +82,7 @@ at the edges, and Mirli trims it. To keep it, turn off **Trim silence** in
 **Generation is much slower than you expect.** Go to **Settings > Performance**.
 The line under **Compute device** says whether a GPU was detected and what
 generation is running on. "Running on cpu" means your graphics card is not being
-used. Developers can find backend details in [audio.cpp](./AUDIOCPP.md).
+used.
 
 **Generate is unavailable.** The model is not downloaded yet, or is still
 downloading. The line in the panel says which, with a link to the **Models**

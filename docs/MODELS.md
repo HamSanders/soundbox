@@ -30,8 +30,8 @@ install a model, finish a download that stopped, and remove a model you no longe
 
    ![The Stable Audio 3.0 SFX row with the status Installed and a Load button](../site/public/docs/start/installed.webp)
 
-You can now choose the model on the **Create** page. You can leave the **Models** page while the download
-runs; it continues in the background.
+You can now choose the model in the **Create** panel. If you leave the **Models** page while the download runs, it
+continues in the background.
 
 ## Install a gated model
 

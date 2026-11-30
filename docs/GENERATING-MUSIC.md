@@ -20,7 +20,7 @@ want singing, and make a track.
 4. Optional: to add singing, turn off **Instrumental**, and then enter the
    words in the **Lyrics** box. See [Add lyrics](#add-lyrics).
 5. Optional: enter a **Song name**.
-6. Optional: to get several versions, raise **Quantity**, up to 4.
+6. Optional: to get several versions, click **+** next to **Quantity**, up to 4.
 7. Click **Create**. The track appears first in the Music list while it renders.
 
 While a track renders, the button reads **Queue another**. Click it to queue a
@@ -30,12 +30,12 @@ second request.
 
 The **Styles** box is the prompt. The helpers in it add text for you:
 
-1. To add a phrase, click a style chip, such as **+ Upright Bass** or **+ Keys**.
-   To see five other chips, click the dice icon.
-2. To add a tempo, enter it in **Tempo**, and then click its **+**. "120 BPM" is
-   added to the styles.
-3. To add a key or a frequency, enter it in **Key** or **Frequency**, and then
-   click its **+**.
+- To add a phrase, click a style chip, such as **+ Upright Bass** or **+ Keys**.
+  To see five other chips, click the dice icon.
+- To add a tempo, enter it in **Tempo**, and then click its **+**. "120 BPM" is
+  added to the styles.
+- To add a key, select it in the **Key** list, and then click its **+**.
+- To add a frequency, enter it in **Frequency**, and then click its **+**.
 
 What to write in the styles, and how the prompt assistant can rewrite them, is
 in [Write prompts that work](./GENERATING-PROMPTS.md#describe-a-music-style).

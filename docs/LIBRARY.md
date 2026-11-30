@@ -13,7 +13,7 @@ sidebar.
 - To search names, prompts and tags, enter text in the search box.
 - To narrow the list, use the **Tag** and **Model** filters.
 - To see only the sounds you starred, click **Favourites**.
-- To see only what an AI agent made for you over MCP, click **By agents**.
+- To see only what an AI agent made for you, click **By agents**.
 - To change the order, open the sort menu and select **Newest first**,
   **Oldest first**, **Longest first**, **Shortest first** or **Name A–Z**.
 
@@ -86,9 +86,6 @@ Copy the folder shown in **Settings > Storage > Data directory**, and the sounds
 folder too if you moved it. Together they hold your sounds and the library
 itself, which cannot be downloaded again. Models are kept separately and can be
 downloaded again.
-
-Developers can list and fetch sounds over the [HTTP API](./API.md). The folder
-layout is in [Architecture](./ARCHITECTURE.md).
 
 ## What's next
 

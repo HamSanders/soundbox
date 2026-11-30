@@ -32,8 +32,8 @@ The voice list has two kinds of entry:
 
 - **Model default** reads in the voice the model comes with. The model's name is
   shown with it.
-- **Your saved voices** are the voices you cloned from a recording or saved by
-  name in the [Voice Lab](./VOICE-LAB.md).
+- Your saved voices, listed by name, are the voices you cloned from a recording
+  or saved in the [Voice Lab](./VOICE-LAB.md).
 
 Some models have no voice of their own and can only speak in a cloned one. With
 those, **Model default** is not offered, and if you have no saved voices yet,
@@ -71,8 +71,8 @@ read one line again without touching the rest.
    as "MARA:" are cast to a voice for each character.
 6. Click **Add lines**. The button shows how many lines will be added.
 
-Casting the lines, reading them and arranging the timeline are covered in
-[the studio](./STUDIO.md).
+To cast the lines and read them, see
+[Turn a script into a scene](./STUDIO-SCRIPT.md).
 
 ## Turn a read into a voice
 

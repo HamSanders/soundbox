@@ -20,27 +20,23 @@ your system. Linux packages are on the [latest release](https://github.com/HamSa
 page. Mirli used to be called Soundbox, and the installer files still carry that name.
 
 The installers are not signed yet, so your system asks you to confirm the first launch. Follow the steps for your
-system:
+system.
 
-```text title="Windows"
-1. Run Soundbox_<VERSION>_x64-setup.exe.
-2. In the "Windows protected your PC" dialog, click More info,
-   then click Run anyway.
-```
+**Windows:**
 
-```text title="macOS"
-1. Open the .dmg file and drag Soundbox to Applications.
-2. Open Soundbox. macOS refuses the first time.
-3. Go to System Settings > Privacy & Security, find the message
-   about Soundbox, and click Open Anyway.
-```
+1. Run `Soundbox_<VERSION>_x64-setup.exe`, where `<VERSION>` is the version number in the file you downloaded.
+2. In the **Windows protected your PC** dialog, click **More info**, and then click **Run anyway**.
 
-```bash title="Linux"
-chmod +x Soundbox_*.AppImage
-./Soundbox_*.AppImage
-```
+**macOS:**
 
-`<VERSION>` is the version number in the file you downloaded.
+1. Open the `.dmg` file and drag **Soundbox** to **Applications**.
+2. Open **Soundbox**. macOS refuses to open it the first time.
+3. Go to **System Settings > Privacy & Security**, find the message about Soundbox, and click **Open Anyway**.
+
+**Linux:**
+
+1. In your file manager, open the properties of the `.AppImage` file and allow it to run as a program.
+2. Double-click the `.AppImage` file.
 
 Mirli opens with the **Set up Mirli** dialog:
 
@@ -107,4 +103,4 @@ You now have a sound-effects model installed and a WAV file made from one senten
 
 - [Install a model](./MODELS.md) for music and speech.
 - [Models by task](./MODELS-BY-TASK.md) to pick the right model for what you want to make.
-- [Generating sound](./GENERATING.md) to change the duration, make variations, and write better prompts.
+- [Make sound effects](./GENERATING-SFX.md) to change the duration, make variations, and keep the best take.

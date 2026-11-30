@@ -2,7 +2,7 @@
 
 Each sound has a full page with editing tools for its waveform, and a track can
 be split into stems there. Every edit saves a new version, linked to the
-original. The original is never overwritten.
+original, and leaves the original as it was.
 
 To open a sound's full page, in the library, click **⋯** on its row and select
 **Open full page**.
@@ -11,14 +11,13 @@ To open a sound's full page, in the library, click **⋯** on its row and select
 
 ## Edit a sound
 
-1. On the sound's full page, find the tool you want in the **Selection** or
-   **Whole clip** group. Each tool is described in the table in this section.
-2. For **Trim** or **Repaint**, first drag across the waveform to select a
-   range.
-3. Click the tool. **Trim** and **Reverse** apply at once. The other tools open
-   a small box with their settings and an apply button, such as **Apply gain**
-   or **Apply pitch shift**; set the value, and then click it.
-4. The new version opens. The original stays in your library.
+1. If you want **Trim** or **Repaint**, drag across the waveform on the sound's
+   full page to select a range. These two tools act only on a selection.
+2. In the **Selection** or **Whole clip** group, click the tool. **Trim** and
+   **Reverse** apply at once, and the new version opens.
+3. For the other tools, set the value in the box that opens, and then click its
+   apply button, such as **Apply gain** or **Apply pitch shift**. The new
+   version opens, and the original stays in your library.
 
 | Tool | Acts on | What it does |
 | --- | --- | --- |

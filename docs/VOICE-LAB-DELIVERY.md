@@ -10,7 +10,7 @@ script, and change them for a single line where it needs to sound different.
 ## Before you begin
 
 - Have a script in the studio with its lines cast to voices. See
-  [the studio](./STUDIO.md).
+  [Turn a script into a scene](./STUDIO-SCRIPT.md).
 - Check which settings your voice's model offers, in
   [What each model offers](#what-each-model-offers). Many models offer none.
 
@@ -29,7 +29,7 @@ When it has settings, the **Delivery** command shows how many.
 
 ## Set the delivery for one line
 
-1. In the **Script** panel, point at the line. A sliders icon appears on it.
+1. In the **Script** panel, point to the line. A sliders icon appears on it.
 2. Click the sliders icon. A box opens for this line only.
 3. Change the settings you want this line to read differently. Settings you do
    not change follow the script's delivery.
@@ -71,8 +71,6 @@ On a model with no delivery settings, the performance comes from the words, the
 punctuation and the clip the voice was cloned from. To get an angrier read from
 a clone, clone from an angrier recording; see
 [Record a good sample](./VOICE-LAB-SAMPLE.md).
-
-Agents can set the same delivery settings over [MCP](./MCP.md).
 
 ## What's next
 

@@ -4,21 +4,19 @@ Mirli can draw cover art for your music and avatars for your saved voices, with
 a small image model on your own computer. Artwork is off by default, and nothing
 is downloaded until you turn it on.
 
-The instrument icons on split stems are drawn by the app itself, so they appear
-with artwork turned off.
-
 ## Turn on artwork
 
 1. Go to **Settings > Prompt assistant & artwork**.
 2. Under **Artwork**, in the **Mode** list, select **Local**.
 3. For **Engine**, click **Install**.
-4. Under **Model**, click **Download** for one of the image models. The model
-   table in this section helps you choose.
+4. Under **Model**, click **Download** for one of the image models listed in the
+   following table.
 
 ![The Artwork settings with Mode set to Local, Install for the engine, and three image models to download, each with its licence badge](../site/public/docs/making/docs-making-artwork.webp)
 
-Until the engine and a model are both installed, the settings say **Artwork
-isn't set up yet**. Once they are, the draw commands appear in the app.
+Until the engine and a model are both installed, the settings say what is still
+missing, such as **The artwork engine isn't installed yet.** Once both are
+installed, the draw commands appear in the app.
 
 | Model | Size | Licence | Choose it when |
 | --- | --- | --- | --- |
@@ -43,9 +41,6 @@ the **Artwork** settings say so; click **Use it**. Otherwise:
    use whatever the server has loaded.
 6. Optional: in **API key (optional)**, enter a key and click **Save**. Most
    servers on your own computer do not need one.
-
-Developers can find how the engine is installed and updated in
-[Install](./INSTALL.md).
 
 ## Draw a cover
 

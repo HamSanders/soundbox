@@ -26,10 +26,11 @@ this voice), **Export voice file** and **Delete**.
 **Compare voices** reads one line in two to four voices, one after another, and
 shows the takes side by side.
 
-1. On the **Voice Lab** page, go to **Compare voices**.
-2. Select two to four voices.
-3. Enter the line.
-4. Click **Read it in 2 voices** (the number matches how many you selected).
+1. On the **Voice Lab** page, in the **Compare voices** panel, select two to four
+   voices.
+2. Enter the line.
+3. Click **Read it in 2 voices**. The number in the label matches how many voices
+   you selected.
 
 ## Make a new voice
 

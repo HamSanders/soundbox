@@ -17,6 +17,14 @@ import * as endpoints from "../../../docs/ENDPOINTS.md?doc";
 import * as audiocpp from "../../../docs/AUDIOCPP.md?doc";
 import * as desktop from "../../../docs/DESKTOP.md?doc";
 import * as api from "../../../docs/API.md?doc";
+import * as apiGenerate from "../../../docs/API-GENERATE.md?doc";
+import * as apiVoices from "../../../docs/API-VOICES.md?doc";
+import * as apiLibrary from "../../../docs/API-LIBRARY.md?doc";
+import * as apiStories from "../../../docs/API-STORIES.md?doc";
+import * as apiModels from "../../../docs/API-MODELS.md?doc";
+import * as apiServer from "../../../docs/API-SERVER.md?doc";
+import * as apiAssistant from "../../../docs/API-ASSISTANT.md?doc";
+import * as apiOpenai from "../../../docs/API-OPENAI.md?doc";
 import * as mcp from "../../../docs/MCP.md?doc";
 import type { DocHeading } from "../../plugins/markdown";
 import { MCP_TOOLS } from "@/content/mcp/tools";
@@ -26,6 +34,8 @@ export interface DocPage {
   /** Sidebar label. Usually shorter than the document's own `# Title`. */
   label: string;
   section: string;
+  /** The page this one sits under in the sidebar, by slug. */
+  parent?: string;
   title: string;
   html: string;
   headings: DocHeading[];
@@ -117,6 +127,70 @@ export const DOC_PAGES: DocPage[] = [
     section: "Reference",
     blurb: "The local server's endpoints, and what they take and return.",
     ...api,
+  },
+  {
+    slug: "api-generate",
+    label: "Generate and jobs",
+    section: "Reference",
+    parent: "api",
+    blurb: "Text to audio, extend, cover, repaint and stems, and following the job that does the work.",
+    ...apiGenerate,
+  },
+  {
+    slug: "api-voices",
+    label: "Voices and speech",
+    section: "Reference",
+    parent: "api",
+    blurb: "Speech, streaming speech, voice conversion, saved voices and transcription.",
+    ...apiVoices,
+  },
+  {
+    slug: "api-library",
+    label: "Library and sessions",
+    section: "Reference",
+    parent: "api",
+    blurb: "Searching, editing, uploading and deleting sounds, the audio files, sessions and projects.",
+    ...apiLibrary,
+  },
+  {
+    slug: "api-stories",
+    label: "Stories and the studio",
+    section: "Reference",
+    parent: "api",
+    blurb: "Scripts and timelines: lines, clips, lanes, device chains, export and sampled instruments.",
+    ...apiStories,
+  },
+  {
+    slug: "api-models",
+    label: "Models",
+    section: "Reference",
+    parent: "api",
+    blurb: "Listing, downloading, loading and deleting models, the audio.cpp catalogue, and image models.",
+    ...apiModels,
+  },
+  {
+    slug: "api-server",
+    label: "Server and settings",
+    section: "Reference",
+    parent: "api",
+    blurb: "Health, capabilities, settings, logs, updates, profiles and MCP activity.",
+    ...apiServer,
+  },
+  {
+    slug: "api-assistant",
+    label: "Prompt assistant",
+    section: "Reference",
+    parent: "api",
+    blurb: "Prompt rewriting, lyrics, the assistant chat, studio commands and chat history.",
+    ...apiAssistant,
+  },
+  {
+    slug: "api-openai",
+    label: "OpenAI-compatible",
+    section: "Reference",
+    parent: "api",
+    blurb: "Point any OpenAI audio client at Mirli: speech, transcription, models and voices under /v1/.",
+    ...apiOpenai,
   },
   {
     slug: "mcp",

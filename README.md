@@ -244,7 +244,7 @@ Long jobs return an id with a server-sent event stream. Every route is in
 Anything with an OpenAI base URL setting can use Mirli for speech: point it at
 `http://127.0.0.1:17494/v1` for `/v1/audio/speech` and
 `/v1/audio/transcriptions`. See
-[OpenAI-compatible routes](docs/API.md#openai-compatible-routes).
+[OpenAI-compatible routes](docs/API-OPENAI.md).
 
 </details>
 

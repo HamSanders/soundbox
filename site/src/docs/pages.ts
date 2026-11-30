@@ -192,16 +192,96 @@ export const DOC_PAGES: DocPage[] = [
   },
 ];
 
-/** The sections in the order they should appear, each with its pages. */
-export const DOC_SECTIONS: { name: string; pages: DocPage[] }[] = DOC_PAGES.reduce(
-  (sections, page) => {
-    const existing = sections.find((s) => s.name === page.section);
-    if (existing) existing.pages.push(page);
-    else sections.push({ name: page.section, pages: [page] });
-    return sections;
+/**
+ * The docs are three tabs, one per reader, the way the docs people praise are
+ * laid out (Ollama, ComfyUI, ElevenLabs, Stripe; see the research notes in the
+ * pull request that introduced this). Guides are for someone using the app:
+ * steps, screenshots, the app's own labels, no code. Developers is for someone
+ * running it from source or calling the HTTP API. AI agents is for someone
+ * connecting an agent over MCP, and for the agent itself. The sidebar shows one
+ * tab at a time so no reader wades through another's pages.
+ */
+export type Audience = "guides" | "developers" | "agents";
+
+export const AUDIENCES: { id: Audience; label: string; blurb: string; sections: string[] }[] = [
+  {
+    id: "guides",
+    label: "Guides",
+    blurb: "Using the app: your first sound, making music and speech, the studio, models, and fixing problems.",
+    sections: [
+      "Get started",
+      "Making sound",
+      "Voice Lab",
+      "The studio",
+      "Your library",
+      "Models",
+      "Help",
+      // Names the pages carried before the split, kept until every page has moved.
+      "Start here",
+      "Using Mirli",
+    ],
   },
-  [] as { name: string; pages: DocPage[] }[],
-);
+  {
+    id: "developers",
+    label: "Developers",
+    blurb: "Running Mirli from source, Docker and desktop builds, the internals, and the local HTTP API.",
+    sections: ["Run it yourself", "HTTP API", "Internals", "Reference"],
+  },
+  {
+    id: "agents",
+    label: "AI agents",
+    blurb: "Connecting Claude Code, Cursor, Codex and other agents over MCP, the tool reference, and recipes.",
+    sections: ["Agents", "MCP tools", "Recipes"],
+  },
+];
+
+export function audienceOf(page: Pick<DocPage, "section" | "slug">): Audience {
+  // Until the MCP pages carry their new section, the MCP reference is still
+  // filed under "Reference" with the HTTP API; it belongs with the agents.
+  if (page.slug === "mcp") return "agents";
+  return AUDIENCES.find((a) => a.sections.includes(page.section))?.id ?? "guides";
+}
+
+/** The sections in the order they should appear, each with its top-level
+ *  pages. A page with a `parent` is listed under that page, not here. */
+export const DOC_SECTIONS: { name: string; audience: Audience; pages: DocPage[] }[] = (() => {
+  const order = AUDIENCES.flatMap((a) => a.sections);
+  const sections: { name: string; audience: Audience; pages: DocPage[] }[] = [];
+  for (const page of DOC_PAGES) {
+    if (page.parent && DOC_PAGES.some((p) => p.slug === page.parent)) continue;
+    const audience = audienceOf(page);
+    // The MCP page may still say "Reference" while it sits in the agents tab,
+    // so a section is one name within one tab.
+    const name = audience === "agents" && page.section === "Reference" ? "MCP tools" : page.section;
+    const existing = sections.find((s) => s.name === name && s.audience === audience);
+    if (existing) existing.pages.push(page);
+    else sections.push({ name, audience, pages: [page] });
+  }
+  const rank = (name: string) => {
+    const i = order.indexOf(name);
+    return i === -1 ? order.length : i;
+  };
+  return sections.sort((a, b) => rank(a.name) - rank(b.name));
+})();
+
+/** The pages that sit under `slug`, in registry order. */
+export function childrenOf(slug: string): DocPage[] {
+  return DOC_PAGES.filter((p) => p.parent === slug);
+}
+
+/** The page at the top of `page`'s family: itself, or its parent. */
+export function rootOf(page: DocPage): DocPage {
+  return (page.parent && DOC_PAGES.find((p) => p.slug === page.parent)) || page;
+}
+
+/** Every page of one tab in sidebar order, each parent followed by its
+ *  children. Previous and next links walk this, so they never cross into
+ *  another reader's tab. */
+export function pagesInOrder(audience: Audience): DocPage[] {
+  return DOC_SECTIONS.filter((section) => section.audience === audience).flatMap((section) =>
+    section.pages.flatMap((page) => [page, ...childrenOf(page.slug)]),
+  );
+}
 
 export function docBySlug(slug: string): DocPage | null {
   return DOC_PAGES.find((p) => p.slug === slug) ?? null;

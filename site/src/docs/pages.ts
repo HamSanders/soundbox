@@ -27,6 +27,7 @@ import * as apiSounds from "../../../docs/API-SOUNDS.md?doc";
 import * as apiSessions from "../../../docs/API-SESSIONS.md?doc";
 import * as apiStories from "../../../docs/API-STORIES.md?doc";
 import * as apiSegments from "../../../docs/API-SEGMENTS.md?doc";
+import * as apiTracks from "../../../docs/API-TRACKS.md?doc";
 import * as apiModels from "../../../docs/API-MODELS.md?doc";
 import * as apiAudiocpp from "../../../docs/API-AUDIOCPP.md?doc";
 import * as apiArtwork from "../../../docs/API-ARTWORK.md?doc";
@@ -226,12 +227,21 @@ export const DOC_PAGES: DocPage[] = [
   },
   {
     slug: "api-segments",
-    label: "Segments and tracks",
+    label: "Story segments",
     section: "HTTP API",
     parent: "api",
     kind: "reference",
-    blurb: "Lines, clips, MIDI takes, lanes and device chains on a story's timeline.",
+    blurb: "Lines, pauses, placed clips and MIDI takes on a story's timeline.",
     ...apiSegments,
+  },
+  {
+    slug: "api-tracks",
+    label: "Story tracks",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "A story's lanes: name, mute, solo, gain and the device chain.",
+    ...apiTracks,
   },
   {
     slug: "api-models",

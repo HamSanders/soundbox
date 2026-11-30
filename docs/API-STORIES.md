@@ -1,222 +1,314 @@
-# Stories and the studio
+# Stories endpoints
 
-A story is a script that persists and gets arranged: each line (a segment) has
-a place in the reading order and a place on the timeline, and can be read again
-on its own. The studio's timelines are stories too, so these routes drive both
-the Script Builder and the studio's lanes, clips, device chains and export.
+A story is a script that persists and gets arranged: each line has a place in
+the reading order and a place on the timeline. The studio's timelines are
+stories too. Lines, clips and lanes are on
+[Story segments and tracks endpoints](./API-SEGMENTS.md). Agents reach the same
+work through the [MCP tools](./MCP.md#stories).
 
-| Method | Path | What it does |
+Each endpoint lists the errors it returns itself. Any endpoint can also return
+the [common errors](./API-ERRORS.md#common-errors).
+
+## Story object
+
+The story endpoints return this object:
+
+| Field | Type | Description |
 |---|---|---|
-| GET | `/api/stories` | Stories, most recently worked on first |
-| POST | `/api/stories` | Create one → `201` |
-| GET / PATCH / DELETE | `/api/stories/{id}` | Read, update or delete one |
-| POST | `/api/stories/from-sound` | Lay a sound out on a new timeline → job |
-| GET | `/api/stories/{id}/events` | SSE stream of changes to the story |
-| GET | `/api/stories/{id}/tracks` | Lane settings |
-| PATCH | `/api/stories/{id}/tracks/{track_index}` | Name, mute, solo, gain and devices for a lane |
-| DELETE | `/api/stories/{id}/tracks/{track_index}` | Delete the lane and everything on it |
-| GET | `/api/stories/{id}/segments` | Lines and clips |
-| POST | `/api/stories/{id}/segments` | Add one → `201` |
-| PUT | `/api/stories/{id}/segments/reorder` | Set the reading order |
-| PATCH / DELETE | `/api/stories/{id}/segments/{segment_id}` | Update or delete one |
-| POST | `/api/stories/{id}/segments/{segment_id}/generate` | Read one line → job |
-| POST | `/api/stories/{id}/segments/{segment_id}/split` | Cut a clip in two |
-| POST | `/api/stories/{id}/export` | Mix down to one sound → job |
-| POST | `/api/stories/{id}/studio/replies/{request_id}` | The open studio's answer to a request sent down its event stream |
+| `id` | string | The story's id |
+| `title` | string | Up to 200 characters. Default `Untitled story` |
+| `created_at`, `updated_at` | string | ISO 8601 times. Every edit to the story or its lines moves `updated_at` |
+| `project_id` | string or null | The project it is filed in |
+| `request_options` | object | The story's default delivery: option names to string values, applied to every line without its own |
+| `segment_count` | integer | How many segments it has |
+| `studio` | string or null | A guess at what it holds, made on every read: `voice` when any line has a voice or text, otherwise `music` or `sfx` from its clips' models, or `null` |
+| `builder` | string | Which builder opens it: `script` or `music`. Stories made before the field existed take it from `studio` |
+| `timeline` | object[] | List only. Up to 64 clips, earliest first, each `{ t, s, d }`: lane, start and length in seconds, for drawing a thumbnail. Pauses are left out, and an unspoken line's length is estimated from its word count |
 
-The same work is available to agents as MCP tools; see
-[MCP tools](./MCP.md#stories).
+## List stories
 
-## Stories
+`GET /api/stories`
+
+Returns stories, most recently updated first, each with its `timeline`.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `?limit` | integer | No | 1 to 200. Default 50 |
+
+This request lists the ten most recent stories:
 
 ```bash
-curl -X POST http://127.0.0.1:17494/api/stories \
+curl "http://127.0.0.1:17494/api/stories?limit=10"
+```
+
+A successful response is `200 OK` with an array of
+[story objects](#story-object). The example is abridged:
+
+```jsonc
+[
+  {
+    "id": "8d2f4a10-6c3b-4e7a-9f21-0b5c7d9e1a32",
+    "title": "Gate scene",
+    "segment_count": 2,
+    "studio": "voice",
+    "builder": "script",
+    "timeline": [
+      { "t": 0, "s": 0, "d": 1.84 },
+      { "t": 0, "s": 1.84, "d": 2.1 }
+    ]
+    // ...more fields
+  }
+]
+```
+
+| Status | Cause |
+|---|---|
+| `422` | `limit` is not an integer from 1 to 200 |
+
+## Create a story
+
+`POST /api/stories`
+
+Creates an empty story. The body is optional.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `title` | string | No | 1 to 200 characters. Default `Untitled story` |
+| `project_id` | string or null | No | The project to file it in |
+| `builder` | string | No | `script` (the default) or `music`. Fixed once the story exists |
+
+This request creates a story for the Script Builder:
+
+```bash
+curl -X POST "http://127.0.0.1:17494/api/stories" \
   -H 'Content-Type: application/json' \
   -d '{"title": "Gate scene", "builder": "script"}'
 ```
 
-| Field | Type | Meaning |
-|---|---|---|
-| `title` | string | Up to 200 characters |
-| `project_id` | string | The project to file it in. `null` on a PATCH takes it out |
-| `builder` | string | `script` (the default) or `music`: which builder opens it. Set on create only |
-| `request_options` | object | PATCH only. The story's default delivery, applied to every line without its own. `{}` puts every line back on the model's defaults |
+A successful response is `201 Created` with the new
+[story object](#story-object).
 
-A `PATCH` must carry `title`, `project_id` or `request_options`, or it gets
-`422`.
+This endpoint returns only the common errors.
 
-`GET /api/stories?limit=50` lists stories (`limit` 1 to 200). Each item also
-carries `timeline`, a short list of `{ t, s, d }` (lane, start and length in
-seconds) for drawing the arrangement as a thumbnail. A story also carries
-`segment_count` and `studio`, a guess at what it holds: `voice`, `music`,
-`sfx` or null.
+## Get a story
 
-`DELETE /api/stories/{id}` → `204`. The audio stays in the library unless you
-pass `?delete_sounds=true`.
+`GET /api/stories/<STORY_ID>`
 
-`POST /api/stories/from-sound` opens a library sound as a new timeline:
+Returns one story, without `timeline`.
 
-```json
-{
-  "sound_id": "uuid",
-  "separate": true,
-  "stems": {
-    "keep": ["vocals", "drums"],
-    "rest": "merge"
-  }
-}
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `<STORY_ID>` | string | Yes | The story's id |
+
+This request reads one story:
+
+```bash
+curl "http://127.0.0.1:17494/api/stories/<STORY_ID>"
 ```
 
-With `separate`, the sound is split into stems first and each lands on its own
-lane. `model` picks the separation model; omit it to use a ready one.
+A successful response is `200 OK` with the [story object](#story-object).
 
-## Lines and clips
-
-A segment is a line to be spoken, a pause, or a library sound placed on the
-timeline. Everything is optional on create, so an empty line is a valid start.
-
-```json
-{
-  "kind": "line",
-  "speaker": "Guard",
-  "voice_id": "v_guard",
-  "text": "Halt! Who goes there?",
-  "track_index": 0
-}
-```
-
-| Field | Type | Meaning |
-|---|---|---|
-| `kind` | string | `line` (default) or `pause`, a beat of silence `duration_s` long |
-| `text` | string | Up to 20,000 characters |
-| `speaker` | string | Display name, up to 80 characters |
-| `voice_id` | string | The saved voice that reads it |
-| `language` | string | Up to 20 characters |
-| `track_index` | integer | Lane, −16 to 16. Default 0 |
-| `start_s` | seconds | Where it starts on the timeline |
-| `position` | integer | Place in the reading order. Omit to append |
-| `sound_id` | string | Place an existing library sound instead of a line to speak |
-| `duration_s` | seconds | A pause's length, or how much of the sound plays. Up to 600 |
-| `trim_start_s` | seconds | How far into the source sound the clip starts |
-| `fade_in_s`, `fade_out_s` | seconds | 0 to 60 |
-| `gain_db` | number | −40 to 24 |
-| `muted` | boolean | Leave this clip out |
-| `request_options` | object | How this line is read. Omit to follow the story's default |
-| `midi` | object | A MIDI take's notes; see below |
-
-A `PATCH` takes the same fields except `kind` and `position`. On a patch,
-`sound_id` points the clip at different audio while keeping its place and trim
-(this is how a repaint lands), `request_options: {}` puts the line back on the
-story's default, and `midi: null` forgets the notes.
-
-`GET /api/stories/{id}/segments` returns every segment with its `sound`
-filled in, so the timeline has every clip's peaks in one request.
-
-`PUT /api/stories/{id}/segments/reorder` takes the whole new order,
-`{ "segment_ids": [...] }`, and answers with the segments. An order that no
-longer matches the story's lines, for example because another tab added one,
-is `409`.
-
-`POST /api/stories/{id}/segments/{segment_id}/split` takes `{ "at_s": 1.5 }`:
-where to cut, in seconds from the clip's left edge as it plays on the timeline.
-It answers with the two halves.
-
-### Reading a line
-
-`POST /api/stories/{id}/segments/{segment_id}/generate` reads one line:
-
-```json
-{
-  "model": "audiocpp-supertonic-3",
-  "seed": 7
-}
-```
-
-→ `202 { "job_id": "..." }`. `steps`, `cfg`, `load_options` and
-`request_options` are optional. `request_options` here applies to this take
-only, overriding the line's and the story's, so you can audition a setting
-without saving it. For Fish Audio the voice's clips need transcripts; see
-[Clips and transcripts](./API-VOICES.md#clips-and-transcripts).
-
-### MIDI takes
-
-A clip rendered from a MIDI take keeps its notes, so it can be reopened in the
-piano roll and rendered again into the same place.
-
-```json
-{
-  "notes": [
-    { "note": 60, "velocity": 0.8, "start_s": 0.0, "duration_s": 0.5 }
-  ],
-  "bpm": 120,
-  "instrument": "keys",
-  "cover": null,
-  "role": "dry",
-  "take_id": "take-1"
-}
-```
-
-| Field | Meaning |
+| Status | Cause |
 |---|---|
-| `notes` | 1 to 10,000 notes. `note` 0 to 127, `velocity` 0 to 1, times in seconds from the start of the take |
-| `bpm` | 20 to 240, for the roll's bar grid |
-| `instrument` | The dry synth preset the take was rendered with |
-| `cover` | `{ prompt, strength }` for the ACE-Step cover, or null for a take placed dry |
-| `role` | `dry` (default) or `cover` |
-| `take_id` | Shared by the dry clip and its cover, so one can find the other |
+| `404` | No story has this id |
 
-## Lanes and devices
+## Update a story
 
-`GET /api/stories/{id}/tracks` lists lane settings. A `PATCH` creates the
-lane's settings if they don't exist yet:
+`PATCH /api/stories/<STORY_ID>`
+
+Changes a story's title, project or default delivery. The body carries at
+least one of the three fields.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `<STORY_ID>` | string | Yes | The story's id |
+| `title` | string | No | 1 to 200 characters |
+| `project_id` | string or null | No | The project to file it in. `null` takes it out |
+| `request_options` | object | No | The default delivery. `{}` puts every line without its own back on the model's defaults |
+
+This request renames a story:
+
+```bash
+curl -X PATCH "http://127.0.0.1:17494/api/stories/<STORY_ID>" \
+  -H 'Content-Type: application/json' \
+  -d '{"title": "Gate scene, take 2"}'
+```
+
+A successful response is `200 OK` with the updated
+[story object](#story-object).
+
+| Status | Cause |
+|---|---|
+| `404` | No story has this id |
+| `422` | The body has none of `title`, `project_id` and `request_options` (`Nothing to update`) |
+
+## Delete a story
+
+`DELETE /api/stories/<STORY_ID>`
+
+Deletes a story and its segments. Its audio stays in the library unless
+`delete_sounds` is set.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `<STORY_ID>` | string | Yes | The story's id |
+| `?delete_sounds` | boolean | No | `true` or `1` also deletes the sounds on its timeline that no other story uses. Sounds derived from them are kept, and their `parent_id` becomes `null` |
+
+This request deletes a story and its audio:
+
+```bash
+curl -X DELETE -H 'X-Soundbox: 1' \
+  "http://127.0.0.1:17494/api/stories/<STORY_ID>?delete_sounds=true"
+```
+
+A successful response is `204 No Content`.
+
+| Status | Cause |
+|---|---|
+| `404` | No story has this id |
+
+## Open a sound as a story
+
+`POST /api/stories/from-sound`
+
+Starts a `separate` job that lays a library sound out on a new story's
+timeline. With `separate`, the sound is split into stems first and each stem
+lands on its own lane, all starting together. A sound derived from another (a
+stem, an edit, a split half) opens whole. Stems from an earlier separation are
+reused when they cover the request.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `sound_id` | string | Yes | The library sound |
+| `separate` | boolean | No | Split it into stems first. Default `false` |
+| `model` | string or null | No | A separation model, such as `audiocpp-htdemucs-sep`. Default: a ready one |
+| `stems` | object or null | No | Which stems get a lane: `keep`, up to 16 stem names, and `rest`, `discard` (the default) or `merge` to put the other stems on one lane. Default: all of them |
+
+This request opens a sound as vocals and drums, with the rest merged:
+
+```bash
+curl -X POST "http://127.0.0.1:17494/api/stories/from-sound" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "sound_id": "<SOUND_ID>",
+    "separate": true,
+    "stems": {"keep": ["vocals", "drums"], "rest": "merge"}
+  }'
+```
+
+A successful response is `202 Accepted` with the id of the job, which
+[Get a job](./API-JOBS.md#get-a-job) follows:
 
 ```json
 {
-  "name": "Dialogue",
-  "muted": false,
-  "soloed": false,
-  "gain_db": -3,
-  "devices": [
-    { "kind": "compressor" },
-    { "kind": "reverb", "params": { "wet": 0.2 }, "bypassed": false }
-  ]
+  "job_id": "5b9e2c71-0d4a-4f3b-8e6a-2c1f7d0b9a54"
 }
 ```
 
-`devices` replaces the lane's whole chain, up to 16 devices, and `[]` empties
-it. `kind` is `compressor`, `eq`, `reverb`, `delay`, `distortion`, `gate`,
-`limiter` or `autotune`. Unknown knobs are dropped, values are clamped to range,
-and missing knobs take defaults. With any lane soloed, only soloed lanes are
-heard.
+| Status | Cause |
+|---|---|
+| `400` | No sound has this id, or with `separate`, `model` is unknown or cannot separate stems. The body has `detail` and [`failure`](./API-ERRORS.md#failure-object) |
 
-> [!NOTE]
-> Devices are heard in the studio's playback only. The export mixdown is dry.
+## Stream story events
 
-`DELETE /api/stories/{id}/tracks/{track_index}` removes the lane and the clips
-on it, and the lanes above slide down. It answers `{ "removed_clips": n }`.
+`GET /api/stories/<STORY_ID>/events`
 
-## Export and live updates
+Opens a server-sent event stream of changes to one story. Each event is a
+`data:` line holding one JSON object:
 
-`POST /api/stories/{id}/export` mixes the story down to one library sound →
-`202 { "job_id": "..." }`.
+- `{ "type": "agent", "active", "label", "count" }`: whether an agent is
+  working on the story, what it is doing, and how many calls hold it. The
+  stream always starts with one.
+- `{ "type": "changed" }`: the story, its segments or its lanes changed.
+- `{ "type": "request", "id", "op", "payload" }`: a question for an open
+  studio. `op` is `context` (its live state) or `apply` (edits to run through
+  its own handlers). Sent only to the most recently opened stream with
+  `?answer=1`.
 
-`GET /api/stories/{id}/events` is an SSE stream of changes to the story. The
-studio holds it open, so a script an agent writes over MCP appears as it is
-written. The first event says whether an agent is working on the story:
-`{ "type": "agent", "active", "label", "count" }`. With `?answer=1` the client
-says it is an open studio that can answer requests (its live state, or edits to
-apply); it posts each answer to `/studio/replies/{request_id}` as
-`{ ok, result?, error? }`, and a request that has timed out is `404`.
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `<STORY_ID>` | string | Yes | The story's id |
+| `?answer` | string | No | `1` marks the client as an open studio that can answer requests |
 
-## Sampled instruments
+This request follows one story's changes:
 
-The studio's MIDI dry render can play the eight VSCO 2 CE sampled instruments.
-See [the studio](./STUDIO.md#sampled-instruments).
+```bash
+curl -N "http://127.0.0.1:17494/api/stories/<STORY_ID>/events"
+```
 
-| Method | Path | What it does |
-|---|---|---|
-| GET | `/api/instruments` | The eight instruments: label, family, size, whether installed |
-| GET | `/api/instruments/{id}` | An installed instrument's SFZ regions. `404` if not installed |
-| POST | `/api/instruments/{id}/download` | Download its samples → job |
-| DELETE | `/api/instruments/{id}` | Delete its samples |
-| GET | `/api/instruments/{id}/files/{path}` | One sample file, by its path in the instrument's manifest |
+A successful response is `200 OK` with `text/event-stream`. Comment lines
+(`: keepalive`) keep the connection open:
+
+```text
+data: {"type":"agent","active":false,"label":"","count":0}
+
+data: {"type":"changed"}
+```
+
+| Status | Cause |
+|---|---|
+| `404` | No story has this id |
+
+## Answer a studio request
+
+`POST /api/stories/<STORY_ID>/studio/replies/<REQUEST_ID>`
+
+Delivers an open studio's answer to a `request` event. A request waits 8
+seconds for its answer.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `<STORY_ID>` | string | Yes | The story's id |
+| `<REQUEST_ID>` | string | Yes | The `id` of the `request` event |
+| `ok` | boolean | Yes | Whether the studio did what was asked |
+| `result` | any | No | The answer, such as the live state for `context` |
+| `error` | string or null | No | Why it refused, up to 2,000 characters |
+
+This request answers a request:
+
+```bash
+curl -X POST \
+  "http://127.0.0.1:17494/api/stories/<STORY_ID>/studio/replies/<REQUEST_ID>" \
+  -H 'Content-Type: application/json' \
+  -d '{"ok": true, "result": {"tracks": []}}'
+```
+
+A successful response is `204 No Content`.
+
+| Status | Cause |
+|---|---|
+| `404` | No such request is waiting: it timed out, was answered already, or belongs to another story |
+
+## Export a story
+
+`POST /api/stories/<STORY_ID>/export`
+
+Starts an `export` job that mixes the story down to one new library sound.
+Muted clips and lanes that are not heard are left out, lane gain applies on top
+of each clip's, and clips that overlap on a lane crossfade across the overlap.
+The export mixdown is dry: devices are heard only in the studio's playback. The
+job fails when no heard clip has audio.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `<STORY_ID>` | string | Yes | The story's id |
+
+This request exports a story:
+
+```bash
+curl -X POST -H 'X-Soundbox: 1' \
+  "http://127.0.0.1:17494/api/stories/<STORY_ID>/export"
+```
+
+A successful response is `202 Accepted` with the job's id. The finished job's
+`result` holds `sounds`, the new sound's id, and `story_id`:
+
+```json
+{
+  "job_id": "c41a7e0f-93b2-4d6e-a518-7f2b0e9d3c86"
+}
+```
+
+| Status | Cause |
+|---|---|
+| `400` | No story has this id. The body has `detail` and [`failure`](./API-ERRORS.md#failure-object) |

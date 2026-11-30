@@ -63,7 +63,7 @@ is a template and not a fixed format.
 
 A Mirli can use another Mirli as an endpoint: a laptop sends its
 renders to a desktop with a big GPU, or to a rented GPU server. The far side
-does the work through its [`/api/render`](./API.md#render-and-wait) route, and
+does the work through its [`/api/render`](./API-GENERATE.md#render-and-wait) route, and
 the result lands in the near side's library like any other sound.
 
 On the far machine:

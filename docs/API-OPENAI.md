@@ -1,26 +1,71 @@
-# OpenAI-compatible routes
+# OpenAI-compatible endpoints
 
-Four routes under `/v1/` take the same requests as OpenAI's audio API, so a
-program with an "OpenAI base URL" setting (a chat UI, a voice agent framework,
-a workflow tool, or OpenAI's own SDK) can use Mirli for speech. They run the
-same models through the same queue as [`/api/speak`](./API-VOICES.md#speak-a-script)
-and [`/api/transcribe`](./API-VOICES.md#transcription).
+Four endpoints under `/v1/` take the same requests as OpenAI's audio API, so a
+program with an "OpenAI base URL" setting (a chat UI, a voice agent framework
+or OpenAI's own SDK) can use Mirli for speech and transcription. They run the
+same models through the same queue as the [speech endpoints](./API-SPEECH.md).
 
-| Method | Path | What it does |
+The base URL is `http://127.0.0.1:17494/v1`. The API key can be any string,
+unless the server has an [access token](./INSTALL.md#access-token); then the
+token is the key, since both travel as `Authorization: Bearer <TOKEN>`.
+
+Each endpoint lists the errors it returns itself. Every error here, the common
+errors included, uses OpenAI's
+[error envelope](./API-ERRORS.md#openai-error-envelope),
+`{ "error": { message, type, param, code } }`. The common errors arrive with
+these codes:
+
+| Status | `code` | Cause |
 |---|---|---|
-| POST | `/v1/audio/speech` | Text to speech; answers with the audio |
-| POST | `/v1/audio/transcriptions` | Speech to text, from a multipart upload |
-| GET | `/v1/models` | The speech and transcription models that are ready, as an OpenAI list |
-| GET | `/v1/audio/voices` | Saved voices and the ready models' own voices |
+| `400` | `invalid_request` | The body failed validation (`400` here, not `422`). `param` names the field |
+| `401` | `invalid_api_key` | The access token is wrong or missing |
+| `403` | `cross_site_request` | A simple request from a web page on another site |
+| `429` | `queue_full` | The job queue is full |
+| `429` | `gpu_busy` | A generation holds the GPU. `Retry-After` gives the wait when known |
 
-Set the base URL to `http://127.0.0.1:17494/v1`. The API key can be any
-string, unless the server has an [access token](./INSTALL.md#access-token).
-Then the token is the key, since both travel as `Authorization: Bearer ...`.
+## Requests from a browser
+
+`POST` requests here do not need the `X-Soundbox` header that `/api/` asks
+for. A JSON body passes, because another site's page cannot send one without a
+preflight the server's CORS policy refuses. A simple body (multipart,
+form-encoded, plain text or none) is refused with `403` when it carries an
+untrusted `Origin` or `Sec-Fetch-Site: cross-site`. Browsers add those to every
+cross-site `POST`; scripts and SDKs send neither.
+
+## Create speech
+
+`POST /v1/audio/speech`
+
+Reads text aloud and answers with the audio. The model is the one `model`
+names when it is a speech model here; otherwise the model the voice was made
+on, when it is ready; otherwise a ready speech model, preferring the one in
+memory and never one that may charge per read. A name the server does not know
+(`tts-1`, which many clients send) falls through to the next choice.
+
+When the model can stream (`supports.streaming` on the
+[model object](./API-MODELS.md#model-object)), the input is at most 5,000
+characters and the format is `wav`, `pcm` or `sse`, the audio is sent while it
+is being made; a streamed WAV has open-ended sizes in its header. Otherwise, or
+when the GPU is busy, the read goes through the queue and arrives whole.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `input` | string | Yes | 1 to 20,000 characters |
+| `voice` | string or object | No | See [Supported fields](#speech). Default: the model's default voice |
+| `model` | string | No | A Mirli speech model, by id or name |
+| `response_format` | string | No | `wav` (as the model made it), `pcm` (headerless 16-bit little-endian mono at 24 kHz) or `mp3`. Default `mp3` |
+| `speed` | number | No | 0.25 to 4. Default 1 |
+| `instructions` | string | No | Up to 4,096 characters. The first 2,000 are passed on |
+| `stream_format` | string | No | `audio` (the default) or `sse` |
+| `keep` | boolean | No | Mirli's own. `true` keeps the read in the library; by default it is deleted once sent |
+
+This request reads one line as WAV, with curl or with OpenAI's Python SDK:
 
 ```bash title="curl"
-curl http://127.0.0.1:17494/v1/audio/speech \
+curl "http://127.0.0.1:17494/v1/audio/speech" \
   -H 'Content-Type: application/json' \
-  -d '{"model": "tts-1", "input": "Hello from Mirli.", "voice": "default", "response_format": "wav"}' \
+  -d '{"model": "tts-1", "input": "Hello from Mirli.",
+    "voice": "default", "response_format": "wav"}' \
   -o hello.wav
 ```
 
@@ -30,94 +75,99 @@ from openai import OpenAI
 client = OpenAI(base_url="http://127.0.0.1:17494/v1", api_key="mirli")
 
 with client.audio.speech.with_streaming_response.create(
-    model="tts-1", voice="default", input="Hello from Mirli.", response_format="wav",
+    model="tts-1",
+    voice="default",
+    input="Hello from Mirli.",
+    response_format="wav",
 ) as response:
     response.stream_to_file("hello.wav")
-
-with open("hello.wav", "rb") as clip:
-    print(client.audio.transcriptions.create(model="whisper-1", file=clip).text)
 ```
 
-## Speech
+A successful response is `200 OK` with `audio/wav`, `audio/pcm` or
+`audio/mpeg`. `X-Soundbox-Model` and `X-Soundbox-Voice` name what read it,
+`X-Soundbox-Sample-Rate` gives the rate of PCM and streamed audio, and
+`X-Soundbox-Sound-Id` is the kept sound's id. With no `response_format` and no
+`ffmpeg`, the response is the WAV with `X-Soundbox-Format-Fallback: wav`.
 
-`POST /v1/audio/speech` takes:
+With `stream_format: "sse"`, `speech.audio.delta` events carry base64 PCM
+(24 kHz mono) in `audio`, and a last `speech.audio.done` carries a `usage` of
+zeros. A failure mid-stream is an `error` event; a raw audio stream stops.
 
-| Field | Default | Meaning |
-|---|---|---|
-| `input` | required | The text, up to 20,000 characters |
-| `voice` | the model's default | A saved voice by id or by name (case does not matter), one of a model's own voice names, or `default`. OpenAI's `{ "id": "..." }` form works too |
-| `model` | see below | A Mirli speech model, by id or by name |
-| `response_format` | `mp3` | `wav`, `pcm` or `mp3` |
-| `speed` | `1` | 0.25 to 4. Passed to models that have a `speed` setting, held to the range the model allows; the others read at their own pace |
-| `instructions` | | Passed to models that have an `instruct` setting; ignored by the others |
-| `stream_format` | `audio` | `audio` for the bytes, `sse` for events |
-| `keep` | `false` | Mirli's own: `true` saves the read in the library. By default it is deleted once sent, so a chat client does not fill the library |
-
-### Which model reads it
-
-1. The model named in `model`, when it is a speech model on this server.
-2. Otherwise the model the voice was made on, when that model is ready.
-3. Otherwise a ready speech model, preferring the one in memory and never one
-   that may charge per read.
-
-A name this server has never heard of (`tts-1`, which many clients send without
-being asked) falls through to the next step, so a client with a fixed model
-name still works. The answer says what was used in `X-Soundbox-Model` and
-`X-Soundbox-Voice`.
-
-### Formats
-
-| `response_format` | What comes back |
+| Status | Cause |
 |---|---|
-| `wav` | The file as the model made it, at the model's sample rate |
-| `pcm` | Headerless 16-bit little-endian mono at 24 kHz, the format OpenAI documents, resampled from whatever the model produced |
-| `mp3` | Needs `ffmpeg` on the server's `PATH`, as the app's own MP3 export does |
-| `opus`, `aac`, `flac` | `400`: nothing in the server encodes them |
+| `400` | `model_not_found`: `model` names a Mirli model that cannot speak |
+| `400` | `voice_not_found`: no voice has this name. `message` lists the voices |
+| `400` | `unsupported_format`: the format is not available, `mp3` needs `ffmpeg`, or `sse` was asked for with a format other than `pcm` |
+| `400` | The read cannot start. `code` is the [failure topic](./API-ERRORS.md#failure-object) or `model_error` |
+| `404` | `model_not_installed`: the named model is not downloaded, or no speech model is ready |
+| `409` | `cancelled`: cancelled from the app |
+| `499` | The caller disconnected; the read is cancelled |
+| `500` | The read failed. `code` is the failure topic or `generation_failed`; `detail` holds the raw text |
 
-If you ask for `mp3` by name and ffmpeg is missing, the answer is a `400` that
-names the formats that work. With no `response_format` at all and no ffmpeg,
-the answer is the WAV with `X-Soundbox-Format-Fallback: wav`.
+## Create a transcription
 
-### Streaming
+`POST /v1/audio/transcriptions`
 
-When the model can stream (`supports.streaming` in `GET /api/models`) and the
-format is `wav` or `pcm`, the audio is sent while it is still being made,
-through the same path as
-[`/api/speak/stream`](./API-VOICES.md#streaming-speech). A streamed WAV
-carries a header with open-ended sizes. If the model cannot stream, or the GPU
-is busy with another job, the read goes through the queue and arrives whole.
+Turns speech into text. The body is `multipart/form-data`, up to 64 MB. The
+model is the one `model` names when it is a ready transcription model,
+otherwise a ready one, preferring the one in memory.
 
-`stream_format: "sse"` sends `speech.audio.delta` events with base64 PCM in
-`audio` (24 kHz mono), then `speech.audio.done`. It takes
-`response_format: "pcm"` or none. Mirli counts no tokens, so the `usage` in the
-last event is zeros.
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `file` | file | Yes | The audio. WAV is read directly; MP3, M4A, WebM and other formats need `ffmpeg` |
+| `model` | string | No | A transcription model, by id or name |
+| `language` | string | No | A language hint |
+| `response_format` | string | No | `json` (the default), `text` or `verbose_json` |
+| `stream` | string | No | `true` or `1` is refused |
 
-## Transcription
-
-`POST /v1/audio/transcriptions` takes a `multipart/form-data` body with the
-audio in `file`.
+This request transcribes `hello.wav`:
 
 ```bash
-curl http://127.0.0.1:17494/v1/audio/transcriptions \
+curl "http://127.0.0.1:17494/v1/audio/transcriptions" \
   -F file=@hello.wav \
   -F model=whisper-1
 ```
 
-| Field | Meaning |
+A successful response is `200 OK` with the text, and `X-Soundbox-Model` names
+the model. `json` is `{ "text" }` and `text` is plain text. `verbose_json` adds
+`task`, `language` and `duration` in seconds:
+
+```json
+{
+  "task": "transcribe",
+  "language": "en",
+  "duration": 1.62,
+  "text": "Hello from Mirli."
+}
+```
+
+| Status | Cause |
 |---|---|
-| `file` | WAV is read directly. Other formats (MP3, M4A, WebM and so on) are decoded with `ffmpeg` when it is installed, and refused with `400` when it is not |
-| `model` | A transcription model on this server, by id or name. Any other value (`whisper-1`) means a ready one |
-| `language` | A hint |
-| `response_format` | `json` (the default, `{ "text": "..." }`), `text` (plain text) or `verbose_json` (`{ task, language, duration, text }`, without segments or word timings) |
+| `400` | `invalid_request`: the body is not multipart, or has no `file` with audio |
+| `400` | `unsupported_format`: `response_format` is `srt`, `vtt` or another value |
+| `400` | `unsupported_stream`: `stream` is `true` |
+| `400` | `invalid_audio`: the file cannot be read as audio |
+| `400` | `model_not_found`: `model` names a Mirli model that does not transcribe |
+| `404` | `model_not_installed`: no transcription model is ready |
+| `409` | `cancelled`: cancelled from the app |
+| `499` | The caller disconnected |
+| `500` | The transcription failed. `code` is the failure topic or `generation_failed` |
 
-`srt`, `vtt` and `stream: true` are a `400`. With no transcription model
-installed the answer is `404`.
+## List models
 
-## Models and voices
+`GET /v1/models`
 
-`GET /v1/models` lists the speech and transcription models that are ready, in
-OpenAI's list shape, plus `name` and `task` (`speech` or `transcription`).
-`created` is always `0`.
+Returns the ready speech and transcription models in OpenAI's list shape. This
+endpoint takes no parameters.
+
+This request lists the models:
+
+```bash
+curl "http://127.0.0.1:17494/v1/models"
+```
+
+A successful response is `200 OK` with the list. `name` and `task` (`speech`
+or `transcription`) are Mirli's own:
 
 ```json
 {
@@ -135,59 +185,89 @@ OpenAI's list shape, plus `name` and `task` (`speech` or `transcription`).
 }
 ```
 
-`GET /v1/audio/voices` is Mirli's own, since OpenAI's API creates and deletes
-custom voices there but has no route that lists them. It answers
-`{ "object": "list", "data": [...], "voices": [...] }`, the same entries under
-both keys:
+This endpoint returns only the common errors.
+
+## List voices
+
+`GET /v1/audio/voices`
+
+Returns the saved voices and the ready models' own voices. This endpoint is
+Mirli's own. This endpoint takes no parameters.
+
+This request lists the voices:
+
+```bash
+curl "http://127.0.0.1:17494/v1/audio/voices"
+```
+
+A successful response is `200 OK` with the same entries under `data` and
+`voices`. `kind` is `clone` or `builtin` for a saved voice, `builtin` for a
+model's own voice, and `default` for the model's default voice, listed when a
+ready model needs no voice reference. A model's voice named like a saved voice
+is left out. An entry's `id` or `name` works as `voice`:
 
 ```json
 {
-  "id": "v_ada",
-  "object": "audio.voice",
-  "name": "Ada",
-  "kind": "clone",
-  "model": "audiocpp-supertonic-3"
+  "object": "list",
+  "data": [
+    {
+      "id": "7b3e2a1c-4d5f-4e6a-9b8c-0d1e2f3a4b5c",
+      "object": "audio.voice",
+      "name": "Ada",
+      "kind": "clone",
+      "model": "audiocpp-supertonic-3"
+    }
+  ],
+  "voices": [
+    {
+      "id": "7b3e2a1c-4d5f-4e6a-9b8c-0d1e2f3a4b5c",
+      "object": "audio.voice",
+      "name": "Ada",
+      "kind": "clone",
+      "model": "audiocpp-supertonic-3"
+    }
+  ]
 }
 ```
 
-`kind` is `clone` or `builtin` for a saved voice, `builtin` for a model's own
-voice, and `default` for the entry that means the model's default voice. Pass
-an entry's `id` or `name` as `voice`.
+This endpoint returns only the common errors.
 
-## Errors
+## Supported fields
 
-Every error from these routes, including a refused `Host` and a missing access
-token, is OpenAI's envelope:
+`/v1/audio/translations` and every OpenAI route outside audio are not provided
+and return `404`. `/v1/audio/voices` has no OpenAI equivalent.
 
-```json
-{
-  "error": {
-    "message": "No voice is called 'shimmer'. Voices on this server: Narrator, alloy. ...",
-    "type": "invalid_request_error",
-    "param": "voice",
-    "code": "voice_not_found"
-  }
-}
-```
+### Speech
 
-| `type` | When |
+| OpenAI field | Mirli |
 |---|---|
-| `invalid_request_error` | The request is wrong |
-| `rate_limit_error` | The queue is full |
-| `server_error` | The read failed |
+| `model` | **Partly**: a Mirli speech model id or name. Any other name falls back to the voice's model, then a ready one |
+| `input` | **Supported**, up to 20,000 characters |
+| `voice` | **Supported**: a saved voice id or name (any case), a model's own voice, `default`, or `{ "id" }` |
+| `instructions` | **Partly**: passed as `instruct` to models that have it, ignored by others |
+| `response_format` | **Partly**: `wav`, `pcm`, and `mp3` with `ffmpeg`. `opus`, `aac` and `flac` are **Refused**, `400` `unsupported_format` |
+| `speed` | **Partly**: applied to models with a speed setting, held to the model's range |
+| `stream_format` | **Supported**: `audio` and `sse`. `sse` needs `pcm` or no format |
 
-A read that fails while it runs is a `500` whose `message` is the same
-explanation the app shows for that failure and whose `code` is its topic, such
-as `gpu_oom` or `model_not_installed`. The raw text of the failure is in
-`error.detail`, a field of Mirli's own. A wrong or missing token is a `401`
-with `code: "invalid_api_key"`.
+Unknown fields are ignored. Mirli adds `keep`.
 
-## Requests from a browser
+### Transcriptions
 
-`POST` requests here do not need the `X-Soundbox` header that `/api/` asks
-for. A JSON body is safe for the same reason it is under `/api/`: a page on
-another site cannot send one without a preflight, which the server's CORS
-policy refuses. A "simple" body (multipart, form-encoded, plain text or none)
-is refused with `403` when it carries an `Origin` the server does not trust, or
-`Sec-Fetch-Site: cross-site`. Browsers add those to every cross-site `POST`;
-scripts and SDKs send neither.
+| OpenAI field | Mirli |
+|---|---|
+| `file` | **Supported**. Formats other than WAV need `ffmpeg`, else `400` `invalid_audio` |
+| `model` | **Partly**: a transcription model id or name; other values pick a ready one. A Mirli model that does not transcribe is `400` `model_not_found` |
+| `language` | **Supported**, as a hint |
+| `response_format` | **Partly**: `json`, `text`, and `verbose_json` without segments or word timings. `srt` and `vtt` are **Refused**, `400` `unsupported_format` |
+| `stream` | **Refused** when true, `400` `unsupported_stream` |
+| `prompt`, `temperature`, `timestamp_granularities[]`, `chunking_strategy`, `include[]` | **Ignored** |
+
+### Models
+
+| OpenAI field | Mirli |
+|---|---|
+| `id`, `object` | **Supported** |
+| `created` | **Partly**: always `0` |
+| `owned_by` | **Partly**: the model's vendor, or `mirli` |
+
+Mirli adds `name` and `task`.

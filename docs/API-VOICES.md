@@ -1,146 +1,165 @@
-# Voices and speech
+# Voices endpoints
 
-Speech has its own routes because a voice is part of the request: which saved
-voice reads each line, and how.
+A voice is a saved speaker: a `clone`, made from clips of a real speaker, or a
+`builtin`, one of a model's own voices. Avatars are on
+[Artwork endpoints](./API-ARTWORK.md); transcription is
+[Transcribe speech](./API-SPEECH.md#transcribe-speech).
 
-| Method | Path | What it does |
+Each endpoint lists the errors it returns itself. Any endpoint can also return
+the [common errors](./API-ERRORS.md#common-errors). A `400` from a model error
+has `detail` and a [failure object](./API-ERRORS.md#failure-object).
+
+## Voice object
+
+The voice endpoints return this object:
+
+| Field | Type | Description |
 |---|---|---|
-| POST | `/api/speak` | Text to speech → job |
-| POST | `/api/speak/stream` | One line of speech, sent as it is generated. Not a job |
-| POST | `/api/convert` | Voice conversion → job |
-| GET | `/api/voices` | Saved voices |
-| GET | `/api/voices/{id}` | One voice |
-| POST | `/api/voices` | Create a voice from JSON → `201` |
-| POST | `/api/voices/upload` | Clone from a WAV → `201` |
-| PATCH | `/api/voices/{id}` | Rename, edit notes or transcripts |
-| DELETE | `/api/voices/{id}` | Delete the voice and every clip file → `204` |
-| POST | `/api/voices/{id}/samples` | Add a clip to a clone → `201` |
-| DELETE | `/api/voices/{id}/samples/{sample_id}` | Remove a clip. Refused for a voice's last one |
-| GET | `/api/voices/{id}/export` | The voice as a `.soundbox-voice.json` download |
-| POST | `/api/voices/import` | Import an exported file under a new id → `201` |
-| POST | `/api/transcribe` | Speech to text |
+| `id`, `name`, `created_at` | string | Id, display name, ISO 8601 creation time |
+| `kind` | string | `clone` or `builtin` |
+| `reference_file` | string or null | `clone`: the file the model reads, `/files/<FILE>.wav` |
+| `voice_id` | string or null | `builtin`: the model's own voice id |
+| `model_id` | string or null | The model it speaks through. Null on old clones |
+| `notes` | string or null | Free text; its avatar's prompt |
+| `artwork` | string or null | Avatar URL, `/artwork/<FILE>.png` |
+| `read_count` | integer | Its single-voice reads and conversions |
+| `samples` | object[] | `clone`: its clips, oldest first, each with `id`, `file` (`/files/<FILE>.wav`), `duration_s`, `created_at` and `reference_text` |
 
-Avatars are drawn and removed at `/api/voices/{id}/artwork`; see
-[Artwork](./ARTWORK.md). The [OpenAI-compatible routes](./API-OPENAI.md)
-reach the same models in OpenAI's request shapes.
+A clip's `reference_text` is its exact transcript, up to 20,000 characters
+(**Reference Transcript** in Voice Lab). `duration_s` is null on old clips.
 
-## Speak a script
+A clone holds 1 to 5 clips of one speaker, joined into the one file audio.cpp
+reads: each mono, levelled to the set's median loudness, 0.3 s apart.
+`reference_file` is that file or the only clip, and its URL changes with them. A clip under 1 s, over 60 s or almost silent is refused, and a
+voice's clips total under 90 s, since models read only the start of a longer
+reference.
 
-A single read is a one-line script, and a dialogue is several lines.
+For Fish Audio, every clip needs a non-blank transcript: speech and segment
+generation return `400` before any work if one is missing, naming the
+voice and clips. The transcripts, joined in clip order, become
+`request_options.reference_text`. Other models need none.
 
-```json
-{
-  "model": "audiocpp-supertonic-3",
-  "lines": [
-    { "speaker": "Guard", "voice_id": "v_guard", "text": "Halt! Who goes there?" },
-    { "speaker": "Ada", "voice_id": "v_ada", "text": "A friend." }
-  ],
-  "gap_s": 0.4,
-  "name": "Gate scene"
-}
+`tidy` (off by default over the API, on in the app) removes DC offset, trims
+near-silence from both ends, leaving some padding, and pulls a peak over full
+scale back under. It never boosts a clip or changes its tone, and the result
+is rechecked.
+
+## List voices
+
+`GET /api/voices`
+
+Returns every voice, newest first. This endpoint takes no parameters.
+
+This request lists the voices:
+
+```bash
+curl http://127.0.0.1:17494/api/voices
 ```
 
-→ `202 { "job_id": "..." }`. Each line is read on its own and the results are
-joined, with `gap_s` of silence between turns.
-
-| Field | Type | Meaning |
-|---|---|---|
-| `model` | string, required | A model whose `task` is `tts` |
-| `lines` | array, required | 1 to 200 lines; see the next table |
-| `gap_s` | number | Silence between lines, 0 to 5 seconds. Default 0.4 |
-| `seed` | integer | 0 to 2³¹−1 |
-| `steps`, `cfg` | number | As on [`/api/generate`](./API-GENERATE.md#generate-a-sound) |
-| `request_options` | object | How the lines are read: the knobs named in the model's `params` ([`GET /api/models`](./API-MODELS.md#list-models)), values as strings |
-| `load_options` | object | Load-time settings as string values, such as PocketTTS' `language` |
-| `name` | string | Name for the saved sound, up to 200 characters |
-| `tags` | string[] | Normalised as on `/api/generate` |
-| `session_id`, `project_id` | string | As on `/api/generate` |
-
-| Line field | Type | Meaning |
-|---|---|---|
-| `text` | string, required | 1 to 20,000 characters |
-| `voice_id` | string | A saved voice. Omit for the model's default voice |
-| `speaker` | string | Display name in the app ("Narrator"). Not sent to the model |
-| `model` | string | Read this line on a different model, for a dialogue between voices made on different families |
-
-For Fish Audio, every clip of the chosen voice needs a transcript; see
-[Clips and transcripts](#clips-and-transcripts).
-
-## Streaming speech
-
-`POST /api/speak/stream` speaks one line and sends the audio while it is still
-being made, for game dialogue and chat agents. It is not a job: it holds the
-GPU while you listen, and closing the connection cancels it. Nothing is saved
-unless you pass `"save": true`.
+A successful response is `200 OK` with the voices:
 
 ```json
-{
-  "model": "audiocpp-supertonic-3",
-  "text": "Halt! Who goes there?",
-  "voice_id": null,
-  "format": "sse",
-  "save": false
-}
+[
+  {
+    "id": "8d0f3a52-6b1e-4c7a-9f24-3e5b7c1d9a60",
+    "name": "Ada",
+    "kind": "clone",
+    "created_at": "2026-11-29T10:00:00.000Z",
+    "reference_file": "/files/voice-8d0f3a52-6b1e-4c7a-9f24-3e5b7c1d9a60.wav",
+    "voice_id": null,
+    "model_id": "audiocpp-chatterbox",
+    "notes": "Warm, low, unhurried",
+    "artwork": null,
+    "read_count": 3,
+    "samples": [
+      {
+        "id": "8d0f3a52-6b1e-4c7a-9f24-3e5b7c1d9a60",
+        "file": "/files/voice-8d0f3a52-6b1e-4c7a-9f24-3e5b7c1d9a60.wav",
+        "duration_s": 8.2,
+        "created_at": "2026-11-29T10:00:00.000Z",
+        "reference_text": "The quick brown fox jumps over the lazy dog."
+      }
+    ]
+  }
+]
 ```
 
-It takes the fields of one `/api/speak` line plus `format`, `save`, `seed`,
-`steps`, `cfg`, `request_options`, `name`, `tags` and `project_id`. `text` is up
-to 5,000 characters.
+This endpoint returns only the common errors.
 
-| `format` | What comes back |
+## Get a voice
+
+`GET /api/voices/<VOICE_ID>`
+
+Returns one voice.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `<VOICE_ID>` | string | Yes | The voice's id |
+
+This request reads one voice:
+
+```bash
+curl "http://127.0.0.1:17494/api/voices/<VOICE_ID>"
+```
+
+A successful response is `200 OK` with the [voice object](#voice-object).
+
+| Status | Cause |
 |---|---|
-| `sse` (default) | `event: start` with `sample_rate`, `channels` and `encoding: "pcm_s16le"`; then `event: audio` with base64 PCM in `pcm`; then `event: done` with `duration_s`, `ttft_ms`, `model_ttft_ms` and `sound_id`. A failure after audio has started arrives as `event: error` |
-| `pcm` | Raw interleaved 16-bit little-endian PCM, `Content-Type: audio/L16; rate=…; channels=…`, with the same values in `X-Soundbox-Sample-Rate` and `X-Soundbox-Channels` |
+| `404` | No voice has this id |
 
-Streams never queue. The route answers `409` with `reason: "unsupported"` when
-the model can't stream on this audio.cpp build, or `reason: "busy"` plus
-`Retry-After` when a generation holds the GPU. Which models stream is
-`supports.streaming` in `GET /api/models`. Client examples and limits are in
-[STREAMING.md](./STREAMING.md).
+## Create a voice
 
-## Voice conversion
+`POST /api/voices`
 
-`POST /api/convert` re-voices a library sound through a model whose `task` is
-`vc`.
+Saves a `builtin`, or a `clone` from a copy of a library sound.
 
-```json
-{
-  "model": "audiocpp-seed-vc",
-  "source_sound_id": "uuid",
-  "voice_id": "v_ada"
-}
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | Yes | 1 to 120 characters |
+| `kind` | string | No | `clone` (default) or `builtin` |
+| `voice_id` | string | For `builtin` | The model's voice id, up to 120 characters |
+| `model_id` | string | No | For a clone, a `tts` model that clones |
+| `notes` | string | No | Up to 2,000 characters |
+| `source_sound_id` | string | For `clone` | The library sound to copy |
+| `reference_text` | string | No | The clip's transcript, up to 20,000 characters |
+| `tidy` | boolean | No | Tidies the clip. Default `false` |
+
+This request clones a library sound:
+
+```bash
+curl -X POST "http://127.0.0.1:17494/api/voices" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "Ada",
+    "model_id": "audiocpp-chatterbox",
+    "source_sound_id": "<SOUND_ID>",
+    "reference_text": "The quick brown fox jumps over the lazy dog.",
+    "tidy": true
+  }'
 ```
 
-→ `202 { "job_id": "..." }`. `voice_id` must be a clone voice, since
-conversion needs reference audio. `seed`, `session_id` and `project_id` are
-optional.
+A successful response is `201 Created` with the new
+[voice object](#voice-object).
 
-## Saved voices
+| Status | Cause |
+|---|---|
+| `400` | `model_id` is unknown or unfit, `voice_id` is missing or not the model's, `source_sound_id` is missing or not a sound, or the clip breaks the rules |
 
-A voice is either a `clone` (made from clips of a real speaker) or a `builtin`
-(one of a model's own voices, by its audio.cpp voice id). Each voice is tied to
-the model it speaks through, `model_id`.
+## Create a voice from a file
 
-`GET /api/voices` lists them. Each carries `read_count` and, for a clone,
-`samples: [{ id, file, duration_s, created_at, reference_text }]`. Each also
-carries `artwork`: a served `/artwork/<file>.png` URL, or null.
+`POST /api/voices/upload`
 
-`POST /api/voices` creates one from JSON:
+Saves a `clone` from a WAV body up to 64 MB (`audio/wav`, `audio/x-wav`,
+`audio/wave` or `application/octet-stream`) and URL-encoded query
+parameters.
 
-| Field | Type | Meaning |
-|---|---|---|
-| `name` | string, required | Up to 120 characters |
-| `kind` | string | `clone` (default) or `builtin` |
-| `voice_id` | string | `builtin` only: the model's own voice id |
-| `model_id` | string | The model this voice speaks through |
-| `notes` | string | Up to 2,000 characters. Also the prompt for its avatar |
-| `source_sound_id` | string | `clone` only: a library sound to use as the first clip, instead of uploading one |
-| `reference_text` | string | The clip's exact transcript |
-| `tidy` | boolean | Clean the clip up first. Default false |
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `?name` | string | Yes | 1 to 120 characters |
+| `?notes`, `?model_id`, `?reference_text`, `?tidy` | string, boolean | No | As on [Create a voice](#create-a-voice) |
 
-`POST /api/voices/upload` clones from a WAV sent as the body. Pass the other
-fields as query parameters, URL-encoded: `name` (required), `notes`,
-`model_id`, `tidy` and `reference_text`.
+This request clones a voice from `ada.wav`:
 
 ```bash
 curl -X POST "http://127.0.0.1:17494/api/voices/upload?name=Ada&tidy=true" \
@@ -148,89 +167,196 @@ curl -X POST "http://127.0.0.1:17494/api/voices/upload?name=Ada&tidy=true" \
   --data-binary @ada.wav
 ```
 
-`PATCH /api/voices/{id}` takes `{ name?, notes?, samples? }`, where `samples`
-is `[{ id, reference_text }]`: transcripts updated by clip id, without changing
-the audio or its order.
+A successful response is `201 Created` with the new
+[voice object](#voice-object).
 
-### Clips and transcripts
+| Status | Cause |
+|---|---|
+| `400` | The body is not a readable WAV, `model_id` is unfit, or the clip breaks the rules |
+| `413` | The body is over 64 MB |
+| `422` | `name` is missing |
 
-A clone voice holds one to five clips of the same speaker. audio.cpp takes a
-single `--voice-ref`, so with more than one the server joins them: each made
-mono, levelled to the median loudness of the set, with 0.3 s between them.
-`reference_file` is that joined file, or the only clip.
+## Update a voice
 
-A clip is refused if it is under 1 s, over 60 s or almost silent. A voice's
-clips together stay under 90 s, because past that length models read the start
-of the reference and ignore the rest.
+`PATCH /api/voices/<VOICE_ID>`
 
-`POST /api/voices/{id}/samples` adds a clip: either a WAV body (with
-`?tidy&reference_text=...`) or JSON `{ source_sound_id, tidy?, reference_text? }`.
+Changes a voice's name, notes or clip transcripts, not its audio.
 
-Each clip's nullable `reference_text` is its exact spoken transcript, up to
-20,000 characters, editable in Voice Lab under **Reference Transcript**.
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `<VOICE_ID>` | string | Yes | The voice's id |
+| `name` | string | No | 1 to 120 characters |
+| `notes` | string or null | No | Up to 2,000 characters; `null` clears |
+| `samples` | object[] | No | Up to 5 `{ "id", "reference_text" }` transcript changes |
 
-> [!IMPORTANT]
-> For Fish Audio, every clip must have a non-blank transcript. `/api/speak`
-> and segment generation return `400` before queueing if any is missing, naming
-> the voice and the clips to fix. Other models do not need transcripts.
+This request sets one clip's transcript:
 
-For Fish Audio, Mirli builds `request_options.reference_text` from the voice's
-clip transcripts, in the same `created_at, id` order used to join their audio,
-separated by spaces. This overrides any story, line, request or catalogue
-transcript, over HTTP and over MCP alike.
+```bash
+curl -X PATCH "http://127.0.0.1:17494/api/voices/<VOICE_ID>" \
+  -H 'Content-Type: application/json' \
+  -d '{"samples": [{"id": "<SAMPLE_ID>", "reference_text": "Halt."}]}'
+```
 
-`tidy` is off by default over the API and on by default in the app. It takes
-out DC offset, cuts near-silence off both ends with a little padding left on,
-and pulls a peak above full scale back under it. It never makes a clip louder
-or changes its tone, since both are part of how the voice sounds.
+A successful response is `200 OK` with the updated
+[voice object](#voice-object).
 
-### Export and import
+| Status | Cause |
+|---|---|
+| `400` | A clip id in `samples` is not this voice's |
+| `404` | No voice has this id |
 
-An export is JSON:
+## Delete a voice
+
+`DELETE /api/voices/<VOICE_ID>`
+
+Deletes the voice and its clip and reference files.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `<VOICE_ID>` | string | Yes | The voice's id |
+
+This request deletes one voice:
+
+```bash
+curl -X DELETE -H 'X-Soundbox: 1' \
+  "http://127.0.0.1:17494/api/voices/<VOICE_ID>"
+```
+
+A successful response is `204 No Content`.
+
+| Status | Cause |
+|---|---|
+| `404` | No voice has this id |
+
+## Add a clip
+
+`POST /api/voices/<VOICE_ID>/samples`
+
+Adds a clip to a clone and rebuilds its reference file. The body is JSON, or a
+WAV up to 64 MB with the fields as query parameters.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `<VOICE_ID>` | string | Yes | The voice's id |
+| `source_sound_id` | string | For JSON | The library sound to add |
+| `reference_text`, `tidy` | string, boolean | No | As on [Create a voice](#create-a-voice) |
+
+This request adds a library sound as a clip:
+
+```bash
+curl -X POST "http://127.0.0.1:17494/api/voices/<VOICE_ID>/samples" \
+  -H 'Content-Type: application/json' \
+  -d '{"source_sound_id": "<SOUND_ID>", "reference_text": "Halt."}'
+```
+
+A successful response is `201 Created` with the updated
+[voice object](#voice-object).
+
+| Status | Cause |
+|---|---|
+| `400` | The WAV is unreadable, the voice is `builtin` or full, the clips would pass 90 s, the sound does not exist, or the clip breaks the rules |
+| `404` | No voice has this id |
+| `413` | The body is over 64 MB |
+
+## Remove a clip
+
+`DELETE /api/voices/<VOICE_ID>/samples/<SAMPLE_ID>`
+
+Removes a clip and its file and rebuilds the reference file.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `<VOICE_ID>` | string | Yes | The voice's id |
+| `<SAMPLE_ID>` | string | Yes | The clip's id |
+
+This request removes one clip:
+
+```bash
+curl -X DELETE -H 'X-Soundbox: 1' \
+  "http://127.0.0.1:17494/api/voices/<VOICE_ID>/samples/<SAMPLE_ID>"
+```
+
+A successful response is `200 OK` with the updated
+[voice object](#voice-object).
+
+| Status | Cause |
+|---|---|
+| `400` | It is the only clip |
+| `404` | No such voice, or no such clip on it |
+
+## Export a voice
+
+`GET /api/voices/<VOICE_ID>/export`
+
+Returns the voice as a download, `<NAME>.soundbox-voice.json`, where the name
+keeps only ASCII letters, digits, spaces, `_` and `-` (else `voice`). Each clip
+travels as base64 WAV, oldest first. The joined file, which import rebuilds,
+and the avatar, which can be redrawn from the notes, are left out.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `<VOICE_ID>` | string | Yes | The voice's id |
+
+This request saves a voice to a file:
+
+```bash
+curl -o Ada.soundbox-voice.json \
+  "http://127.0.0.1:17494/api/voices/<VOICE_ID>/export"
+```
+
+A successful response is `200 OK` with the export. The example shortens the
+base64:
 
 ```json
 {
   "format": "soundbox-voice",
   "version": 1,
-  "exported_at": "2026-11-29T10:00:00Z",
+  "exported_at": "2026-11-29T10:00:00.000Z",
   "voice": {
     "name": "Ada",
     "kind": "clone",
     "voice_id": null,
-    "model_id": "audiocpp-supertonic-3",
+    "model_id": "audiocpp-chatterbox",
     "notes": "Warm, low, unhurried"
   },
   "samples": [
     {
-      "wav_base64": "UklGR...",
+      "wav_base64": "UklGRiQAAABXQVZF",
       "duration_s": 8.2,
-      "reference_text": "The quick brown fox."
+      "reference_text": "The quick brown fox jumps over the lazy dog."
     }
   ]
 }
 ```
 
-The clips travel and the joined file does not; import rebuilds it. The avatar
-is not included and can be redrawn from the notes. On import, a name already in
-the library gets " (2)", and a `model_id` this Mirli does not know is dropped
-rather than failing the import.
+| Status | Cause |
+|---|---|
+| `404` | No voice has this id |
 
-## Transcription
+## Import a voice
 
-`POST /api/transcribe` turns speech into text. Send a WAV as the body, or pass
-`?sound_id=` for a library sound. `model` and `language` are optional query
-parameters.
+`POST /api/voices/import`
 
-```json
-{
-  "text": "Halt! Who goes there?",
-  "language": "en",
-  "model": "audiocpp-qwen3-asr-0-6b"
-}
+Copies an exported voice under a new id. A taken name gets " (2)", " (3)"
+and so on, and a clone's unknown `model_id` is dropped. Clips are checked
+against the clip rules, untidied; one bad clip undoes the import.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `format`, `version`, `voice`, `samples` | various | Yes | As in an [export](#export-a-voice). `samples` is optional; `exported_at` is ignored |
+
+This request imports a voice from a file:
+
+```bash
+curl -X POST "http://127.0.0.1:17494/api/voices/import" \
+  -H 'Content-Type: application/json' \
+  --data-binary @Ada.soundbox-voice.json
 ```
 
-| Status | When |
+A successful response is `201 Created` with the new
+[voice object](#voice-object).
+
+| Status | Cause |
 |---|---|
-| `404` | `sound_id` names no sound |
-| `409` | No transcription model is installed (`code: "no_transcription_model"`), or the job was cancelled |
-| `500` | The transcription failed. The body carries `detail` and `job_id` |
+| `400` | A `builtin`'s model or `voice_id` is not on this Mirli, a clone has no clips, or a clip is unreadable or breaks the clip rules |
+| `413` | The body is over 64 MB |

@@ -10,6 +10,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 
+import { CommunityLinks } from "@/components/community-links";
 import { HeaderSlot } from "@/components/header-slot";
 import { QueueIndicator } from "@/components/queue-indicator";
 import { SidebarButton } from "@/components/sidebar-peek";
@@ -125,6 +126,9 @@ export function AppHeader() {
           beside a composer because a job outlives the page it was submitted
           from — see `queue-indicator.tsx`. */}
       <QueueIndicator />
+
+      {/* A star on GitHub and Mirli Cloud, as on mirli.app's bar. */}
+      <CommunityLinks />
 
       {/* Phones: the way to Projects, Models, Agents, Activity and Settings. */}
       <YouButton />

@@ -1363,6 +1363,9 @@ export interface UpdateStatus {
   /** Where the request goes, so the page can say so. */
   endpoint: string;
   error: string | null;
+  /** GitHub stars, learned from the same daily answer. Null when the check is
+   *  off, has not answered yet, or the server is older than 0.7. */
+  stars?: number | null;
 }
 
 /** `hf_token` is write-only — the server never echoes it back. */

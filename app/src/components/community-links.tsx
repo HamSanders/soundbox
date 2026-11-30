@@ -1,0 +1,99 @@
+/**
+ * Two quiet asks in the top bar, the way mirli.app's own bar has them: a star
+ * on GitHub, and Mirli Cloud.
+ *
+ * Both are outline pills in the log face (`label-caps`), the same pill the
+ * site's panel bar draws for Mirli Cloud (components/site/site-frame.tsx), so
+ * the app and the site read as one product. Neither is a fill or a colour: the
+ * dusk-log rules keep the beak yellow for "sound is happening here", and an
+ * ask that shouts would cost more goodwill than the star is worth.
+ *
+ * The star count comes from the daily update check (`stars` on
+ * `/api/update`), never from a request of the app's own. With update checks
+ * off the pill still links to the repository, without a number, and nothing
+ * leaves the machine until it is pressed.
+ *
+ * In the desktop app a link with `target="_blank"` opens in the default
+ * browser (src-tauri/src/lib.rs, `popout_handler`), where the person is signed
+ * in to GitHub and can actually star.
+ */
+
+import { CloudIcon, StarIcon } from "@/lib/icons";
+
+import { cloudWaitlistHref, REPO_URL } from "@/lib/marketing-links";
+import { useUpdateStatus } from "@/lib/queries";
+import { cn } from "@/lib/utils";
+
+/** `src` values the waitlist records, so it can tell the app's asks apart from
+ *  the site's. Lowercase, digits and dashes, at most 32 characters. */
+export type CloudSource = "app-bar" | "app-you" | "app-splash";
+
+const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+
+/** 1284 → "1.3K"; under a thousand, the number as it is. */
+export function formatStars(n: number): string {
+  return n < 1000 ? String(n) : compact.format(n);
+}
+
+/** The repository's star count, or null when it is not known. */
+export function useStarCount(): number | null {
+  const { data } = useUpdateStatus();
+  return typeof data?.stars === "number" ? data.stars : null;
+}
+
+const pill =
+  "label-caps border-border-strong text-foreground hover:bg-accent focus-visible:ring-ring/50 inline-flex shrink-0 items-center gap-1.5 rounded-full border outline-none transition-colors focus-visible:ring-3";
+
+/** "☆ Star | 1.3K", linking to the repository. */
+export function StarPill({ className }: { className?: string }) {
+  const stars = useStarCount();
+  return (
+    <a
+      href={REPO_URL}
+      target="_blank"
+      rel="noreferrer noopener"
+      title="Mirli is free and open source. A star on GitHub helps other people find it."
+      aria-label={stars === null ? "Star Mirli on GitHub" : `Star Mirli on GitHub, ${stars} stars`}
+      className={cn(pill, "h-7 px-3", className)}
+    >
+      <StarIcon className="size-3.5" aria-hidden="true" />
+      Star
+      {stars !== null && (
+        <>
+          <span aria-hidden="true" className="bg-border-strong/60 -my-1 h-3.5 w-px" />
+          <span className="tabular-nums">{formatStars(stars)}</span>
+        </>
+      )}
+    </a>
+  );
+}
+
+/** "☁ Mirli Cloud", to the waitlist while it takes one. */
+export function CloudPill({ className, source = "app-bar" }: { className?: string; source?: CloudSource }) {
+  return (
+    <a
+      href={cloudWaitlistHref(source)}
+      target="_blank"
+      rel="noreferrer noopener"
+      title="Coming soon: make sounds from this app or your browser with no graphics card, and pay only for what you make. Join the waitlist."
+      className={cn(pill, "h-7 px-3", className)}
+    >
+      <CloudIcon className="size-3.5" aria-hidden="true" />
+      Mirli Cloud
+    </a>
+  );
+}
+
+/**
+ * Both pills, for the right end of a top bar. Hidden below 1024px, where the
+ * bar is short of room once a page puts its tools in it; phones get the same
+ * two links in the "You" sheet.
+ */
+export function CommunityLinks({ className }: { className?: string }) {
+  return (
+    <div className={cn("hidden shrink-0 items-center gap-1.5 lg:flex", className)}>
+      <StarPill />
+      <CloudPill />
+    </div>
+  );
+}

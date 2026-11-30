@@ -62,12 +62,21 @@ export interface UpdateStatus {
   /** The endpoint asked, so the Settings page can say where the request goes. */
   endpoint: string;
   error: string | null;
+  /** The repository's GitHub star count, from the same answer. Null when the
+   *  check is off or has not answered, so the app never asks GitHub itself. */
+  stars: number | null;
 }
 
 interface Saved {
   checked_at: string;
   latest: string | null;
   url: string | null;
+  stars: number | null;
+}
+
+/** A star count is a non-negative whole number; anything else is dropped. */
+function starsOf(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null;
 }
 
 /** `1.10.0` > `1.9.2`. Prereleases compare by their numeric core only; the
@@ -133,6 +142,7 @@ export class UpdateChecker {
         checked_at: raw.checked_at,
         latest: typeof raw.latest === "string" ? raw.latest : null,
         url: typeof raw.url === "string" ? raw.url : null,
+        stars: starsOf(raw.stars),
       };
     } catch {
       return null;
@@ -175,6 +185,7 @@ export class UpdateChecker {
       checked_at: this.saved?.checked_at ?? null,
       endpoint: this.endpoint(),
       error: this.error,
+      stars: disabledBy === null ? (this.saved?.stars ?? null) : null,
     };
   }
 
@@ -232,11 +243,18 @@ export class UpdateChecker {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (!res.ok) throw new Error(`the update endpoint answered ${res.status}`);
-      const body = (await res.json()) as { latest?: unknown; url?: unknown };
+      const body = (await res.json()) as { latest?: unknown; url?: unknown; stars?: unknown };
       const latest = typeof body.latest === "string" && /^\d+(\.\d+){1,3}$/.test(body.latest) ? body.latest : null;
       const page =
         typeof body.url === "string" && body.url.startsWith("https://github.com/") ? body.url : null;
-      this.saved = { checked_at: new Date(this.now()).toISOString(), latest, url: page };
+      this.saved = {
+        checked_at: new Date(this.now()).toISOString(),
+        latest,
+        url: page,
+        // An endpoint that does not know (an older deploy, a fork's own host)
+        // keeps the last count rather than blanking the button.
+        stars: starsOf(body.stars) ?? this.saved?.stars ?? null,
+      };
       this.error = null;
       this.persist();
       log.info(

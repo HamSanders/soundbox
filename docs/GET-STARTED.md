@@ -19,8 +19,7 @@ Download the installer from the [Mirli download page](https://mirli.app/download
 your system. Linux packages are on the [latest release](https://github.com/HamSanders/soundbox/releases/latest)
 page. Mirli used to be called Soundbox, and the installer files still carry that name.
 
-The installers are not signed yet, so your system asks you to confirm the first launch. Follow the steps for your
-system.
+The installers are not signed yet, so your system asks you to confirm the first launch.
 
 **Windows:**
 
@@ -46,19 +45,15 @@ If Mirli does not open, see [Mirli does not start](./TROUBLESHOOTING.md#mirli-do
 
 ## Skip the setup questions
 
-In this tutorial you install the one model you need yourself, so you know where models live.
-
 - In the **Set up Mirli** dialog, click **Skip setup**.
 
 The dialog closes and you see the home page with the message **No models installed yet**.
 
 ## Open the sidebar
 
-Mirli starts with its sidebar folded to a row of icons on the left edge of the window.
-
 - At the top left of the page, next to the back arrow, click the sidebar button.
 
-The sidebar opens and shows the name of each page: **Create**, **Library**, **Models** and the others.
+The sidebar opens and shows the name of each page.
 
 ## Download the sound-effects model
 
@@ -107,8 +102,6 @@ Click the row to hear it. If a red card appears instead, its title says what wen
 
 Your file manager opens at the WAV file. It is in the `sounds` folder inside a folder named `.mirli` in
 your home folder; on Windows that is `C:\Users\<YOU>\.mirli\sounds`, where `<YOU>` is your user name.
-
-You now have a sound-effects model installed and a WAV file made from one sentence.
 
 ## What's next
 

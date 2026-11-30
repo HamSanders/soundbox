@@ -1,8 +1,5 @@
 # Install a model
 
-Mirli makes each kind of sound with a model that you download once and keep on your computer. This page shows how to
-install a model, finish a download that stopped, and remove a model you no longer need.
-
 ## Before you begin
 
 - Pick the model. [Models by task](./MODELS-BY-TASK.md) lists them by what they make.
@@ -13,8 +10,6 @@ install a model, finish a download that stopped, and remove a model you no longe
 
 1. In the sidebar, click **Models**. If the sidebar shows only icons, first click the sidebar button at the top left of
    the page to show the labels.
-
-   The **Models** page lists every model, with its video memory estimate, licence and status:
 
    ![The Models page with search, the kind tabs, the Installed, Commercial use and Fits my GPU filters, and a Download button in each model's row](../site/public/docs/start/models.webp)
 
@@ -31,8 +26,7 @@ install a model, finish a download that stopped, and remove a model you no longe
 
    ![The Stable Audio 3.0 SFX row with the status Installed and a Load button](../site/public/docs/start/installed.webp)
 
-You can now choose the model in the **Create** panel. If you leave the **Models** page while the download runs, it
-continues in the background.
+If you leave the **Models** page while the download runs, it continues in the background.
 
 ## Install a gated model
 
@@ -54,20 +48,11 @@ Before you begin, create a free account at [huggingface.co](https://huggingface.
 5. Download the model again, from the **Models** page or, for an artwork model, from
    **Settings > Prompt assistant & artwork**.
 
-You need both the accepted licence and the token. With only one of them, Hugging Face refuses the download.
-
 ## Finish an interrupted download
 
-If a download stops partway, the row says **Incomplete**. The part that arrived is kept.
+If a download stops partway, the row says **Incomplete**.
 
 - In the model's row, click **Repair**. Mirli downloads only what is missing.
-
-## Free video memory
-
-A model stays in video memory after you use it, until another model replaces it or it sits unused for the time set in
-**Settings > Performance > Auto-unload model**.
-
-- To free the memory now, click **Unload** in the model's row.
 
 ## Remove a model
 
@@ -78,8 +63,7 @@ A model stays in video memory after you use it, until another model replaces it 
 2. Click **Delete weights**.
 3. In the **Delete cached weights?** dialog, click **Delete weights**.
 
-The download is removed from your disk. Sounds you made with the model stay in your library, and you can download
-the model again at any time.
+Sounds you made with the model stay in your library.
 
 ## What's next
 

@@ -1,10 +1,5 @@
 # Control how a line is read
 
-Some speech models take settings for how a line is performed: more expressive,
-faster, angrier, or following a written direction. In Mirli these are the
-**Delivery** settings of a script in the studio. You set them once for the whole
-script, and change them for a single line where it needs to sound different.
-
 ![The studio's Script panel with the Delivery box open, saying this model takes no delivery settings](../site/public/docs/making/docs-making-delivery.webp)
 
 ## Before you begin
@@ -19,13 +14,9 @@ script, and change them for a single line where it needs to sound different.
 1. Open the script in the studio.
 2. In the **Script** panel, click **Delivery**. A box opens, titled with the
    model the lines are read through.
-3. Under **Delivery**, change the settings. A setting you leave alone sends
-   nothing, and the model uses its own default.
+3. Under **Delivery**, change the settings.
 4. To hear the change on a line that is already read, click **Read this line
    again** on that line.
-
-The script's delivery applies to every line that has no setting of its own.
-When it has settings, the **Delivery** command shows how many.
 
 ## Set the delivery for one line
 
@@ -35,13 +26,9 @@ When it has settings, the **Delivery** command shows how many.
    not change follow the script's delivery.
 4. Click **Read this line again**.
 
-A line with settings of its own keeps its sliders icon visible, with the count.
 To return a setting to the script's value, click its reset icon.
 
 ## What each model offers
-
-The settings come from each model itself, under the names the model uses, so
-they differ from model to model:
 
 | Model | Delivery settings |
 | --- | --- |
@@ -56,10 +43,6 @@ they differ from model to model:
 Chatterbox's authors suggest an **exaggeration** of about 0.7 or more for
 dramatic speech. Higher values also speed the read up.
 
-The box also has **Everything else this model accepts**, which opens the
-model's other settings: **Variation**, **Phrasing**, **Quality**, **Voice** and
-**Advanced**. Change those only when **Delivery** is not enough.
-
 ## Write directions in the settings, not in the text
 
 > [!IMPORTANT]
@@ -67,10 +50,8 @@ model's other settings: **Variation**, **Phrasing**, **Quality**, **Voice** and
 > the voice say the word "whispering". Use **instruct**, **emotion** or
 > **exaggeration** instead, on a model that has them.
 
-On a model with no delivery settings, the performance comes from the words, the
-punctuation and the clip the voice was cloned from. To get an angrier read from
-a clone, clone from an angrier recording; see
-[Record a good sample](./VOICE-LAB-SAMPLE.md).
+To get an angrier read from a clone on a model with no delivery settings, clone
+from an angrier recording; see [Record a good sample](./VOICE-LAB-SAMPLE.md).
 
 ## What's next
 

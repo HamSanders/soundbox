@@ -1,9 +1,5 @@
 # Edit a sound and split stems
 
-Each sound has a full page with editing tools for its waveform, and a track can
-be split into stems there. Every edit saves a new version, linked to the
-original, and leaves the original as it was.
-
 To open a sound's full page, in the library, click **⋯** on its row and select
 **Open full page**.
 
@@ -11,13 +7,15 @@ To open a sound's full page, in the library, click **⋯** on its row and select
 
 ## Edit a sound
 
+Every edit saves a new version and leaves the original in your library.
+
 1. If you want **Trim** or **Repaint**, drag across the waveform on the sound's
    full page to select a range. These two tools act only on a selection.
 2. In the **Selection** or **Whole clip** group, click the tool. **Trim** and
    **Reverse** apply at once, and the new version opens.
 3. For the other tools, set the value in the box that opens, and then click its
    apply button, such as **Apply gain** or **Apply pitch shift**. The new
-   version opens, and the original stays in your library.
+   version opens.
 
 | Tool | Acts on | What it does |
 | --- | --- | --- |
@@ -27,10 +25,6 @@ To open a sound's full page, in the library, click **⋯** on its row and select
 | **Volume** | Whole clip | Turns it up or down in dB, or evens its loudness to a target. |
 | **EQ** | Whole clip | Cuts rumble below a frequency, or hiss above one. |
 | **Pitch & speed** | Whole clip | Shifts the pitch without changing the length, or the speed without changing the pitch. |
-
-To make a new take with the same prompt instead, click **⋯** on the full page
-and select **Reuse prompt**. The prompt and settings go back into the **Create**
-panel.
 
 ## Split a track into stems
 
@@ -44,17 +38,13 @@ original can be split, not a stem or an edited version.
    click **⋯** and select **Split into stems…**.
 2. To leave a stem out, click it to clear its check mark.
 3. If you left any out, select what happens to them: **Scrap them** (they are
-   never written) or **Keep as one** (they are summed into one "rest" track, so
-   the pieces still add up to the original).
+   never written) or **Keep as one** (they are summed into one "rest" track).
 4. Click **Split**. To get one studio lane per stem instead, click **Split and
    open in Studio**.
 
 ![The Split into stems dialog with Vocals cleared and the choice between Scrap them and Keep as one](../site/public/docs/making/docs-making-stems.webp)
 
-The stems appear on the track's full page as one player, synced and starting
-together, with **Open stems in Studio**. Each stem is also an ordinary sound in
-your library, with its instrument's icon. In the library list, **Split into
-stems…** in a row's **⋯** menu opens the same dialog.
+The stems appear on the track's full page, with **Open stems in Studio**.
 
 ## What's next
 

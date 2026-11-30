@@ -1,8 +1,7 @@
 # Extend or cover a track
 
-Two ways to build on a track you already made: **Extend** makes it longer, and
-**Cover** renders it again in another style at the same length. Both make a new
-track and leave the original in your library unchanged.
+Extending or covering makes a new track and leaves the original in your library
+unchanged.
 
 ![The Music tab extending Ember Run from 2:08 to 2:38, with the Extend button at the end of the panel](../site/public/docs/making/docs-making-music-extend.webp)
 
@@ -23,8 +22,6 @@ track and leave the original in your library unchanged.
 4. Optional: change the **Styles** to steer where the music goes next.
 5. Click **Extend**. The new track appears first in the Music list.
 
-The new track starts with the original and carries on from its end.
-
 ## Cover a track in a new style
 
 1. In the Music list, on the track's row, click **⋯**, and then select **Cover
@@ -32,21 +29,10 @@ The new track starts with the original and carries on from its end.
 2. In the **Styles** box, enter the new style.
 3. Drag the **Stay close to the original** slider. At 100% the cover follows
    the original closely; lower values let it wander further.
-4. Click **Cover**. The new track has the same length as the original.
-
-## Cancel an extend or a cover
-
-To go back to making a new track instead, click **X** on the **Extending** or
-**Covering** card in the panel.
-
-## Remake part of a track
-
-To render only one passage again and keep the rest, use **Repaint** on the
-track's full page. See
-[Edit a sound and split stems](./LIBRARY-EDITING.md#edit-a-sound).
+4. Click **Cover**.
 
 ## What's next
 
-- [Make music and write lyrics](./GENERATING-MUSIC.md).
+- [Remake part of a track](./LIBRARY-EDITING.md#edit-a-sound) with **Repaint**.
 - [Split a track into stems](./LIBRARY-EDITING.md#split-a-track-into-stems).
 - Arrange tracks in the [studio](./STUDIO.md).

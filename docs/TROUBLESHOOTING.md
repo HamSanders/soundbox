@@ -5,25 +5,13 @@ its buttons open the place to fix it:
 
 ![A failure card titled The GPU ran out of memory, with Retry, Pick a smaller model, the Details section open and Copy diagnostic](../site/public/docs/start/failure.webp)
 
-## Quick fixes
-
-| What you see | Fix |
-|---|---|
-| **The GPU ran out of memory** | Make a shorter sound, or use a smaller model. See [The GPU ran out of memory](#the-gpu-ran-out-of-memory). |
-| A download stopped, or the row says **Incomplete** | Click **Retry** on the card, or **Repair** in the model's row. What arrived is kept. |
-| **Hugging Face refused the download** | Accept the licence and save a token: see [Install a gated model](./MODELS.md#install-a-gated-model). |
-| **The model's weights are not on this machine** | Download the model on the **Models** page. |
-| A sound plays but you hear nothing | Pick another output in **Settings > Sound & files > Playback device**. See [You hear nothing](#you-hear-nothing). |
-| A sound waits in the queue | Mirli makes one sound at a time. The counter at the top of the page shows the queue. |
-| Mirli shows **Mirli could not start** | See [Mirli does not start](#mirli-does-not-start). |
-
 ## A model does not download
 
 | Card title or message | What to do |
 |---|---|
 | "… runs on the audio.cpp binary, which isn't on this machine yet" | Mirli needs its engine, audio.cpp, before it can download a model, and the app cannot install it for you yet. Install it once as [How Mirli picks a build](./AUDIOCPP.md#how-mirli-picks-a-build) describes, and then download again. |
 | **Hugging Face refused the download** | The model is gated. Follow [Install a gated model](./MODELS.md#install-a-gated-model). |
-| **The server could not reach huggingface.co** | Check your internet connection, VPN or proxy, then click **Retry**. Models already downloaded keep working offline. |
+| **The server could not reach huggingface.co** | Check your internet connection, VPN or proxy, then click **Retry**. |
 | **The download stopped receiving data** | Check your connection, then click **Retry**. The download continues from where it stopped. |
 | **The download ended before the whole file arrived** | Click **Retry**. If it keeps happening, report it: the file may have changed upstream. |
 | **There is not enough disk space** | Free space on the drive that holds the `.mirli` folder in your home folder, then download again. **Details** shows the sizes. |
@@ -39,12 +27,11 @@ The model needed more video memory than your graphics card had free. This is not
 4. If it fails again, click **Pick a smaller model** and install one that fits. On the **Models** page,
    **Fits my GPU** shows only those.
 
-Sounds already in your library are not affected.
-
 ## A generation fails
 
 | Card title | What to do |
 |---|---|
+| **The model's weights are not on this machine** | Download the model on the **Models** page. |
 | **The machine ran out of system memory** | Close other programs, or use a smaller model. |
 | **Windows could not map the model into memory** | Let Windows manage the paging file size in its virtual memory settings, then try again. |
 | **The model file could not be read** | Open the model's details on the **Models** page, click **Delete weights**, then download it again. |
@@ -52,7 +39,7 @@ Sounds already in your library are not affected.
 | **audio.cpp ran but produced nothing** | Open **Details** on the card. Its last lines usually name the cause, such as a prompt the model cannot take. |
 | **The audio.cpp runtime is missing or cannot start** | Install the engine as in [A model does not download](#a-model-does-not-download). |
 | **The CUDA runtime cannot use this GPU driver** | Update your NVIDIA graphics driver, then restart Mirli. |
-| **The queue is full** | Wait for a sound to finish, then try again. |
+| **The queue is full** | Mirli makes one sound at a time. Wait for a sound to finish, then try again. |
 
 ## You hear nothing
 
@@ -70,8 +57,8 @@ If you hear the test tone but not your sounds, check the volume of your system a
 
 ## Mirli does not start
 
-While Mirli starts, it shows a splash screen. If starting fails, the splash says **Mirli could not start** and gives
-the reason. Find what you see for your system.
+If starting fails, the splash screen says **Mirli could not start** and gives the reason. Find what you see for your
+system.
 
 **Windows:**
 
@@ -95,13 +82,12 @@ the reason. Find what you see for your system.
 - If the AppImage does not open at all, install FUSE 2: the `libfuse2` package on Ubuntu 22.04, or `libfuse2t64` on
   Ubuntu 24.04.
 
-If the window opens but stops responding, go to **Activity** in the sidebar and click **Restart backend**. The
-window stays open.
+If the window opens but stops responding, go to **Activity** in the sidebar and click **Restart backend**.
 
 ## Find the logs
 
-Mirli keeps two logs. The app log records every download and generation; **Activity** in the sidebar shows it, and
-clicking a job id there shows only that job. The start-up log records only what happens before the window opens.
+Mirli keeps two logs. The app log records every download and generation; **Activity** in the sidebar shows it. The
+start-up log records only what happens before the window opens.
 
 | System | App log | Start-up log |
 |---|---|---|
@@ -109,8 +95,7 @@ clicking a job id there shows only that job. The start-up log records only what 
 | macOS | `~/.mirli/soundbox-17494.log` | `soundbox-desktop.log` in your user temporary folder |
 | Linux | `~/.mirli/soundbox-17494.log` | `/tmp/soundbox-desktop.log` |
 
-`<YOU>` is your user name. An install from before Mirli's rename uses a `.soundbox` folder instead of `.mirli`. Older
-app logs sit beside the current one with `.1`, `.2` or `.3` added to the name.
+`<YOU>` is your user name. An install from before Mirli's rename uses a `.soundbox` folder instead of `.mirli`.
 
 ## Report a bug
 

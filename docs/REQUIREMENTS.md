@@ -1,7 +1,6 @@
 # System requirements
 
-Mirli runs on Windows, macOS and Linux, with or without a graphics card. What decides how fast it is, and which
-models fit, is the memory of your graphics card (video memory, or VRAM).
+The memory of your graphics card (video memory, or VRAM) decides how fast Mirli is and which models fit.
 
 Every model also runs without a graphics card. It is slower: a sound that takes seconds on a graphics card takes
 minutes on the processor. A card with 4 GB of video memory fits Stable Audio 3.0 SFX, Stable Audio 3.0 Small
@@ -26,10 +25,9 @@ Music, Kokoro 82M, Chatterbox Turbo and HTDemucs 6-stem.
 
 ## Memory and download size by model
 
-Video memory is the estimate from Mirli's model catalogue, as the **Models** page shows it. Without a graphics card,
-the model is held in system memory (RAM) instead, so you need that much free RAM on top of what your other programs
-use. The download is the size of the model's files on Hugging Face in November 2026, rounded; a publisher can change
-them.
+Video memory is the estimate the **Models** page shows. Without a graphics card, the model is held in system memory
+(RAM) instead, so you need that much free RAM on top of what your other programs use. Downloads are approximate,
+and each one stays on disk until you delete the model.
 
 | Kind | Model | Video memory | Download, approximate |
 |---|---|---|---|
@@ -49,17 +47,4 @@ them.
 The other models in the catalogue need from 400 MB to 35.1 GB of video memory. The **Models** page shows each one's
 estimate, and its **Fits my GPU** filter hides those that do not fit an NVIDIA card.
 
-## Disk space
-
-Each model's download stays on disk until you delete it, so plan for the sizes in the table. Your sounds are WAV
-files and take far less room than the models.
-
-## When memory runs out
-
-- Only one model is in video memory at a time. Mirli unloads the previous model before it loads the next one.
-- **Settings > Performance > Auto-unload model** frees video memory after a model sits unused for 10 minutes. You
-  can change the number of minutes.
-- Shorter sounds and fewer variations need less memory than long ones.
-
-For the error message and what to do about it, see
-[The GPU ran out of memory](./TROUBLESHOOTING.md#the-gpu-ran-out-of-memory).
+If a model runs out of memory, see [The GPU ran out of memory](./TROUBLESHOOTING.md#the-gpu-ran-out-of-memory).

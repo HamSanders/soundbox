@@ -1,8 +1,7 @@
 # Write prompts that work
 
 The models in Mirli respond to concrete descriptions of what you would hear, not
-to labels or moods. This page shows what to write for each kind of sound, and
-how to let the prompt assistant rewrite a rough idea for you.
+to labels or moods.
 
 ![The Music tab with a lo-fi hip hop style in the Styles box, style chips to add, and the Tempo field](../site/public/docs/making/docs-making-prompt-styles.webp)
 
@@ -24,8 +23,6 @@ happening to it, and where the listener is.
   a muddle. Make two sounds and place them in the [studio](./STUDIO.md).
 - **Say how close it is.** "Close mic", "in the next room" and "far away" change
   the result as much as the sound does.
-- **Leave out mood words.** "Scary", "epic" and "cool" give the model nothing to
-  render.
 - **Use the Negative prompt for what keeps creeping in.** If takes come back
   with music or a voice in them, enter "music, voice" in **Negative prompt**.
 
@@ -35,9 +32,7 @@ In the **Styles** box on the **Music** tab:
 
 - **Name specific instruments.** "Muted funk guitar" works better than
   "guitar".
-- **Give a tempo and a key.** The **Tempo** and **Key** fields write them into
-  the styles for you, such as "120 BPM" and "C minor". The models learned from
-  descriptions that include them.
+- **Give a tempo and a key**, such as "120 BPM" and "C minor".
 - **Add a production word or two**, such as "lo-fi", "wide stereo" or "tape
   saturation".
 - **Add a mood last**, after the instruments and tempo.
@@ -73,9 +68,6 @@ written for the model you picked. It is off by default.
    **Styles** box). The prompt is rewritten.
 5. Optional: to go back to your own words, click **Restore the previous
    prompt**.
-
-On the **Music** tab, the assistant can also draft lyrics: click **Write
-lyrics**.
 
 ## Fix a prompt that does not work
 

@@ -1,18 +1,8 @@
 # Models by task
 
-The models Mirli can run, grouped by what they make. Each table lists the model's name and its video memory estimate
-as the **Models** page shows them, its licence label, and whether it has been tested end to end in Mirli. An untested
-model carries the **Unverified** label in the app.
-
-The licence labels mean:
-
-| Label | Commercial use of what you make |
-|---|---|
-| **Commercial OK** | Allowed |
-| **Conditional** | Allowed with conditions, such as a revenue limit |
-| **Non-commercial** | Not allowed |
-
-[About model licences](./MODELS-LICENCES.md) explains each label.
+Names and video memory are as the **Models** page shows them. **Tested** means the model has been tested end to end
+in Mirli; an untested model carries the **Unverified** label in the app. For what each licence label allows, see
+[About model licences](./MODELS-LICENCES.md).
 
 ## Sound effects
 
@@ -33,7 +23,7 @@ The licence labels mean:
 
 ## Songs with lyrics
 
-These models sing the lyrics you enter. The ACE-Step models can also extend a song.
+The ACE-Step models can also extend a song.
 
 | Model | Video memory | Licence | Tested |
 |---|---|---|---|
@@ -45,8 +35,6 @@ These models sing the lyrics you enter. The ACE-Step models can also extend a so
 
 ## Speech in a built-in voice
 
-These models read your text in voices that come with the model.
-
 | Model | Video memory | Licence | Tested |
 |---|---|---|---|
 | Kokoro 82M | 600 MB | Commercial OK | No |
@@ -57,7 +45,7 @@ These models read your text in voices that come with the model.
 
 ## Speech in a cloned voice
 
-These models read your text in a voice copied from a short recording. You make the voice in the **Voice Lab**.
+You make the voice in the **Voice Lab**.
 
 | Model | Video memory | Licence | Tested |
 |---|---|---|---|
@@ -82,8 +70,6 @@ These models make an existing recording sound like another voice.
 
 ## Stem separation
 
-These models split a track into vocals, drums, bass and the rest.
-
 | Model | Video memory | Licence | Tested |
 |---|---|---|---|
 | HTDemucs 6-stem separation | 1000 MB | Non-commercial | Yes |
@@ -99,5 +85,4 @@ These models split a track into vocals, drums, bass and the rest.
 
 Mirli uses it to fill in the transcript of a voice clip in the **Voice Lab**.
 
-The catalogue has more speech models than these tables show. The **Models** page lists all of them, with the same
-facts for each.
+The catalogue has more speech models than these tables show. The **Models** page lists all of them.

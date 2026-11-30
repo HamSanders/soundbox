@@ -41,7 +41,7 @@ ways:
 | --- | --- | --- |
 | **Clone** | One to five recordings of one person | [Clone a voice](./VOICE-LAB-CLONE.md) |
 | **Built-in** | Nothing | [Save a built-in voice](#save-a-built-in-voice) |
-| **Import** | A voice file exported from Mirli | [Move a voice to another computer](#move-a-voice-to-another-computer) |
+| **Import** | A voice file exported from Mirli | Click **Choose file** |
 
 ## Save a built-in voice
 
@@ -52,16 +52,6 @@ ways:
 
 The voice is saved under the model's own name for it. To rename it or add notes,
 use its **Edit** command. A built-in voice stays tied to its model.
-
-## Move a voice to another computer
-
-1. On the first computer, in the voice's **⋯** menu, select **Export voice
-   file**.
-2. On the second computer, on the **Voice creation** page, under **Import**,
-   click **Choose file**, and then select the exported file.
-
-The clips travel with the voice. The avatar does not; draw it again from the
-notes.
 
 ## Convert a voice
 

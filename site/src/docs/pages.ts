@@ -25,7 +25,10 @@ import * as mcpStudio from "../../../docs/MCP-STUDIO.md?doc";
 import * as mcpSkills from "../../../docs/MCP-SKILLS.md?doc";
 import * as connectAgent from "../../../docs/CONNECT-AGENT.md?doc";
 import * as agents from "../../../docs/AGENTS.md?doc";
-import * as agentsWorkflows from "../../../docs/AGENTS-WORKFLOWS.md?doc";
+import * as agentsSoundPass from "../../../docs/AGENTS-SOUND-PASS.md?doc";
+import * as agentsVoiceScene from "../../../docs/AGENTS-VOICE-SCENE.md?doc";
+import * as agentsStoryCalls from "../../../docs/AGENTS-STORY-CALLS.md?doc";
+import * as agentsTroubleshooting from "../../../docs/AGENTS-TROUBLESHOOTING.md?doc";
 import * as agentsStudioActions from "../../../docs/AGENTS-STUDIO-ACTIONS.md?doc";
 import * as agentsAbout from "../../../docs/AGENTS-ABOUT.md?doc";
 import type { DocHeading } from "../../plugins/markdown";
@@ -207,12 +210,28 @@ export const DOC_PAGES: DocPage[] = [
     ...mcpSkills,
   },
   {
-    slug: "agents-workflows",
-    label: "Sequence MCP calls",
+    slug: "agents-sound-pass",
+    label: "Sound pass for a game",
     section: "Recipes",
     kind: "how-to",
-    blurb: "Call orders for an agent: sound effects, a voiced scene, reworking lines, mixing, the open studio, a sound pass.",
-    ...agentsWorkflows,
+    blurb: "An agent lists every event a game needs a sound for, makes each one with Mirli, and wires them in.",
+    ...agentsSoundPass,
+  },
+  {
+    slug: "agents-voice-scene",
+    label: "Voice a scene",
+    section: "Recipes",
+    kind: "how-to",
+    blurb: "Every call for a two-character scene: cast, write, read, check, and hand over in the studio.",
+    ...agentsVoiceScene,
+  },
+  {
+    slug: "agents-story-calls",
+    label: "Sequence story calls",
+    section: "Recipes",
+    kind: "how-to",
+    blurb: "The order of the story tools, the add_lines stacking trap, reworking lines, mixing and the open studio.",
+    ...agentsStoryCalls,
   },
   {
     slug: "agents-studio-actions",
@@ -221,6 +240,14 @@ export const DOC_PAGES: DocPage[] = [
     kind: "reference",
     blurb: "Every action studio_apply and the Chat panel use, the selectors, and how actions are checked.",
     ...agentsStudioActions,
+  },
+  {
+    slug: "agents-troubleshooting",
+    label: "Troubleshoot agent calls",
+    section: "Recipes",
+    kind: "reference",
+    blurb: "Errors an agent meets over MCP, their causes, and what to do about each.",
+    ...agentsTroubleshooting,
   },
   {
     slug: "agents-about",

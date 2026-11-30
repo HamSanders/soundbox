@@ -22,8 +22,8 @@ computer, and every sound lands in your library.
 
 ## Connect your assistant
 
-1. Add Mirli to your assistant. Run the command, or add the entry to the file named on the tab. If the file already
-lists other servers, add the `soundbox` entry next to them instead of replacing them.
+1. Add Mirli to your assistant: run the command on its tab, or add the entry to its settings file. If the file already
+   lists other servers, add the `soundbox` entry next to them instead of replacing them.
 
 The command or entry for each assistant:
 
@@ -35,7 +35,7 @@ claude mcp add --transport http -s user soundbox http://127.0.0.1:17494/mcp
 codex mcp add soundbox --url http://127.0.0.1:17494/mcp
 ```
 
-```json title="Cursor: ~/.cursor/mcp.json"
+```json title="Cursor"
 {
   "mcpServers": {
     "soundbox": {
@@ -45,7 +45,7 @@ codex mcp add soundbox --url http://127.0.0.1:17494/mcp
 }
 ```
 
-```json title="VS Code: .vscode/mcp.json"
+```json title="VS Code"
 {
   "servers": {
     "soundbox": {
@@ -56,7 +56,7 @@ codex mcp add soundbox --url http://127.0.0.1:17494/mcp
 }
 ```
 
-```json title="Claude Desktop: claude_desktop_config.json"
+```json title="Claude Desktop"
 {
   "mcpServers": {
     "soundbox": {
@@ -67,7 +67,7 @@ codex mcp add soundbox --url http://127.0.0.1:17494/mcp
 }
 ```
 
-```json title="Antigravity: ~/.gemini/config/mcp_config.json"
+```json title="Antigravity"
 {
   "mcpServers": {
     "soundbox": {
@@ -81,7 +81,7 @@ codex mcp add soundbox --url http://127.0.0.1:17494/mcp
 devin mcp add soundbox http://127.0.0.1:17494/mcp
 ```
 
-```json title="Zed: settings.json"
+```json title="Zed"
 {
   "context_servers": {
     "soundbox": {
@@ -91,7 +91,7 @@ devin mcp add soundbox http://127.0.0.1:17494/mcp
 }
 ```
 
-```json title="Cline: cline_mcp_settings.json"
+```json title="Cline"
 {
   "mcpServers": {
     "soundbox": {
@@ -102,7 +102,7 @@ devin mcp add soundbox http://127.0.0.1:17494/mcp
 }
 ```
 
-```yaml title="Goose: ~/.config/goose/config.yaml"
+```yaml title="Goose"
 extensions:
   soundbox:
     name: soundbox
@@ -112,7 +112,7 @@ extensions:
     timeout: 300
 ```
 
-```json title="LM Studio: mcp.json"
+```json title="LM Studio"
 {
   "mcpServers": {
     "soundbox": {
@@ -126,7 +126,7 @@ extensions:
 opencode mcp add soundbox --url http://127.0.0.1:17494/mcp
 ```
 
-```yaml title="Continue: config.yaml"
+```yaml title="Continue"
 mcpServers:
   - name: soundbox
     type: streamable-http
@@ -135,14 +135,106 @@ mcpServers:
 
 For any other assistant, add a remote or HTTP server with the address.
 
-2. If your assistant is in this table, do what it says:
+2. Do what your assistant's tab says: where its settings file is, anything else to switch on, and how to check it
+   worked.
 
-   | Assistant | What to do |
-   |---|---|
-   | Claude Desktop | Install [Node.js](https://nodejs.org) first. Open the file with **Settings > Developer > Edit Config**. Its **Connectors** page cannot reach Mirli. |
-   | Cursor | In **Cursor Settings > MCP**, turn on `soundbox`. |
-   | VS Code | Switch Copilot Chat to Agent mode. |
-   | Cline | Open the file with **MCP Servers > Configure**. Keep the `type` line, or Cline cannot connect. |
+Where the file is, how to check, and fixes for each assistant:
+
+```text title="Claude Code"
+File:  ~/.claude.json (written by the command)
+Check: start claude and type /mcp. soundbox shows as connected.
+Fix:   a hand-written .mcp.json entry needs "type": "http",
+       or Claude Code skips it.
+```
+
+```text title="Codex"
+File:  ~/.codex/config.toml, shared by the Codex CLI, the IDE
+       extension and the ChatGPT desktop app
+Check: start a new Codex session and run /mcp.
+Fix:   a project's own .codex/config.toml is read only in
+       trusted projects.
+```
+
+```text title="Cursor"
+File:  ~/.cursor/mcp.json for every project, or
+       .cursor/mcp.json for one project
+Then:  in Cursor Settings > MCP, turn on soundbox.
+Check: Cursor Settings > MCP lists soundbox and its tools.
+```
+
+```text title="VS Code"
+File:  .vscode/mcp.json in your workspace. Or run
+       MCP: Add Server > HTTP from the Command Palette.
+Check: in Copilot Chat, switch to Agent mode and open the tools
+       picker. It lists the soundbox tools.
+Fix:   this file's key is "servers", not "mcpServers".
+```
+
+```text title="Claude Desktop"
+File:  open it with Settings > Developer > Edit Config.
+Needs: Node.js, because the entry runs mcp-remote.
+Then:  quit Claude Desktop completely and open it again.
+Check: in a new chat, the tools menu lists soundbox.
+Fix:   don't add a "url" entry to this file, and don't use
+       Settings > Connectors: it cannot reach Mirli.
+```
+
+```text title="Antigravity"
+File:  ~/.gemini/config/mcp_config.json for every project, or
+       .agents/mcp_config.json for one workspace
+Check: restart the session and run /mcp.
+Fix:   Antigravity rejects "httpUrl". The older Gemini CLI is
+       the reverse: it wants "httpUrl" in ~/.gemini/settings.json.
+```
+
+```text title="Devin Desktop"
+File:  .devin/mcp_config.json (written by the command). Add
+       -s user to the command for every project.
+Check: start a new Devin Local session. The MCP server list
+       shows soundbox.
+```
+
+```text title="Zed"
+File:  run "zed: open settings file". Or use Settings > AI >
+       MCP Servers > Add Remote Server and paste the address.
+Check: the Agent panel's MCP server list shows soundbox running.
+```
+
+```text title="Cline"
+File:  open it with MCP Servers > Configure.
+Check: the MCP Servers panel lists soundbox and its tools.
+Fix:   keep the "type" line. Without it Cline tries an older
+       transport and cannot connect.
+```
+
+```text title="Goose"
+File:  ~/.config/goose/config.yaml. Or run goose configure >
+       Add Extension > Remote Extension (Streamable HTTP).
+Check: the extension list shows soundbox enabled.
+Fix:   the key is "uri", not "url".
+```
+
+```text title="LM Studio"
+File:  open it with Program > Install > Edit mcp.json.
+Check: the Program tab lists soundbox. Turn its tools on in a
+       chat.
+```
+
+```text title="opencode"
+File:  opencode.json (written by the command). Add --global
+       for every project.
+Check: opencode mcp list shows soundbox as connected.
+Fix:   a hand-written entry needs "oauth": false, because Mirli
+       has no sign-in.
+```
+
+```text title="Continue"
+File:  .continue/mcpServers/soundbox.yaml, or your main
+       Continue config
+Check: in Agent mode, the tools list includes soundbox.
+Fix:   a file of its own in .continue/mcpServers/ also needs
+       top-level name, version and schema keys.
+```
 
 3. Quit your assistant completely and start it again, so it loads the new server.
 

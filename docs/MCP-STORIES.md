@@ -2,7 +2,7 @@
 
 Tools that read text aloud and build stories. A story is a persistent script whose lines each carry a lane, a start
 time and, once read, a sound. For the order an agent calls them in, see
-[Sequence MCP calls](./AGENTS-WORKFLOWS.md).
+[Sequence story calls](./AGENTS-STORY-CALLS.md).
 
 | Tool | Description |
 |---|---|

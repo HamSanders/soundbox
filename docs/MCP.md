@@ -12,7 +12,7 @@ http://127.0.0.1:17494/mcp
 
 This reference covers the transports and every tool. To connect a particular assistant, see
 [Connect an AI agent to Mirli](./CONNECT-AGENT.md); for call orders written for agents, see
-[Sequence MCP calls](./AGENTS-WORKFLOWS.md).
+[Sequence story calls](./AGENTS-STORY-CALLS.md).
 
 ## Pages
 

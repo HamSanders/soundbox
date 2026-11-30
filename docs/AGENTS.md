@@ -32,5 +32,6 @@ Mirli offers three ways to hand work to software instead of clicking through it 
 
 - To connect an assistant, follow [Connect an AI agent to Mirli](./CONNECT-AGENT.md).
 - Developers building on the tools can read the [MCP server reference](./MCP.md).
-- Pages written for the assistant itself, such as call orders and the studio's action list, start at
-  [Sequence MCP calls](./AGENTS-WORKFLOWS.md).
+- Worked examples for the assistant itself are in the Recipes: [Do a sound pass for a game](./AGENTS-SOUND-PASS.md),
+  [Voice a scene](./AGENTS-VOICE-SCENE.md), [Sequence story calls](./AGENTS-STORY-CALLS.md), the
+  [studio action vocabulary](./AGENTS-STUDIO-ACTIONS.md) and [Troubleshoot agent calls](./AGENTS-TROUBLESHOOTING.md).

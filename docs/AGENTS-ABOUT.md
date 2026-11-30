@@ -2,7 +2,7 @@
 
 Why Mirli's MCP server behaves as it does, for anyone writing an agent, a skill or a prompt that drives it. The
 behaviour itself is specified in the [MCP server reference](./MCP.md); the call orders are in
-[Sequence MCP calls](./AGENTS-WORKFLOWS.md).
+[Sequence story calls](./AGENTS-STORY-CALLS.md).
 
 ## One render at a time
 

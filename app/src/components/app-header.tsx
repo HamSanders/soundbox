@@ -127,7 +127,7 @@ export function AppHeader() {
           from — see `queue-indicator.tsx`. */}
       <QueueIndicator />
 
-      {/* A star on GitHub and Mirli Cloud, as on mirli.app's bar. */}
+      {/* A star on GitHub, as on mirli.app's bar. */}
       <CommunityLinks />
 
       {/* Phones: the way to Projects, Models, Agents, Activity and Settings. */}

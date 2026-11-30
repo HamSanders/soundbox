@@ -1,12 +1,18 @@
 /**
- * Two quiet asks in the top bar, the way mirli.app's own bar has them: a star
- * on GitHub, and Mirli Cloud.
+ * Two quiet asks: a star on GitHub, and Mirli Cloud.
  *
- * Both are outline pills in the log face (`label-caps`), the same pill the
- * site's panel bar draws for Mirli Cloud (components/site/site-frame.tsx), so
- * the app and the site read as one product. Neither is a fill or a colour: the
- * dusk-log rules keep the beak yellow for "sound is happening here", and an
- * ask that shouts would cost more goodwill than the star is worth.
+ * The star is an outline pill in the top bar, in the log face (`label-caps`),
+ * the same pill the site's panel bar draws (components/site/site-frame.tsx),
+ * so the app and the site read as one product. It is never a fill or a
+ * colour: the dusk-log rules keep the beak yellow for "sound is happening
+ * here", and an ask that shouts would cost more goodwill than the star is
+ * worth.
+ *
+ * Mirli Cloud is deliberately not in the top bar: a standing upsell in the
+ * corner of every page is too loud for someone who already runs Mirli. It sits
+ * in the sidebar's footer beside About (app-sidebar.tsx), in the "You" sheet,
+ * and among the desktop splash's tips. `CloudPill` stays for any page that
+ * wants it in context.
  *
  * The star count comes from the daily update check (`stars` on
  * `/api/update`), never from a request of the app's own. With update checks
@@ -26,7 +32,7 @@ import { cn } from "@/lib/utils";
 
 /** `src` values the waitlist records, so it can tell the app's asks apart from
  *  the site's. Lowercase, digits and dashes, at most 32 characters. */
-export type CloudSource = "app-bar" | "app-you" | "app-splash";
+export type CloudSource = "app-bar" | "app-sidebar" | "app-you" | "app-splash";
 
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
@@ -85,15 +91,14 @@ export function CloudPill({ className, source = "app-bar" }: { className?: strin
 }
 
 /**
- * Both pills, for the right end of a top bar. Hidden below 1024px, where the
- * bar is short of room once a page puts its tools in it; phones get the same
- * two links in the "You" sheet.
+ * The star, for the right end of a top bar. Hidden below 1024px, where the bar
+ * is short of room once a page puts its tools in it; phones get the same link
+ * in the "You" sheet.
  */
 export function CommunityLinks({ className }: { className?: string }) {
   return (
-    <div className={cn("hidden shrink-0 items-center gap-1.5 lg:flex", className)}>
+    <div className={cn("hidden shrink-0 items-center lg:flex", className)}>
       <StarPill />
-      <CloudPill />
     </div>
   );
 }

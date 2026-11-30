@@ -9,8 +9,7 @@
  *
  * Left to right: the sidebar button, back and forward, then
  * where you are (the breadcrumb) and whatever the open page puts in the bar,
- * then the star and Mirli Cloud links, the queue, search, and the window
- * buttons. Everything that is not a
+ * then the star link, the queue, search, and the window buttons. Everything that is not a
  * control is drag space. There is no logo: whoever is looking at this window
  * already installed the app. The way home is the sidebar's Home entry.
  *
@@ -93,8 +92,8 @@ export function WindowTitleBar() {
           the press lands on the slot's own div, which is not a control. */}
       <HeaderSlot />
 
-      {/* A star on GitHub and Mirli Cloud, as on mirli.app's bar. Links, so a
-          press on them is never a drag (INTERACTIVE). */}
+      {/* A star on GitHub, as on mirli.app's bar. A link, so a press on it
+          is never a drag (INTERACTIVE). */}
       <CommunityLinks className="mr-1" />
 
       <div className="flex shrink-0 items-center gap-1">

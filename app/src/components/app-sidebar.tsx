@@ -18,7 +18,6 @@ import {
   CpuIcon,
   DownloadIcon,
   FolderIcon,
-  HeadphonesIcon, // [audiobooks:listen]
   HomeIcon,
   InfoIcon,
   LibraryIcon,
@@ -112,8 +111,16 @@ const NAV_STUDIO: NavItem[] = [
     hue: "studio",
   },
   { to: "/voice/lab", label: "Voice Lab", icon: MicIcon, end: false, hue: "voice" },
-  { to: "/audiobooks", label: "Audiobooks", icon: BookOpenIcon, end: false, hue: "voice" }, // [audiobooks:core]
-  { to: "/listen", label: "Listen", icon: HeadphonesIcon, end: false, hue: "voice" }, // [audiobooks:listen]
+  // One entry for making books and listening to them: the pages' own tabs
+  // (listen-tabs.tsx) move between the editor's shelf, Listen and Explore.
+  {
+    to: "/audiobooks",
+    label: "Audiobooks",
+    icon: BookOpenIcon,
+    end: false,
+    hue: "voice",
+    match: /^\/(audiobooks|listen)(\/|$)/,
+  }, // [audiobooks:core]
   // Calls: talking with a character in real time, by voice. Pulled from
   // releases until they are ready (lib/features.ts).
   ...(CALLS_ENABLED ? [{ to: "/calls", label: "Calls", icon: PhoneIcon, end: false, hue: "voice" } as NavItem] : []),

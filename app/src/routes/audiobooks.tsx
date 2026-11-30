@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { audiobookApi } from "@/lib/audiobook-api";
+import { ListenTabs } from "@/components/listen/listen-tabs";
 import {
   useBooks,
   useCreateBook,
@@ -101,6 +102,7 @@ export function AudiobooksPage() {
         }}
       />
 
+      {!projectId && <ListenTabs />}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-heading text-2xl font-semibold tracking-tight">

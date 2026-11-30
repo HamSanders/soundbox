@@ -340,18 +340,20 @@ export const LANDERS: Lander[] = [
       GPU,
       OFFLINE,
     ],
-    related: ["make/audiobooks", "alternatives/elevenlabs", "make/game-audio", "make/sound-effects"],
+    related: ["audiobooks", "alternatives/elevenlabs", "make/game-audio", "make/sound-effects"],
   },
   {
-    // Every line is from docs/AUDIOBOOKS.md or the /audiobooks page.
+    // Every line is from docs/AUDIOBOOKS.md. This is the site's /audiobooks
+    // page: the header links here, and the walkthrough sections from
+    // routes/audiobooks.tsx sit under the read-along in place of `tricks`.
     slug: "audiobooks",
-    path: "make/audiobooks",
-    seoTitle: "Free multi-voice audiobook maker from EPUB or PDF | Mirli",
+    path: "audiobooks",
+    seoTitle: "Free multi-voice audiobook maker from EPUB or PDF | Mirli Audiobooks",
     seoDescription:
       "Make an audiobook from an EPUB, PDF or Word manuscript with AI narration: a narrator and a text-to-speech voice for each character, ACX checks and MP3, M4B, FLAC or WAV export. Free and MIT licensed.",
-    eyebrow: "Make · Audiobooks",
+    eyebrow: "Audiobooks",
     headline: "Give every character in your audiobook their own voice",
-    lede: "Mirli is a free audiobook maker. Import an EPUB, PDF or Word manuscript, cast a narrator and a voice for each character, and export MP3, M4B, FLAC or WAV.",
+    lede: "Mirli Audiobooks is a free audiobook maker. Import an EPUB, PDF or Word manuscript, cast a narrator and a voice for each character, and export MP3, M4B, FLAC or WAV.",
     hero: "voice-intro",
     heroWide: true,
     readAlong: true,

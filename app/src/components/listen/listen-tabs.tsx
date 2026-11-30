@@ -1,17 +1,22 @@
-/** "Your shelf" / "Explore": the two Listen views. */
+/**
+ * The audiobook pages' own tabs: the books you are making, the shelf you
+ * listen from, and Explore. The sidebar has one Audiobooks entry for all
+ * three, so this is where you move between them.
+ */
 
 import { NavLink } from "react-router-dom";
 
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { to: "/listen", label: "Your shelf", end: true },
+  { to: "/audiobooks", label: "Make", end: true }, // [audiobooks:core]
+  { to: "/listen", label: "Listen", end: true },
   { to: "/listen/explore", label: "Explore", end: false },
 ];
 
 export function ListenTabs() {
   return (
-    <nav aria-label="Listen views" className="bg-muted inline-flex rounded-lg p-0.5">
+    <nav aria-label="Audiobooks" className="bg-muted inline-flex rounded-lg p-0.5">
       {TABS.map((t) => (
         <NavLink
           key={t.to}

@@ -1,12 +1,13 @@
 /**
- * `/audiobooks` — the page for the audiobook side of Mirli: import, cast,
+ * The walkthrough sections of the site's `/audiobooks` page: import, cast,
  * pronounce, render, beds, export with the ACX check, Listen, and the book
- * editor's assistant.
+ * editor's assistant. The page itself is the audiobooks lander
+ * (`landers/content.ts`, `routes/lander.tsx`); these sit under its
+ * read-along.
  *
  * Not to be confused with the app's own `/audiobooks` route
  * (`app/src/routes/audiobooks.tsx`), which is the shelf inside the running
- * app. This one is site-only, like `/mcp` and `/press`, and the site's
- * `SiteHeader` wraps it.
+ * app.
  *
  * The same two rules as `voices.tsx` and `studio-marketing.tsx`:
  *
@@ -36,12 +37,9 @@
  */
 
 import { Link } from "react-router-dom";
-import { BookOpenIcon, DownloadIcon } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
-import { SeoHead, softwareAppJsonLd } from "@/components/seo-head";
 import { assetUrl } from "@/lib/asset-url";
-import { GENERATOR_HREF } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
 
 /**
@@ -160,62 +158,6 @@ function Split({
 
 function Strong({ children }: { children: React.ReactNode }) {
   return <span className="text-foreground font-medium">{children}</span>;
-}
-
-/* ---------------------------------------------------------------- hero */
-
-function Hero() {
-  return (
-    <section aria-labelledby="audiobooks-hero-heading" className="relative overflow-hidden px-4">
-      <div
-        aria-hidden="true"
-        className="bg-primary/12 pointer-events-none absolute -top-48 left-1/2 size-[34rem] -translate-x-1/2 rounded-full blur-3xl"
-      />
-      <div className="relative mx-auto w-full max-w-5xl py-16 sm:py-24">
-        <div className="mx-auto max-w-3xl text-center">
-          <span className="text-muted-foreground ring-border bg-card inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1">
-            <BookOpenIcon className="size-3.5" aria-hidden="true" />
-            Audiobooks · Listen
-          </span>
-          <h1
-            id="audiobooks-hero-heading"
-            className="font-heading mt-5 text-4xl font-semibold tracking-tight text-balance sm:text-5xl"
-          >
-            Turn a manuscript into an audiobook
-          </h1>
-          <p className="text-muted-foreground mx-auto mt-5 max-w-2xl text-base leading-relaxed text-pretty sm:text-lg">
-            Import a book, give the narrator and each character a voice, fix the names the
-            model gets wrong, lay music and ambience under a chapter, check it against
-            ACX&apos;s published numbers and export MP3, M4B, FLAC or WAV. Then listen to it
-            with the text highlighted as it is read.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-            <Button size="lg" asChild>
-              <Link to={GENERATOR_HREF}>
-                <DownloadIcon aria-hidden="true" />
-                Download Mirli
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild>
-              <a href="#agents">Or ask your agent</a>
-            </Button>
-          </div>
-          <p className="text-muted-foreground mx-auto mt-4 max-w-xl text-sm leading-relaxed text-pretty">
-            You don&apos;t have to open the app. Ask Claude, or any agent connected to Mirli
-            over MCP, to make the book, and it hands back the finished file.
-          </p>
-        </div>
-
-        <Shot
-          eager
-          className="mx-auto mt-12 max-w-5xl"
-          src="/product/app-audiobook-cast.webp"
-          alt="The audiobook editor: a chapter list on the left, the chapter's paragraphs in the middle, each tagged with who reads it (Narrator, Tomas, Mara) and whether it is voiced, unvoiced, locked or stale, the Cast tab on the right with a voice and its model for the narrator and each character, and the chapter's timeline along the bottom."
-          caption="The book editor: chapters, paragraphs with who reads each one and its status, the cast, and the chapter's timeline."
-        />
-      </div>
-    </section>
-  );
 }
 
 /* -------------------------------------------------------------- sections */
@@ -681,80 +623,25 @@ function UndoAndTrash() {
   );
 }
 
-function Close() {
+/**
+ * The walkthrough, for the `/audiobooks` lander (`routes/lander.tsx`), which
+ * supplies the hero, the read-along, the questions and the download. Asking an
+ * agent comes first because it is the shortest way to a finished book; the
+ * rest is the order a book is made in by hand.
+ */
+export function AudiobookSections() {
   return (
-    <section
-      aria-labelledby="audiobooks-close-heading"
-      className="border-border/60 bg-muted/20 border-t px-4 py-16 sm:py-20"
-    >
-      <div className="mx-auto w-full max-w-5xl">
-        <div className="max-w-2xl">
-          <p className="label-caps text-primary">Running it</p>
-          <h2
-            id="audiobooks-close-heading"
-            className="font-heading mt-2 text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
-          >
-            Audiobooks are part of Mirli
-          </h2>
-          <p className="text-muted-foreground mt-3 leading-relaxed">
-            Audiobooks come with the app. To voice a book you need a
-            text-to-speech model, installed in the app or reached through an endpoint you
-            add. Read its licence first: it decides what you may do with the recording.
-          </p>
-        </div>
-        <div className="mt-8 flex flex-wrap gap-2">
-          <Button asChild>
-            <Link to={GENERATOR_HREF}>Download Mirli</Link>
-          </Button>
-          <Button variant="outline" asChild>
-            <Link to="/docs/audiobooks">Audiobook guide</Link>
-          </Button>
-          <Button variant="ghost" asChild>
-            <Link to="/models">Models and licences</Link>
-          </Button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ page */
-
-export function AudiobooksPage() {
-  return (
-    <div className="text-foreground overflow-x-clip">
-      <SeoHead
-        title="Make audiobooks from a manuscript | Mirli"
-        description="Import EPUB, PDF, Word or text, cast a narrator and a voice per character, fix pronunciations, add music under chapters, check against ACX's numbers and export MP3, M4B, FLAC or WAV. Then listen with read-along text."
-        path="/audiobooks"
-        image="/product/app-audiobook-cast.jpg"
-        imageAlt="The Mirli audiobook editor: chapters, paragraphs tagged with who reads each one, the cast and the chapter's timeline"
-        jsonLd={[softwareAppJsonLd()]}
-      />
-      <a
-        href="#main"
-        className="bg-card ring-ring sr-only rounded-lg px-3 py-2 text-sm font-medium focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:ring-2"
-      >
-        Skip to content
-      </a>
-      <main id="main">
-        {/* Asking an agent comes first, right under the hero, because it
-            is the shortest way to a finished book. The rest is the order a
-            book is made in by hand: in, cast, pronounce, voice, beds, out,
-            then listening to it, and the editor's assistant. */}
-        <Hero />
-        <Agents />
-        <Import />
-        <Cast />
-        <Pronounce />
-        <Render />
-        <Beds />
-        <Export />
-        <Listen />
-        <Assistant />
-        <UndoAndTrash />
-        <Close />
-      </main>
-    </div>
+    <>
+      <Agents />
+      <Import />
+      <Cast />
+      <Pronounce />
+      <Render />
+      <Beds />
+      <Export />
+      <Listen />
+      <Assistant />
+      <UndoAndTrash />
+    </>
   );
 }

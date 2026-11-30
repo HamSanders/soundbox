@@ -8,11 +8,11 @@
  * the questions people actually ask, and the installers again at the bottom.
  * Pages link to each other and are in the sitemap, but not in the top nav.
  *
- * A page with the read-along scene keeps the rest short: the scene and its
- * reader show the product, so there is no screenshot, the features are a
- * plain list, and the questions fold open. Every word is still in the HTML
- * (folded answers included) and in the FAQ structured data, so search sees
- * the same page.
+ * The page with the read-along scene is the site's `/audiobooks`: under the
+ * scene it walks through the editor with screenshots (`AudiobookSections`)
+ * instead of the short numbered list, and its questions fold open. Every word
+ * is still in the HTML (folded answers included) and in the FAQ structured
+ * data, so search sees the same page.
  */
 
 import { Link } from "react-router-dom";
@@ -23,8 +23,14 @@ import { BookOpenIcon } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { openCarolReader } from "../components/carol-reader";
 import { ReadAlong } from "../components/read-along";
+import { AudiobookSections } from "./audiobooks";
 import { SamplePlay } from "@/components/sample-play";
-import { faqJsonLd, breadcrumbJsonLd, SeoHead } from "@/components/seo-head";
+import {
+  faqJsonLd,
+  breadcrumbJsonLd,
+  SeoHead,
+  softwareAppJsonLd,
+} from "@/components/seo-head";
 import { COMPARISON, COMPARISON_HEAD } from "@/content/comparison";
 import { assetUrl } from "@/lib/asset-url";
 import { REPO_URL } from "@/lib/marketing-links";
@@ -173,13 +179,14 @@ function LanderPage({ lander }: { lander: Lander }) {
         description={lander.seoDescription}
         path={`/${lander.path}`}
         jsonLd={[
+          ...(lander.readAlong ? [softwareAppJsonLd()] : []),
           faqJsonLd(
             lander.faq.map((f) => ({ question: f.question, answer: f.answer })),
           ),
           breadcrumbJsonLd([
             { name: "Mirli", path: "/" },
             {
-              name: lander.eyebrow.split(" · ")[1] ?? lander.headline,
+              name: lander.eyebrow.split(" · ")[1] ?? lander.eyebrow,
               path: `/${lander.path}`,
             },
           ]),
@@ -194,21 +201,12 @@ function LanderPage({ lander }: { lander: Lander }) {
       )}
 
       {/* ---------------------------------------------------------- tricks */}
-      <Block id="what" label="What it does" title={lander.tricksTitle}>
-        {quiet ? (
-          <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-            {lander.tricks.map((trick) => (
-              <li key={trick.title}>
-                <h3 className="text-sm font-semibold tracking-tight">
-                  {trick.title}
-                </h3>
-                <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
-                  {trick.body}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ) : (
+      {/* The audiobooks page walks through the editor with screenshots
+          instead of the short list. */}
+      {lander.readAlong ? (
+        <AudiobookSections />
+      ) : (
+        <Block id="what" label="What it does" title={lander.tricksTitle}>
           <ol className="border-border grid border-t border-l sm:grid-cols-2 lg:grid-cols-3">
             {lander.tricks.map((trick, i) => (
               <li
@@ -233,9 +231,7 @@ function LanderPage({ lander }: { lander: Lander }) {
               </li>
             ))}
           </ol>
-        )}
 
-        {quiet ? null : (
           <figure className="border-border mt-10 overflow-hidden rounded-md border">
             <img
               src={assetUrl(lander.shot.src)}
@@ -244,8 +240,8 @@ function LanderPage({ lander }: { lander: Lander }) {
               className="block h-auto w-full"
             />
           </figure>
-        )}
-      </Block>
+        </Block>
+      )}
 
       {/* --------------------------------------------------------- compare */}
       {lander.compare ? (

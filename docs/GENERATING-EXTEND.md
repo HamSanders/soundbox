@@ -15,9 +15,9 @@ track and leave the original in your library unchanged.
 ## Make a track longer
 
 1. In the sidebar, click **Create**, and then click the **Music** tab.
-2. In the Music list, on the track's row, click **Extend**. The panel shows
-   **Extending** with the track's name and its new length, such as
-   2:08 → 2:38, and fills in the original's styles.
+2. In the Music list, on the track's row, click **⋯**, and then select **Extend
+   this track**. The panel shows **Extending** with the track's name and its
+   new length, such as 2:08 → 2:38, and fills in the original's styles.
 3. Optional: click **More settings**, and then enter the total length you want
    in **Extend to**, up to five minutes.
 4. Optional: change the **Styles** to steer where the music goes next.

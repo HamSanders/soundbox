@@ -53,8 +53,8 @@ original can be split, not a stem or an edited version.
 
 The stems appear on the track's full page as one player, synced and starting
 together, with **Open stems in Studio**. Each stem is also an ordinary sound in
-your library, with its instrument's icon. In the library list, **Split stems**
-on a row opens the same dialog.
+your library, with its instrument's icon. In the library list, **Split into
+stems…** in a row's **⋯** menu opens the same dialog.
 
 ## What's next
 

@@ -62,8 +62,8 @@ For a narration, a scene with several characters or a trailer, use a script in
 the studio. Each line is read on its own and placed on a timeline, so you can
 read one line again without touching the rest.
 
-1. In the sidebar, click **Home**.
-2. Click **New sound**.
+1. In the sidebar, click **Studio**.
+2. Click **New**.
 3. In the **What are you making?** dialog, click **Voice & dialogue**. The
    studio opens with an empty script.
 4. In the **Script** panel, click **Paste a script**.

@@ -1,0 +1,71 @@
+name: IndexNow
+
+# Once Vercel has put a commit on main live at https://mirli.app, tell IndexNow
+# (Bing, Yandex, Seznam, Naver, Yep) which pages changed, so those engines
+# recrawl them now instead of whenever they next come round. Google isn't part
+# of IndexNow; it reads the sitemap.
+#
+# Vercel doesn't create GitHub deployments for this project. It posts a commit
+# status with the context "Vercel", and a build skipped by vercel.json's
+# ignoreCommand also ends in state "success" (description "Canceled by Ignored
+# Build Step"). So the trigger is that status with the description "Deployment
+# has completed", on a commit that is on main.
+#
+# The job rebuilds that commit the way Vercel does and runs
+# scripts/indexnow.mjs, which submits only the pages whose content changed since
+# the last run. The fingerprints from the last run live in the Actions cache. If
+# the cache has expired, every page is submitted once.
+
+on:
+  status:
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Submit every page, not only the changed ones
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.context == 'Vercel' &&
+       github.event.state == 'success' &&
+       github.event.description == 'Deployment has completed' &&
+       contains(github.event.branches.*.name, 'main'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.sha || github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build the site
+        run: npm run site:build
+        env:
+          SITE_ORIGIN: https://mirli.app
+      - name: Restore the last run's page fingerprints
+        uses: actions/cache/restore@v6
+        with:
+          path: .indexnow
+          key: indexnow-state-${{ github.run_id }}
+          restore-keys: indexnow-state-
+      - name: Submit changed pages
+        run: >-
+          node scripts/indexnow.mjs site/dist https://mirli.app .indexnow/state.json
+          ${{ inputs.all && '--all' || '' }}
+      - name: Save the fingerprints for next time
+        uses: actions/cache/save@v6
+        with:
+          path: .indexnow
+          key: indexnow-state-${{ github.run_id }}

@@ -7,6 +7,9 @@
  * "Start here" half or the reference half.
  */
 
+import * as getStarted from "../../../docs/GET-STARTED.md?doc";
+import * as models from "../../../docs/MODELS.md?doc";
+import * as troubleshooting from "../../../docs/TROUBLESHOOTING.md?doc";
 import * as install from "../../../docs/INSTALL.md?doc";
 import * as architecture from "../../../docs/ARCHITECTURE.md?doc";
 import * as generating from "../../../docs/GENERATING.md?doc";
@@ -26,6 +29,8 @@ export interface DocPage {
   /** Sidebar label. Usually shorter than the document's own `# Title`. */
   label: string;
   section: string;
+  /** The page this one sits under in the sidebar, by slug. */
+  parent?: string;
   title: string;
   html: string;
   headings: DocHeading[];
@@ -38,6 +43,30 @@ export interface DocPage {
 }
 
 export const DOC_PAGES: DocPage[] = [
+  {
+    slug: "get-started",
+    label: "Get started",
+    section: "Get started",
+    blurb: "Install the desktop app, download a first model and make your first sound.",
+    metaTitle: "Get started with Mirli: install the app and make your first sound",
+    description:
+      "Download the Mirli desktop app for Windows, macOS or Linux, answer the setup questions, install a model and generate your first sound effect.",
+    ...getStarted,
+  },
+  {
+    slug: "models",
+    label: "Choosing a model",
+    section: "Get started",
+    blurb: "What each kind of model makes, whether it fits your computer, and what its licence lets you do.",
+    ...models,
+  },
+  {
+    slug: "troubleshooting",
+    label: "Troubleshooting",
+    section: "Get started",
+    blurb: "What the app's error messages mean, and what to do about each one.",
+    ...troubleshooting,
+  },
   {
     slug: "install",
     label: "Install",

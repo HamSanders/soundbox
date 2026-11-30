@@ -114,7 +114,110 @@ const SHOTS = [
   { name: "app-agents", route: "#/agents" },
   { name: "app-voice-new", route: "#/voice/new" },
   { name: "app-voice-clone", route: "#/voice/new/clone" },
+  // docs: start
+  {
+    name: "docs-start-setup",
+    route: "#/dashboard",
+    prepare: (page) => docsStartFresh(page, { setup: true }),
+  },
+  {
+    name: "docs-start-setup-models",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { setup: true });
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("button", { name: "Next", exact: true }).click();
+      for (const kind of ["Sound effects", "Music", "Speech & voices"]) {
+        await dialog.getByText(kind, { exact: true }).click();
+      }
+      await dialog.getByRole("button", { name: "Next", exact: true }).click();
+      await dialog.getByRole("button", { name: "Next", exact: true }).click();
+      await page.waitForTimeout(600);
+    },
+  },
+  {
+    name: "docs-start-models",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { route: "#/models" });
+      await page.getByRole("button", { name: "Download Stable Audio 3.0 SFX (audio.cpp)", exact: true }).click();
+      await page.waitForTimeout(1500);
+    },
+  },
+  {
+    name: "docs-start-model-details",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { route: "#/models" });
+      await page.getByRole("button", { name: /^Stable Audio 3\.0 SFX \(audio\.cpp\) by .* Show details$/ }).click();
+      await page.waitForTimeout(800);
+    },
+  },
+  {
+    name: "docs-start-noncommercial",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { route: "#/models" });
+      await page.getByRole("button", { name: "Download HTDemucs 6-stem separation (audio.cpp)", exact: true }).click();
+      await page.getByRole("dialog").waitFor();
+      await page.waitForTimeout(600);
+    },
+  },
+  {
+    name: "docs-start-create",
+    route: "#/library/sfx",
+    prepare: (page) => page.getByPlaceholder("heavy wooden door slam, dry room, close mic").first().fill("rusty metal gate creaking open, wind outside"),
+  },
+  {
+    name: "docs-start-first-sound",
+    route: "#/library/sfx",
+    prepare: async (page) => {
+      await page.getByPlaceholder("heavy wooden door slam, dry room, close mic").first().fill("rusty metal gate creaking open, wind outside");
+      await page.getByRole("button", { name: "Generate", exact: true }).first().click();
+      await page.getByRole("button", { name: "Play rusty metal gate creaking open", exact: true }).waitFor({ timeout: 20_000 });
+    },
+  },
+  {
+    name: "docs-start-failure",
+    route: "#/library/sfx",
+    prepare: async (page) => {
+      await page.getByPlaceholder("heavy wooden door slam, dry room, close mic").first().fill("fail: oom");
+      await page.getByRole("button", { name: "Generate", exact: true }).first().click();
+      await page.getByText("The GPU ran out of memory").first().waitFor({ timeout: 20_000 });
+      await page.getByText("Details", { exact: true }).first().click();
+      await page.getByPlaceholder("heavy wooden door slam, dry room, close mic").first().fill("");
+    },
+  },
+  { name: "docs-start-hf-token", route: "#/settings?s=hf-token" },
+  { name: "docs-start-playback", route: "#/settings?s=output-device" },
 ];
+
+// docs: start helpers
+/** Empty the mock's model shelf, as on a fresh install. The mock lives in the
+ *  page, so its module is imported from the dev server and changed in place;
+ *  a reload would bring the demo fixture back. `setup` opens first-run setup. */
+async function docsStartFresh(page, { setup = false, route = "#/dashboard" } = {}) {
+  await page.evaluate(async (setup) => {
+    const { mockApi } = await import("/src/lib/mock.ts");
+    for (const m of await mockApi.listModels()) {
+      if (m.status === "loaded") await mockApi.unloadModel(m.id);
+      if (m.status !== "not_installed") await mockApi.deleteModelWeights(m.id);
+    }
+    await mockApi.updateSettings({ onboarded_at: setup ? null : new Date().toISOString() });
+  }, setup);
+  // The app holds a fetched list for 10 seconds (staleTime in App.tsx). Once
+  // that has passed, opening the Models page asks the mock again, and the
+  // setup dialog and the dashboard read the same list.
+  await page.waitForTimeout(10_500);
+  await page.evaluate(() => (location.hash = "#/models"));
+  await page.waitForTimeout(1500);
+  await page.evaluate((r) => {
+    location.hash = r;
+    window.dispatchEvent(new Event("focus"));
+  }, route);
+  if (setup) await page.getByRole("dialog").waitFor();
+  await page.waitForTimeout(1500);
+}
 
 /* ------------------------------------------------------------------ args */
 

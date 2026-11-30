@@ -35,7 +35,7 @@ The engine is one native binary, fetched from stable-diffusion.cpp's GitHub
 releases and cached under `<data dir>/bin/sd/<version>/`. It uses the same
 managed-binary system as `audiocpp_cli` and `llama-server`, including the
 `MIRLI_SD_SERVER_BIN` override for your own build. See
-[INSTALL.md](./INSTALL.md).
+[Engines and GPU backends](./INSTALL-ENGINES.md).
 
 Three models are offered:
 

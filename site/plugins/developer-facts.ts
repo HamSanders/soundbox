@@ -11,7 +11,7 @@
  *   build. A tool added to the server shows up here on the next build; a tool
  *   in the table with no `registerTool` call, or the reverse, fails the build.
  * - **Environment variables** come from the table under
- *   `## Environment variables` in `docs/INSTALL.md`, the one place they are
+ *   the table in `docs/INSTALL-ENV.md`, the one place they are
  *   documented.
  * - **Version** comes from the root `package.json`.
  *
@@ -49,7 +49,7 @@ export interface EnvVarFact {
   /** One or more names, e.g. ["HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"]. */
   names: string[];
   readBy: string;
-  /** Markdown, as written in docs/INSTALL.md. */
+  /** Markdown, as written in docs/INSTALL-ENV.md. */
   description: string;
 }
 
@@ -297,12 +297,10 @@ export function readMcpTools(file: string): McpToolFact[] {
 
 /* ---------------------------------------------------------- env variables */
 
-export function readEnvVars(installMd: string): EnvVarFact[] {
-  const text = readFileSync(installMd, "utf8").replace(/\r\n/g, "\n");
-  const start = text.indexOf("\n## Environment variables");
-  if (start < 0) throw new Error("[developer-facts] no env table in INSTALL.md");
-  const section = text.slice(start + 1).split(/\n## /)[0];
-  const rows = section
+export function readEnvVars(envMd: string): EnvVarFact[] {
+  // The page is one table: every row that starts with a backticked name.
+  const text = readFileSync(envMd, "utf8").replace(/\r\n/g, "\n");
+  const rows = text
     .split("\n")
     .filter((l) => l.startsWith("| `"))
     .map((l) => l.slice(1, -1).split(" | ").map((c) => c.trim()));
@@ -322,7 +320,7 @@ export function readDeveloperFacts(repoRoot: string): DeveloperFacts {
   return {
     version: pkg.version,
     tools: readMcpTools(path.join(repoRoot, "server/src/mcp/server.ts")),
-    envVars: readEnvVars(path.join(repoRoot, "docs/INSTALL.md")),
+    envVars: readEnvVars(path.join(repoRoot, "docs/INSTALL-ENV.md")),
   };
 }
 
@@ -337,7 +335,7 @@ export function developerFacts(repoRoot: string): Plugin {
     },
     load(id) {
       if (id !== RESOLVED) return null;
-      for (const f of ["package.json", "server/src/mcp/server.ts", "docs/INSTALL.md"])
+      for (const f of ["package.json", "server/src/mcp/server.ts", "docs/INSTALL-ENV.md"])
         this.addWatchFile(path.join(repoRoot, f));
       return `export default ${JSON.stringify(readDeveloperFacts(repoRoot))};`;
     },

@@ -20,9 +20,9 @@ voice reads each line, and how.
 | POST | `/api/voices/import` | Import an exported file under a new id → `201` |
 | POST | `/api/transcribe` | Speech to text |
 
-Avatars are drawn and removed at `POST` and `DELETE /api/voices/{id}/artwork`;
-see [Artwork](./ARTWORK.md). The [OpenAI-compatible routes](./API-OPENAI.md)
-reach the same models through OpenAI's request shapes.
+Avatars are drawn and removed at `/api/voices/{id}/artwork`; see
+[Artwork](./ARTWORK.md). The [OpenAI-compatible routes](./API-OPENAI.md)
+reach the same models in OpenAI's request shapes.
 
 ## Speak a script
 

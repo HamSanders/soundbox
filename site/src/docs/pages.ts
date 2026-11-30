@@ -837,6 +837,8 @@ export const DOC_PAGES: DocPage[] = [
     kind: "reference",
     blurb: "Speech and transcription in OpenAI's request shapes, with a supported-fields table.",
     ...apiOpenai,
+  },
+  {
     slug: "agents",
     label: "AI agents in Mirli",
     section: "Agents",

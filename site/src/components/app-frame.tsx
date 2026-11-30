@@ -18,12 +18,23 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useTheme } from "next-themes";
-import { CloudIcon, DownloadIcon, MoonIcon, NewspaperIcon, ChartNoAxesGanttIcon, SunIcon, type LucideIcon } from "@/lib/icons";
+import { CloudIcon, DownloadIcon, LanguagesIcon, MoonIcon, NewspaperIcon, ChartNoAxesGanttIcon, SunIcon, type LucideIcon } from "@/lib/icons";
 
 import { AmbientBackground } from "@/components/ambient-background";
 import { BrandMark } from "@/components/brand-mark";
 import { SitePanel, type Crumb } from "@/components/site/site-frame";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useLocale, useMessages } from "@/i18n/context";
+import { useLanguageHref } from "@/i18n/language-links";
+import { LOCALES, splitLocale } from "@/i18n/locales";
+import type { Messages } from "@/i18n/en";
 import { getModel } from "@/content/models/models";
 import { cloudWaitlistHref } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
@@ -31,24 +42,33 @@ import { cn } from "@/lib/utils";
 import { postBySlug } from "../blog/posts";
 import { docBySlug } from "../docs/pages";
 import { getLander } from "../landers/content";
-import { GROUPS, SiteHeader } from "./site-header";
+import { navGroups, SiteHeader } from "./site-header";
 
 /** /sfx and /music: pages that draw their own panels and dock a player. */
 function drawsOwnPanel(pathname: string): boolean {
   return /^\/(sfx|music)(\/|$)/.test(pathname);
 }
 
-// The top-level pages' names, as the nav names them.
-const PAGE_NAMES: Record<string, string> = {
-  ...Object.fromEntries(GROUPS.flatMap((g) => g.items.map((i) => [i.to.slice(1), i.label]))),
-  studio: "Studio",
-  blog: "Blog",
-  press: "Press",
-  download: "Download",
-};
+/** The path without its language prefix: `/es/sfx` is `/sfx`. */
+export function useBarePath(): string {
+  return splitLocale(useLocation().pathname).path;
+}
 
-/** Where a site page sits, for the panel bar: `Mirli / Docs / Install`. */
-function pageCrumbs(pathname: string): Crumb[] {
+// The top-level pages' names, as the nav names them.
+function pageNames(m: Messages): Record<string, string> {
+  return {
+    ...Object.fromEntries(navGroups(m).flatMap((g) => g.items.map((i) => [i.to.slice(1), i.label]))),
+    studio: m.common.nav.studio,
+    blog: m.common.nav.blog,
+    press: m.common.nav.press,
+    download: m.common.nav.download,
+  };
+}
+
+/** Where a site page sits, for the panel bar: `Mirli / Docs / Install`.
+ *  `pathname` is the English path; the links take the page's language. */
+function pageCrumbs(pathname: string, m: Messages): Crumb[] {
+  const PAGE_NAMES = pageNames(m);
   const clean = pathname.replace(/^\/+|\/+$/g, "");
   if (!clean) return [];
   const lander = getLander(clean);
@@ -59,7 +79,7 @@ function pageCrumbs(pathname: string): Crumb[] {
   const leaf =
     root === "docs"
       ? slug === "reference"
-        ? "Reference"
+        ? m.common.panel.reference
         : docBySlug(slug)?.title
       : root === "blog"
         ? postBySlug(slug)?.title
@@ -72,12 +92,13 @@ function pageCrumbs(pathname: string): Crumb[] {
 
 /** The routed page, in a panel unless it draws its own. */
 export function FramedPage() {
-  const pathname = useLocation().pathname.replace(/\/+$/, "") || "/";
+  const m = useMessages();
+  const pathname = useBarePath().replace(/\/+$/, "") || "/";
   if (drawsOwnPanel(pathname)) return <Outlet />;
   // Clipped so a page's full-bleed band keeps to the panel's rounded corners;
   // `clip` makes no scroll box, so the bar and the docs' sidebars still stick.
   return (
-    <SitePanel trail={pageCrumbs(pathname)} className="md:overflow-clip">
+    <SitePanel trail={pageCrumbs(pathname, m)} className="md:overflow-clip">
       <Outlet />
     </SitePanel>
   );
@@ -91,13 +112,15 @@ interface RailItem {
 
 // The site's own nav, as icons: what Mirli makes, then the developer pages,
 // then the two plain links. One list, so the rail and the top nav cannot drift.
-const RAIL: RailItem[][] = [
-  ...GROUPS.map((g) => g.items.map(({ to, label, icon }) => ({ to, label, icon }))),
-  [
-    { to: "/studio", label: "Studio", icon: ChartNoAxesGanttIcon },
-    { to: "/blog", label: "Blog", icon: NewspaperIcon },
-  ],
-];
+function railItems(m: Messages): RailItem[][] {
+  return [
+    ...navGroups(m).map((g) => g.items.map(({ to, label, icon }) => ({ to, label, icon }))),
+    [
+      { to: "/studio", label: m.common.nav.studio, icon: ChartNoAxesGanttIcon },
+      { to: "/blog", label: m.common.nav.blog, icon: NewspaperIcon },
+    ],
+  ];
+}
 
 function isUnder(path: string, to: string): boolean {
   const clean = path.replace(/\/+$/, "") || "/";
@@ -137,10 +160,11 @@ function RailButton({
 
 function ThemeButton() {
   const { resolvedTheme, setTheme } = useTheme();
+  const m = useMessages().common.rail;
   const dark = resolvedTheme !== "light";
   return (
-    <RailButton label={dark ? "Light theme" : "Dark theme"}>
-      <button type="button" aria-label={dark ? "Switch to the light theme" : "Switch to the dark theme"} onClick={() => setTheme(dark ? "light" : "dark")}>
+    <RailButton label={dark ? m.lightTheme : m.darkTheme}>
+      <button type="button" aria-label={dark ? m.toLight : m.toDark} onClick={() => setTheme(dark ? "light" : "dark")}>
         {/* Both drawn and one hidden by the theme class, so the prerendered
             HTML is right before next-themes knows the theme. */}
         <SunIcon className="hidden dark:block" aria-hidden="true" />
@@ -150,8 +174,54 @@ function ThemeButton() {
   );
 }
 
+/**
+ * The language menu: this page in every language the site has. Plain links,
+ * so a change of language loads the page fresh (see `LanguageLinks`).
+ */
+function LanguageButton() {
+  const m = useMessages().common.language;
+  const current = useLocale();
+  const hrefFor = useLanguageHref();
+  return (
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span
+            data-sidebar="menu-button"
+            className="text-sidebar-foreground/75 hover:text-sidebar-foreground flex size-9 items-center justify-center rounded-lg [&_button]:flex [&_button]:size-full [&_button]:items-center [&_button]:justify-center [&_button]:rounded-lg [&_button]:outline-none [&_button]:focus-visible:ring-2 [&_button]:focus-visible:ring-sidebar-ring [&_svg]:size-4.5"
+          >
+            <DropdownMenuTrigger asChild>
+              <button type="button" aria-label={m.label}>
+                <LanguagesIcon aria-hidden="true" />
+              </button>
+            </DropdownMenuTrigger>
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="right">{m.label}</TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent side="right" align="end" className="min-w-48">
+        <DropdownMenuLabel>{m.label}</DropdownMenuLabel>
+        {LOCALES.map((l) => (
+          <DropdownMenuItem key={l.code} asChild>
+            <a
+              href={hrefFor(l.code)}
+              hrefLang={l.tag}
+              lang={l.tag}
+              aria-current={l.code === current ? "true" : undefined}
+              className={cn(l.code === current && "font-semibold")}
+            >
+              {l.name}
+            </a>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function IconRail() {
-  const { pathname } = useLocation();
+  const pathname = useBarePath();
+  const m = useMessages();
   return (
     <nav
       aria-label="Mirli"
@@ -159,12 +229,12 @@ function IconRail() {
     >
       <Link
         to="/"
-        aria-label="Mirli home"
+        aria-label={m.common.rail.home}
         className="bg-sidebar-primary text-sidebar-primary-foreground focus-visible:ring-sidebar-ring mb-3 flex size-9 shrink-0 items-center justify-center rounded-lg outline-none focus-visible:ring-2"
       >
         <BrandMark inset={0.04} className="size-7" />
       </Link>
-      {RAIL.map((group, i) => (
+      {railItems(m).map((group, i) => (
         <ul key={i} className={cn("flex flex-col items-center gap-1", i > 0 && "border-sidebar-border mt-2 border-t pt-3")}>
           {group.map((item) => {
             const Icon = item.icon;
@@ -182,16 +252,17 @@ function IconRail() {
         </ul>
       ))}
       <div className="mt-auto flex flex-col items-center gap-1">
-        <RailButton label="Mirli Cloud">
-          <a href={cloudWaitlistHref("rail")} aria-label="Mirli Cloud">
+        <RailButton label={m.common.nav.cloud}>
+          <a href={cloudWaitlistHref("rail")} aria-label={m.common.nav.cloud}>
             <CloudIcon aria-hidden="true" />
           </a>
         </RailButton>
-        <RailButton label="Download Mirli">
-          <Link to="/download" aria-label="Download Mirli">
+        <RailButton label={m.common.rail.downloadMirli}>
+          <Link to="/download" aria-label={m.common.rail.downloadMirli}>
             <DownloadIcon aria-hidden="true" />
           </Link>
         </RailButton>
+        <LanguageButton />
         <ThemeButton />
       </div>
     </nav>
@@ -199,7 +270,7 @@ function IconRail() {
 }
 
 export function AppFrame({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation();
+  const pathname = useBarePath();
   // The docked player's height, which the rail and the panels stop above.
   const dock = drawsOwnPanel(pathname.replace(/\/+$/, "")) ? "72px" : "0px";
   return (

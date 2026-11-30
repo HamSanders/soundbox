@@ -24,6 +24,9 @@ import { Button } from "@/components/ui/button";
 import { getCategory } from "@/content/sfx/categories";
 import { isPublished } from "@/content/sfx/types";
 import { trackBySlug } from "@/content/music/tracks";
+import { useMessages } from "@/i18n/context";
+import type { Messages } from "@/i18n/en";
+import { splitLocale } from "@/i18n/locales";
 import { cloudWaitlistHref } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
 
@@ -33,11 +36,11 @@ export interface Crumb {
 }
 
 /** Where a /sfx or /music path sits, as the app's header names a page. */
-function siteCrumbs(pathname: string): Crumb[] {
+function siteCrumbs(pathname: string, m: Messages): Crumb[] {
   const parts = pathname.replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
   const [root, slug, leaf] = parts;
   if (root === "sfx") {
-    const trail: Crumb[] = [{ label: "Sound effects", to: "/sfx" }];
+    const trail: Crumb[] = [{ label: m.common.nav.sfx.label, to: "/sfx" }];
     const category = getCategory(slug);
     if (!category || !isPublished(category)) return trail;
     trail.push({ label: category.name, to: `/sfx/${category.slug}` });
@@ -46,7 +49,7 @@ function siteCrumbs(pathname: string): Crumb[] {
     return trail;
   }
   if (root === "music") {
-    const trail: Crumb[] = [{ label: "Music", to: "/music" }];
+    const trail: Crumb[] = [{ label: m.common.nav.music.label, to: "/music" }];
     const track = slug ? trackBySlug(slug) : undefined;
     if (track) trail.push({ label: track.title, to: `/music/${track.slug}` });
     return trail;
@@ -57,19 +60,20 @@ function siteCrumbs(pathname: string): Crumb[] {
 /** The app's header bar, for a site panel. `trail` names the page for paths
  *  outside /sfx and /music, whose names this side of the build cannot see. */
 export function SitePanelBar({ trail: given }: { trail?: Crumb[] }) {
-  const { pathname } = useLocation();
-  const trail = given ?? siteCrumbs(pathname);
+  const pathname = splitLocale(useLocation().pathname).path;
+  const m = useMessages();
+  const trail = given ?? siteCrumbs(pathname, m);
   return (
     <div className="bg-background/85 supports-[backdrop-filter]:bg-background/70 z-30 md:sticky md:top-0 flex h-12 items-center gap-1 px-3 backdrop-blur-md md:rounded-t-xl">
       <div className="hidden items-center sm:flex">
-        <Button variant="ghost" size="icon-sm" aria-label="Back" onClick={() => window.history.back()}>
+        <Button variant="ghost" size="icon-sm" aria-label={m.common.panel.back} onClick={() => window.history.back()}>
           <ChevronLeftIcon />
         </Button>
-        <Button variant="ghost" size="icon-sm" aria-label="Forward" onClick={() => window.history.forward()}>
+        <Button variant="ghost" size="icon-sm" aria-label={m.common.panel.forward} onClick={() => window.history.forward()}>
           <ChevronRightIcon />
         </Button>
       </div>
-      <nav aria-label="Breadcrumb" className="min-w-0 flex-1 px-1">
+      <nav aria-label={m.common.panel.breadcrumb} className="min-w-0 flex-1 px-1">
         <ol className="flex min-w-0 items-center gap-1.5 text-sm">
           <li className="text-muted-foreground shrink-0">
             {trail.length === 0 ? (
@@ -113,13 +117,13 @@ export function SitePanelBar({ trail: given }: { trail?: Crumb[] }) {
           className="label-caps border-border-strong text-foreground hover:bg-accent focus-visible:ring-ring/50 inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 outline-none transition-colors focus-visible:ring-3"
         >
           <CloudIcon className="size-3.5" aria-hidden="true" />
-          Mirli Cloud
+          {m.common.nav.cloud}
         </a>
         <Link
           to="/download"
           className="label-caps bg-foreground text-background hover:bg-foreground/85 focus-visible:ring-ring/50 inline-flex h-8 items-center rounded-full px-3.5 outline-none transition-colors focus-visible:ring-3"
         >
-          Download
+          {m.common.nav.download}
         </Link>
       </div>
     </div>

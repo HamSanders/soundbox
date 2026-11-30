@@ -17,7 +17,9 @@ import { PauseIcon, PlayIcon } from "@/lib/icons";
 
 import { EXAMPLE_PEAKS } from "@/content/example-peaks";
 import { type Example, type ExampleId } from "@/content/examples";
-import { KIND_WORD, useExamplePlayer } from "@/lib/example-player";
+import { useExamplePlayer } from "@/lib/example-player";
+import { useMessages } from "@/i18n/context";
+import { fmt } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 
 /**
@@ -54,6 +56,8 @@ function lineFor(example: Example): string | undefined {
 
 function Clip({ id, place, detail }: { id: ExampleId; place: string; detail: 0 | 1 | 2 }) {
   const { example, playing, progress, failed, toggle } = useExamplePlayer(id);
+  const m = useMessages().common;
+  const title = m.examples[id] ?? example.title;
   const peaks = EXAMPLE_PEAKS[id] ?? [];
   const line = lineFor(example);
   const started = playing || progress > 0;
@@ -69,16 +73,16 @@ function Clip({ id, place, detail }: { id: ExampleId; place: string; detail: 0 |
         // because a button's label replaces whatever text is inside it.
         aria-label={
           failed
-            ? `${example.title}: the audio did not load`
-            : `${playing ? "Pause" : "Play"}: ${example.title}`
+            ? fmt(m.clips.failedLabel, { title })
+            : fmt(playing ? m.clips.pause : m.clips.play, { title })
         }
         title={example.prompt ?? example.text}
         className="group bg-card border-border hover:border-border-strong focus-visible:ring-ring flex aspect-video w-full cursor-pointer flex-col gap-2 rounded-2xl border p-3.5 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
       >
         {failed ? (
-          <span className="label-caps text-danger">The audio did not load.</span>
+          <span className="label-caps text-danger">{m.clips.failed}</span>
         ) : (
-          <span className="label-caps text-muted-foreground">{KIND_WORD[example.kind]}</span>
+          <span className="label-caps text-muted-foreground">{m.clips.kinds[example.kind]}</span>
         )}
 
         <span className="relative block min-h-0 flex-1">
@@ -114,7 +118,7 @@ function Clip({ id, place, detail }: { id: ExampleId; place: string; detail: 0 |
           </span>
         </span>
 
-        <span className="truncate text-sm leading-tight font-semibold">{example.title}</span>
+        <span className="truncate text-sm leading-tight font-semibold">{title}</span>
         {detail > 0 && line ? (
           <span
             className={cn(
@@ -131,9 +135,10 @@ function Clip({ id, place, detail }: { id: ExampleId; place: string; detail: 0 |
 }
 
 export function HeroClips({ ids, className }: { ids: readonly ExampleId[]; className?: string }) {
+  const label = useMessages().common.clips.list;
   return (
     <ul
-      aria-label="Sounds made with Mirli"
+      aria-label={label}
       className={cn(
         "flex snap-x gap-3 overflow-x-auto px-4 pb-10",
         "xl:absolute xl:inset-0 xl:block xl:overflow-visible xl:p-0",

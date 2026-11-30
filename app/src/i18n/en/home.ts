@@ -1,0 +1,150 @@
+/** Strings for the homepage, `/` (app/src/routes/welcome.tsx). */
+export default {
+  seo: {
+    title:
+      "Mirli: free local ElevenLabs and Suno alternative for AI sound effects, music and voices",
+    description:
+      "Free, open-source alternative to ElevenLabs and Suno that runs on your own GPU: AI sound effects, music with lyrics, text-to-speech and voice cloning. No account, no credits, works offline, with an MCP server for Claude Code and Cursor.",
+  },
+  hero: {
+    eyebrow: "Press play on any card",
+    title: "A free, open-source alternative to ElevenLabs and Suno",
+    lede: "Sound effects, music and voices.",
+    star: "Star on GitHub",
+    noGpu: "No graphics card? <cloud>Join the Mirli Cloud waitlist</cloud>",
+    shotAlt:
+      "The Mirli app on its Music page: a Create panel with an ACE-Step model picker, an instrumental switch and a styles prompt, beside a list of seven generated tracks with licence badges, and a player at the bottom.",
+    measured:
+      "Every clip above was made on one desktop GPU. A five-second sound effect takes 1.3 s on an RTX 5080 once the model is loaded. <more>Hear hundreds more</more>",
+  },
+  makes: {
+    eyebrow: "What it makes",
+    title: "AI sound effects, music and voices",
+    sfx: {
+      title: "Sound effects",
+      body: "Describe the material, the action and the space, and get a WAV with its prompt and seed kept beside it.",
+      cta: "Browse sound effects",
+    },
+    music: {
+      title: "Music, with or without lyrics",
+      body: "A style prompt makes an instrumental. Add a lyric sheet and a model that sings does the rest.",
+      cta: "Listen to the tracks",
+    },
+    voice: {
+      title: "Text to speech and voice cloning",
+      body: "Read a script aloud, or clone a voice from a short clip and cast it across the lines of a script.",
+      cta: "How voices work",
+    },
+  },
+  studio: {
+    eyebrow: "Studio",
+    title: "Arrange it all on one timeline",
+    body: "Lay sound effects, music and spoken lines on a multi-track timeline, add effects and mix down to one file.",
+    cta: "See the studio",
+  },
+  agents: {
+    eyebrow: "For agents",
+    title: "Let your coding agent make the sounds",
+    body: "Mirli runs an MCP server, so Claude Code, Cursor or any MCP client can generate audio and put the files straight into your project. Start the app, then run:",
+    connect: "Connect an agent",
+    reference: "API and MCP reference",
+  },
+  compare: {
+    eyebrow: "Compare",
+    title: "Mirli or a hosted service",
+    body: "Open models trade consistency for ownership.",
+    hosted: "Hosted (ElevenLabs, Suno and similar)",
+    /** The rows of content/comparison.ts the homepage shows: row, hosted, Mirli. */
+    rows: {
+      runsOn: ["Runs on", "Their GPUs", "Your machine"],
+      cost: ["Cost", "Subscription or credits", "Your electricity"],
+      models: ["Models", "Closed, tuned, consistent", "Open weights; quality varies by model"],
+      rights: [
+        "Output rights",
+        "Their terms of service",
+        "The licence of the model that made it, shown up front",
+      ],
+      offline: ["Offline", "No", "Yes, once the weights are downloaded"],
+      source: ["Source", "Closed", "MIT"],
+    },
+    note: "Hosted services differ and change their terms, so this compares them in general. If you want one tuned voice with no setup, a hosted service is the better fit.",
+  },
+  faq: {
+    eyebrow: "FAQ",
+    title: "Questions",
+    more: "More in the <docs>docs</docs> and on the <models>models page</models>.",
+    /** content/faq.ts, the entries the homepage shows. */
+    items: {
+      free: {
+        question: "Is it really free?",
+        answer:
+          "The app is MIT licensed. There is no account and no credit meter. The model weights are separate: each carries its own licence, several forbid commercial use, and the licence is shown before you download one.",
+      },
+      gpu: {
+        question: "Do I need a GPU?",
+        answer:
+          "A few GB of VRAM covers the verified models, and MiniMax Music 3 wants about 10 GB. With no dedicated GPU it still works, slowly: a clip that takes seconds on a GPU takes minutes on the CPU.",
+      },
+      offline: {
+        question: "Does it work offline?",
+        answer:
+          "Yes, once the weights are downloaded. Generation runs on your machine and nothing is uploaded. The one request it makes on its own is a daily check for a newer version, which sends the version and the platform and nothing else. You can turn it off in Settings.",
+      },
+      commercial: {
+        question: "Can I use what it makes in a commercial project?",
+        answer:
+          "That is decided by the licence of the model that made the sound, not by the app. The Models page shows each licence before you download, and any model whose licence could not be established is treated as non-commercial. This is not legal advice: read the licence before you ship.",
+      },
+      mac: {
+        question: "Does it run on a Mac?",
+        answer:
+          "There are installers for Apple silicon and Intel Macs, and for Windows 10 and 11. None of the verified models has been confirmed on a Mac yet, so treat it as untested there. Linux runs from source.",
+      },
+      models: {
+        question: "Which models does it run?",
+        answer:
+          "Four are verified end to end and on by default: Stable Audio 3.0 SFX, Stable Audio 3.0 Small Music, ACE-Step 1.5 Turbo and MiniMax Music 3. Dozens more can be switched on from the Models page, and each one's licence is shown before you download it.",
+      },
+      renamed: {
+        question: "Wasn't this called Soundbox?",
+        answer:
+          "Yes. Mirli is formerly Soundbox: the same app under a new name. Existing installs, settings and libraries carry on as they were, and the soundbox command, the soundbox.* MCP tools and the GitHub repository keep the old name for now.",
+      },
+    },
+  },
+  download: {
+    eyebrow: "Download",
+    title: "Download Mirli",
+    body: "One installer for Windows or macOS. Models download inside the app the first time you pick one. The builds are not signed yet, so the first launch asks you to confirm.",
+    agentLabel: "Or let your agent install it",
+    /** The prompt an agent is given; the link after it is added by the page. */
+    agentPrompt: "Install Mirli on this machine and confirm it works, following",
+    readme: "Read the README",
+    guide: "Install guide",
+  },
+  cloud: {
+    eyebrow: "Mirli Cloud · Coming soon",
+    title: "No graphics card? Use Mirli Cloud",
+    body: "The models, run for you. Make sound effects, music and voices from your browser or the Mirli app and pay only for what you make. Join the waitlist and we'll email you once, when it opens.",
+    cta: "Join the waitlist",
+  },
+  footer: {
+    licenceLead: "Mirli is MIT licensed. The model weights are not.",
+    licence:
+      "Each model carries its own licence and several forbid commercial use. Mirli downloads weights from Hugging Face at your direction and does not redistribute them. What you may do with a generated sound is governed by the licence of the model that produced it.",
+    label: "Footer",
+    elsewhere: "Elsewhere",
+    waitlist: "Mirli Cloud waitlist",
+    models: "Models & licences",
+    api: "API & MCP",
+    press: "Press kit",
+    install: "Install",
+    guides: "Guides",
+    elevenlabs: "ElevenLabs alternative",
+    suno: "Suno alternative",
+    sfx: "Sound effects generator",
+    gameAudio: "Game audio",
+    voiceovers: "Text to speech and cloning",
+    languages: "Languages",
+  },
+};

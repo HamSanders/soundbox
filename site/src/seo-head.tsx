@@ -14,6 +14,8 @@
 
 import { Head } from "vite-react-ssg";
 
+import { useLocale } from "@/i18n/context";
+import { isTranslated, localeInfo, localePath, LOCALES } from "@/i18n/locales";
 import { pageUrl, siteUrl } from "@/lib/asset-url";
 
 export { faqJsonLd, breadcrumbJsonLd, softwareAppJsonLd } from "@sfx-app/components/seo-head";
@@ -30,7 +32,10 @@ const DEFAULT_OG_IMAGE_ALT =
 export interface SeoHeadProps {
   title: string;
   description: string;
-  /** Absolute path, e.g. "/sfx/8bit". Combined with VITE_SITE_ORIGIN. */
+  /**
+   * Absolute path, e.g. "/sfx/8bit". Combined with VITE_SITE_ORIGIN. Always the
+   * English path: on a translated page the language prefix is added here.
+   */
   path: string;
   jsonLd?: object[];
   /**
@@ -67,8 +72,18 @@ export function SeoHead({
 }: SeoHeadProps) {
   // Origin + deploy base + path, with the trailing slash the host serves the
   // page at (a slashless canonical points at a 301); empty without
-  // VITE_SITE_ORIGIN.
-  const url = pageUrl(path);
+  // VITE_SITE_ORIGIN. Each language's page is its own canonical.
+  const locale = useLocale();
+  const url = pageUrl(localePath(path, locale));
+  // Every language's copy of a translated page names all the others, and
+  // English as the default for everyone else. A page with no translation
+  // gets none of this.
+  const alternates = url && isTranslated(path)
+    ? [
+        ...LOCALES.map((l) => ({ hrefLang: l.tag, href: pageUrl(localePath(path, l.code)) })),
+        { hrefLang: "x-default", href: pageUrl(path) },
+      ]
+    : [];
   const alt = imageAlt ?? (image === DEFAULT_OG_IMAGE ? DEFAULT_OG_IMAGE_ALT : undefined);
   return (
     <Head>
@@ -81,6 +96,10 @@ export function SeoHead({
       <meta name="twitter:card" content="summary_large_image" />
       {url && <meta property="og:url" content={url} />}
       {url && <link rel="canonical" href={url} />}
+      {alternates.map((a) => (
+        <link key={a.hrefLang} rel="alternate" hrefLang={a.hrefLang} href={a.href} />
+      ))}
+      <meta property="og:locale" content={localeInfo(locale).og} />
       {url && image && <meta property="og:image" content={siteUrl(image)} />}
       {url && image && <meta name="twitter:image" content={siteUrl(image)} />}
       {url && image && alt && <meta property="og:image:alt" content={alt} />}

@@ -7,6 +7,12 @@
  * "Start here" half or the reference half.
  */
 
+import * as getStarted from "../../../docs/GET-STARTED.md?doc";
+import * as models from "../../../docs/MODELS.md?doc";
+import * as troubleshooting from "../../../docs/TROUBLESHOOTING.md?doc";
+import * as requirements from "../../../docs/REQUIREMENTS.md?doc";
+import * as modelsByTask from "../../../docs/MODELS-BY-TASK.md?doc";
+import * as modelsLicences from "../../../docs/MODELS-LICENCES.md?doc";
 import * as generating from "../../../docs/GENERATING.md?doc";
 import * as studio from "../../../docs/STUDIO.md?doc";
 import * as library from "../../../docs/LIBRARY.md?doc";
@@ -59,6 +65,59 @@ export interface DocPage {
 }
 
 export const DOC_PAGES: DocPage[] = [
+  {
+    slug: "get-started",
+    label: "Make your first sound",
+    section: "Get started",
+    kind: "tutorial",
+    blurb: "Install the desktop app, download one model and turn a sentence into a sound effect.",
+    metaTitle: "Get started with Mirli: install the app and make your first sound",
+    description:
+      "Install the Mirli desktop app on Windows, macOS or Linux, download a 1.7 GB sound-effects model and generate your first sound in about ten minutes.",
+    ...getStarted,
+  },
+  {
+    slug: "requirements",
+    label: "System requirements",
+    section: "Get started",
+    kind: "reference",
+    blurb: "Will it run on my computer? Systems, graphics cards, and the memory and download size of each model.",
+    ...requirements,
+  },
+  {
+    slug: "models",
+    label: "Install a model",
+    section: "Models",
+    kind: "how-to",
+    blurb: "Download a model from the Models page, finish an interrupted download, and remove one you no longer need.",
+    ...models,
+  },
+  {
+    slug: "models-by-task",
+    label: "Models by task",
+    section: "Models",
+    parent: "models",
+    kind: "reference",
+    blurb: "Every model grouped by what it makes, with its memory, licence label and test status.",
+    ...modelsByTask,
+  },
+  {
+    slug: "models-licences",
+    label: "About model licences",
+    section: "Models",
+    parent: "models",
+    kind: "explanation",
+    blurb: "Can I sell what I make? What each licence label means, and why the models differ.",
+    ...modelsLicences,
+  },
+  {
+    slug: "troubleshooting",
+    label: "Troubleshoot Mirli",
+    section: "Help",
+    kind: "how-to",
+    blurb: "Quick fixes by symptom, the app's error messages, where the logs are, and what to put in a bug report.",
+    ...troubleshooting,
+  },
   {
     slug: "generating",
     label: "Generating sound",

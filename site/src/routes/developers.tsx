@@ -13,7 +13,7 @@
  * The words live in `src/developers/content.ts`, which the Markdown is also
  * rendered from. The tool list and the environment variables are not written
  * anywhere: they come from `virtual:developer-facts`, which reads
- * `server/src/mcp/server.ts` and `docs/INSTALL.md` at build time.
+ * `server/src/mcp/server.ts` and `docs/INSTALL-CONFIG.md` at build time.
  */
 
 import type { ReactNode } from "react";
@@ -420,8 +420,8 @@ export function DevelopersPage() {
           intro={
             <>
               Read from the table in{" "}
-              <Link to="/docs/install" className={LINK}>
-                the install guide
+              <Link to="/docs/install-config" className={LINK}>
+                the configuration page
               </Link>{" "}
               at build time.
             </>

@@ -48,7 +48,19 @@ const REPO_ROOT = path.resolve(__dirname, "../..");
 const DOCS_DIR = path.join(REPO_ROOT, "docs");
 
 /** In llms-full.txt after the developers page, in this order. */
-const FULL_DOCS = ["MCP.md", "API.md", "INSTALL.md", "INSTALL-AGENT.md", "STREAMING.md"];
+const FULL_DOCS = [
+  "MCP.md",
+  "API.md",
+  "INSTALL.md",
+  "INSTALL-MODELS.md",
+  "INSTALL-ENGINES.md",
+  "INSTALL-CONFIG.md",
+  "INSTALL-DOCKER.md",
+  "INSTALL-REMOTE.md",
+  "INSTALL-TROUBLESHOOTING.md",
+  "INSTALL-AGENT.md",
+  "STREAMING.md",
+];
 
 function decode(value: string): string {
   return value

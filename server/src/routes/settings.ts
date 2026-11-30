@@ -38,7 +38,7 @@ export function registerSettings(app: FastifyInstance, svc: MirliService): void 
   app.post("/api/update/check", async () => svc.updates.check());
 
   /**
-   * Tail of the persistent log file (see docs/INSTALL.md#troubleshooting).
+   * Tail of the persistent log file (see docs/INSTALL-TROUBLESHOOTING.md#logs).
    *
    * A convenience for the app/MCP to show recent server activity without
    * shelling in — not a substitute for the log file itself, which is the thing

@@ -63,8 +63,8 @@ HTTP API, which is documented in full in [API.md](API.md).
      ```
 
      `npx soundbox` starts the server on port 17494 and serves the web app at
-     the same address. [INSTALL.md](INSTALL.md) covers the CLI and environment
-     variables.
+     the same address. [INSTALL.md](INSTALL.md) covers the CLI, and
+     [INSTALL-CONFIG.md](INSTALL-CONFIG.md) the environment variables.
 
 3. **Confirm the server answers.**
 
@@ -129,4 +129,4 @@ HTTP API, which is documented in full in [API.md](API.md).
   Settings; do not ask them for the token in chat.
 - Generation is far slower than expected: it is running on the CPU. See step 3.
 
-Everything else is in [INSTALL.md](INSTALL.md#troubleshooting).
+Everything else is in [INSTALL-TROUBLESHOOTING.md](INSTALL-TROUBLESHOOTING.md).

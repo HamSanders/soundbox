@@ -33,16 +33,18 @@ model and seed that made it, until you delete it.
 The first sound after you start Mirli takes longer than the ones after it,
 because the model has to load into memory first.
 
-## Choose a guide for the kind of sound
+## Choose a guide
 
-| Tab | What you enter | Guide |
-| --- | --- | --- |
-| **SFX** | What the sound is made of, what happens to it, and where | [Make sound effects](./GENERATING-SFX.md) |
-| **Music** | Styles (genre, instruments, tempo), and lyrics if you want singing | [Make music](./GENERATING-MUSIC.md) |
-| **Speech** | The words, and the voice to read them | [Turn text into speech](./GENERATING-SPEECH.md) |
+| To do this | Guide |
+| --- | --- |
+| Describe a sound and make takes on the **SFX** tab | [Make sound effects](./GENERATING-SFX.md) |
+| Describe a style, add lyrics and make a track on the **Music** tab | [Make music and write lyrics](./GENERATING-MUSIC.md) |
+| Make a track longer, or render it in another style | [Extend or cover a track](./GENERATING-EXTEND.md) |
+| Read a line aloud, or narrate a longer text | [Make speech and narration](./GENERATING-SPEECH.md) |
+| Get better results from any of these | [Write prompts that work](./GENERATING-PROMPTS.md) |
 
-To clone a voice or compare your voices on the same line, use the Voice Lab:
-see [Make and try voices](./GENERATING-VOICES.md).
+To clone a voice, compare voices on the same line, or control how a line is
+read, use the Voice Lab: see [Use the Voice Lab](./VOICE-LAB.md).
 
 ## Where your audio goes
 

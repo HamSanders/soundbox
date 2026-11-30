@@ -96,6 +96,6 @@ disk space, click the delete icon on a downloaded model's row.
 
 ## What's next
 
-- [Make music](./GENERATING-MUSIC.md) to put covers on.
-- [Make and try voices](./GENERATING-VOICES.md) in the Voice Lab.
+- [Make music and write lyrics](./GENERATING-MUSIC.md) to put covers on.
+- [Use the Voice Lab](./VOICE-LAB.md) to make and try voices.
 - [Find and manage your sounds](./LIBRARY.md) in the library.

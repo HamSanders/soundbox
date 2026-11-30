@@ -194,6 +194,30 @@ const SHOTS = [
       await page.addStyleTag({ content: "[data-sonner-toaster] { display: none !important; }" });
     },
   },
+  {
+    name: "docs-making-prompt-styles",
+    route: "#/library/music",
+    prepare: (page) =>
+      page
+        .locator('aside[aria-label="Create"]')
+        .locator("#prompt")
+        .fill("lo-fi hip hop, dusty Rhodes chords, upright bass, soft brushed drums, vinyl crackle"),
+  },
+  {
+    name: "docs-making-voice-sample",
+    route: "#/voice/new/clone?from=snd-demo-read-01",
+    prepare: (page) => page.getByRole("button", { name: "Transcribe clip 1" }).waitFor(),
+  },
+  {
+    name: "docs-making-voice-consent",
+    route: "#/voice/new/clone",
+    prepare: (page) => page.getByRole("button", { name: "Save voice" }).scrollIntoViewIfNeeded(),
+  },
+  {
+    name: "docs-making-delivery",
+    route: STUDIO,
+    prepare: (page) => page.getByRole("button", { name: "Delivery", exact: true }).click(),
+  },
 ];
 
 /* ------------------------------------------------------------------ args */

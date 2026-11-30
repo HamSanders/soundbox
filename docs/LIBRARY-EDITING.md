@@ -61,4 +61,4 @@ on a row opens the same dialog.
 
 - Put your edits or stems on a timeline in the [studio](./STUDIO.md).
 - [Find and manage your sounds](./LIBRARY.md) in the library.
-- [Make music](./GENERATING-MUSIC.md) with stems split as it renders.
+- [Make music and write lyrics](./GENERATING-MUSIC.md) with stems split as it renders.

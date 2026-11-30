@@ -12,37 +12,14 @@ and keep the best one.
 1. In the sidebar, click **Create**, and then click the **SFX** tab.
 2. Optional: to use a different model, click the model name in the prompt box
    and select one. The menu shows each model's licence.
-3. In the prompt box, enter a description of the sound. See
-   [Write a prompt that works](#write-a-prompt-that-works).
+3. In the prompt box, enter a description of the sound: what it is made of, what
+   happens to it, and where the listener is. For example, "heavy wooden door
+   slamming shut in a cold stone corridor". See
+   [Write prompts that work](./GENERATING-PROMPTS.md#describe-a-sound-effect).
 4. Optional: to get several takes at once, click **Variations** and select a
    number from 1 to 4.
 5. Click **Generate**. The takes appear first in the SFX list while they render.
 6. To hear a take, click its row. It plays in the player bar.
-
-## Write a prompt that works
-
-Describe **material, action and space**: what the thing is made of, what is
-happening to it, and where the listener is. Mood words do not help.
-
-| Instead of | Write |
-| --- | --- |
-| scary sound | heavy wooden door slamming shut in a cold stone corridor |
-| explosion | distant explosion rolling across an open valley, low rumble tail |
-| UI sound | short soft click of a plastic button, dry, close mic |
-| rain | steady rain hitting a tin roof, gutter dripping, night |
-
-- **Write a sentence, not a list of keywords.** The models read the connecting
-  words, such as "in", "against", "over" and "while".
-- **Describe one sound per prompt.** "A door slam and then footsteps" gives you
-  a muddle. Make two sounds and place them in the [studio](./STUDIO.md).
-- **Say how close it is.** "Close mic", "in the next room" and "far away" change
-  the result as much as the sound does.
-
-If the prompt assistant is on, a sparkle icon appears in the prompt box. Click
-it to rewrite a rough idea, such as "spooky door", into a descriptive prompt for
-the model you picked. To go back to your own words, click **Restore the previous
-prompt**. The prompt assistant is off by default; turn it on in
-**Settings > Prompt assistant & artwork**.
 
 ## Change the settings
 
@@ -95,7 +72,8 @@ select **Reuse prompt**. Its prompt, model and settings go back into the
 ## Fix common problems
 
 **The sound is silent, or nearly.** The model has nothing to go on: an abstract
-word, or something it never heard. Describe the physical sound instead.
+word, or something it never heard. Describe the physical sound instead; see
+[Fix a prompt that does not work](./GENERATING-PROMPTS.md#fix-a-prompt-that-does-not-work).
 
 **The sound is shorter than the duration you set.** Models often leave silence
 at the edges, and Mirli trims it. To keep it, turn off **Trim silence** in

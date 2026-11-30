@@ -1,8 +1,7 @@
-# Make music
+# Make music and write lyrics
 
 Describe a style on the **Music** tab of the **Create** panel, add lyrics if you
-want singing, and make a track. Then make it longer with **Extend**, or render
-it again in another style with **Cover**.
+want singing, and make a track.
 
 ![The Music tab with Instrumental turned off, a verse and chorus in the Lyrics box, and a synthwave style in the Styles box](../site/public/docs/making/docs-making-music.webp)
 
@@ -27,21 +26,19 @@ it again in another style with **Cover**.
 While a track renders, the button reads **Queue another**. Click it to queue a
 second request.
 
-## Build the style
+## Build the style with the helpers
 
-The **Styles** box is the prompt. These helpers add text to it for you:
+The **Styles** box is the prompt. The helpers in it add text for you:
 
-- **Style chips**, such as **+ Upright Bass** or **+ Keys**, add that phrase.
-  The dice icon deals five new chips.
-- **Tempo**, **Frequency** and **Key** each have a **+** that writes the value
-  into the styles, such as "120 BPM" or "C minor".
+1. To add a phrase, click a style chip, such as **+ Upright Bass** or **+ Keys**.
+   To see five other chips, click the dice icon.
+2. To add a tempo, enter it in **Tempo**, and then click its **+**. "120 BPM" is
+   added to the styles.
+3. To add a key or a frequency, enter it in **Key** or **Frequency**, and then
+   click its **+**.
 
-Name specific instruments ("muted funk guitar", not "guitar"), a tempo, and a
-production word or two ("lo-fi", "wide stereo", "tape saturation"), and add a
-mood last. A long list of genres pulls the model in several directions at once.
-
-If the prompt assistant is on, the sparkle icon in the **Styles** box rewrites a
-rough idea into a prompt for the model you picked.
+What to write in the styles, and how the prompt assistant can rewrite them, is
+in [Write prompts that work](./GENERATING-PROMPTS.md#describe-a-music-style).
 
 ## Add lyrics
 
@@ -80,36 +77,9 @@ Click **More settings** to open the rest:
 | **Tags** | Labels you can filter by in the library. |
 | **Project** | The [project](./LIBRARY.md#file-sounds-into-projects) the track is filed into. |
 
-## Make a track longer
-
-1. In the Music list, on the track's row, click **Extend**. The panel shows
-   **Extending** with the track's name and its new length, such as
-   2:08 → 2:38, and fills in the original's styles.
-2. Optional: click **More settings**, and then enter the total length you want
-   in **Extend to**, up to five minutes.
-3. Click **Extend**.
-
-![The Music tab extending Ember Run from 2:08 to 2:38, with the Extend button at the end of the panel](../site/public/docs/making/docs-making-music-extend.webp)
-
-The result is a new track that starts with the original. The original stays in
-your library unchanged.
-
-## Cover a track in a new style
-
-1. In the Music list, on the track's row, click **⋯**, and then select **Cover
-   in a new style**. The panel shows **Covering** with the track's name.
-2. In the **Styles** box, enter the new style.
-3. Drag the **Stay close to the original** slider. At 100% the cover follows
-   the original closely; lower values let it wander further.
-4. Click **Cover**. The new track has the same length as the original.
-
-Extend and Cover need a model that can do them. If the selected model cannot,
-the panel says so and offers to switch to one that can. To cancel either, click
-**X** on the **Extending** or **Covering** card.
-
 ## What's next
 
+- [Extend or cover a track](./GENERATING-EXTEND.md) you already made.
 - [Split a track into stems](./LIBRARY-EDITING.md#split-a-track-into-stems), or
   trim and edit it.
-- Arrange tracks with sound effects and voices in the [studio](./STUDIO.md).
 - [Add cover art](./ARTWORK.md) to your tracks.

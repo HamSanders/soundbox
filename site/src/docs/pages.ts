@@ -13,7 +13,13 @@ import * as generating from "../../../docs/GENERATING.md?doc";
 import * as generatingSfx from "../../../docs/GENERATING-SFX.md?doc";
 import * as generatingMusic from "../../../docs/GENERATING-MUSIC.md?doc";
 import * as generatingSpeech from "../../../docs/GENERATING-SPEECH.md?doc";
-import * as generatingVoices from "../../../docs/GENERATING-VOICES.md?doc";
+import * as generatingExtend from "../../../docs/GENERATING-EXTEND.md?doc";
+import * as generatingPrompts from "../../../docs/GENERATING-PROMPTS.md?doc";
+import * as voiceLab from "../../../docs/VOICE-LAB.md?doc";
+import * as voiceLabClone from "../../../docs/VOICE-LAB-CLONE.md?doc";
+import * as voiceLabSample from "../../../docs/VOICE-LAB-SAMPLE.md?doc";
+import * as voiceLabConsent from "../../../docs/VOICE-LAB-CONSENT.md?doc";
+import * as voiceLabDelivery from "../../../docs/VOICE-LAB-DELIVERY.md?doc";
 import * as studio from "../../../docs/STUDIO.md?doc";
 import * as library from "../../../docs/LIBRARY.md?doc";
 import * as libraryEditing from "../../../docs/LIBRARY-EDITING.md?doc";
@@ -76,30 +82,39 @@ export const DOC_PAGES: DocPage[] = [
   },
   {
     slug: "generating-music",
-    label: "Music",
+    label: "Music and lyrics",
     section: "Making sound",
     parent: "generating",
     kind: "how-to",
-    blurb: "Styles, lyrics and settings for a track, then make it longer with Extend or restyle it with Cover.",
+    blurb: "Describe a style, add lyrics, adjust the settings and make a track.",
     ...generatingMusic,
   },
   {
-    slug: "generating-speech",
-    label: "Speech",
+    slug: "generating-extend",
+    label: "Extend and cover",
     section: "Making sound",
     parent: "generating",
     kind: "how-to",
-    blurb: "Pick a voice, enter the words and have them read aloud. For a whole script, use the studio.",
+    blurb: "Make a track longer, or render it again in another style, without touching the original.",
+    ...generatingExtend,
+  },
+  {
+    slug: "generating-speech",
+    label: "Speech and narration",
+    section: "Making sound",
+    parent: "generating",
+    kind: "how-to",
+    blurb: "Pick a voice and read a line aloud, or paste a longer text into a studio script.",
     ...generatingSpeech,
   },
   {
-    slug: "generating-voices",
-    label: "Voice Lab",
+    slug: "generating-prompts",
+    label: "Write prompts that work",
     section: "Making sound",
     parent: "generating",
     kind: "how-to",
-    blurb: "Try and compare your voices, clone a new one from a recording, or move one to another computer.",
-    ...generatingVoices,
+    blurb: "What to write for sound effects, music styles and speech, and how the prompt assistant can rewrite it.",
+    ...generatingPrompts,
   },
   {
     // GENERATING.md and API.md both link here; without a page those links
@@ -110,6 +125,50 @@ export const DOC_PAGES: DocPage[] = [
     kind: "how-to",
     blurb: "Turn on artwork, then draw a cover for a track or an avatar for a voice.",
     ...artwork,
+  },
+  {
+    slug: "voice-lab",
+    label: "Use the Voice Lab",
+    section: "Voice Lab",
+    kind: "how-to",
+    blurb: "Try and compare your voices, save a built-in one, move a voice between computers, or convert one.",
+    ...voiceLab,
+  },
+  {
+    slug: "voice-lab-clone",
+    label: "Clone a voice",
+    section: "Voice Lab",
+    parent: "voice-lab",
+    kind: "how-to",
+    blurb: "Make a voice from one to five clips of a person speaking, and choose the model to clone with.",
+    ...voiceLabClone,
+  },
+  {
+    slug: "voice-lab-sample",
+    label: "Record a good sample",
+    section: "Voice Lab",
+    parent: "voice-lab",
+    kind: "how-to",
+    blurb: "Record clean, consistent clips at the right level, so the clone sounds like the person and not the room.",
+    ...voiceLabSample,
+  },
+  {
+    slug: "voice-lab-consent",
+    label: "Consent and permitted use",
+    section: "Voice Lab",
+    parent: "voice-lab",
+    kind: "explanation",
+    blurb: "Whose voice you may clone, and what each model's licence lets you do with the result.",
+    ...voiceLabConsent,
+  },
+  {
+    slug: "voice-lab-delivery",
+    label: "Delivery controls",
+    section: "Voice Lab",
+    parent: "voice-lab",
+    kind: "how-to",
+    blurb: "Make a line more expressive, faster or angrier with the settings a model offers, in a studio script.",
+    ...voiceLabDelivery,
   },
   {
     slug: "studio",

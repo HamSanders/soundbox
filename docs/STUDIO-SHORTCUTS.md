@@ -50,5 +50,5 @@ The keys and gestures the studio responds to. The *main clip* is the selected cl
 
 The studio's shortcuts are inactive while a text box has focus, so <kbd>Ctrl</kbd>+<kbd>Z</kbd> in the script
 undoes typing. Panel shortcuts are inactive while <kbd>Alt</kbd> (<kbd>Option</kbd>) is held. While an AI agent is
-working on the story, only undo, redo, play and selection respond. Shortcuts pressed in a panel's own window work as
-in the main window.
+working on the story, the timeline responds only to play, undo, redo and <kbd>Esc</kbd>; the panel shortcuts still
+work. Shortcuts pressed in a panel's own window work as in the main window.

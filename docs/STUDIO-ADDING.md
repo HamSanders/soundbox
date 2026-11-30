@@ -25,8 +25,8 @@ one lane crossfade into each other. Each procedure says where its audio lands.
 ![The Prompt panel with the Model list, the Styles box and the Generate & insert button](../site/public/docs/studio/prompt.webp)
 
 The sound starts at the playhead while the story is playing, otherwise at the start of the selected clip, otherwise
-at the beginning. If you asked for several variations, only the first goes on the timeline and the rest wait in the
-**Library** panel. If you asked for the result to be separated, each stem gets its own new lane.
+at the beginning. If **Quantity** is more than 1, only the first take goes on the timeline and the rest wait in the
+**Library** panel. If **Split into tracks** is on, each stem gets its own new lane.
 
 ## Drag in a sound from your library
 

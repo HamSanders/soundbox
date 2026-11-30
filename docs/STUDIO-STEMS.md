@@ -15,7 +15,7 @@ one part.
 3. Select **Split and open in Studio…**.
 4. In the **Split into stems** dialog, click each stem you want to keep: **Vocals**, **Drums**, **Bass** or
    **Other**. A tick marks the stems that are kept.
-5. If you left some stems out, in **The stems you didn't pick**, click **Scrap them** to drop them, or **Keep as
+5. If you left some stems out, under **The stems you didn’t pick**, click **Scrap them** to drop them, or **Keep as
    one** to sum them into one extra track.
 6. Click **Split and open**. When the split is done, a new story opens with one lane per stem.
 

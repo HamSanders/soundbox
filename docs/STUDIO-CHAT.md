@@ -7,10 +7,10 @@ edits that would take many clicks, or when you know what you want but not where 
 
 ## Before you begin
 
-- Turn on the prompt assistant, which is off by default. Go to **Settings**, find **Prompt assistant**, and select
-  **Local** to run a small model that Mirli manages, or **External** to use a server you already run, such as
-  Ollama or LM Studio. With **Local**, install the engine and model in the **Prompt assistant** part of the
-  **Models** page if Settings says they are missing.
+- Turn on the prompt assistant, which is off by default: in **Settings > Prompt assistant & artwork**, in the
+  **Prompt assistant** list, select **Local** to run a small model that Mirli manages, or **External** to use a
+  server you already run, such as Ollama or LM Studio. With **Local**, if Settings says the engine or model is
+  missing, install it under **Prompt assistant** on the **Models** page.
 
 ## Ask for an edit
 
@@ -24,7 +24,7 @@ edits that would take many clicks, or when you know what you want but not where 
 6. Click **Apply 1 edit** to carry out the plan, or **Discard** to drop it. The button shows the number of edits.
 
 Muting, soloing, renaming, moving, levels, fades, effects and opening panels are applied straight away. Deleting
-clips, writing lines, generating audio and reading lines aloud wait for you to apply them.
+or adding clips, writing lines, generating audio and reading lines aloud wait for you to apply them.
 
 If the plan refers to a clip or track that does not exist, that part is dropped and the reply says how many were
 dropped. A message that is a question rather than a request gets an answer instead of a plan.

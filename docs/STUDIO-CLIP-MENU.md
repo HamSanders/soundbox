@@ -43,8 +43,8 @@ a new style, or redo one bad moment.
 4. In the **Repaint** dialog, in **What should be there**, describe the new part. Leave it empty to reroll with the
    clip's own description.
 5. Set **Strength**. Low keeps the original performance and varies it; high replaces it.
-6. In the mode list, select an option starting **Conservative** to follow the music around the
-   stretch, **Aggressive** to follow your description, or **Balanced** for a mix of both.
+6. In the **Mode** list, select **Conservative** to follow the music around the stretch, **Aggressive** to follow
+   your description, or **Balanced** for a mix of both.
 7. Click **Repaint**. The new audio replaces the stretch inside the clip. The clip does not move or change length,
    and the audio outside the stretch is unchanged.
 

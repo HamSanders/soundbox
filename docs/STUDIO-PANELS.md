@@ -37,10 +37,11 @@ select **Columns** under **Layout**.
 
 ## Move a panel to its own window
 
-1. Drag the panel's header past the edge of the Mirli window and let go. The panel opens in a new window where you
-   let go, at the size it had. In the **Columns** layout, the **Chat** and **Prompt** panels move by their pop-out
-   icon only.
-2. Optional: click the pop-out icon (an arrow leaving a box) in a panel's header to do the same without dragging.
+1. In the panel's header, click the pop-out icon (an arrow leaving a box). The panel opens in a new window, at the
+   size it had.
+
+You can also drag a panel's header past the edge of the Mirli window and let go, which opens the window where you
+let go. In the **Columns** layout, the **Chat** and **Prompt** panels move by their pop-out icon only.
 
 A panel in its own window is the same panel, not a copy: a clip you move there moves in the main window too.
 Panels in their own windows are marked with the same icon in the **Panels** menu.

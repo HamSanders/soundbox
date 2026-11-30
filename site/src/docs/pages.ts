@@ -287,7 +287,7 @@ export const DOC_PAGES: DocPage[] = [
   },
   {
     slug: "studio",
-    label: "The studio",
+    label: "About the studio",
     section: "The studio",
     kind: "explanation",
     blurb: "What the studio is, its two builders, and what each panel is for.",
@@ -322,7 +322,7 @@ export const DOC_PAGES: DocPage[] = [
   },
   {
     slug: "studio-timeline",
-    label: "Arrange clips",
+    label: "Arrange clips on the timeline",
     section: "The studio",
     parent: "studio",
     kind: "how-to",
@@ -331,7 +331,7 @@ export const DOC_PAGES: DocPage[] = [
   },
   {
     slug: "studio-clip-menu",
-    label: "Regenerate or repaint a clip",
+    label: "Regenerate, extend or repaint a clip",
     section: "The studio",
     parent: "studio",
     kind: "how-to",
@@ -349,7 +349,7 @@ export const DOC_PAGES: DocPage[] = [
   },
   {
     slug: "studio-devices",
-    label: "Add effects",
+    label: "Add effects with the device rack",
     section: "The studio",
     parent: "studio",
     kind: "how-to",
@@ -376,7 +376,7 @@ export const DOC_PAGES: DocPage[] = [
   },
   {
     slug: "studio-piano-roll",
-    label: "Edit notes",
+    label: "Edit notes in the piano roll",
     section: "The studio",
     parent: "studio",
     kind: "how-to",
@@ -394,7 +394,7 @@ export const DOC_PAGES: DocPage[] = [
   },
   {
     slug: "studio-chat",
-    label: "Edit with Chat",
+    label: "Edit the story with the Chat panel",
     section: "The studio",
     parent: "studio",
     kind: "how-to",
@@ -412,7 +412,7 @@ export const DOC_PAGES: DocPage[] = [
   },
   {
     slug: "studio-panels",
-    label: "Arrange the panels",
+    label: "Arrange the studio's panels",
     section: "The studio",
     parent: "studio",
     kind: "how-to",

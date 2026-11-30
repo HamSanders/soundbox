@@ -549,6 +549,13 @@ const SHOTS = [
     },
     clip: (page) => unionBox(page, [page.getByRole("dialog")], 4),
   },
+  // docs: agents
+  { name: "docs-agents-connect", route: "#/agents" },
+  {
+    name: "docs-agents-skills",
+    route: "#/agents",
+    prepare: (page) => page.getByRole("tab", { name: /Skills/ }).click(),
+  },
 ];
 
 // docs: start helpers

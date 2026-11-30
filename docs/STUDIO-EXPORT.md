@@ -11,8 +11,9 @@ Mix a whole story down to one sound in your library, ready to play, download, or
 
 ## Export a story
 
-1. Optional: to keep the level exactly as you hear it, go to **Settings** and turn off **Normalise loudness**.
-   Otherwise the mix is brought to the loudness set there, which can make it louder or quieter overall.
+1. Optional: to keep the level exactly as you hear it, go to **Settings > Sound & files** and turn off
+   **Normalise loudness**. Otherwise the mix is brought to the loudness set there, which can make it louder or
+   quieter overall.
 2. In the studio header, click **Export**. A progress card appears while the mix is made.
 3. Wait for the message *Story exported to the library*. The card shows the new sound, named after the story, with
    a player.

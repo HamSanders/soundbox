@@ -43,6 +43,6 @@ Values are shown in the units the card displays.
   the hard-tuned sound. Unvoiced consonants such as "s" and "t" are ignored.
 - **Reverb**: while you drag **Decay** or **Pre**, the reading on the card changes; the sound changes when you let
   go.
-- **All effects**: changing a control, or adding, removing or bypassing an effect, does not interrupt playback.
+- All effects: changing a control, or adding, removing or bypassing an effect, does not interrupt playback.
 
 To use the rack, see [Add effects with the device rack](./STUDIO-DEVICES.md).

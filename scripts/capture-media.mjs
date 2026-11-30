@@ -116,6 +116,203 @@ const SHOTS = [
   { name: "app-agents", route: "#/agents" },
   { name: "app-voice-new", route: "#/voice/new" },
   { name: "app-voice-clone", route: "#/voice/new/clone" },
+  // docs: start
+  {
+    name: "docs-start-setup",
+    route: "#/dashboard",
+    prepare: (page) => docsStartFresh(page, { setup: true }),
+    clip: (page) => docsBox(page.getByRole("dialog")),
+  },
+  {
+    name: "docs-start-models",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { route: "#/models" });
+      await page.getByRole("button", { name: "Download Stable Audio 3.0 SFX (audio.cpp)", exact: true }).click();
+      await page.waitForTimeout(1500);
+    },
+  },
+  {
+    name: "docs-start-installed",
+    route: "#/dashboard",
+    prepare: (page) => docsStartFresh(page, { route: "#/models", install: [DOCS_SFX] }),
+    clip: (page) =>
+      docsBox(page.getByRole("button", { name: "Load Stable Audio 3.0 SFX (audio.cpp)", exact: true }), { rowOf: true }),
+  },
+  {
+    name: "docs-start-model-details",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { route: "#/models" });
+      await page.getByRole("button", { name: /^Stable Audio 3\.0 SFX \(audio\.cpp\) by .* Show details$/ }).click();
+      await page.waitForTimeout(800);
+    },
+  },
+  {
+    name: "docs-start-noncommercial",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { route: "#/models" });
+      await page.getByRole("button", { name: "Download HTDemucs 6-stem separation (audio.cpp)", exact: true }).click();
+      await page.getByRole("dialog").waitFor();
+      await page.waitForTimeout(600);
+    },
+    clip: (page) => docsBox(page.getByRole("dialog")),
+  },
+  {
+    name: "docs-start-create",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { route: "#/library/sfx", install: [DOCS_SFX], emptyLibrary: true });
+      await page.getByPlaceholder("heavy wooden door slam, dry room, close mic").first().fill(DOCS_PROMPT);
+    },
+  },
+  {
+    name: "docs-start-first-sound",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { route: "#/library/sfx", install: [DOCS_SFX], emptyLibrary: true });
+      await docsGenerate(page);
+    },
+  },
+  {
+    name: "docs-start-sound-menu",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { route: "#/library/sfx", install: [DOCS_SFX], emptyLibrary: true });
+      await docsGenerate(page);
+      await page.getByRole("button", { name: "More actions for rusty metal gate creaking open", exact: true }).first().click();
+      await page.getByRole("menu").waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: "docs-start-failure",
+    route: "#/library/sfx",
+    prepare: async (page) => {
+      await page.getByPlaceholder("heavy wooden door slam, dry room, close mic").first().fill("fail: oom");
+      await page.getByRole("button", { name: "Generate", exact: true }).first().click();
+      await page.getByText("The GPU ran out of memory").first().waitFor({ timeout: 20_000 });
+      await page.getByText("Details", { exact: true }).first().click();
+      await page.getByPlaceholder("heavy wooden door slam, dry room, close mic").first().fill("");
+    },
+    clip: (page) => docsBox(page.getByText("The GPU ran out of memory").first(), { cardOf: true }),
+  },
+  {
+    name: "docs-start-hf-token",
+    route: "#/settings?s=hf-token",
+    clip: (page) => docsBox(page.getByText("Hugging Face token", { exact: true }).first(), { cardOf: true }),
+  },
+  {
+    name: "docs-start-playback",
+    route: "#/settings?s=output-device",
+    clip: (page) =>
+      docsSpan(page.getByText("Playback device", { exact: true }).first(), page.getByText("Play test tone").first()),
+  },
+  // docs: making
+  // The kind pages also render a phone composer, hidden at this width, so ids
+  // like #prompt match twice: everything below is scoped to the Create panel.
+  {
+    name: "docs-making-create",
+    route: "#/library/sfx",
+    prepare: (page) =>
+      page.locator('aside[aria-label="Create"]').locator("#prompt").fill("heavy wooden door slamming shut in a cold stone corridor"),
+  },
+  {
+    name: "docs-making-sfx-seed",
+    route: "#/library/sfx",
+    prepare: async (page) => {
+      await page.locator('aside[aria-label="Create"]').locator("#prompt").fill("glass bottle shattering on concrete, close mic");
+      await page.locator('aside[aria-label="Create"]').getByRole("button", { name: /^Seed: / }).click();
+      await page.getByRole("button", { name: "Lock seed to reuse it" }).click();
+      await page.locator("#seed").fill("4182");
+    },
+  },
+  {
+    name: "docs-making-music",
+    route: "#/library/music",
+    prepare: async (page) => {
+      await page.locator('aside[aria-label="Create"]').locator("#instrumental").click();
+      await page.locator('aside[aria-label="Create"]')
+        .locator("#prompt")
+        .fill("synthwave, 110 BPM, analog bass arpeggio, gated reverb drums, airy female vocal");
+      await page.locator('aside[aria-label="Create"]')
+        .locator("#lyrics")
+        .fill("[verse]\nNeon on the water\nCity never sleeps\n\n[chorus]\nRun, run, Ember Run");
+    },
+  },
+  {
+    name: "docs-making-music-extend",
+    route: "#/library/music",
+    prepare: (page) =>
+      page.getByRole("button", { name: "Extend: Ember Run (main theme)", exact: true }).click(),
+  },
+  {
+    name: "docs-making-speech",
+    route: "#/library/speech",
+    prepare: async (page) => {
+      await page.locator('aside[aria-label="Create"]').getByRole("button", { name: /^Voice: / }).click();
+      await page.getByRole("button", { name: /Narrator/ }).first().click();
+      await page.locator('aside[aria-label="Create"]').locator("#prompt").fill("Some doors are closed for a reason.");
+    },
+  },
+  {
+    name: "docs-making-voice-lab",
+    route: "#/voice/lab",
+    prepare: (page) => page.getByRole("button", { name: "Details for Mara", exact: true }).click(),
+  },
+  { name: "docs-making-voice-clone", route: "#/voice/new/clone" },
+  {
+    name: "docs-making-library-menu",
+    route: "#/library",
+    prepare: (page) =>
+      page.getByRole("button", { name: "More actions for Vault door slam", exact: true }).click(),
+  },
+  { name: "docs-making-sound-page", route: "#/sounds/snd-demo-theme" },
+  {
+    name: "docs-making-stems",
+    route: "#/sounds/snd-demo-theme",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "Split into stems", exact: true }).click();
+      await page.getByRole("dialog").getByRole("button", { name: /vocals/i }).first().click();
+    },
+  },
+  {
+    name: "docs-making-artwork",
+    route: "#/settings",
+    prepare: async (page) => {
+      await page.locator("#image-mode").click();
+      await page.getByRole("option", { name: "Local", exact: true }).click();
+      // The row's own scroll margin leaves room for its heading above it.
+      await page.locator("#setting-artwork").evaluate((row) => row.scrollIntoView({ block: "start" }));
+      // Keep the "Settings saved" toast out of the frame.
+      await page.addStyleTag({ content: "[data-sonner-toaster] { display: none !important; }" });
+    },
+  },
+  {
+    name: "docs-making-prompt-styles",
+    route: "#/library/music",
+    prepare: (page) =>
+      page
+        .locator('aside[aria-label="Create"]')
+        .locator("#prompt")
+        .fill("lo-fi hip hop, dusty Rhodes chords, upright bass, soft brushed drums, vinyl crackle"),
+  },
+  {
+    name: "docs-making-voice-sample",
+    route: "#/voice/new/clone?from=snd-demo-read-01",
+    prepare: (page) => page.getByRole("button", { name: "Transcribe clip 1" }).waitFor(),
+  },
+  {
+    name: "docs-making-voice-consent",
+    route: "#/voice/new/clone",
+    prepare: (page) => page.getByRole("button", { name: "Save voice" }).scrollIntoViewIfNeeded(),
+  },
+  {
+    name: "docs-making-delivery",
+    route: STUDIO,
+    prepare: (page) => page.getByRole("button", { name: "Delivery", exact: true }).click(),
+  },
   // docs: studio
   { name: "docs-studio-layout", route: STUDIO, prepare: studioLayout },
   {
@@ -352,7 +549,110 @@ const SHOTS = [
     },
     clip: (page) => unionBox(page, [page.getByRole("dialog")], 4),
   },
+  // docs: agents
+  { name: "docs-agents-connect", route: "#/agents" },
+  {
+    name: "docs-agents-skills",
+    route: "#/agents",
+    prepare: (page) => page.getByRole("tab", { name: /Skills/ }).click(),
+  },
 ];
+
+// docs: start helpers
+const DOCS_SFX = "audiocpp-stable-audio-3-sfx";
+const DOCS_PROMPT = "rusty metal gate creaking open, wind outside";
+
+/** Put the mock in a fresh install's state. The mock lives in the page, so its
+ *  module is imported from the dev server and changed in place; a reload would
+ *  bring the demo fixture back. `setup` opens first-run setup, `install`
+ *  downloads those models, `emptyLibrary` deletes every sound. */
+async function docsStartFresh(page, { setup = false, route = "#/dashboard", install = [], emptyLibrary = false } = {}) {
+  await page.evaluate(
+    async ({ setup, install, emptyLibrary }) => {
+      const { mockApi } = await import("/src/lib/mock.ts");
+      for (const m of await mockApi.listModels()) {
+        if (m.status === "loaded") await mockApi.unloadModel(m.id);
+        if (m.status !== "not_installed") await mockApi.deleteModelWeights(m.id);
+      }
+      for (const id of install) await mockApi.downloadModel(id);
+      for (let i = 0; i < 120; i++) {
+        const ready = (await mockApi.listModels()).filter((m) => install.includes(m.id) && m.status === "installed");
+        if (ready.length === install.length) break;
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      if (emptyLibrary) {
+        for (const s of (await mockApi.listSounds({ limit: 1000 })).items) await mockApi.deleteSound(s.id);
+      }
+      await mockApi.updateSettings({ onboarded_at: setup ? null : new Date().toISOString() });
+    },
+    { setup, install, emptyLibrary },
+  );
+  // The app holds a fetched list for 10 seconds (staleTime in App.tsx). Once
+  // that has passed, opening the Models page asks the mock again, and the
+  // setup dialog and the dashboard read the same list.
+  await page.waitForTimeout(10_500);
+  await page.evaluate(() => (location.hash = "#/models"));
+  await page.waitForTimeout(1500);
+  await page.evaluate((r) => {
+    location.hash = r;
+    window.dispatchEvent(new Event("focus"));
+  }, route);
+  if (setup) await page.getByRole("dialog").waitFor();
+  await page.waitForTimeout(1500);
+}
+
+async function docsGenerate(page) {
+  await page.getByPlaceholder("heavy wooden door slam, dry room, close mic").first().fill(DOCS_PROMPT);
+  await page.getByRole("button", { name: "Generate", exact: true }).first().click();
+  await page
+    .getByRole("button", { name: "Play rusty metal gate creaking open", exact: true })
+    .first()
+    .waitFor({ timeout: 20_000 });
+  await page.waitForTimeout(800);
+}
+
+/** The area from the top of `from` to the bottom of `to`, across the settings
+ *  column, plus a margin. */
+async function docsSpan(from, to, pad = 16) {
+  const a = await from.boundingBox();
+  const b = await to.boundingBox();
+  const x = Math.max(0, a.x - pad);
+  const y = Math.max(0, a.y - pad);
+  return { x, y, width: Math.min(VIEWPORT.width - x, 840), height: b.y + b.height - a.y + 2 * pad };
+}
+
+/** The area to crop to: the element, or with `cardOf` the nearest bordered
+ *  box around it, or with `rowOf` the list row it sits in; plus a margin. */
+async function docsBox(locator, { cardOf = false, rowOf = false, pad = 12 } = {}) {
+  const box = await locator.evaluate(
+    (el, { cardOf, rowOf }) => {
+      let node = el;
+      if (cardOf) {
+        const boxed = (n) => {
+          const c = n.getAttribute("class") ?? "";
+          return /(^|\s)rounded/.test(c) && /(^|\s)(border|ring)(-|\s|$)/.test(c);
+        };
+        node = node.parentElement ?? node;
+        while (node.parentElement && !boxed(node)) node = node.parentElement;
+      }
+      if (rowOf) {
+        while (node.parentElement && node.getBoundingClientRect().width < 600) node = node.parentElement;
+      }
+      const r = node.getBoundingClientRect();
+      return { x: r.x, y: r.y, width: r.width, height: r.height };
+    },
+    { cardOf, rowOf },
+  );
+  const x = Math.max(0, box.x - pad);
+  const y = Math.max(0, box.y - pad);
+  return {
+    x,
+    y,
+    width: Math.min(VIEWPORT.width - x, box.width + 2 * pad),
+    height: Math.min(VIEWPORT.height - y, box.height + 2 * pad),
+  };
+}
+
 
 /* ------------------------------------------------------- docs: studio */
 
@@ -677,7 +977,7 @@ try {
       await settle(page, 600);
     }
     const file = `${shot.name}.webp`;
-    // `clip` crops the shot to the part of the page that matters.
+    // `clip`, when a shot has one, crops to the part of the window that matters.
     const clip = shot.clip ? await shot.clip(page) : undefined;
     writeFileSync(path.join(outDir, file), await toWebp(encoder, await page.screenshot({ type: "png", clip })));
     written.push({ file, route: shot.route, theme: shot.theme ?? "dark" });

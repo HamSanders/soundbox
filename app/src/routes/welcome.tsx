@@ -44,7 +44,6 @@ import { HeroClips } from "@/components/hero-clips";
 import { type ExampleId } from "@/content/examples";
 import { cloudWaitlistHref, MODELS_HUB_HREF, REPO_URL, repoFile } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
-import { assetUrl } from "@/lib/asset-url";
 import { SiteArt, type ArtSlot } from "@/components/site-art";
 
 /* ------------------------------------------------------------------- data */
@@ -176,38 +175,6 @@ function useStars(): number | null {
 }
 
 /**
- * The running app, large and centred under the buttons: the Music page with
- * its Create panel, the takes it made and the player. A capture of the 0.6 app
- * in mock mode (the same set as `ProductShots`), not a drawing.
- *
- * Hidden on phones, where a desktop window is too small to read; the Studio
- * section further down shows the same screens with tabs. The source sits
- * behind a min-width media query, so a phone fetches only the 1px placeholder.
- */
-function HeroShot() {
-  return (
-    <figure className="relative mx-auto hidden w-full max-w-5xl sm:block">
-      <div
-        aria-hidden="true"
-        className="bg-primary/10 pointer-events-none absolute inset-x-[8%] top-[10%] bottom-[-4%] blur-3xl"
-      />
-      <picture className="relative block">
-        <source media="(min-width: 640px)" srcSet={assetUrl("/product/app-music.webp")} />
-        <img
-          src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-          alt="The Mirli app on its Music page: a Create panel with an ACE-Step model picker, an instrumental switch and a styles prompt, beside a list of seven generated tracks with licence badges, and a player at the bottom."
-          width={1440}
-          height={900}
-          loading="lazy"
-          decoding="async"
-          className="ring-border/70 aspect-[16/10] w-full rounded-xl object-cover object-top shadow-2xl ring-1"
-        />
-      </picture>
-    </figure>
-  );
-}
-
-/**
  * Say what it is, then let it be heard.
  *
  * The audio sites that do this well (Stable Audio, Suno, ElevenLabs) put real
@@ -217,10 +184,6 @@ function HeroShot() {
  * anything (`HeroClips`). The layout is the one on claude.com/programs/startups,
  * with sounds where that page has films: cards at three sizes scattered
  * either side of the copy, the corner ones cut off by the section's edge.
- *
- * The screenshot of the running app used to sit between the buttons and the
- * sounds. It now follows the hero as its own band, so it is the second thing
- * on the page instead of the thing the sounds had to wait behind.
  */
 function Hero() {
   const stars = useStars();
@@ -287,18 +250,6 @@ function Hero() {
         </div>
       </section>
 
-      <div className="px-4 py-12 sm:py-16">
-        <HeroShot />
-        {/* Measured, not quoted: the same figure /press cites, from
-            docs/new-models-2026-10.md (RTX 5080, CUDA, model already loaded). */}
-        <p className="text-muted-foreground mx-auto max-w-5xl text-center text-xs leading-relaxed sm:mt-6">
-          Every clip above was made on one desktop GPU. A five-second sound effect takes 1.3 s on
-          an RTX 5080 once the model is loaded.{" "}
-          <Link to="/sfx" className="text-foreground underline underline-offset-4">
-            Hear hundreds more
-          </Link>
-        </p>
-      </div>
     </>
   );
 }

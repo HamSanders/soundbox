@@ -88,7 +88,7 @@ describe("soundbox.add_device", () => {
     expect(res.devices).toHaveLength(1);
     expect(res.devices[0]).toMatchObject({ kind: "eq", bypassed: false, params: defaultParams("eq") });
     expect(res.device).toBe(res.devices[0].id);
-    expect(res.note).toMatch(/export_story mixes dry/);
+    expect(res.note).toMatch(/export_story's mixdown/);
     expect(changed).toHaveBeenCalledWith(id);
     changed.mockRestore();
 

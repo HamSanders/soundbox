@@ -103,8 +103,8 @@ Each lane of a story has an insert chain, the studio's device rack:
 soundbox.add_device puts a compressor, eq, reverb, delay, distortion, gate,
 limiter or autotune on a track, soundbox.set_device turns its knobs or
 bypasses it, and soundbox.remove_device takes it off. The studio shows each
-change as it lands. Devices are heard in the studio's playback only;
-soundbox.export_story mixes dry, so say so if the user is about to export.
+change as it lands. soundbox.export_story renders each track through its
+devices, bypassed ones excepted, so the exported file has the effects on it.
 
 Speaking is slow: one subprocess per line. soundbox.speak_story blocks until
 every silent line has been read, so expect minutes on a long script.
@@ -475,7 +475,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
       "autotune) on one lane of a story, at the end of its chain or at " +
       "`position`. It starts at its defaults; pass `params` to set knobs as it " +
       "goes on. The studio's device rack shows it straight away. Heard in the " +
-      "studio's timeline playback; soundbox.export_story still mixes dry.",
+      "studio's playback and in soundbox.export_story's mixdown.",
     calls: 0,
   },
   {
@@ -526,7 +526,8 @@ export const MCP_TOOLS: McpToolInfo[] = [
     title: "Mix a story down",
     description:
       "Mix the whole arrangement to one sound, honouring where each clip sits, " +
-      "its trim, its gain, and whether it is muted.",
+      "its trim, its gain, and whether it is muted, with each track run " +
+      "through its device rack.",
     calls: 0,
   },
   {
@@ -1750,7 +1751,7 @@ export function buildMcp(
       track_index: trackIndex,
       ...extra,
       devices: chainOf(svc, storyId, trackIndex),
-      note: "Heard in the studio's timeline playback; soundbox.export_story mixes dry.",
+      note: "Heard in the studio's playback and in soundbox.export_story's mixdown.",
       open_in_studio: studioUrl(svc, storyId),
     });
   }

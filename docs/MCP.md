@@ -410,8 +410,8 @@ Every call returns the lane's whole chain, so the next call can use an id from
 it. `soundbox.get_story` returns the chains too, under `tracks`. The studio
 shows each change as it lands.
 
-> Devices are heard in the studio's timeline playback. `export_story` mixes
-> dry, without them.
+> Devices are heard in the studio's playback and rendered into `export_story`'s
+> mixdown. A bypassed device is left out of both.
 
 ### The open studio
 

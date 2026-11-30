@@ -30,8 +30,9 @@ A clip's `reference_text` is its exact transcript, up to 20,000 characters
 
 A clone holds 1 to 5 clips of one speaker, joined into the one file audio.cpp
 reads: each mono, levelled to the set's median loudness, 0.3 s apart.
-`reference_file` is that file or the only clip, and its URL changes with them. A clip under 1 s, over 60 s or almost silent is refused, and a
-voice's clips total under 90 s, since models read only the start of a longer
+`reference_file` is that file or the only clip, and its URL changes with
+them. A clip under 1 s, over 60 s or almost silent is refused, and a voice's
+clips total under 90 s, since models read only the start of a longer
 reference.
 
 For Fish Audio, every clip needs a non-blank transcript: speech and segment
@@ -343,7 +344,10 @@ against the clip rules, untidied; one bad clip undoes the import.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `format`, `version`, `voice`, `samples` | various | Yes | As in an [export](#export-a-voice). `samples` is optional; `exported_at` is ignored |
+| `format` | string | Yes | `soundbox-voice` |
+| `version` | integer | Yes | `1` |
+| `voice` | object | Yes | As in an [export](#export-a-voice) |
+| `samples` | object[] | No | Up to 5 clips, as in an export. `exported_at` is ignored |
 
 This request imports a voice from a file:
 

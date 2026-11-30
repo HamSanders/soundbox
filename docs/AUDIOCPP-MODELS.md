@@ -60,8 +60,9 @@ hidden by default.
    - To download them, set `hf_repo` and `weights_glob` instead. They download
      like a shipped entry, into `<MODELS_DIR>/audiocpp/<YOUR_ID>/`.
 
-3. Set `license`. If you leave it out, the model shows as
-   **Unspecified / not commercial**, since Mirli can't know the terms.
+3. Set `license`. If you leave it out, Mirli gives the model the licence
+   name `Unspecified` with `commercial` set to `no`, since it can't know the
+   terms.
 
 4. Save the file. Mirli re-reads it on change, so a running server picks it
    up without a restart.

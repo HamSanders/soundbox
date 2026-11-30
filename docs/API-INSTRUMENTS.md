@@ -3,9 +3,9 @@
 An instrument is one of the eight VSCO 2 Community Edition sampled
 instruments that the studio's MIDI dry render plays. These endpoints list
 them, download and delete their samples, and serve the parsed SFZ regions and
-the sample files the browser plays. [Sampled
-instruments](./STUDIO-INSTRUMENTS.md#download-a-sampled-instrument) describes how the studio uses
-them.
+the sample files the browser plays.
+[Sampled instruments](./STUDIO-INSTRUMENTS.md#download-a-sampled-instrument)
+describes how the studio uses them.
 
 Each endpoint lists the errors it returns itself. Any endpoint can also return
 the [common errors](./API-ERRORS.md#common-errors).
@@ -134,7 +134,7 @@ An opcode a region does not set takes the SFZ default.
 `POST /api/instruments/<INSTRUMENT_ID>/download`
 
 Queues a job that downloads the instrument's files from one pinned commit of
-the VSCO 2 CE repository on GitHub into `<data dir>/models/instruments/`,
+the VSCO 2 CE repository on GitHub into `<DATA_DIR>/models/instruments/`,
 shared by every profile. Files already on disk at the right size are skipped,
 so an interrupted download continues. While a download of the instrument is
 running, the endpoint returns that job instead of queuing another.

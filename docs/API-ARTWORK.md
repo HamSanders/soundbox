@@ -68,7 +68,7 @@ A successful response is `200 OK` with the status. The example is abridged:
 | `detail` | string or null | What is missing, in words, when `ready` is `false` |
 | `engine` | object | The `sd-server` engine: `installed`, `version` and `backend` |
 | `model` | object or null | The catalogue entry of the chosen model |
-| `catalog` | object[] | Every image model: the built-in `sd-turbo`, `sdxl-turbo` and `sd35-medium`, then entries from the `image_models` key of `<data dir>/models/custom.json` |
+| `catalog` | object[] | Every image model: the built-in `sd-turbo`, `sdxl-turbo` and `sd35-medium`, then entries from the `image_models` key of `<DATA_DIR>/models/custom.json` |
 | `external` | object | The external server's `kind` (`openai` or `a1111`), `base_url`, `model`, and `api_key_set` in place of the key |
 | `running` | boolean | The managed engine is running |
 | `auto_artwork` | boolean | A cover is drawn after each music render |
@@ -87,7 +87,7 @@ This endpoint returns only the common errors.
 `POST /api/image/engine/install`
 
 Queues a job that downloads stable-diffusion.cpp's `sd-server` from GitHub and
-installs it under `<data dir>/bin/sd/<VERSION>/`. While an install is running,
+installs it under `<DATA_DIR>/bin/sd/<VERSION>/`. While an install is running,
 the endpoint returns that job instead of queuing another. The body is
 optional.
 

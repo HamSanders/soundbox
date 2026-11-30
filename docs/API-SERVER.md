@@ -113,7 +113,7 @@ The flags change with how the server runs:
 A request to an endpoint that a flag turns off gets `403` with
 `{"detail": "This server doesn't allow that."}`. The capabilities are read
 per request, so switching the setup changes what is allowed at once. See
-[Running Mirli for someone else](./INSTALL-ACCESS.md#sandboxed-mode).
+[Sandboxed mode](./INSTALL-ACCESS.md#sandboxed-mode).
 
 This endpoint returns only the common errors.
 
@@ -265,9 +265,9 @@ A successful response is `200 OK` with the
 `GET /api/logs`
 
 Returns the last lines of the server's log file, oldest first. The file is
-`<data_dir>/soundbox-<port>.log`; see
-[Troubleshooting](./INSTALL-TROUBLESHOOTING.md). With no log file the list is
-empty.
+`<DATA_DIR>/soundbox-<PORT>.log`; see
+[Find the server log](./INSTALL-TROUBLESHOOTING.md#find-the-server-log). With
+no log file the list is empty.
 
 | Name | Type | Required | Description |
 |---|---|---|---|

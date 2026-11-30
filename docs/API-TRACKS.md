@@ -78,9 +78,21 @@ This request names lane 0 and adds two devices:
 ```bash
 curl -X PATCH "http://127.0.0.1:17494/api/stories/<STORY_ID>/tracks/0" \
   -H 'Content-Type: application/json' \
-  -d '{"name": "Dialogue", "gain_db": -3, "devices": [
-    {"kind": "compressor"},
-    {"kind": "reverb", "params": {"wet": 0.2}}]}'
+  -d '{
+    "name": "Dialogue",
+    "gain_db": -3,
+    "devices": [
+      {
+        "kind": "compressor"
+      },
+      {
+        "kind": "reverb",
+        "params": {
+          "wet": 0.2
+        }
+      }
+    ]
+  }'
 ```
 
 A successful response is `200 OK` with the [track object](#track-object).

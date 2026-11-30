@@ -101,6 +101,7 @@ import * as agentsStoryCalls from "../../../docs/AGENTS-STORY-CALLS.md?doc";
 import * as agentsTroubleshooting from "../../../docs/AGENTS-TROUBLESHOOTING.md?doc";
 import * as agentsStudioActions from "../../../docs/AGENTS-STUDIO-ACTIONS.md?doc";
 import * as agentsAbout from "../../../docs/AGENTS-ABOUT.md?doc";
+import * as installAgent from "../../../docs/INSTALL-AGENT.md?doc";
 import type { DocHeading } from "../../plugins/markdown";
 import { MCP_TOOLS } from "@/content/mcp/tools";
 
@@ -959,6 +960,14 @@ export const DOC_PAGES: DocPage[] = [
     kind: "explanation",
     blurb: "Why the MCP server queues, returns paths, keeps delivery out of the text and exports dry.",
     ...agentsAbout,
+  },
+  {
+    slug: "install-agent",
+    label: "Install Mirli with a coding agent",
+    section: "Recipes",
+    kind: "how-to",
+    blurb: "One prompt to paste into Claude Code, Cursor or Codex, and the steps the agent follows to install Mirli and check it works.",
+    ...installAgent,
   },
 ];
 

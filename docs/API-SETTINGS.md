@@ -22,8 +22,8 @@ The settings endpoints return this object, one per profile:
 | `hf_token_set` | boolean | A Hugging Face token is stored, or `HF_TOKEN` is set |
 | `enabled_audiocpp_models` | string[] | The audio.cpp model ids that are on |
 | `audiocpp_mode` | string | `managed` (Mirli's own audio.cpp, the default) or `external` (one already installed) |
-| `audiocpp_models_dir` | string | Where audio.cpp weights are read, always resolved: the custom folder in `external` mode, else `<install root>/models/audiocpp` |
-| `sounds_dir` | string | The folder new audio is written to, always resolved. Default `<data_dir>/sounds` |
+| `audiocpp_models_dir` | string | Where audio.cpp weights are read, always resolved: the custom folder in `external` mode, else `<INSTALL_ROOT>/models/audiocpp` |
+| `sounds_dir` | string | The folder new audio is written to, always resolved. Default `<DATA_DIR>/sounds` |
 | `llm_mode`, `image_mode` | string | Prompt assistant and artwork engines: `off` (the default), `managed` or `external` |
 | `llm_model`, `image_model` | string | The managed models. Defaults `qwen3-1.7b` and `sd-turbo` |
 | `llm_external_base_url`, `llm_external_model`, `image_external_base_url`, `image_external_model` | string | The external servers and models |
@@ -85,7 +85,7 @@ ignored; the rest are saved.
 | `hf_token`, `llm_external_api_key`, `image_external_api_key` | string | No | Write-only: the response has `hf_token_set`, `llm_external_api_key_set` and `image_external_api_key_set` instead. `""` clears one |
 | `enabled_audiocpp_models` | string[] | No | Replaces the whole list: send every id that stays on |
 | `audiocpp_models_dir` | string | No | The external weights folder. `""` restores the default |
-| `sounds_dir` | string | No | `""` resets to `<data_dir>/sounds`. Changing it moves the existing library to the new folder |
+| `sounds_dir` | string | No | `""` resets to `<DATA_DIR>/sounds`. Changing it moves the existing library to the new folder |
 | `onboarded_at` | string | No | ISO 8601 time. `""` clears it, so first-run setup shows again |
 
 This request switches loudness normalisation off:
@@ -164,7 +164,7 @@ library endpoints return. Model weights (`models/`) and runtime binaries
 The install root is `~/.mirli`, or `MIRLI_DATA_DIR` or `--data-dir`. The
 `default` profile is the install root itself, so an install that predates
 profiles is the default profile. Named profiles live in
-`<install root>/profiles/<PROFILE_ID>`. At startup, `--profile NAME` opens the
+`<INSTALL_ROOT>/profiles/<PROFILE_ID>`. At startup, `--profile NAME` opens the
 profile with that id (the default one if none matches); without it, the last
 active profile opens.
 

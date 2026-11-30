@@ -56,8 +56,15 @@ curl -X POST "http://127.0.0.1:17494/api/speak" \
   -d '{
     "model": "audiocpp-supertonic-3",
     "lines": [
-      {"speaker": "Guard", "voice_id": "<VOICE_ID>", "text": "Who goes there?"},
-      {"speaker": "Ada", "text": "A friend."}
+      {
+        "speaker": "Guard",
+        "voice_id": "<VOICE_ID>",
+        "text": "Who goes there?"
+      },
+      {
+        "speaker": "Ada",
+        "text": "A friend."
+      }
     ],
     "gap_s": 0.4,
     "name": "Gate scene"

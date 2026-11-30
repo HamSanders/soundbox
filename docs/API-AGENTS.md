@@ -143,8 +143,15 @@ This request records a call from the stdio bridge:
 ```bash
 curl -X POST "http://127.0.0.1:17494/api/mcp/calls" \
   -H 'Content-Type: application/json' \
-  -d '{"id": "<CALL_ID>", "ts": "", "tool": "soundbox.generate",
-       "transport": "stdio", "args": {"prompt": "door slam"}}'
+  -d '{
+    "id": "<CALL_ID>",
+    "ts": "",
+    "tool": "soundbox.generate",
+    "transport": "stdio",
+    "args": {
+      "prompt": "door slam"
+    }
+  }'
 ```
 
 A successful response is `201 Created` with the recorded

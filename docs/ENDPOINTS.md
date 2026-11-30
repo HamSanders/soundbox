@@ -36,7 +36,7 @@ work in the editor, the studio and over MCP the same way.
    `Authorization: Bearer <KEY>` unless you change **Key header** and
    **Before the key**. For ElevenLabs, set **Key header** to `xi-api-key` and
    leave **Before the key** empty; for fal, set **Before the key** to `Key `.
-6. In **Body template**, check the JSON request body. Placeholders such as
+6. In **Body template**, review the JSON request body. Placeholders such as
    `{{prompt}}` are filled in for each render; see
    [Templates](./ENDPOINTS-REFERENCE.md#templates).
 7. If the server wraps the audio in JSON, enter where it is in
@@ -58,8 +58,8 @@ saved key is dropped and you have to enter it again.
 
 A Mirli can send its renders to another Mirli, such as a desktop with a big
 GPU or a rented GPU server. The far machine does the work through its
-[`/api/render`](./API-GENERATE.md#render-and-wait) route, and the result lands in the
-near machine's library.
+[`/api/render`](./API-GENERATE.md#render-and-wait) route, and the result
+lands in the near machine's library.
 
 1. On the far machine, install the models you want to use.
 2. On the far machine, start Mirli where the near machine can reach it, with

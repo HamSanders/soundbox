@@ -317,5 +317,5 @@ A successful response is `204 No Content`.
 
 | Status | Cause |
 |---|---|
-| `400` | No model has this id, no weights were found, or it has none to delete: a custom endpoint, or a `custom.json` entry with `weights_path`, whose files Mirli did not download (see [Bring your own model](./AUDIOCPP-MODELS.md)). The body has `detail` and `failure` |
+| `400` | No model has this id, no weights were found, or it has none to delete: a custom endpoint, or a `custom.json` entry with `weights_path`, whose files Mirli did not download (see [Add your own model](./AUDIOCPP-MODELS.md)). The body has `detail` and `failure` |
 | `403` | The server's capabilities turn `downloads` off |

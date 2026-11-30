@@ -242,10 +242,19 @@ This request appends a question and its answer:
 curl -X POST \
   "http://127.0.0.1:17494/api/conversations/<CONVERSATION_ID>/entries" \
   -H 'Content-Type: application/json' \
-  -d '{"entries": [
-    {"role": "user", "content": "Add a door slam at four seconds"},
-    {"role": "assistant", "content": "Added a door slam at 0:04.",
-      "actions": ["Added clip on lane 2"]}]}'
+  -d '{
+    "entries": [
+      {
+        "role": "user",
+        "content": "Add a door slam at four seconds"
+      },
+      {
+        "role": "assistant",
+        "content": "Added a door slam at 0:04.",
+        "actions": ["Added clip on lane 2"]
+      }
+    ]
+  }'
 ```
 
 A successful response is `201 Created` with every entry in the conversation,

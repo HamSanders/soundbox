@@ -6,8 +6,9 @@ or OpenAI's own SDK) can use Mirli for speech and transcription. They run the
 same models through the same queue as the [speech endpoints](./API-SPEECH.md).
 
 The base URL is `http://127.0.0.1:17494/v1`. The API key can be any string,
-unless the server has an [access token](./INSTALL-ACCESS.md#access-token); then the
-token is the key, since both travel as `Authorization: Bearer <TOKEN>`.
+unless the server has an [access token](./INSTALL-ACCESS.md#access-token);
+then the token is the key, since both travel as
+`Authorization: Bearer <TOKEN>`.
 
 Each endpoint lists the errors it returns itself. Every error here, the common
 errors included, uses OpenAI's
@@ -64,8 +65,12 @@ This request reads one line as WAV, with curl or with OpenAI's Python SDK:
 ```bash title="curl"
 curl "http://127.0.0.1:17494/v1/audio/speech" \
   -H 'Content-Type: application/json' \
-  -d '{"model": "tts-1", "input": "Hello from Mirli.",
-    "voice": "default", "response_format": "wav"}' \
+  -d '{
+    "model": "tts-1",
+    "input": "Hello from Mirli.",
+    "voice": "default",
+    "response_format": "wav"
+  }' \
   -o hello.wav
 ```
 
@@ -75,12 +80,12 @@ from openai import OpenAI
 client = OpenAI(base_url="http://127.0.0.1:17494/v1", api_key="mirli")
 
 with client.audio.speech.with_streaming_response.create(
-    model="tts-1",
-    voice="default",
-    input="Hello from Mirli.",
-    response_format="wav",
+  model="tts-1",
+  voice="default",
+  input="Hello from Mirli.",
+  response_format="wav",
 ) as response:
-    response.stream_to_file("hello.wav")
+  response.stream_to_file("hello.wav")
 ```
 
 A successful response is `200 OK` with `audio/wav`, `audio/pcm` or
@@ -191,8 +196,8 @@ This endpoint returns only the common errors.
 
 `GET /v1/audio/voices`
 
-Returns the saved voices and the ready models' own voices. This endpoint is
-Mirli's own. This endpoint takes no parameters.
+Returns the saved voices and the ready models' own voices. OpenAI has no such
+endpoint. This endpoint takes no parameters.
 
 This request lists the voices:
 

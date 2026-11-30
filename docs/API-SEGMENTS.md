@@ -84,8 +84,12 @@ This request adds a line for a guard:
 ```bash
 curl -X POST "http://127.0.0.1:17494/api/stories/<STORY_ID>/segments" \
   -H 'Content-Type: application/json' \
-  -d '{"speaker": "Guard", "voice_id": "<VOICE_ID>",
-    "text": "Halt! Who goes there?", "track_index": 0}'
+  -d '{
+    "speaker": "Guard",
+    "voice_id": "<VOICE_ID>",
+    "text": "Halt! Who goes there?",
+    "track_index": 0
+  }'
 ```
 
 A successful response is `201 Created` with the new

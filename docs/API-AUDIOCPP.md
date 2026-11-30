@@ -3,8 +3,8 @@
 audio.cpp is the native runtime that runs every local model. These endpoints
 read the catalogue of models it can run, report which `audiocpp_cli` binary
 is in force, and install one. The models themselves are on
-[Models endpoints](./API-MODELS.md), and [audio.cpp](./AUDIOCPP.md) describes
-the runtime.
+[Models endpoints](./API-MODELS.md), and [About audio.cpp](./AUDIOCPP.md)
+describes the runtime.
 
 Each endpoint lists the errors it returns itself. Any endpoint can also return
 the [common errors](./API-ERRORS.md#common-errors).
@@ -20,15 +20,15 @@ takes no parameters.
 regardless. The rest appear there once their id is in the
 `enabled_audiocpp_models` setting
 ([Update settings](./API-SETTINGS.md#update-settings)), which takes effect
-without a restart, or once
-their weights are on disk. Weights are shared by every profile, so weights on
-disk enable a model in every profile.
+without a restart, or once their weights are on disk. Weights are shared by
+every profile, so weights on disk enable a model in every profile.
 
 `source` is `builtin` or `custom`. A `custom` entry comes from
-`<data dir>/models/custom.json`. These entries are always on, never
-`verified`, and replace a built-in entry with the same id. That file adds a
-model Mirli does not ship, including one whose weights are already on disk;
-see [Bring your own model](./AUDIOCPP-MODELS.md).
+`<DATA_DIR>/models/custom.json`, where `<DATA_DIR>` is the data folder.
+These entries are always on, never `verified`, and replace a built-in entry
+with the same id. That file adds a model Mirli does not ship, including one
+whose weights are already on disk; see
+[Add your own model](./AUDIOCPP-MODELS.md).
 
 This request lists the catalogue:
 
@@ -93,8 +93,8 @@ A successful response is `200 OK` with the status:
   "mode": "managed",
   "engine": {
     "installed": true,
-    "version": "release-0.6.1",
-    "path": "/home/me/.mirli/bin/audiocpp/release-0.6.1/audiocpp_cli",
+    "version": "v0.9.2",
+    "path": "/home/me/.mirli/bin/audiocpp/v0.9.2/audiocpp_cli",
     "backend": "cuda",
     "source": "managed"
   },
@@ -122,13 +122,13 @@ This endpoint returns only the common errors.
 
 Queues a job that downloads an `audiocpp_cli` release from GitHub, checks it
 against the release's checksums, and installs it under
-`<data dir>/bin/audiocpp/<VERSION>/`, shared by every profile. The newest
+`<DATA_DIR>/bin/audiocpp/<VERSION>/`, shared by every profile. The newest
 install is the one used. While an install is running, the endpoint returns
 that job instead of queuing another. The body is optional.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `version` | string | No | `latest` or a release tag, such as `release-0.6.1`: letters, digits, dot, dash and underscore, no path segments. Default `latest` |
+| `version` | string | No | `latest` or a release tag, such as `v0.9.2`: letters, digits, dot, dash and underscore, no path segments. Default `latest` |
 | `backend` | string | No | A short name, such as `cuda`, `vulkan` or `cpu`, that picks the release asset. Default: the backend detected on this machine |
 
 This request installs the latest release with the Vulkan backend:

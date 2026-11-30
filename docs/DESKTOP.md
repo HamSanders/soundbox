@@ -6,7 +6,7 @@ server. This page lists the installers, what an unsigned build shows on first
 launch, how to check a download, and how updates work. To build the app, see
 [Build the desktop app](./DESKTOP-BUILD.md).
 
-## Installing
+## Installation
 
 The [download page](https://mirli.app/download/) picks the right installer
 for the system. Every installer is also attached to the
@@ -50,7 +50,7 @@ sudo apt install ./Soundbox_*.deb
 | FUSE 2, for the AppImage | `libfuse2` on Ubuntu 22.04, `libfuse2t64` on 24.04 |
 | glibc | 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36 and later. The packages are built on Ubuntu 22.04. |
 
-## Checking a download
+## Download checksums
 
 From 0.6.3 on, each release carries `SHA256SUMS.txt`, the SHA-256 of each
 installer, computed by the release workflow from the attached files. With
@@ -125,8 +125,8 @@ The server's own daily version check is separate; see
 
 ## Known gaps
 
-- **No code signing yet.** See [Signing](./DESKTOP-BUILD.md#sign-the-installers)
-  for how to turn it on.
+- **No code signing yet.** How to turn it on is in
+  [Sign the installers](./DESKTOP-BUILD.md#sign-the-installers).
 - **Linux is unverified.** Releases include an AppImage and a `.deb` for x64,
   but they have not been run on a real desktop before release. There is no
   arm64 Linux build, and no Flatpak or AUR package.

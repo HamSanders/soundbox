@@ -34,8 +34,11 @@ This request renders a two-second door slam to `door.wav`:
 ```bash
 curl -X POST "http://127.0.0.1:17494/api/render" \
   -H 'Content-Type: application/json' \
-  -d '{"model": "audiocpp-stable-audio-3-sfx", "prompt": "door slam",
-    "duration_s": 2}' \
+  -d '{
+    "model": "audiocpp-stable-audio-3-sfx",
+    "prompt": "door slam",
+    "duration_s": 2
+  }' \
   -o door.wav
 ```
 
@@ -99,9 +102,12 @@ This request queues a three-second door slam:
 ```bash
 curl -X POST "http://127.0.0.1:17494/api/generate" \
   -H 'Content-Type: application/json' \
-  -d '{"model": "audiocpp-stable-audio-3-sfx",
+  -d '{
+    "model": "audiocpp-stable-audio-3-sfx",
     "prompt": "heavy wooden door slam, dry room",
-    "duration_s": 3, "tags": ["door", "impact"]}'
+    "duration_s": 3,
+    "tags": ["door", "impact"]
+  }'
 ```
 
 A successful response is `202 Accepted` with the
@@ -141,9 +147,14 @@ This request keeps the vocals and merges the rest into one sound:
 ```bash
 curl -X POST "http://127.0.0.1:17494/api/separate" \
   -H 'Content-Type: application/json' \
-  -d '{"model": "audiocpp-htdemucs-sep",
+  -d '{
+    "model": "audiocpp-htdemucs-sep",
     "source_sound_id": "<SOUND_ID>",
-    "stems": {"keep": ["vocals"], "rest": "merge"}}'
+    "stems": {
+      "keep": ["vocals"],
+      "rest": "merge"
+    }
+  }'
 ```
 
 A successful response is `202 Accepted` with the
@@ -188,9 +199,13 @@ This request repaints 12 s to 18.5 s of a track:
 ```bash
 curl -X POST "http://127.0.0.1:17494/api/repaint" \
   -H 'Content-Type: application/json' \
-  -d '{"source_sound_id": "<SOUND_ID>", "start_s": 12.0,
-    "end_s": 18.5, "prompt": "brass stabs instead of the pad",
-    "mode": "balanced"}'
+  -d '{
+    "source_sound_id": "<SOUND_ID>",
+    "start_s": 12.0,
+    "end_s": 18.5,
+    "prompt": "brass stabs instead of the pad",
+    "mode": "balanced"
+  }'
 ```
 
 A successful response is `202 Accepted` with the

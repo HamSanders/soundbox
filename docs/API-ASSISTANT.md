@@ -46,8 +46,11 @@ This request rewrites "scary sound" for Stable Audio:
 ```bash
 curl -X POST "http://127.0.0.1:17494/api/enhance" \
   -H 'Content-Type: application/json' \
-  -d '{"prompt": "scary sound", "category": "sfx",
-    "model": "audiocpp-stable-audio-3-sfx"}'
+  -d '{
+    "prompt": "scary sound",
+    "category": "sfx",
+    "model": "audiocpp-stable-audio-3-sfx"
+  }'
 ```
 
 A successful response is `200 OK` with the variations and tags. `tags` are
@@ -82,8 +85,10 @@ This request writes lyrics for a lighthouse song:
 ```bash
 curl -X POST "http://127.0.0.1:17494/api/enhance/lyrics" \
   -H 'Content-Type: application/json' \
-  -d '{"theme": "a lighthouse keeper alone in a storm",
-    "style": "folk, acoustic guitar"}'
+  -d '{
+    "theme": "a lighthouse keeper alone in a storm",
+    "style": "folk, acoustic guitar"
+  }'
 ```
 
 A successful response is `200 OK` with the lyrics as one string:
@@ -118,10 +123,18 @@ This request asks which model suits a door slam:
 ```bash
 curl -X POST "http://127.0.0.1:17494/api/assistant/chat" \
   -H 'Content-Type: application/json' \
-  -d '{"messages": [{"role": "user",
-    "content": "Which model should I use for a door slam?"}],
-    "draft": {"model": "audiocpp-stable-audio-3-sfx",
-    "prompt": "door slam"}}'
+  -d '{
+    "messages": [
+      {
+        "role": "user",
+        "content": "Which model should I use for a door slam?"
+      }
+    ],
+    "draft": {
+      "model": "audiocpp-stable-audio-3-sfx",
+      "prompt": "door slam"
+    }
+  }'
 ```
 
 A successful response is `200 OK` with the reply. `links` are pages in the app
@@ -204,9 +217,19 @@ This request takes the reverb off a vocal track:
 ```bash
 curl -X POST "http://127.0.0.1:17494/api/studio/command" \
   -H 'Content-Type: application/json' \
-  -d '{"instruction": "take the reverb off the vocal",
-    "context": {"tracks": [{"track_index": 0, "name": "Vocal",
-    "devices": ["reverb"]}], "clips": []}}'
+  -d '{
+    "instruction": "take the reverb off the vocal",
+    "context": {
+      "tracks": [
+        {
+          "track_index": 0,
+          "name": "Vocal",
+          "devices": ["reverb"]
+        }
+      ],
+      "clips": []
+    }
+  }'
 ```
 
 A successful response is `200 OK` with the plan:
@@ -335,7 +358,9 @@ A successful response is `202 Accepted` with the job's id. Its progress is on
 }
 ```
 
-This endpoint returns only the common errors.
+| Status | Cause |
+|---|---|
+| `403` | The server's capabilities turn `downloads` off |
 
 ## Download an assistant model
 
@@ -366,6 +391,7 @@ A successful response is `202 Accepted` with the job's id:
 | Status | Cause |
 |---|---|
 | `400` | No assistant model has this id |
+| `403` | The server's capabilities turn `downloads` off |
 
 ## Delete an assistant model
 
@@ -390,3 +416,4 @@ A successful response is `204 No Content`.
 | Status | Cause |
 |---|---|
 | `400` | No assistant model has this id |
+| `403` | The server's capabilities turn `downloads` off |

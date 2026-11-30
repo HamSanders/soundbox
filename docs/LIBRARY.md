@@ -25,8 +25,9 @@ sidebar.
 3. To open the sound's own page, with its editing tools, select **Open full
    page** from the same menu.
 
-The row also has quick commands for **Split stems**, **Open in Studio** and,
-for music, **Extend**. Right-clicking a row opens the same menu as **⋯**.
+When the window is wide enough, the row also shows quick commands for **Split
+stems**, **Open in Studio** and, for music, **Extend**. The same commands are
+always in the **⋯** menu, and right-clicking a row opens that menu too.
 
 ## Rename, favourite, download or delete a sound
 

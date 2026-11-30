@@ -1540,10 +1540,26 @@ function imageStatusSnapshot(): ImageStatus {
     settings.image_mode === "external"
       ? settings.image_external_base_url.length > 0
       : settings.image_mode === "managed" && imageEngineInstalled && (model?.installed ?? false);
+  // The server's own sentences, in its order (`readiness` in
+  // server/src/image/service.ts), so a screenshot of the mock quotes the app.
+  const detail =
+    settings.image_mode === "off"
+      ? "Artwork is turned off."
+      : settings.image_mode === "external"
+        ? settings.image_external_base_url.length > 0
+          ? null
+          : "No endpoint set — add the base URL of your image server."
+        : !imageEngineInstalled
+          ? "The artwork engine isn't installed yet."
+          : model === null
+            ? `Unknown artwork model '${settings.image_model}'.`
+            : !model.installed
+              ? `${model.name} hasn't been downloaded yet.`
+              : null;
   return {
     mode: settings.image_mode,
     ready,
-    detail: ready ? null : "Artwork isn't set up yet.",
+    detail,
     engine: {
       installed: imageEngineInstalled,
       version: imageEngineInstalled ? "master-827-97d2990" : null,

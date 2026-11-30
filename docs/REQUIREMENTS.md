@@ -26,26 +26,28 @@ Music, Kokoro 82M, Chatterbox Turbo and HTDemucs 6-stem.
 
 ## Memory and download size by model
 
-Video memory is the estimate the app shows on the **Models** page. Without a graphics card, the model is held in
-system memory (RAM) instead, so you need that much free RAM on top of what your other programs use.
+Video memory is the estimate from Mirli's model catalogue, as the **Models** page shows it. Without a graphics card,
+the model is held in system memory (RAM) instead, so you need that much free RAM on top of what your other programs
+use. The download is the size of the model's files on Hugging Face in November 2026, rounded; a publisher can change
+them.
 
-| Kind | Model | Video memory | Download |
+| Kind | Model | Video memory | Download, approximate |
 |---|---|---|---|
-| Sound effects | Stable Audio 3.0 SFX | 2.5 GB | 1.7 GB |
-| Sound effects | MiDashengLM-Gen | 3.5 GB | 3.4 GB |
-| Sound effects | ControlFoley Large | 16 GB | 12.6 GB |
-| Music | Stable Audio 3.0 Small Music | 2.5 GB | 1.7 GB |
-| Music | ACE-Step 1.5 Turbo | 4 GB | 6.2 GB |
-| Music | MiniMax Music 3 | 10 GB | 8.5 GB |
-| Music | ACE-Step 1.5 XL Turbo | 14 GB | 10.7 GB |
-| Speech | Kokoro 82M | 0.6 GB | 0.2 GB |
-| Speech | Chatterbox Turbo | 1.8 GB | 0.7 GB |
-| Speech | Qwen3 TTS 1.7B Base | 3.3 GB | 2.7 GB |
-| Speech | VibeVoice 1.5B | 3 GB | 3.2 GB |
-| Stem separation | HTDemucs 6-stem | 1 GB | 40 MB |
+| Sound effects | Stable Audio 3.0 SFX | 2.4 GB | 1.6 GB |
+| Sound effects | MiDashengLM-Gen | 3.4 GB | 3.1 GB |
+| Sound effects | ControlFoley Large | 15.6 GB | 11.7 GB |
+| Music | Stable Audio 3.0 Small Music | 2.4 GB | 1.6 GB |
+| Music | ACE-Step 1.5 Turbo | 3.9 GB | 5.8 GB |
+| Music | MiniMax Music 3 | 9.8 GB | 7.9 GB |
+| Music | ACE-Step 1.5 XL Turbo | 13.7 GB | 10.0 GB |
+| Speech | Kokoro 82M | 600 MB | 181 MB |
+| Speech | Chatterbox Turbo | 1.8 GB | 667 MB |
+| Speech | Qwen3 TTS 1.7B Base | 3.2 GB | 2.5 GB |
+| Speech | VibeVoice 1.5B | 2.9 GB | 3.0 GB |
+| Stem separation | HTDemucs 6-stem | 1000 MB | 41 MB |
 
-The other models in the catalogue fall in the same range, from 0.4 GB to 36 GB of video memory. The **Models** page
-shows each one's estimate, and its **Fits my GPU** filter hides those that do not fit an NVIDIA card.
+The other models in the catalogue need from 400 MB to 35.1 GB of video memory. The **Models** page shows each one's
+estimate, and its **Fits my GPU** filter hides those that do not fit an NVIDIA card.
 
 ## Disk space
 

@@ -11,11 +11,12 @@ install a model, finish a download that stopped, and remove a model you no longe
 
 ## Install a model
 
-1. In the sidebar, click **Models**.
+1. In the sidebar, click **Models**. If the sidebar shows only icons, first click the sidebar button at the top left of
+   the page to show the labels.
 
    The **Models** page lists every model, with its video memory estimate, licence and status:
 
-   ![The Models page with search, the kind tabs, the Installed, Commercial use and Fits my GPU filters, and a row per model with a Download button](../site/public/docs/start/models.webp)
+   ![The Models page with search, the kind tabs, the Installed, Commercial use and Fits my GPU filters, and a Download button in each model's row](../site/public/docs/start/models.webp)
 
 2. Optional: To see only models that fit your graphics card, click **Fits my GPU**.
 3. If the model's row says **Not in your list**, click **Add** in that row. The row then shows **Download**.

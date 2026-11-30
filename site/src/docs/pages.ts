@@ -134,7 +134,7 @@ export const DOC_PAGES: DocPage[] = [
     blurb: "Install the desktop app, download one model and turn a sentence into a sound effect.",
     metaTitle: "Get started with Mirli: install the app and make your first sound",
     description:
-      "Install the Mirli desktop app on Windows, macOS or Linux, download a 1.7 GB sound-effects model and generate your first sound in about ten minutes.",
+      "Install the Mirli desktop app on Windows, macOS or Linux, download a 1.6 GB sound-effects model and generate your first sound in about ten minutes.",
     ...getStarted,
   },
   {

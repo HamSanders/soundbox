@@ -128,8 +128,6 @@ const SHOTS = [
     route: "#/dashboard",
     prepare: async (page) => {
       await docsStartFresh(page, { route: "#/models" });
-      await page.getByRole("button", { name: "Download Stable Audio 3.0 SFX (audio.cpp)", exact: true }).click();
-      await page.waitForTimeout(1500);
     },
   },
   {
@@ -201,7 +199,8 @@ const SHOTS = [
   {
     name: "docs-start-hf-token",
     route: "#/settings?s=hf-token",
-    clip: (page) => docsBox(page.getByText("Hugging Face token", { exact: true }).first(), { cardOf: true }),
+    clip: (page) =>
+      docsSpan(page.getByText("Hugging Face token", { exact: true }).first(), page.getByRole("button", { name: "Save token" })),
   },
   {
     name: "docs-start-playback",
@@ -212,16 +211,22 @@ const SHOTS = [
   // docs: making
   // The kind pages also render a phone composer, hidden at this width, so ids
   // like #prompt match twice: everything below is scoped to the Create panel.
+  // The app starts with the sidebar folded to an unlabelled icon rail, and the
+  // guides say "In the sidebar, click Create", so most of these open it first
+  // with the sidebar's own shortcut (Ctrl+B, components/ui/sidebar.tsx).
   {
     name: "docs-making-create",
     route: "#/library/sfx",
-    prepare: (page) =>
-      page.locator('aside[aria-label="Create"]').locator("#prompt").fill("heavy wooden door slamming shut in a cold stone corridor"),
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.locator('aside[aria-label="Create"]').locator("#prompt").fill("heavy wooden door slamming shut in a cold stone corridor");
+    },
   },
   {
     name: "docs-making-sfx-seed",
     route: "#/library/sfx",
     prepare: async (page) => {
+      await page.keyboard.press("Control+b");
       await page.locator('aside[aria-label="Create"]').locator("#prompt").fill("glass bottle shattering on concrete, close mic");
       await page.locator('aside[aria-label="Create"]').getByRole("button", { name: /^Seed: / }).click();
       await page.getByRole("button", { name: "Lock seed to reuse it" }).click();
@@ -232,25 +237,32 @@ const SHOTS = [
     name: "docs-making-music",
     route: "#/library/music",
     prepare: async (page) => {
+      await page.keyboard.press("Control+b");
       await page.locator('aside[aria-label="Create"]').locator("#instrumental").click();
-      await page.locator('aside[aria-label="Create"]')
-        .locator("#prompt")
-        .fill("synthwave, 110 BPM, analog bass arpeggio, gated reverb drums, airy female vocal");
-      await page.locator('aside[aria-label="Create"]')
-        .locator("#lyrics")
-        .fill("[verse]\nNeon on the water\nCity never sleeps\n\n[chorus]\nRun, run, Ember Run");
+      await page.locator('aside[aria-label="Create"]').locator("#prompt").fill(
+        "synthwave, 110 BPM, analog bass arpeggio, gated reverb drums, airy female vocal",
+      );
+      await page.locator('aside[aria-label="Create"]').locator("#lyrics").fill(
+        "[verse]\nNeon on the water\nCity never sleeps\n\n[chorus]\nRun, run, Ember Run",
+      );
     },
   },
   {
     name: "docs-making-music-extend",
     route: "#/library/music",
-    prepare: (page) =>
-      page.getByRole("button", { name: "Extend: Ember Run (main theme)", exact: true }).click(),
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      // With the sidebar open the row is too narrow for its quick Extend, so
+      // take the same command from the row's menu, as the guide does.
+      await page.getByRole("button", { name: "More actions for Ember Run (main theme)", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Extend this track" }).click();
+    },
   },
   {
     name: "docs-making-speech",
     route: "#/library/speech",
     prepare: async (page) => {
+      await page.keyboard.press("Control+b");
       await page.locator('aside[aria-label="Create"]').getByRole("button", { name: /^Voice: / }).click();
       await page.getByRole("button", { name: /Narrator/ }).first().click();
       await page.locator('aside[aria-label="Create"]').locator("#prompt").fill("Some doors are closed for a reason.");
@@ -259,16 +271,29 @@ const SHOTS = [
   {
     name: "docs-making-voice-lab",
     route: "#/voice/lab",
-    prepare: (page) => page.getByRole("button", { name: "Details for Mara", exact: true }).click(),
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.getByRole("button", { name: "Details for Mara", exact: true }).click();
+    },
   },
-  { name: "docs-making-voice-clone", route: "#/voice/new/clone" },
+  {
+    name: "docs-making-voice-clone",
+    route: "#/voice/new/clone",
+    prepare: (page) => page.keyboard.press("Control+b"),
+  },
   {
     name: "docs-making-library-menu",
     route: "#/library",
-    prepare: (page) =>
-      page.getByRole("button", { name: "More actions for Vault door slam", exact: true }).click(),
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.getByRole("button", { name: "More actions for Vault door slam", exact: true }).click();
+    },
   },
-  { name: "docs-making-sound-page", route: "#/sounds/snd-demo-theme" },
+  {
+    name: "docs-making-sound-page",
+    route: "#/sounds/snd-demo-theme",
+    prepare: (page) => page.keyboard.press("Control+b"),
+  },
   {
     name: "docs-making-stems",
     route: "#/sounds/snd-demo-theme",
@@ -281,8 +306,17 @@ const SHOTS = [
     name: "docs-making-artwork",
     route: "#/settings",
     prepare: async (page) => {
+      await page.keyboard.press("Control+b");
       await page.locator("#image-mode").click();
       await page.getByRole("option", { name: "Local", exact: true }).click();
+      // Changing the mode does not refetch the artwork status, and queries stay
+      // fresh for 10 s (App.tsx), so leave the page, wait that out, and come
+      // back for a fresh one (the mock keeps state across hash routes). Then
+      // the line under the models quotes the real server.
+      await page.goto(page.url().replace(/#.*$/, "#/dashboard"));
+      await page.waitForTimeout(10_500);
+      await page.goto(page.url().replace(/#.*$/, "#/settings"));
+      await page.getByText("The artwork engine isn't installed yet.").waitFor();
       // The row's own scroll margin leaves room for its heading above it.
       await page.locator("#setting-artwork").evaluate((row) => row.scrollIntoView({ block: "start" }));
       // Keep the "Settings saved" toast out of the frame.
@@ -292,21 +326,28 @@ const SHOTS = [
   {
     name: "docs-making-prompt-styles",
     route: "#/library/music",
-    prepare: (page) =>
-      page
-        .locator('aside[aria-label="Create"]')
-        .locator("#prompt")
-        .fill("lo-fi hip hop, dusty Rhodes chords, upright bass, soft brushed drums, vinyl crackle"),
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.locator('aside[aria-label="Create"]').locator("#prompt").fill(
+        "lo-fi hip hop, dusty Rhodes chords, upright bass, soft brushed drums, vinyl crackle",
+      );
+    },
   },
   {
     name: "docs-making-voice-sample",
     route: "#/voice/new/clone?from=snd-demo-read-01",
-    prepare: (page) => page.getByRole("button", { name: "Transcribe clip 1" }).waitFor(),
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.getByRole("button", { name: "Transcribe clip 1" }).waitFor();
+    },
   },
   {
     name: "docs-making-voice-consent",
     route: "#/voice/new/clone",
-    prepare: (page) => page.getByRole("button", { name: "Save voice" }).scrollIntoViewIfNeeded(),
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.getByRole("button", { name: "Save voice" }).scrollIntoViewIfNeeded();
+    },
   },
   {
     name: "docs-making-delivery",
@@ -751,6 +792,12 @@ async function docsStartFresh(page, { setup = false, route = "#/dashboard", inst
   }, route);
   if (setup) await page.getByRole("dialog").waitFor();
   await page.waitForTimeout(1500);
+  // The app opens with the sidebar folded to unlabelled icons. Open it, so a
+  // step that says "in the sidebar, click Models" has a label to match.
+  if (!setup && (await page.locator('[data-slot="sidebar"][data-state="collapsed"]').count())) {
+    await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
+    await page.waitForTimeout(600);
+  }
 }
 
 async function docsGenerate(page) {
@@ -770,7 +817,8 @@ async function docsSpan(from, to, pad = 16) {
   const b = await to.boundingBox();
   const x = Math.max(0, a.x - pad);
   const y = Math.max(0, a.y - pad);
-  return { x, y, width: Math.min(VIEWPORT.width - x, 840), height: b.y + b.height - a.y + 2 * pad };
+  const right = Math.max(x + 840, b.x + b.width + pad);
+  return { x, y, width: Math.min(VIEWPORT.width, right) - x, height: b.y + b.height - a.y + 2 * pad };
 }
 
 /** The area to crop to: the element, or with `cardOf` the nearest bordered

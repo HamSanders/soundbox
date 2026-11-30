@@ -488,6 +488,9 @@ const SHOTS = [
       await page.mouse.click(600, 20);
       await page.keyboard.press("Shift+Slash");
       await page.getByRole("dialog").waitFor();
+      // The sheet is taller than the window: scroll to its Studio group.
+      await page.getByRole("dialog").evaluate((d) => (d.scrollTop = d.scrollHeight));
+      await page.waitForTimeout(300);
     },
     clip: (page) => unionBox(page, [page.getByRole("dialog")], 12),
   },
@@ -548,6 +551,155 @@ const SHOTS = [
       await page.waitForTimeout(300);
     },
     clip: (page) => unionBox(page, [page.getByRole("dialog")], 4),
+  },
+  {
+    name: "docs-studio-stems-menu",
+    route: "#/library",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "More actions for Ember Run (main theme)" }).first().click();
+      await page.getByRole("menuitem", { name: "Split and open in Studio…" }).waitFor();
+      await page.getByRole("menuitem", { name: "Split and open in Studio…" }).hover();
+    },
+    clip: (page) =>
+      unionBox(page, [page.getByRole("menu"), page.locator("button", { hasText: "Ember Run (main theme)" })], 16),
+  },
+  {
+    name: "docs-studio-repaint",
+    route: STUDIO,
+    prepare: async (page) => {
+      await studioWideTimeline(page);
+      await studioClip(page, "Ember Run (main theme)").click({ button: "right" });
+      await page.locator("button", { hasText: /^Repaint/ }).first().click();
+      await page.getByRole("dialog").waitFor();
+      await page.mouse.move(4, 4);
+    },
+    clip: (page) => unionBox(page, [page.getByRole("dialog")], 4),
+  },
+  {
+    name: "docs-studio-story-menu",
+    route: STUDIO,
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "Story options" }).click();
+      await page.getByRole("menu").waitFor();
+    },
+    clip: (page) =>
+      unionBox(page, [page.getByRole("menu"), page.locator("button", { hasText: "Export" })], 16),
+  },
+  {
+    name: "docs-studio-canvas",
+    route: STUDIO,
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "Use the canvas layout" }).click();
+      await page.waitForTimeout(500);
+      // Move the Library card over the timeline, to show cards sit anywhere.
+      const head = await page.locator('section[aria-label="Library"]').boundingBox();
+      if (head) {
+        await page.mouse.move(head.x + head.width / 2, head.y + 14);
+        await page.mouse.down();
+        await page.mouse.move(head.x + head.width / 2 - 200, head.y + 160, { steps: 8 });
+        await page.mouse.move(head.x + head.width / 2 - 380, head.y + 300, { steps: 8 });
+        await page.mouse.up();
+      }
+      await page.mouse.move(4, 4);
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: "docs-studio-delivery",
+    route: STUDIO,
+    prepare: async (page) => {
+      const script = page.locator('section[aria-label="Script"]');
+      const line = script.locator("textarea").nth(2);
+      await line.hover();
+      const row = line.locator('xpath=ancestor::div[contains(@class,"group")][1]');
+      await row.getByRole("button", { name: /reads this line$/ }).click();
+      await page.getByRole("dialog").or(page.locator("[data-radix-popper-content-wrapper]")).first().waitFor();
+      await page.waitForTimeout(300);
+    },
+    clip: (page) =>
+      unionBox(page, [page.locator('section[aria-label="Script"]'), page.locator("[data-radix-popper-content-wrapper]")], 0),
+  },
+  {
+    name: "docs-studio-fade-trim",
+    route: STUDIO,
+    prepare: async (page) => {
+      await page.keyboard.press("Control+r");
+      const clip = studioClip(page, "Engine room hum");
+      const fade = clip.getByRole("slider", { name: "Fade in" });
+      const f = await fade.boundingBox();
+      await page.mouse.move(f.x + f.width / 2, f.y + f.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(f.x + 30, f.y + f.height / 2, { steps: 6 });
+      await page.mouse.move(f.x + 70, f.y + f.height / 2, { steps: 6 });
+      await page.mouse.up();
+      // Outline the two handles the page talks about, inside the clip so
+      // its own overflow does not cut the outline off.
+      await clip.getByRole("separator", { name: "Trim the start" }).evaluate((el) => {
+        el.style.outline = "2px solid #f5c542";
+        el.style.outlineOffset = "-2px";
+      });
+      await clip.getByRole("slider", { name: "Fade in" }).evaluate((el) => {
+        el.style.outline = "2px solid #f5c542";
+        el.style.outlineOffset = "1px";
+      });
+      await page.mouse.move(4, 4);
+    },
+    clip: async (page) => {
+      const b = await studioClip(page, "Engine room hum").boundingBox();
+      return { x: b.x - 40, y: b.y - 14, width: 320, height: b.height + 28 };
+    },
+  },
+  {
+    name: "docs-studio-ruler-region",
+    route: STUDIO,
+    prepare: async (page) => {
+      await studioWideTimeline(page);
+      const a = await studioClip(page, "Mara: Reyes").boundingBox();
+      const b = await studioClip(page, "Captain Reyes: Then").boundingBox();
+      const rulerY = (await page.locator('section[aria-label="Timeline"]').boundingBox()).y + 56;
+      await page.keyboard.down("Shift");
+      await page.mouse.move(a.x + 2, rulerY);
+      await page.mouse.down();
+      await page.mouse.move(b.x + b.width / 2, rulerY, { steps: 6 });
+      await page.mouse.move(b.x + b.width - 2, rulerY, { steps: 6 });
+      await page.mouse.up();
+      await page.keyboard.up("Shift");
+      await page.mouse.move(4, 4);
+    },
+    clip: async (page) => {
+      const t = await page.locator('section[aria-label="Timeline"]').boundingBox();
+      const a = await studioClip(page, "Mara: Reyes").boundingBox();
+      return { x: t.x, y: t.y, width: Math.min(t.width, a.x - t.x + 420), height: a.y + a.height + 12 - t.y };
+    },
+  },
+  {
+    name: "docs-studio-recording",
+    route: STUDIO,
+    prepare: async (page) => {
+      // Headless Chromium has no microphone: hand the app a tone instead, so
+      // the timer and the level meter have something to show.
+      await page.evaluate(() => {
+        navigator.mediaDevices.getUserMedia = async () => {
+          const ac = new AudioContext();
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          gain.gain.value = 0.6;
+          const dest = ac.createMediaStreamDestination();
+          osc.connect(gain).connect(dest);
+          osc.start();
+          await ac.resume();
+          return dest.stream;
+        };
+      });
+      await page.getByRole("button", { name: "Record onto a new track at the playhead" }).click();
+      await page.getByRole("button", { name: /^Stop recording/ }).waitFor();
+      await page.waitForTimeout(2300);
+      await page.mouse.move(4, 4);
+    },
+    clip: async (page) => {
+      const t = await page.locator('section[aria-label="Timeline"]').boundingBox();
+      return { x: t.x, y: t.y, width: Math.min(t.width, 760), height: 64 };
+    },
   },
   // docs: agents
   { name: "docs-agents-connect", route: "#/agents" },

@@ -3,7 +3,7 @@
 The keys and gestures the studio responds to. The *main clip* is the selected clip that was clicked without
 <kbd>Shift</kbd>. Inside the app, <kbd>?</kbd> outside a text box opens a shorter list.
 
-![The Keyboard shortcuts sheet that opens with the question mark key](../site/public/docs/studio/shortcuts.webp)
+![The in-app Keyboard shortcuts sheet scrolled to its Studio group, from Space to Alt and drag](../site/public/docs/studio/shortcuts.webp)
 
 | Action | Windows and Linux | macOS | Where |
 | --- | --- | --- | --- |

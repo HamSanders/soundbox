@@ -38,6 +38,8 @@ The story is unchanged, so you can keep editing and export again. Each export is
 2. Select **Delete story, keep audio** to remove only the arrangement, or **Delete story and its audio** to remove
    the generated sounds too.
 
+![The studio header's three-dot menu with Delete story, keep audio and Delete story and its audio](../site/public/docs/studio/story-menu.webp)
+
 ## What's next
 
 - [Your library](./LIBRARY.md) to find, download or reuse the exported sound.

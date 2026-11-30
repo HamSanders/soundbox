@@ -35,6 +35,8 @@ this browser, so a panel you close and reopen returns to where it was.
 To lay the cards out like the columns again, select **Tidy the canvas** in the **Panels** menu. To go back to columns,
 select **Columns** under **Layout**.
 
+![The studio in the Canvas layout, with the Library card dragged over the Script and Timeline cards](../site/public/docs/studio/canvas.webp)
+
 ## Move a panel to its own window
 
 1. In the panel's header, click the pop-out icon (an arrow leaving a box). The panel opens in a new window, at the

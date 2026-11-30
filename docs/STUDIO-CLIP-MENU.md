@@ -48,6 +48,8 @@ a new style, or redo one bad moment.
 7. Click **Repaint**. The new audio replaces the stretch inside the clip. The clip does not move or change length,
    and the audio outside the stretch is unchanged.
 
+![The Repaint dialog with the What should be there box, the Strength slider at 0.70 and the Mode list set to Balanced](../site/public/docs/studio/repaint.webp)
+
 To go back, undo. Both takes stay in your library.
 
 ## What's next

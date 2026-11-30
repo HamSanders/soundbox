@@ -18,6 +18,12 @@ import * as audiocpp from "../../../docs/AUDIOCPP.md?doc";
 import * as desktop from "../../../docs/DESKTOP.md?doc";
 import * as api from "../../../docs/API.md?doc";
 import * as mcp from "../../../docs/MCP.md?doc";
+import * as mcpConnect from "../../../docs/MCP-CONNECT.md?doc";
+import * as mcpSounds from "../../../docs/MCP-SOUNDS.md?doc";
+import * as mcpStories from "../../../docs/MCP-STORIES.md?doc";
+import * as mcpStudio from "../../../docs/MCP-STUDIO.md?doc";
+import * as mcpAuthors from "../../../docs/MCP-AUTHORS.md?doc";
+import * as connectAgent from "../../../docs/CONNECT-AGENT.md?doc";
 import type { DocHeading } from "../../plugins/markdown";
 import { MCP_TOOLS } from "@/content/mcp/tools";
 
@@ -26,6 +32,10 @@ export interface DocPage {
   /** Sidebar label. Usually shorter than the document's own `# Title`. */
   label: string;
   section: string;
+  /** The page this one sits under in the sidebar, by slug. */
+  parent?: string;
+  /** The Diátaxis type: decides how the page is written. */
+  kind?: "tutorial" | "how-to" | "reference" | "explanation";
   title: string;
   html: string;
   headings: DocHeading[];
@@ -82,6 +92,17 @@ export const DOC_PAGES: DocPage[] = [
     ...artwork,
   },
   {
+    slug: "connect-agent",
+    label: "Connect an AI agent",
+    section: "Agents",
+    kind: "how-to",
+    blurb: "Let Claude Code, Cursor, Codex or another assistant make sound with Mirli.",
+    metaTitle: "Connect Claude Code, Cursor or Codex to Mirli",
+    description:
+      "Set up Claude Code, Codex, Cursor, VS Code, Claude Desktop and other AI assistants to generate sound effects, music and speech with Mirli on your own computer.",
+    ...connectAgent,
+  },
+  {
     slug: "endpoints",
     label: "Custom endpoints",
     section: "Using Mirli",
@@ -122,10 +143,56 @@ export const DOC_PAGES: DocPage[] = [
     slug: "mcp",
     label: "MCP tools",
     section: "Reference",
+    kind: "reference",
     blurb: "The tools an agent gets when it connects to Mirli over MCP.",
     metaTitle: "MCP server reference: tools and connecting a client",
     description: `The ${MCP_TOOLS.length} tools an agent gets over MCP, and how to connect Claude Code or any HTTP or stdio MCP client to Mirli running on your own machine.`,
     ...mcp,
+  },
+  {
+    slug: "mcp-connect",
+    label: "Transports",
+    section: "Reference",
+    parent: "mcp",
+    kind: "reference",
+    blurb: "Streamable HTTP, the stdio bridge, access tokens, allowed hosts and progress notifications.",
+    ...mcpConnect,
+  },
+  {
+    slug: "mcp-sounds",
+    label: "Sound tools",
+    section: "Reference",
+    parent: "mcp",
+    kind: "reference",
+    blurb: "generate, separate, enhance_prompt, list_models, the library tools and search_docs.",
+    ...mcpSounds,
+  },
+  {
+    slug: "mcp-stories",
+    label: "Speech and stories",
+    section: "Reference",
+    parent: "mcp",
+    kind: "reference",
+    blurb: "Voices, speak, delivery, and the tools that build and voice a story.",
+    ...mcpStories,
+  },
+  {
+    slug: "mcp-studio",
+    label: "The studio",
+    section: "Reference",
+    parent: "mcp",
+    kind: "reference",
+    blurb: "Lanes, the device rack, and reading and editing the studio the user has open.",
+    ...mcpStudio,
+  },
+  {
+    slug: "mcp-authors",
+    label: "Behaviour and telemetry",
+    section: "Reference",
+    parent: "mcp",
+    kind: "reference",
+    blurb: "Queueing, errors, prompt style, licences, skills, logging and OpenTelemetry.",
+    ...mcpAuthors,
   },
 ];
 

@@ -114,6 +114,13 @@ const SHOTS = [
   { name: "app-agents", route: "#/agents" },
   { name: "app-voice-new", route: "#/voice/new" },
   { name: "app-voice-clone", route: "#/voice/new/clone" },
+  // docs: agents
+  { name: "docs-agents-connect", route: "#/agents" },
+  {
+    name: "docs-agents-skills",
+    route: "#/agents",
+    prepare: (page) => page.getByRole("tab", { name: /Skills/ }).click(),
+  },
 ];
 
 /* ------------------------------------------------------------------ args */

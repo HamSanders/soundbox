@@ -128,8 +128,6 @@ const SHOTS = [
     route: "#/dashboard",
     prepare: async (page) => {
       await docsStartFresh(page, { route: "#/models" });
-      await page.getByRole("button", { name: "Download Stable Audio 3.0 SFX (audio.cpp)", exact: true }).click();
-      await page.waitForTimeout(1500);
     },
   },
   {
@@ -201,7 +199,8 @@ const SHOTS = [
   {
     name: "docs-start-hf-token",
     route: "#/settings?s=hf-token",
-    clip: (page) => docsBox(page.getByText("Hugging Face token", { exact: true }).first(), { cardOf: true }),
+    clip: (page) =>
+      docsSpan(page.getByText("Hugging Face token", { exact: true }).first(), page.getByRole("button", { name: "Save token" })),
   },
   {
     name: "docs-start-playback",
@@ -599,6 +598,12 @@ async function docsStartFresh(page, { setup = false, route = "#/dashboard", inst
   }, route);
   if (setup) await page.getByRole("dialog").waitFor();
   await page.waitForTimeout(1500);
+  // The app opens with the sidebar folded to unlabelled icons. Open it, so a
+  // step that says "in the sidebar, click Models" has a label to match.
+  if (!setup && (await page.locator('[data-slot="sidebar"][data-state="collapsed"]').count())) {
+    await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
+    await page.waitForTimeout(600);
+  }
 }
 
 async function docsGenerate(page) {
@@ -618,7 +623,8 @@ async function docsSpan(from, to, pad = 16) {
   const b = await to.boundingBox();
   const x = Math.max(0, a.x - pad);
   const y = Math.max(0, a.y - pad);
-  return { x, y, width: Math.min(VIEWPORT.width - x, 840), height: b.y + b.height - a.y + 2 * pad };
+  const right = Math.max(x + 840, b.x + b.width + pad);
+  return { x, y, width: Math.min(VIEWPORT.width, right) - x, height: b.y + b.height - a.y + 2 * pad };
 }
 
 /** The area to crop to: the element, or with `cardOf` the nearest bordered

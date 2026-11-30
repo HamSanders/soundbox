@@ -7,8 +7,8 @@ You need:
 
 | Need | Amount |
 |---|---|
-| Download | The app, plus 1.7 GB for the model |
-| Memory | About 2.5 GB of video memory, or the same amount of free system memory (RAM) on a computer without a graphics card |
+| Download | The app, plus about 1.6 GB for the model |
+| Memory | 2.4 GB of video memory, or the same amount of free system memory (RAM) on a computer without a graphics card |
 | Time | About ten minutes, most of it the download |
 
 If you are not sure your computer qualifies, check the [system requirements](./REQUIREMENTS.md) first.
@@ -52,14 +52,25 @@ In this tutorial you install the one model you need yourself, so you know where 
 
 The dialog closes and you see the home page with the message **No models installed yet**.
 
+## Open the sidebar
+
+Mirli starts with its sidebar folded to a row of icons on the left edge of the window.
+
+- At the top left of the page, next to the back arrow, click the sidebar button.
+
+The sidebar opens and shows the name of each page: **Create**, **Library**, **Models** and the others.
+
 ## Download the sound-effects model
 
 1. In the sidebar, click **Models**.
+
+   The **Models** page lists the models you can download:
+
+   ![The Models page with the sidebar open and a Download button in each model's row, Stable Audio 3.0 SFX first](../site/public/docs/start/models.webp)
+
 2. In the row for **Stable Audio 3.0 SFX (audio.cpp)**, click **Download**.
 
-   A progress bar shows how much has arrived and the time left:
-
-   ![The Models page with Stable Audio 3.0 SFX downloading at 65 percent](../site/public/docs/start/models.webp)
+   A progress bar appears in the row, with how much has arrived and the time left.
 
 3. Wait until the row says **Installed** and shows **Load**:
 

@@ -167,7 +167,7 @@ export async function status(): Promise<InstallStatus> {
     version: managed ? basename(join(binary, "..")) : null,
     path: binary,
     backend: detectBackend(),
-    source: managed ? "managed" : (envVar(BIN_ENV) ?? "").trim() ? "env" : "path",
+    source: managed ? "managed" : binaryOverride() ? "env" : "path",
   };
 }
 
@@ -181,6 +181,17 @@ function isManagedPath(path: string): boolean {
 }
 
 /**
+ * The path `MIRLI_AUDIOCPP_BIN` names, or null when it is unset or blank.
+ *
+ * When it is set it is the only place `findBinary()` looks, so a managed
+ * install would never be used: callers that would install one first check
+ * this, and say the variable is wrong instead.
+ */
+export function binaryOverride(): string | null {
+  return (envVar(BIN_ENV) ?? "").trim() || null;
+}
+
+/**
  * Locate audiocpp_cli: explicit env var, then a `soundbox model install
  * audiocpp`-managed install, then PATH.
  *
@@ -188,7 +199,7 @@ function isManagedPath(path: string): boolean {
  * doesn't have a stray system-wide `audiocpp_cli` silently win instead.
  */
 export async function findBinary(): Promise<string | null> {
-  const override = (envVar(BIN_ENV) ?? "").trim();
+  const override = binaryOverride();
   if (override) return (await isFile(override)) ? override : null;
 
   const managed = await findManagedBinary();

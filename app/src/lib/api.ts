@@ -1681,6 +1681,12 @@ export interface AudioCppRuntimeStatus {
   models_dir: string;
   /** What a managed install would use, so an override can be labelled as one. */
   models_dir_default: string;
+  /** The job installing the runtime right now, whichever started it (Install
+   *  runtime, or a model download that needed it first). Absent on older servers. */
+  install_job_id?: string | null;
+  /** MIRLI_AUDIOCPP_BIN when set: it outranks any install, so while it names a
+   *  missing file, installing would not help. Absent on older servers. */
+  env_override?: string | null;
 }
 
 export interface MirliApi {
@@ -1693,6 +1699,8 @@ export interface MirliApi {
   listModels(): Promise<Model[]>;
   listAudioCppCatalog(): Promise<AudioCppCatalogEntry[]>;
   getAudioCppRuntime(): Promise<AudioCppRuntimeStatus>;
+  /** Install the audio.cpp runtime; follows an install already running. */
+  installAudioCppEngine(): Promise<JobRef>;
   downloadModel(id: string): Promise<JobRef>;
   /** One short render, timed, nothing saved. Resolves even when the render
    *  fails: the result says so. */
@@ -2012,6 +2020,8 @@ export const httpApi: MirliApi = {
     request<AudioCppCatalogEntry[]>("/api/models/audiocpp/catalog"),
 
   getAudioCppRuntime: () => request<AudioCppRuntimeStatus>("/api/models/audiocpp/runtime"),
+  installAudioCppEngine: () =>
+    request<JobRef>("/api/models/audiocpp/engine/install", { method: "POST" }),
 
   downloadModel: (id) =>
     request<JobRef>(`/api/models/${encodeURIComponent(id)}/download`, {

@@ -32,6 +32,9 @@ to follow [Semantic Versioning](https://semver.org/).
 - **The desktop title bar lines up with what is under it.** The sidebar button sits above the sidebar's icons, and with the sidebar folded the back button sits above the page's left edge.
 - **The mirli.app home page opens with sounds you can play.** Six example renders sit around the headline as cards, each drawn as its own waveform; press one to hear it. On a narrow window they are one row that scrolls sideways. The app screenshot now follows below.
 
+### Fixed
+- **A new desktop install can make sound without a command line.** The desktop app does not ship the audio.cpp runtime, and nothing in the app installed it, so every model download failed with "isn't on this machine yet". A model's first download now installs the runtime before the weights, from the Models page, first-run setup and the API alike. The Models page says when the runtime is missing and has **Install runtime**, as do a **Runtime missing** model's details and Settings → Models & engines. If `MIRLI_AUDIOCPP_BIN` points at a missing file, Mirli does not install over it and says to fix the path. Servers with downloads turned off (`MIRLI_DISABLE=downloads`) still refuse both.
+
 ## [0.6.4] - 2026-11-25
 
 ### Changed

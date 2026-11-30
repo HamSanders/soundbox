@@ -25,6 +25,21 @@ import * as voiceLabSample from "../../../docs/VOICE-LAB-SAMPLE.md?doc";
 import * as voiceLabConsent from "../../../docs/VOICE-LAB-CONSENT.md?doc";
 import * as voiceLabDelivery from "../../../docs/VOICE-LAB-DELIVERY.md?doc";
 import * as studio from "../../../docs/STUDIO.md?doc";
+import * as studioPanels from "../../../docs/STUDIO-PANELS.md?doc";
+import * as studioTimeline from "../../../docs/STUDIO-TIMELINE.md?doc";
+import * as studioClipMenu from "../../../docs/STUDIO-CLIP-MENU.md?doc";
+import * as studioAdding from "../../../docs/STUDIO-ADDING.md?doc";
+import * as studioMixing from "../../../docs/STUDIO-MIXING.md?doc";
+import * as studioDevices from "../../../docs/STUDIO-DEVICES.md?doc";
+import * as studioMidi from "../../../docs/STUDIO-MIDI.md?doc";
+import * as studioPianoRoll from "../../../docs/STUDIO-PIANO-ROLL.md?doc";
+import * as studioInstruments from "../../../docs/STUDIO-INSTRUMENTS.md?doc";
+import * as studioChat from "../../../docs/STUDIO-CHAT.md?doc";
+import * as studioExport from "../../../docs/STUDIO-EXPORT.md?doc";
+import * as studioShortcuts from "../../../docs/STUDIO-SHORTCUTS.md?doc";
+import * as studioScript from "../../../docs/STUDIO-SCRIPT.md?doc";
+import * as studioStems from "../../../docs/STUDIO-STEMS.md?doc";
+import * as studioEffects from "../../../docs/STUDIO-EFFECTS.md?doc";
 import * as library from "../../../docs/LIBRARY.md?doc";
 import * as libraryEditing from "../../../docs/LIBRARY-EDITING.md?doc";
 import * as artwork from "../../../docs/ARTWORK.md?doc";
@@ -239,10 +254,145 @@ export const DOC_PAGES: DocPage[] = [
   {
     slug: "studio",
     label: "The studio",
-    section: "Using Mirli",
-    blurb:
-      "Arranging: lanes and clips, trimming, fades and crossfades, the mixer, the device rack, and the export.",
+    section: "The studio",
+    kind: "explanation",
+    blurb: "What the studio is, its two builders, and what each panel is for.",
     ...studio,
+  },
+  {
+    slug: "studio-script",
+    label: "Turn a script into a scene",
+    section: "The studio",
+    parent: "studio",
+    kind: "how-to",
+    blurb: "Write or paste a script, cast each line to a voice, and read it onto the timeline.",
+    ...studioScript,
+  },
+  {
+    slug: "studio-stems",
+    label: "Split a song into stems",
+    section: "The studio",
+    parent: "studio",
+    kind: "how-to",
+    blurb: "Separate a song into vocals, drums, bass and the rest, each on its own lane.",
+    ...studioStems,
+  },
+  {
+    slug: "studio-adding",
+    label: "Add sound to the timeline",
+    section: "The studio",
+    parent: "studio",
+    kind: "how-to",
+    blurb: "Generate, drag in, import or record audio into a story, or add a spoken line.",
+    ...studioAdding,
+  },
+  {
+    slug: "studio-timeline",
+    label: "Arrange clips",
+    section: "The studio",
+    parent: "studio",
+    kind: "how-to",
+    blurb: "Select, move, trim, split, fade, loop and zoom clips on the timeline.",
+    ...studioTimeline,
+  },
+  {
+    slug: "studio-clip-menu",
+    label: "Regenerate or repaint a clip",
+    section: "The studio",
+    parent: "studio",
+    kind: "how-to",
+    blurb: "Read a line again, extend or cover music, or repaint one stretch of a clip.",
+    ...studioClipMenu,
+  },
+  {
+    slug: "studio-mixing",
+    label: "Mix the tracks",
+    section: "The studio",
+    parent: "studio",
+    kind: "how-to",
+    blurb: "Rename tracks, set their volume, mute or solo them, and add or remove them.",
+    ...studioMixing,
+  },
+  {
+    slug: "studio-devices",
+    label: "Add effects",
+    section: "The studio",
+    parent: "studio",
+    kind: "how-to",
+    blurb: "Put a compressor, EQ, reverb or other effect on a track with the device rack.",
+    ...studioDevices,
+  },
+  {
+    slug: "studio-effects",
+    label: "Studio effects",
+    section: "The studio",
+    parent: "studio",
+    kind: "reference",
+    blurb: "The eight device rack effects, with every control's range and default.",
+    ...studioEffects,
+  },
+  {
+    slug: "studio-midi",
+    label: "Record a MIDI take",
+    section: "The studio",
+    parent: "studio",
+    kind: "how-to",
+    blurb: "Play or import notes in the MIDI panel, tidy the timing, and map a controller.",
+    ...studioMidi,
+  },
+  {
+    slug: "studio-piano-roll",
+    label: "Edit notes",
+    section: "The studio",
+    parent: "studio",
+    kind: "how-to",
+    blurb: "Draw, move and delete notes in the piano roll, and re-render a placed take.",
+    ...studioPianoRoll,
+  },
+  {
+    slug: "studio-instruments",
+    label: "Turn notes into an instrument",
+    section: "The studio",
+    parent: "studio",
+    kind: "how-to",
+    blurb: "Have a music model play your MIDI take as an instrument, or use sampled instruments.",
+    ...studioInstruments,
+  },
+  {
+    slug: "studio-chat",
+    label: "Edit with Chat",
+    section: "The studio",
+    parent: "studio",
+    kind: "how-to",
+    blurb: "Change the story by typing what you want in the Chat panel.",
+    ...studioChat,
+  },
+  {
+    slug: "studio-export",
+    label: "Export the mix",
+    section: "The studio",
+    parent: "studio",
+    kind: "how-to",
+    blurb: "Mix the story down to one sound in your library, or delete the story.",
+    ...studioExport,
+  },
+  {
+    slug: "studio-panels",
+    label: "Arrange the panels",
+    section: "The studio",
+    parent: "studio",
+    kind: "how-to",
+    blurb: "Open, resize and pop out the studio's panels, or place them freely on a canvas.",
+    ...studioPanels,
+  },
+  {
+    slug: "studio-shortcuts",
+    label: "Keyboard shortcuts",
+    section: "The studio",
+    parent: "studio",
+    kind: "reference",
+    blurb: "Every key and gesture the studio responds to, in one table.",
+    ...studioShortcuts,
   },
   {
     slug: "library",

@@ -10,6 +10,9 @@
 import * as getStarted from "../../../docs/GET-STARTED.md?doc";
 import * as models from "../../../docs/MODELS.md?doc";
 import * as troubleshooting from "../../../docs/TROUBLESHOOTING.md?doc";
+import * as requirements from "../../../docs/REQUIREMENTS.md?doc";
+import * as modelsByTask from "../../../docs/MODELS-BY-TASK.md?doc";
+import * as modelsLicences from "../../../docs/MODELS-LICENCES.md?doc";
 import * as install from "../../../docs/INSTALL.md?doc";
 import * as architecture from "../../../docs/ARCHITECTURE.md?doc";
 import * as generating from "../../../docs/GENERATING.md?doc";
@@ -31,6 +34,8 @@ export interface DocPage {
   section: string;
   /** The page this one sits under in the sidebar, by slug. */
   parent?: string;
+  /** The Diátaxis type: decides how the page is written. */
+  kind?: "tutorial" | "how-to" | "reference" | "explanation";
   title: string;
   html: string;
   headings: DocHeading[];
@@ -45,27 +50,22 @@ export interface DocPage {
 export const DOC_PAGES: DocPage[] = [
   {
     slug: "get-started",
-    label: "Get started",
+    label: "Make your first sound",
     section: "Get started",
-    blurb: "Install the desktop app, download a first model and make your first sound.",
+    kind: "tutorial",
+    blurb: "Install the desktop app, download one model and turn a sentence into a sound effect.",
     metaTitle: "Get started with Mirli: install the app and make your first sound",
     description:
-      "Download the Mirli desktop app for Windows, macOS or Linux, answer the setup questions, install a model and generate your first sound effect.",
+      "Install the Mirli desktop app on Windows, macOS or Linux, download a 1.7 GB sound-effects model and generate your first sound in about ten minutes.",
     ...getStarted,
   },
   {
-    slug: "models",
-    label: "Choosing a model",
+    slug: "requirements",
+    label: "System requirements",
     section: "Get started",
-    blurb: "What each kind of model makes, whether it fits your computer, and what its licence lets you do.",
-    ...models,
-  },
-  {
-    slug: "troubleshooting",
-    label: "Troubleshooting",
-    section: "Get started",
-    blurb: "What the app's error messages mean, and what to do about each one.",
-    ...troubleshooting,
+    kind: "reference",
+    blurb: "Will it run on my computer? Systems, graphics cards, and the memory and download size of each model.",
+    ...requirements,
   },
   {
     slug: "install",
@@ -109,6 +109,40 @@ export const DOC_PAGES: DocPage[] = [
     section: "Using Mirli",
     blurb: "Cover art for generated music, avatars for saved voices, and the image models behind them.",
     ...artwork,
+  },
+  {
+    slug: "models",
+    label: "Install a model",
+    section: "Models",
+    kind: "how-to",
+    blurb: "Download a model from the Models page, finish an interrupted download, and remove one you no longer need.",
+    ...models,
+  },
+  {
+    slug: "models-by-task",
+    label: "Models by task",
+    section: "Models",
+    parent: "models",
+    kind: "reference",
+    blurb: "Every model grouped by what it makes, with its memory, licence label and test status.",
+    ...modelsByTask,
+  },
+  {
+    slug: "models-licences",
+    label: "About model licences",
+    section: "Models",
+    parent: "models",
+    kind: "explanation",
+    blurb: "Can I sell what I make? What each licence label means, and why the models differ.",
+    ...modelsLicences,
+  },
+  {
+    slug: "troubleshooting",
+    label: "Troubleshoot Mirli",
+    section: "Help",
+    kind: "how-to",
+    blurb: "Quick fixes by symptom, the app's error messages, where the logs are, and what to put in a bug report.",
+    ...troubleshooting,
   },
   {
     slug: "endpoints",

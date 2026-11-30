@@ -1,105 +1,87 @@
-# Choosing a model
+# Install a model
 
-A model is what turns your words into sound. Each one does one kind of job, has its own size and its own licence.
-You download them from the **Models** page in the sidebar, and they stay on your computer.
+Mirli makes each kind of sound with a model that you download once and keep on your computer. This page shows how to
+install a model, finish a download that stopped, and remove a model you no longer need.
 
-![The Models page: search, the kind switch, filters, and a row per model with its size, licence, status and a Download button](../site/public/docs/start/models.webp)
+## Before you begin
 
-## The kinds of model
+- Pick the model. [Models by task](./MODELS-BY-TASK.md) lists them by what they make.
+- Check that it fits your computer and that you have the disk space. See the
+  [system requirements](./REQUIREMENTS.md).
 
-The switch at the top of the list filters by kind:
+## Install a model
 
-| Kind | What it makes | Where you use it |
-|---|---|---|
-| **SFX** | Sound effects, foley, ambience | **Create → SFX** |
-| **Music** | Instrumental tracks and loops; some sing lyrics | **Create → Music** |
-| **Speech** | A voice reading your text. Several can clone a voice from a short recording | **Create → Speech**, the **Voice Lab** |
-| **Separation** | Splits a track into vocals, drums, bass and the rest | **Split into stems…** on any sound |
+1. In the sidebar, click **Models**.
 
-Four models are on the list from the start, and each has been run end to end:
+   The **Models** page lists every model, with its video memory estimate, licence and status:
 
-| Model | Good for | Commercial use |
-|---|---|---|
-| Stable Audio 3.0 SFX | Sound effects | Conditional: free below $1M revenue a year |
-| Stable Audio 3.0 Small Music | Instrumental music, loops | Conditional: free below $1M revenue a year |
-| ACE-Step 1.5 Turbo | Songs with lyrics | Yes (MIT) |
-| MiniMax Music 3 | Songs with lyrics, needs about 10 GB of video memory | Conditional |
+   ![The Models page with search, the kind tabs, the Installed, Commercial use and Fits my GPU filters, and a row per model with a Download button](../site/public/docs/start/models.webp)
 
-About sixty more are in the same list marked **Not in your list**: most are speech models, plus more music, sound
-effect, separation and voice-change models. Click **Add** on one to put it in your list, then **Download** it.
+2. Optional: To see only models that fit your graphics card, click **Fits my GPU**.
+3. If the model's row says **Not in your list**, click **Add** in that row. The row then shows **Download**.
+4. In the model's row, click **Download**.
 
-## Reading a row
+   If the model's licence forbids commercial use, the **This model forbids commercial use** dialog opens. To go on,
+   click **I understand, download anyway**.
 
-- **The size** (2.4 GB, 600 MB) is how much video memory the model needs while it runs. Downloads run from about
-  1 to 10 GB each.
-- **The licence chip** says whether you can use what it makes commercially. See [Licences](#licences-and-commercial-use).
-- **Unverified** means nobody has made a sound with this model through Mirli yet. It may work fine, but its
-  defaults, and even its licence, are not confirmed.
-- **The status** says where the model is: **Not installed**, **Downloading**, **Installed** (on disk, ready),
-  **Loaded** (in memory now), **Incomplete** (the download stopped partway) or **Error**.
+   ![The dialog This model forbids commercial use, with Cancel and I understand, download anyway](../site/public/docs/start/noncommercial.webp)
 
-The button on the right is the next thing to do: **Download**, **Load**, **Unload**, **Repair** for an incomplete
-download, or **Add** for a model not in your list yet.
+5. Wait until the row says **Installed**.
 
-Only one model sits in video memory at a time. Generating with another one unloads the first, so you never need to
-manage this by hand.
+   ![The Stable Audio 3.0 SFX row with the status Installed and a Load button](../site/public/docs/start/installed.webp)
 
-## Will it run on my computer?
+You can now choose the model on the **Create** page. You can leave the **Models** page while the download
+runs; it continues in the background.
 
-Turn on **Fits my GPU** to see only the models whose estimate fits your graphics card. Mirli knows your card's
-memory only for NVIDIA cards, so the filter appears only there.
+## Install a gated model
 
-- **NVIDIA:** most models fit in a few GB. MiniMax Music 3 wants about 10 GB.
-- **Apple silicon:** models run on the Mac's graphics. None of the four above has been confirmed on a Mac yet.
-- **AMD, Intel or no graphics card:** models run on the processor. It works, but a clip that takes seconds on a
-  graphics card takes minutes. Developers can try the [Vulkan backend](./AUDIOCPP.md#choosing-a-backend).
+A gated model's publisher asks you to accept their terms on Hugging Face before you download. None of the audio models
+in Mirli's catalogue is gated. The Stable Diffusion 3.5 Medium artwork model is, and so can be a model you add
+yourself.
 
-**Show packs** at the top offers one model each for sound effects, music and voice in four sizes, from **Fast** to
-**Max**, with the total download size. Packs leave out non-commercial models.
+Before you begin, create a free account at [huggingface.co](https://huggingface.co).
 
-## Details and licence
+1. Open the model's page on Hugging Face and accept its licence. For a model on the **Models** page, its details
+   panel links to that page.
+2. On the [Hugging Face access tokens page](https://huggingface.co/settings/tokens), create a token with **Read**
+   access and copy it.
+3. In Mirli, go to **Settings > Models & engines**.
+4. In the **Hugging Face token** box, paste the token and click **Save token**.
 
-Click a row's name to open its details on the right: what the model is for, its licence, how long a clip it can make,
-and **Delete weights** to free the disk space.
+   ![The Hugging Face token setting, with an empty token box and the Save token button](../site/public/docs/start/hf-token.webp)
 
-![The details panel for Stable Audio 3.0 SFX: the description, a Conditional licence chip with the licence summary, and the specs](../site/public/docs/start/model-details.webp)
+5. Download the model again, from the **Models** page or, for an artwork model, from
+   **Settings > Prompt assistant & artwork**.
 
-## Licences and commercial use
+You need both the accepted licence and the token. With only one of them, Hugging Face refuses the download.
 
-Mirli itself is free and open source. The models are not all free to use commercially, and each row says which:
+## Finish an interrupted download
 
-| Chip | Meaning |
-|---|---|
-| **Commercial OK** | You can sell or publish what it makes. |
-| **Conditional** | Commercial use with conditions, such as a revenue limit. The details panel says which. |
-| **Non-commercial** | Personal and research use only. |
-| **Unconfirmed** | The terms could not be confirmed, so treat it as non-commercial. |
+If a download stops partway, the row says **Incomplete**. The part that arrived is kept.
 
-**Commercial use** above the list hides everything that is not **Commercial OK**. Downloading a non-commercial model
-asks you to confirm first:
+- In the model's row, click **Repair**. Mirli downloads only what is missing.
 
-![The dialog This model forbids commercial use, with Cancel and I understand, download anyway](../site/public/docs/start/noncommercial.webp)
+## Free video memory
 
-> [!IMPORTANT]
-> The chips summarise each licence; they are not legal advice. Use **Read the licence** in the details panel
-> before you ship something made with a model.
+A model stays in video memory after you use it, until another model replaces it or it sits unused for the time set in
+**Settings > Performance > Auto-unload model**.
 
-## Gated models and the Hugging Face token
+- To free the memory now, click **Unload** in the model's row.
 
-Models download from Hugging Face. None of the audio models needs an account. A few others do, such as the optional
-Stable Diffusion 3.5 Medium artwork model: the publisher wants you to accept its terms first. Mirli calls these
-**gated**, and the details panel lists both steps:
+## Remove a model
 
-1. Sign in at [huggingface.co](https://huggingface.co), open the model's page and accept its licence.
-2. Create a token with **read** access at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens).
-3. In Mirli, open **Settings → Models & engines → Hugging Face token**, paste the token and click **Save token**.
+1. On the **Models** page, click the model's name to open its details.
 
-![The Hugging Face token setting under Models & engines, with an empty token field and Save token](../site/public/docs/start/hf-token.webp)
+   ![The details panel for Stable Audio 3.0 SFX, with its description, licence and specs](../site/public/docs/start/model-details.webp)
 
-Then click **Download** again. A token on its own is not enough: if you skip the first step, Hugging Face still
-refuses the download.
+2. Click **Delete weights**.
+3. In the **Delete cached weights?** dialog, click **Delete weights**.
 
-## Freeing space
+The download is removed from your disk. Sounds you made with the model stay in your library, and you can download
+the model again at any time.
 
-Open the model's details and click **Delete weights**. You can download it again later. Sounds you made with it are
-kept. The weights live in a `models` folder inside the `.mirli` folder in your home folder.
+## What's next
+
+- [Make your first sound](./GET-STARTED.md) with a model you installed.
+- [About model licences](./MODELS-LICENCES.md) explains what each licence label lets you do.
+- If a download fails, see [A model does not download](./TROUBLESHOOTING.md#a-model-does-not-download).

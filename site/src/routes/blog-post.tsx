@@ -12,6 +12,7 @@ import { SeoHead } from "@/components/seo-head";
 
 import { BLOG_POSTS, postBySlug } from "../blog/posts";
 import { BlogShell } from "../blog/shell";
+import { DocHtml } from "../docs/doc-html";
 import { REPO_URL } from "@/lib/marketing-links";
 import { assetUrl } from "@/lib/asset-url";
 
@@ -111,7 +112,7 @@ export function BlogPostPage() {
             />
           )}
 
-          <div className="soundbox-doc" dangerouslySetInnerHTML={{ __html: post.html }} />
+          <DocHtml html={post.html} />
 
           <footer className="border-border/70 mt-16 border-t pt-6">
             <div className="flex flex-wrap justify-between gap-4 text-sm">

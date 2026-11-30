@@ -67,10 +67,10 @@ export function SitePanelBar({ trail: given }: { trail?: Crumb[] }) {
     <div className="bg-background/85 supports-[backdrop-filter]:bg-background/70 z-30 md:sticky md:top-0 flex h-12 items-center gap-1 px-3 backdrop-blur-md md:rounded-t-xl">
       <div className="hidden items-center sm:flex">
         <Button variant="ghost" size="icon-sm" aria-label={m.common.panel.back} onClick={() => window.history.back()}>
-          <ChevronLeftIcon />
+          <ChevronLeftIcon className="rtl:-scale-x-100" />
         </Button>
         <Button variant="ghost" size="icon-sm" aria-label={m.common.panel.forward} onClick={() => window.history.forward()}>
-          <ChevronRightIcon />
+          <ChevronRightIcon className="rtl:-scale-x-100" />
         </Button>
       </div>
       <nav aria-label={m.common.panel.breadcrumb} className="min-w-0 flex-1 px-1">

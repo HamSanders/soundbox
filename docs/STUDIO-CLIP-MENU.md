@@ -1,8 +1,5 @@
 # Regenerate, extend or repaint a clip
 
-Change the audio inside one clip without moving it: read a line again, make a piece of music longer, render it in
-a new style, or redo one bad moment.
-
 ![The menu for a dialogue clip with Regenerate, Split at playhead, Split into stems, Duplicate, Extend this track, Cover in a new style, Repaint this clip, Mute and Delete](../site/public/docs/studio/clip-menu.webp)
 
 ## Before you begin
@@ -45,8 +42,8 @@ a new style, or redo one bad moment.
 5. Set **Strength**. Low keeps the original performance and varies it; high replaces it.
 6. In the **Mode** list, select **Conservative** to follow the music around the stretch, **Aggressive** to follow
    your description, or **Balanced** for a mix of both.
-7. Click **Repaint**. The new audio replaces the stretch inside the clip. The clip does not move or change length,
-   and the audio outside the stretch is unchanged.
+7. Click **Repaint**. The new audio replaces the stretch inside the clip, and the audio outside the stretch is
+   unchanged.
 
 ![The Repaint dialog with the What should be there box, the Strength slider at 0.70 and the Mode list set to Balanced](../site/public/docs/studio/repaint.webp)
 

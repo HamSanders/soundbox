@@ -1,12 +1,8 @@
 # Studio effects
 
-The eight effects in the studio's device rack, in the order the **Add device** menu lists them. Each sits on one
-track, before the track's volume slider. Effects are heard in the studio's playback and are not applied to the
-export.
+Each effect sits on one track, before the track's volume slider.
 
 ## Controls
-
-Values are shown in the units the card displays.
 
 | Effect | What it does | Control | Range | Default |
 | --- | --- | --- | --- | --- |
@@ -40,9 +36,8 @@ Values are shown in the units the card displays.
 - **Limiter**: an effect placed after the limiter can raise the level past the ceiling.
 - **Autotune**: the **Chromatic** scale contains every note, so it moves a note to the nearest semitone without
   imposing a key. Long **Retune** times follow the singer's own drift; the shortest times snap each note into place,
-  the hard-tuned sound. Unvoiced consonants such as "s" and "t" are ignored.
+  the hard-tuned sound.
 - **Reverb**: while you drag **Decay** or **Pre**, the reading on the card changes; the sound changes when you let
   go.
-- All effects: changing a control, or adding, removing or bypassing an effect, does not interrupt playback.
 
 To use the rack, see [Add effects with the device rack](./STUDIO-DEVICES.md).

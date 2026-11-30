@@ -1,8 +1,5 @@
 # Split a song into stems
 
-Separate a song into vocals, drums, bass and the rest, each on its own lane, so you can mute, rebalance or replace
-one part.
-
 ## Before you begin
 
 - Install a separator model from the **Models** page. Without one, **Split and open in Studio…** and the timeline's
@@ -25,7 +22,8 @@ one part.
 ![The Split into stems dialog with Vocals and Drums ticked, Bass and Other not, and the Scrap them and Keep as one choices](../site/public/docs/studio/stems.webp)
 
 If the sound is itself a stem or an edit of another sound, its menu has no **Split and open in Studio…**. Split the
-original instead.
+original instead. A sound that has been split already has **Open stems in Studio** on its own page, which lays out
+the existing stems without separating the sound again.
 
 ## Split a clip that is already on the timeline
 
@@ -33,15 +31,6 @@ original instead.
 2. Select **Split into stems…**.
 3. In the **Split into stems** dialog, click the stems you want to keep.
 4. Click **Split into tracks**. The clip is replaced by one new lane per stem, each starting where the clip started.
-
-## Open a sound without splitting it
-
-1. Go to the **Library** page.
-2. On the sound, click the three-dot icon, then select **Open in Studio**. A new story opens with the sound on one
-   lane.
-
-A sound that has been split already has **Open stems in Studio** on its own page, which lays out the existing stems
-without separating the sound again.
 
 ## What's next
 

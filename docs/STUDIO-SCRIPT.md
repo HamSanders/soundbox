@@ -1,8 +1,5 @@
 # Turn a script into a scene
 
-Write or paste a script, give each character a voice, and have every line read onto the timeline, where you can
-arrange the reads and add music and sound effects under them.
-
 ## Before you begin
 
 - Install a speech model from the **Models** page.
@@ -25,8 +22,7 @@ arrange the reads and add music and sound effects under them.
    as `MARA: The vault door is open.`
 3. In the **Into** list, select **Auto-cast speakers**. The panel then shows how many lines it found and
    which voice each speaker gets.
-4. Click **Add 4 lines**. The button shows the number of lines it found. The lines join the script; lines already
-   there stay as they are.
+4. Click **Add 4 lines**. The lines join the script; lines already there stay as they are.
 
 ![The Paste a script panel with four lines for Mara and Reyes, set to Auto-cast speakers, showing Mara cast to Mara and Reyes to Narrator, and the Add 4 lines button](../site/public/docs/studio/paste.webp)
 
@@ -49,8 +45,6 @@ chapter** in the **Into** list instead.
 3. Optional: to change one line only, point to the line and click its sliders icon. Its setting overrides the
    script's.
 
-A line's delivery and words take effect the next time the line is read.
-
 ![A script line's sliders icon clicked, opening the line's delivery settings; this voice's model, Kokoro, takes none, so the panel says so](../site/public/docs/studio/delivery.webp)
 
 ## Read the lines
@@ -63,8 +57,6 @@ A line's delivery and words take effect the next time the line is read.
 > [!TIP]
 > With the Chat panel on, you can enter "read the scene" to have the lines read in one go. See
 > [Edit the story with the Chat panel](./STUDIO-CHAT.md).
-
-The script reads in timeline order: moving a clip on the timeline moves its line in the script.
 
 ## What's next
 

@@ -1,7 +1,6 @@
 # Keyboard shortcuts
 
-The keys and gestures the studio responds to. The *main clip* is the selected clip that was clicked without
-<kbd>Shift</kbd>. Inside the app, <kbd>?</kbd> outside a text box opens a shorter list.
+The *main clip* is the selected clip that was clicked without <kbd>Shift</kbd>.
 
 ![The in-app Keyboard shortcuts sheet scrolled to its Studio group, from Space to Alt and drag](../site/public/docs/studio/shortcuts.webp)
 
@@ -49,6 +48,4 @@ The keys and gestures the studio responds to. The *main clip* is the selected cl
 | Start a new line in a message | <kbd>Shift</kbd>+<kbd>Enter</kbd> | <kbd>Shift</kbd>+<kbd>Return</kbd> | Chat panel |
 
 The studio's shortcuts are inactive while a text box has focus, so <kbd>Ctrl</kbd>+<kbd>Z</kbd> in the script
-undoes typing. Panel shortcuts are inactive while <kbd>Alt</kbd> (<kbd>Option</kbd>) is held. While an AI agent is
-working on the story, the timeline responds only to play, undo, redo and <kbd>Esc</kbd>; the panel shortcuts still
-work. Shortcuts pressed in a panel's own window work as in the main window.
+undoes typing.

@@ -1,8 +1,5 @@
 # Record a MIDI take
 
-Play a melody in, or import one from a MIDI file, tidy its timing, and place it on the timeline. The **MIDI** panel
-records notes; the [piano roll](./STUDIO-PIANO-ROLL.md) edits the same notes.
-
 ![The MIDI panel with an imported phrase on its strip, the instrument controls, the on-screen keyboard and the Place dry and Generate instrument buttons](../site/public/docs/studio/midi.webp)
 
 ## Before you begin
@@ -29,12 +26,12 @@ menu in the address bar, then reload the page.
 ## Import a MIDI file
 
 1. In the **MIDI** panel, click **Import**.
-2. Choose a `.mid` file. Its notes replace the take, and a message gives the note count and length.
+2. Choose a `.mid` file. Its notes replace the take.
 
 ## Tidy the timing
 
 1. In the **Quantise to** list, select a grid: **0.25s**, **0.125s** or **0.0625s**.
-2. Click **Quantise**. Each note's start moves onto the grid; its end stays where you played it.
+2. Click **Quantise**. Each note's start moves onto the grid.
 
 ## Place the take on the timeline
 
@@ -47,29 +44,16 @@ To have a music model play the take as a real instrument instead, see
 
 ## Save the take as a MIDI file
 
-1. In the **MIDI** panel, click **Export**. The take is saved as `take.mid`, with each note's velocity and the piano
-   roll's tempo, so another music program shows the same bars.
+1. In the **MIDI** panel, click **Export**. The take is saved as `take.mid`.
 
 ## Map a controller's knobs, pads and pedal
 
 1. In the **MIDI** panel, click **Mapping**.
-2. Move a control on your controller and read the monitor line. It shows the last message the panel received, so
-   you can tell whether anything is arriving.
-3. In the **Controller layout** list, select the closest match:
-   - **General MIDI**: the mod wheel, volume and the sustain pedal, which every keyboard agrees on.
-   - **M-Vave SMK-25 / 25 II**: the sustain pedal, the eight pads, and two knobs for cover strength and roll tempo.
-   - **Sustain pedal only**: the pedal and nothing else.
-   - **Nothing mapped**: keys and wheels only.
-4. For each action that does not respond, click **Learn** on its row, then move the control you want for it. Notes
-   are not recorded while **Learn** is waiting.
+2. Move a control on your controller and check that the monitor line shows it.
+3. In the **Controller layout** list, select the closest match.
+4. For each action that does not respond, click **Learn** on its row, then move the control you want for it.
 
 ![The Mapping options with the monitor line, the Controller layout list set to General MIDI, and a row per action with a Learn button](../site/public/docs/studio/midi-mapping.webp)
-
-A control drives one action at a time; learning it for a new action moves it off the old one. The mapping belongs
-to your controller, so it applies to every story and is kept in this browser or this copy of the desktop app.
-
-You can map **Sustain**, **Record**, **Preview**, **Clear**, **Quantise**, **Octave −**, **Octave +**, **Place
-dry**, **Generate instrument**, **Cover strength** and **Roll tempo**.
 
 ## What's next
 

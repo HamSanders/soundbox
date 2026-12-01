@@ -2,7 +2,7 @@
  * The player behind every real render on the marketing pages: the file,
  * whether it is sounding, and how far along it is. `SamplePlay` draws it as a
  * round button beside the prompt; the hero's cards (`hero-clips.tsx`) draw it
- * as a waveform that fills.
+ * as a still with a playhead along its bottom edge.
  */
 
 import { useEffect, useId, useRef, useState } from "react";

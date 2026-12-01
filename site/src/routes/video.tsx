@@ -2,11 +2,9 @@
  * /video: an ad for Mirli's sound effects, aimed at people who cut video.
  *
  * The header is the homepage's: the same box, type scale and scatter of
- * cards around the headline (see `components/hero-clips.tsx`). Here each card
- * is a still from a shot that needs a sound, and pressing it plays a real
- * render from `content/examples.ts` that fits the shot. The stills are
- * generated placeholders for frames from real videos, in the site's art style
- * (`public/art`); swap them for real screengrabs when there are some.
+ * cards around the headline (`components/hero-clips.tsx`), here all sound
+ * effects. Each card is a still of a shot that needs a sound, and pressing it
+ * plays a real render that fits the shot (`content/example-stills.ts`).
  *
  * What the page does not say: Mirli does not take a video in and hand a
  * soundtrack back. You describe the moment and drop the WAV on your timeline.
@@ -17,42 +15,19 @@ import { Link } from "react-router-dom";
 import { DownloadButton } from "@/components/download-cta";
 import { SeoHead } from "@/components/seo-head";
 import { Button } from "@/components/ui/button";
+import { HeroClips } from "@/components/hero-clips";
 import { type ExampleId } from "@/content/examples";
-import { assetUrl } from "@/lib/asset-url";
-import { useExamplePlayer } from "@/lib/example-player";
-import { PauseIcon, PlayIcon } from "@/lib/icons";
-import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------- data */
 
-interface Shot {
-  sound: ExampleId;
-  still: string;
-  /** What is in the frame, for anyone who cannot see it. */
-  alt: string;
-}
-
 /** In slot order; the second and fifth slots are the large cards. */
-const SHOTS: Shot[] = [
-  { sound: "chip-impact", still: "/art/video/crate-drop.webp", alt: "A wooden crate landing on a warehouse floor" },
-  { sound: "door-heavy-vault", still: "/art/video/vault-door.webp", alt: "A round steel vault door swinging open" },
-  { sound: "chip-footsteps", still: "/art/video/boots-gravel.webp", alt: "Boots on a wet gravel path at night" },
-  { sound: "laser-plasma-bolt", still: "/art/video/plasma-bolt.webp", alt: "A plasma bolt down a dark spaceship corridor" },
-  { sound: "chip-ambience", still: "/art/video/rain-tin-roof.webp", alt: "A tin-roofed shed in heavy rain" },
-  { sound: "chip-machinery", still: "/art/video/freight-lift.webp", alt: "An old freight lift in a brick shaft" },
-];
-
-/**
- * The homepage's slots (`hero-clips.tsx`), so the two headers match. The
- * scatter starts at `xl`; below that the cards are one row that scrolls.
- */
-const SLOTS = [
-  "xl:top-11 xl:left-[22%] xl:w-[16.5%]",
-  "xl:-top-2.5 xl:left-[71.5%] xl:w-[27%]",
-  "xl:top-[286px] xl:left-[7%] xl:w-[17%]",
-  "xl:top-[390px] xl:left-[76%] xl:w-[19%]",
-  "xl:-bottom-2.5 xl:left-[9%] xl:w-[27%]",
-  "xl:top-[640px] xl:left-[62%] xl:w-[16%]",
+const SHOTS: ExampleId[] = [
+  "chip-impact",
+  "door-heavy-vault",
+  "chip-footsteps",
+  "laser-plasma-bolt",
+  "chip-ambience",
+  "chip-machinery",
 ];
 
 const STEPS = [
@@ -69,64 +44,6 @@ const STEPS = [
     body: "Every sound lands in your library as a WAV, ready for Premiere, Resolve, CapCut or whatever you edit in.",
   },
 ];
-
-/* ------------------------------------------------------------------ cards */
-
-function StillCard({ shot, place }: { shot: Shot; place: string }) {
-  const { example, playing, progress, failed, toggle } = useExamplePlayer(shot.sound);
-  const Icon = playing ? PauseIcon : PlayIcon;
-
-  return (
-    <li className={cn("w-64 shrink-0 snap-start xl:absolute", place)}>
-      <button
-        type="button"
-        onClick={toggle}
-        aria-label={
-          failed
-            ? `${example.title}: the audio did not load`
-            : `${playing ? "Pause" : "Play"} the sound: ${example.title}`
-        }
-        title={example.prompt}
-        className="group border-border hover:border-border-strong focus-visible:ring-ring bg-dusk relative block aspect-video w-full cursor-pointer overflow-hidden rounded-2xl border text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
-      >
-        <img
-          src={assetUrl(shot.still)}
-          alt={shot.alt}
-          width={640}
-          height={360}
-          className={cn(
-            "absolute inset-0 size-full object-cover transition-opacity",
-            playing ? "opacity-100" : "opacity-85 group-hover:opacity-100",
-          )}
-        />
-        {/* A scrim so the white label reads on any frame. */}
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/75 to-transparent"
-        />
-        <span
-          aria-hidden="true"
-          className={cn(
-            "absolute top-1/2 left-1/2 flex size-9 -translate-1/2 items-center justify-center rounded-full transition-colors",
-            playing ? "bg-white text-black" : "bg-black/55 text-white group-hover:bg-black/70",
-          )}
-        >
-          <Icon className={cn("size-4", !playing && "translate-x-px")} />
-        </span>
-        <span className="absolute inset-x-3 bottom-2.5 flex items-baseline justify-between gap-2 text-white">
-          <span className="truncate text-sm font-semibold">{example.title}</span>
-          {failed ? <span className="label-caps shrink-0">Did not load</span> : null}
-        </span>
-        {/* The playhead: a thin beak-yellow line along the bottom edge. */}
-        <span
-          aria-hidden="true"
-          className="bg-signal absolute bottom-0 left-0 h-0.5"
-          style={{ width: `${(playing || progress > 0 ? progress : 0) * 100}%` }}
-        />
-      </button>
-    </li>
-  );
-}
 
 /* ------------------------------------------------------------------- page */
 
@@ -170,14 +87,7 @@ export function VideoPage() {
             </div>
           </div>
 
-          <ul
-            aria-label="Shots with sound made in Mirli"
-            className="flex snap-x gap-3 overflow-x-auto px-4 pb-10 xl:absolute xl:inset-0 xl:block xl:overflow-visible xl:p-0"
-          >
-            {SHOTS.map((shot, i) => (
-              <StillCard key={shot.sound} shot={shot} place={SLOTS[i]} />
-            ))}
-          </ul>
+          <HeroClips ids={SHOTS} label="Shots with sound made in Mirli" showKind={false} />
         </div>
       </section>
 

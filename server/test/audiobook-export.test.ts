@@ -429,6 +429,38 @@ describe("beds in the export", () => {
     expect(book.id).toBeTruthy();
   });
 
+  it("runs each lane's devices and then its fader, the same in the worker and in mixStory", async () => {
+    const { renderMix } = await import("../src/audiobook/export-mix.js");
+    const { defaultParams } = await import("../src/devices.js");
+    const { chapter } = await bedBook();
+    const dry = app.soundbox.mixStory(chapter.story_id)!;
+    app.soundbox.updateTrack(chapter.story_id, 0, {
+      gain_db: -6,
+      devices: [
+        { id: "verb", kind: "reverb", bypassed: false, params: { ...defaultParams("reverb"), decay: 2, wet: 0.5 } },
+        { id: "off", kind: "distortion", bypassed: true, params: defaultParams("distortion") },
+      ],
+    });
+    const planned = app.soundbox.planMix(chapter.story_id)!;
+    // Track gain once, on the lane after its devices; clips keep only their own.
+    const lane0 = new Map(planned.plan.lanes ?? []).get(0)!;
+    expect(lane0.gain_db).toBe(-6);
+    expect(lane0.devices.map((d) => d.kind)).toEqual(["reverb"]);
+    expect(planned.plan.clips.filter((c) => c.lane === 0).every((c) => c.gain_db === 0)).toBe(true);
+
+    const inline = app.soundbox.mixStory(chapter.story_id)!;
+    const viaPlan = renderMix(structuredClone(planned.plan));
+    expect(viaPlan.audio[0].length).toBe(inline.audio[0].length);
+    let worst = 0;
+    for (let i = 0; i < inline.audio[0].length; i++) worst = Math.max(worst, Math.abs(viaPlan.audio[0][i] - inline.audio[0][i]));
+    expect(worst).toBe(0);
+    // The narration's 1 kHz stops dead at 8 s in the dry mix; through the
+    // reverb it rings on into the gap.
+    const tail = (audio: Float32Array) => toneDb(audio, inline.sampleRate, 1000, 8.05, 8.5);
+    expect(tail(inline.audio[0]) - tail(dry.audio[0])).toBeGreaterThan(20);
+    app.soundbox.updateTrack(chapter.story_id, 0, { gain_db: 0, devices: [] });
+  });
+
   it("files mix mono and stereo chapters to one layout across the book", async () => {
     const book = await audiobooks(app.soundbox).createBookFromManuscript(manuscript);
     voiceBook(book.id, 3); // mono narration everywhere

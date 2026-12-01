@@ -120,8 +120,10 @@ function frontMatter(text: string): { meta: Record<string, string>; body: string
   if (!m) return { meta: {}, body: text };
   const meta: Record<string, string> = {};
   for (const line of m[1]!.split(/\r?\n/)) {
-    const kv = /^([A-Za-z_][\w-]*):\s*(.*)$/.exec(line);
-    if (kv) meta[kv[1]!.toLowerCase()] = kv[2]!.replace(/^["']|["']$/g, "").trim();
+    // Key by regex, value by slice: `:\s*(.*)$` backtracks quadratically on
+    // a long run of spaces.
+    const kv = /^([A-Za-z_][\w-]*):/.exec(line);
+    if (kv) meta[kv[1]!.toLowerCase()] = line.slice(kv[0].length).trim().replace(/^["']|["']$/g, "").trim();
   }
   return { meta, body: text.slice(m[0].length) };
 }

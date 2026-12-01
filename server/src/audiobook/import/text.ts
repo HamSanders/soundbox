@@ -110,7 +110,9 @@ export function normaliseWhitespace(text: string): string {
     .replace(/[­​‌‍⁠﻿]/g, "") // soft hyphen, zero-width
     .replace(/[  -   　]/g, " ")
     .replace(/[ \t\f\v]+/g, " ")
-    .replace(/\s*\n\s*/g, " ")
+    // A whitespace run with a line break becomes one space. Matched as whole
+    // runs: `\s*\n\s*` backtracks quadratically on long runs with no break.
+    .replace(/\s+/g, (ws) => (ws.includes("\n") ? " " : ws))
     .trim();
 }
 

@@ -51,7 +51,7 @@ import { abk } from "@/lib/audiobook-queries";
 import type { ChapterKind } from "@/lib/audiobook-types";
 import { cn } from "@/lib/utils";
 
-import { ACCEPT, importApi, type ImportMetadata, type ImportPreview } from "./api";
+import { ACCEPT, importApi, importCoverPath, type ImportMetadata, type ImportPreview } from "./api";
 import { ClassicsLibrary } from "./classics";
 import {
   breaksFor,
@@ -68,11 +68,12 @@ import {
 } from "./sections";
 
 
-/** Only our own cover route or a local blob (the demo's uploaded file) ever
- *  goes into an image's src. Parsed rather than prefix-matched, so a path
- *  like `/api/../x` or another origin can't slip through, and rebuilt from
- *  the parsed parts. */
-function safeImageUrl(url: string | null): string | null {
+/** The cover image's src. Only two things ever go in it: a same-origin blob
+ *  (the demo's picked file) or our own cover route, built here from the
+ *  preview's token rather than taken from a URL string. */
+function coverSrc(preview: ImportPreview): string | null {
+  if (!preview.cover) return null;
+  const url = importApi.coverUrl(preview);
   if (!url) return null;
   let parsed: URL;
   try {
@@ -80,11 +81,8 @@ function safeImageUrl(url: string | null): string | null {
   } catch {
     return null;
   }
-  if (parsed.protocol === "blob:") return parsed.href;
-  if (parsed.origin === window.location.origin && parsed.pathname.startsWith("/api/")) {
-    return parsed.pathname + parsed.search;
-  }
-  return null;
+  if (parsed.protocol === "blob:") return parsed.origin === window.location.origin ? parsed.href : null;
+  return importCoverPath(preview.cover.token);
 }
 
 export interface ImportWizardProps {
@@ -609,7 +607,7 @@ function DetailsStep({
   run: Run;
 }) {
   const coverInput = useRef<HTMLInputElement>(null);
-  const cover = safeImageUrl(importApi.coverUrl(preview));
+  const cover = coverSrc(preview);
   return (
     <div className="grid gap-5 sm:grid-cols-[10rem_minmax(0,1fr)]">
       <div className="space-y-2">

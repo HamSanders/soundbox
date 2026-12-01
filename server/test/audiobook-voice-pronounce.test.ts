@@ -13,9 +13,11 @@ import {
   parsePls,
   parseTxt,
   respell,
+  splitRuleLine,
   suggestTerms,
   toPls,
   toTxt,
+  unwrapCdata,
   type PHONEME_MARKUP,
 } from "../src/audiobook/pronounce.js";
 import { PronunciationStore } from "../src/audiobook/pronounce-store.js";
@@ -160,6 +162,30 @@ describe("PLS and TXT", () => {
     expect(rules.map((r) => r.kind)).toEqual(["alias", "ipa", "cmu"]);
     expect(warnings).toHaveLength(1);
     expect(parseTxt(toTxt(rules)).rules).toEqual(rules);
+  });
+
+  it("splits TXT lines the way the old regex did", () => {
+    const old = (line: string) => {
+      const m = /^(.+?)(?:\s*=\s*|\t+)(.+)$/.exec(line);
+      return m ? [m[1]!.trim(), m[2]!.trim()] : null;
+    };
+    const split = (line: string) => splitRuleLine(line)?.map((s) => s.trim()) ?? null;
+    for (const line of [
+      "a = b", "a=b", "a  =  b", "a\tb", "a\t\tb", "a \t= b", "a \t=", "a =", "=a", "= a = b",
+      "a = = b", "a\t= b", "ab", "a b c = d e", "x=", "a =b\tc", "a\tb = c", "a ==b",
+    ]) {
+      expect(split(line), JSON.stringify(line)).toEqual(old(line));
+    }
+  });
+
+  it("parses hostile TXT and PLS input in linear time", () => {
+    const t0 = performance.now();
+    const txt = parseTxt(`a${" ".repeat(50_000)}b\na${"\t ".repeat(25_000)}b`);
+    expect(txt.warnings).toHaveLength(1);
+    expect(unwrapCdata(`<![CDATA[${"<![CDATA[a".repeat(20_000)}`)).toBe(`<![CDATA[${"<![CDATA[a".repeat(20_000)}`);
+    expect(unwrapCdata("x<![CDATA[<b>]]>y<![CDATA[z]]>")).toBe("x<b>yz");
+    expect(unwrapCdata("a]]><![CDATA[b")).toBe("a]]><![CDATA[b");
+    expect(performance.now() - t0).toBeLessThan(500);
   });
 });
 

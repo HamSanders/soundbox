@@ -13,7 +13,7 @@ import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp } from "../src/app.js";
-import { audiobooks } from "../src/audiobook/service.js";
+import { audiobooks, replacePattern } from "../src/audiobook/service.js";
 import type { Manuscript } from "../src/audiobook/types.js";
 import { Config } from "../src/config.js";
 import type { Sound } from "../src/schemas.js";
@@ -171,6 +171,14 @@ describe("books", () => {
     expect(get.statusCode).toBe(200);
     expect(get.headers["content-type"]).toBe("image/png");
     expect(get.rawPayload.equals(png)).toBe(true);
+  });
+
+  it("refuses a cover type that is only an Object key", async () => {
+    const book = await json("POST", "/api/audiobooks", { title: "Odd cover" });
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+    for (const mime of ["constructor", "__proto__", "toString"]) {
+      await expect(audiobooks(app.soundbox).setCover(book.id, png, mime)).rejects.toThrow(/Unsupported cover type/);
+    }
   });
 
   it("filters by project and moves chapter stories with the book", async () => {
@@ -966,6 +974,24 @@ describe("find and replace", () => {
       payload: { find: "(", regex: true },
     });
     expect(bad.statusCode).toBe(400);
+  });
+
+  it("escapes plain-text finds and answers as JSON", async () => {
+    const book = await audiobooks(app.soundbox).createBookFromManuscript(manuscript);
+    // Regex metacharacters are literal outside regex mode: "(" is not an error
+    // and "l.mp" does not match "lamp".
+    const res = await call({
+      method: "POST",
+      url: `/api/audiobooks/${book.id}/replace`,
+      payload: { find: "(", replace: "x", dry_run: true },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["content-type"]).toBe("application/json; charset=utf-8");
+    expect(res.json().matches).toBe(0);
+    const dot = await json("POST", `/api/audiobooks/${book.id}/replace`, { find: "l.mp", replace: "x", dry_run: true });
+    expect(dot.matches).toBe(0);
+    expect(replacePattern({ find: "a.b*(c)", replace: "" }).test("a.b*(c)")).toBe(true);
+    expect(replacePattern({ find: "a.b*(c)", replace: "" }).test("axbbc")).toBe(false);
   });
 });
 

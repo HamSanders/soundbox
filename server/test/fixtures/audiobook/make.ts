@@ -117,7 +117,7 @@ export function makeEpub(opts: EpubOptions = {}): Uint8Array {
       xhtml(
         "Contents",
         `<nav epub:type="toc" id="toc"><h1>Contents</h1><ol>${tocEntries
-          .map(([href, t]) => `<li><a href="${href!.replace(/^/, "")}">${t}</a></li>`)
+          .map(([href, t]) => `<li><a href="${href}">${t}</a></li>`)
           .join("")}</ol></nav>`,
       ),
     );

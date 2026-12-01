@@ -14,7 +14,7 @@
  */
 
 import { createReadStream, existsSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { resolve, sep } from "node:path";
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
@@ -292,7 +292,10 @@ export function registerAudiobookListen(app: FastifyInstance, svc: MirliService)
       if (!/^[a-z0-9][a-z0-9-]*-(webplayer|rss)-[0-9-]+\.zip$/.test(name)) {
         throw new HttpError(400, "Invalid file name");
       }
-      const path = join(publishRoot(svc), name);
+      // And the resolved path must still sit inside the publish folder.
+      const root = resolve(publishRoot(svc));
+      const path = resolve(root, name);
+      if (!path.startsWith(root + sep)) throw new HttpError(400, "Invalid file name");
       if (!existsSync(path)) throw new HttpError(404, "File not found");
       reply.header("Content-Disposition", `attachment; filename="${name}"`);
       return sendRange(request, reply, path, "application/zip");

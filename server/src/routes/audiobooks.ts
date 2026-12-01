@@ -455,10 +455,11 @@ function routes(app: FastifyInstance, svc: MirliService): void {
     return reply.code(204).send();
   });
 
-  app.post<BookParams>("/api/audiobooks/:id/replace", async (request) => {
+  app.post<BookParams>("/api/audiobooks/:id/replace", async (request, reply) => {
     const body = replaceSchema.parse(request.body);
     const result = books().replace(request.params.id, body);
     if (!result) throw new HttpError(404, "Book not found");
-    return result;
+    // Counts and ids only, and always sent as JSON, never HTML.
+    return reply.header("content-type", "application/json; charset=utf-8").send(result);
   });
 }

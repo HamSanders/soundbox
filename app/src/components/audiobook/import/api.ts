@@ -104,6 +104,13 @@ export interface ImportApi {
 }
 
 const BASE = "/api/audiobooks/import";
+
+/** The server's route for an import preview's cover. The token comes from the
+ *  server; encoding it keeps it to one path segment. */
+export function importCoverPath(token: string): string {
+  return `${BASE}/cover/${encodeURIComponent(token)}`;
+}
+
 const json = (body: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
 const charsQuery = (maxChars?: number) => (maxChars ? `&max_chars=${maxChars}` : "");
 
@@ -129,8 +136,7 @@ const httpImportApi: ImportApi = {
     request<ImportPreview>(`${BASE}/${encodeURIComponent(previewId)}/cover`, { method: "DELETE" }),
   discard: (previewId) => request<void>(`${BASE}/${encodeURIComponent(previewId)}`, { method: "DELETE" }),
   commit: (req) => request<BookDetail>(`${BASE}/commit`, json(req)),
-  // The token comes from the server; encode it so it can only ever be one path segment.
-  coverUrl: (preview) => (preview.cover ? `${BASE}/cover/${encodeURIComponent(preview.cover.token)}` : null),
+  coverUrl: (preview) => (preview.cover ? importCoverPath(preview.cover.token) : null),
 };
 
 export const importApi: ImportApi = IS_MOCK ? mockImportApi : httpImportApi;

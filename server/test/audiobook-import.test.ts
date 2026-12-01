@@ -11,6 +11,7 @@ import {
   cleanParagraph,
   cleanParagraphs,
   isHeadingLine,
+  normaliseWhitespace,
   splitLongParagraph,
   tidyTitle,
 } from "../src/audiobook/import/text.js";
@@ -157,6 +158,29 @@ code is not read
   it("respects maxChars", () => {
     const m = parsePasted(Array.from({ length: 10 }, () => CH1[1]).join(" "), { maxChars: 400 });
     expect(m.sections[0]!.paragraphs.every((p) => p.length <= 400)).toBe(true);
+  });
+
+  it("reads front matter values with any spacing, and long space runs fast", () => {
+    const md = `---\ntitle:   "Spaced Out"  \nauthor:'A. Writer'\nlang:en\n---\n\n# One\n\nText.\n`;
+    const m = parsePlainText(md, { markdown: true });
+    expect(m.title).toBe("Spaced Out");
+    expect(m.author).toBe("A. Writer");
+    expect(m.language).toBe("en");
+
+    const t0 = performance.now();
+    parsePlainText(`---\nA:${" ".repeat(50_000)} \n---\n\nText.\n`, { markdown: true });
+    const hostile = `One${" \r".repeat(50_000)}two`;
+    expect(normaliseWhitespace(hostile)).toBe(hostile);
+    expect(performance.now() - t0).toBeLessThan(500);
+  });
+
+  it("joins whitespace runs with a line break into one space, as before", () => {
+    // The old last two steps; the inputs avoid the invisible and Unicode
+    // spaces the earlier steps handle.
+    const old = (s: string) => s.replace(/[ \t\f\v]+/g, " ").replace(/\s*\n\s*/g, " ").trim();
+    for (const s of ["a \n b\r\n\r\nc", "a\r b", " \n x  \ny\t\n", "a b", "line\n\n\nnext  word", "\r\r\nz"]) {
+      expect(normaliseWhitespace(s), JSON.stringify(s)).toBe(old(s));
+    }
   });
 });
 

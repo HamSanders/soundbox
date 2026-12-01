@@ -818,7 +818,9 @@ export class AudiobookExportService {
   ): Promise<BookExportRecord> {
     const book = this.book(bookId);
     const info = await this.ffmpeg();
-    const format = opts.format ?? (info.available && info.encoders.mp3 ? "mp3" : "wav");
+    // Picked from fixed strings, not passed through: the format becomes a file extension.
+    const format: "mp3" | "wav" =
+      opts.format === "wav" ? "wav" : opts.format === "mp3" ? "mp3" : info.available && info.encoders.mp3 ? "mp3" : "wav";
     const reason = formatUnavailable(format, info);
     if (reason) throw new ModelError(reason);
     const chapter = opts.chapter_id

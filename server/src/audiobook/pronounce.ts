@@ -268,9 +268,26 @@ function xmlEscape(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+/** Unwrap `<![CDATA[...]]>` sections. A scan rather than a lazy regex, which
+ *  goes quadratic on many openers with no closer. */
+export function unwrapCdata(s: string): string {
+  const OPEN = "<![CDATA[";
+  const CLOSE = "]]>";
+  let out = "";
+  let at = 0;
+  for (;;) {
+    const start = s.indexOf(OPEN, at);
+    if (start < 0) break;
+    const end = s.indexOf(CLOSE, start + OPEN.length);
+    if (end < 0) break;
+    out += s.slice(at, start) + s.slice(start + OPEN.length, end);
+    at = end + CLOSE.length;
+  }
+  return out + s.slice(at);
+}
+
 function xmlUnescape(s: string): string {
-  return s
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+  return unwrapCdata(s)
     .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'")
     .replace(/&#x([0-9a-f]+);/gi, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
@@ -351,6 +368,25 @@ export function toPls(rules: Pick<PronunciationRule, "term" | "kind" | "replacem
 }
 
 /**
+ * Split a trimmed dictionary line at its first separator, `=` (with any
+ * spacing) or a run of tabs, leaving at least one character on each side.
+ * Index scans in place of `/^(.+?)(?:\s*=\s*|\t+)(.+)$/`, which backtracks
+ * quadratically on a long run of spaces with no `=`.
+ */
+export function splitRuleLine(line: string): [string, string] | null {
+  const eq = line.indexOf("=", 1);
+  let eqStart = -1;
+  if (eq >= 1 && eq < line.length - 1) {
+    eqStart = eq;
+    while (eqStart > 1 && /\s/.test(line[eqStart - 1]!)) eqStart--;
+  }
+  const tab = line.indexOf("\t", 1);
+  if (eqStart >= 1 && (tab < 1 || eqStart <= tab)) return [line.slice(0, eqStart), line.slice(eq + 1)];
+  if (tab >= 1 && tab < line.length - 1) return [line.slice(0, tab), line.slice(tab).replace(/^\t+/, "")];
+  return null;
+}
+
+/**
  * Mirli's plain-text dictionary, one rule per line (no published TXT format
  * exists to follow):
  *
@@ -367,13 +403,13 @@ export function parseTxt(text: string): { rules: RuleDraft[]; warnings: string[]
   text.split(/\r?\n/).forEach((raw, i) => {
     const line = raw.trim();
     if (!line || line.startsWith("#")) return;
-    const m = /^(.+?)(?:\s*=\s*|\t+)(.+)$/.exec(line);
+    const m = splitRuleLine(line);
     if (!m) {
       warnings.push(`Line ${i + 1}: expected "term = replacement".`);
       return;
     }
-    const term = m[1]!.trim();
-    const rhs = m[2]!.trim();
+    const term = m[0].trim();
+    const rhs = m[1].trim();
     let kind: PronunciationKind = "alias";
     let replacement = rhs;
     const ipa = /^\/(.+)\/$/.exec(rhs);

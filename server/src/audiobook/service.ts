@@ -463,11 +463,13 @@ export class AudiobookService {
   async setCover(id: string, bytes: Uint8Array, mime: string): Promise<BookDetail | null> {
     const book = this.store.getBook(id);
     if (!book) return null;
-    const ext = COVER_MIME[mime.toLowerCase()];
+    const key = mime.toLowerCase();
+    const ext = Object.hasOwn(COVER_MIME, key) ? COVER_MIME[key] : undefined;
     if (!ext) throw new ModelError(`Unsupported cover type '${mime}'. Use PNG, JPEG, WebP or GIF.`);
     const dir = this.svc.config.paths.artwork;
     mkdirSync(dir, { recursive: true });
-    const filename = `book-${id}-${randomUUID().slice(0, 8)}.${ext}`;
+    // The stored id (server-made), not the caller's string, goes into the file name.
+    const filename = `book-${book.id}-${randomUUID().slice(0, 8)}.${ext}`;
     await writeFile(join(dir, filename), bytes);
     this.store.updateBook(id, { cover_path: filename });
     if (book.cover_path) await unlinkQuiet(join(dir, book.cover_path));

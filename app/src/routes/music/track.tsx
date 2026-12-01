@@ -43,7 +43,7 @@ import { MarketingLink } from "@/components/marketing-link";
 import { SeoHead, breadcrumbJsonLd } from "@/components/seo-head";
 import { MusicCover } from "@/components/music-cover";
 import { MUSIC_TRACKS, trackBySlug } from "@/content/music/tracks";
-import { MUSIC_MODEL_LICENSES, MUSIC_MODEL_NAMES } from "@/content/music/types";
+import { MUSIC_MODEL_LICENSES, MUSIC_MODEL_NAMES, MUSIC_RENDER_HOSTS } from "@/content/music/types";
 import type { MusicTrack } from "@/content/music/types";
 import {
   lineAt,
@@ -184,7 +184,7 @@ function TrackBody({ track }: { track: MusicTrack }) {
               The script
             </h2>
             <p className="text-muted-foreground mt-3 text-base leading-relaxed">
-              What ACE-Step was given to sing, verbatim. Press play and it follows along.
+              What {MUSIC_MODEL_NAMES[track.model]} was given to sing, verbatim. Press play and it follows along.
             </p>
             <ol className="mt-5 max-w-lg space-y-1 text-base">
               {lines.map((line, i) =>
@@ -244,7 +244,9 @@ function TrackBody({ track }: { track: MusicTrack }) {
               facts={[
                 { label: "Model", value: `${MUSIC_MODEL_NAMES[track.model]} (${track.model})` },
                 { label: "Licence", value: licence.name },
+                { label: "Rendered on", value: MUSIC_RENDER_HOSTS[track.host ?? "desktop"] },
                 { label: "Duration requested", value: `${track.durationS} s` },
+                ...(track.seed != null ? [{ label: "Seed", value: String(track.seed) }] : []),
                 { label: "Duration rendered", value: meta ? `${meta.durationS.toFixed(2)} s` : "—" },
                 { label: "Sample rate", value: meta ? `${meta.sampleRate} Hz` : "—" },
                 {

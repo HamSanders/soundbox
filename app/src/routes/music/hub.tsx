@@ -93,27 +93,27 @@ const FAQS = [
   {
     question: "Can I use this music in a commercial game or video?",
     answer:
-      "It depends on which model rendered the track; every row names it. The instrumentals come from Stable Audio 3.0 Small Music, under the Stability AI Community License: free for commercial use below USD $1M annual revenue, Enterprise licence required above it. The sung tracks come from ACE-Step 1.5, whose LICENSE file is MIT: commercial use is permitted with no threshold. The game music comes from ACE-Step 1.5 XL Turbo (the trailer choir from ACE-Step 1.5 Turbo), under the same MIT licence. Mirli itself is MIT and imposes no terms on what you generate.",
+      "It depends on which model rendered the track; every track page names it. The catalogue songs and instrumentals come from ACE-Step 1.5 XL, whose LICENSE file is MIT: commercial use with no revenue threshold. The game music is ACE-Step too, and the samples further down use Stable Audio 3.0 Small Music, under the Stability AI Community License (free for commercial use below USD $1M annual revenue). Mirli itself is MIT and imposes no terms on what you generate.",
   },
   {
     question: "How long can a generated track be?",
     answer:
-      "Stable Audio 3.0 Small Music renders up to 120 seconds in one pass and ACE-Step up to 60. The catalogue tracks are about 20 seconds and the game music runs 8 to 30, loop or cue length. For anything longer than the limit, generate sections and arrange them.",
+      "The songs here run three to three and a half minutes, the instrumentals two and a half, each in a single pass. ACE-Step 1.5 XL can go to four minutes in one pass given the memory for it; in the desktop app its one-pass limit is 60 seconds, and Extend carries a take past that in windowed passes. The game music runs 8 to 30 seconds, loop or cue length.",
   },
   {
     question: "Which model should I use for music with vocals?",
     answer:
-      "ACE-Step. Stable Audio has no vocal path and cannot sing words; ask it for a chorus and you get an instrumental with a lead line where the voice would be. ACE-Step takes a separate lyrics field and sings it verbatim, and the prompt sets genre and instrumentation.",
+      "ACE-Step 1.5 XL, or MiniMax-Music3 for English. Both take a separate lyrics field and sing it nearly verbatim, and the prompt sets the genre, the instruments and the voice. Tag the sheet with [verse], [chorus] and [bridge] and they arrange to it. ACE-Step also sings Spanish, Portuguese and Korean, as the songs here do. Stable Audio has no vocal path at all.",
   },
   {
     question: "Does this run in the cloud?",
     answer:
-      "No. Both models run on your own machine through audio.cpp, a native binary, from quantised GGUF weights. There is no Python stack, account, API key or per-track billing. Once the weights are downloaded it works with the network off. The tracks on this page were rendered this way on one desktop GPU.",
+      "Mirli runs every model on your own machine through audio.cpp, a native binary, from quantised GGUF weights, with no account, API key or per-track billing, and it works with the network off once the weights are downloaded. The full-length songs on this page were rendered from the same open weights on a rented RTX 4090, because four-minute passes need more graphics memory than a typical desktop card has free. All twenty cost about a dollar of GPU time. Each track page says where it was made.",
   },
   {
-    question: "Why do the durations not match what was requested?",
+    question: "How were the takes on this page chosen?",
     answer:
-      "Every track here asked for 20 seconds and came back between 10.7 and 20.0. Diffusion audio models render to a latent length that maps only approximately to seconds, so the requested duration is a target. If you need an exact length, generate longer than you need and trim.",
+      "Every track was rendered three times and one take was kept by score, not by ear. Each sung take was transcribed with Qwen3-ASR and compared word for word with its lyrics, and every take was checked for dropouts. The winner was mastered to about -11 LUFS with a true-peak ceiling of -1 dBTP. Its seed is on its track page, so you can render the same song again.",
   },
   {
     question: "Can an agent generate these instead of me?",
@@ -132,8 +132,8 @@ const CRAFT = [
     body: "A BPM number moves the output further than “fast”, “driving” and “intense” together, because the model has nothing to interpret. Set it whenever rhythm matters (165 for a racing cue, 68 for a slow blues) and use adjectives for timbre.",
   },
   {
-    heading: "Keep lyrics short enough to fit the render",
-    body: "ACE-Step sings the lyrics block verbatim, and a 20-second render has room for a handful of lines. Give it a full verse and it rushes the syllables or silently drops the tail. Use two or four short repeated lines, tagged [verse] or [chorus]. Put the voice description in the prompt: the lyrics field is read only as words to sing.",
+    heading: "Write the whole song, then tag its sections",
+    body: "The lyrics field is a song sheet. Tag each part [intro], [verse], [pre-chorus], [chorus], [bridge] or [outro] and the model arranges to the tags: it lifts into the chorus, drops for the bridge and lands the ending. Repeat the chorus word for word so it comes back as a hook. Size the sheet to the length: about forty lines fill three and a half minutes. Describe the voice in the prompt, never in the lyrics, because anything in the lyrics gets sung.",
   },
 ];
 
@@ -247,7 +247,7 @@ function Section({
     <section
       aria-labelledby={id}
       data-section={id}
-      className={cn("scroll-mt-20 pt-14", className)}
+      className={cn("scroll-mt-20 pt-14 md:scroll-mt-0", className)}
     >
       <h2
         id={id}
@@ -378,7 +378,7 @@ function TrackRow({ track, meta }: { track: MusicTrack; meta?: MusicTrackMeta })
       href={`/music/${track.slug}`}
       log={log}
       detail={
-        <p className="text-muted-foreground/80 truncate font-mono text-[11px] leading-relaxed" title={track.prompt}>
+        <p className="text-muted-foreground/80 line-clamp-2 font-mono text-xs leading-relaxed" title={track.prompt}>
           {track.prompt}
         </p>
       }
@@ -425,7 +425,7 @@ function GameMusicRow({ entry }: { entry: GameMusicEntry }) {
       href={`/sfx/${category.slug}/${sample.slug}`}
       log={category.name}
       detail={
-        <p className="text-muted-foreground/80 truncate font-mono text-[11px] leading-relaxed" title={sample.prompt}>
+        <p className="text-muted-foreground/80 line-clamp-2 font-mono text-xs leading-relaxed" title={sample.prompt}>
           {sample.prompt}
         </p>
       }
@@ -539,7 +539,7 @@ export function MusicHubPage() {
       <div className="text-foreground">
         <SeoHead
           title="Free AI music generator: songs and instrumentals | Mirli"
-          description={`Make instrumentals and songs with lyrics from a text prompt. Mirli is a free, open-source AI music generator. Hear ${MUSIC_TRACKS.length} tracks, from amapiano and drill to orchestral and chiptune, and copy the exact prompt behind each one.`}
+          description={`Make instrumentals and songs with lyrics from a text prompt. Mirli is a free, open-source AI music generator. Hear ${MUSIC_TRACKS.length} full-length tracks, from country and reggaeton to K-pop and drift phonk, and copy the exact prompt and lyrics behind each one.`}
           path="/music"
           jsonLd={[
             faqJsonLd(FAQS),
@@ -642,21 +642,19 @@ export function MusicHubPage() {
             <Section
               id="featured"
               title="Featured"
-              lede="A cross-section of the catalogue, from synthwave to orchestral hybrid to sung power pop. Press play on a cover to hear it, or open it to read the prompt and the lyrics."
+              lede="A cross-section of the catalogue, from dance-pop and country to reggaeton and drift phonk. Press play on a cover to hear it, or open it to read the prompt and the lyrics."
             >
               <Shelf tracks={recommended} />
             </Section>
 
-            {/* Popular now. The rest of the page argues the two models against
-                each other; this section argues something narrower — that a
-                twenty-second local render can hold a genre a listener already
-                recognises. Which is why it is a shelf of covers rather than a
-                track table: the point is breadth, and the prompt that made
-                each one is one click away on the track page. */}
+            {/* Popular now: the scenes listeners are streaming most, as a
+                shelf of covers rather than a track table. The point is
+                breadth, and the prompt and lyrics behind each one are one
+                click away on the track page. */}
             <Section
               id="trending"
               title="Popular now"
-              lede={`${trending.length} current scenes, from amapiano and melodic drill to corridos tumbados, hyperpop and UK garage, each a twenty-second take in a genre you already know.`}
+              lede={`${trending.length} of the scenes topping the charts right now, from country and melodic trap to reggaeton, corridos tumbados, Brazilian funk and amapiano. Full songs, verse to outro.`}
             >
               <Shelf tracks={trending} />
               <p className="text-muted-foreground mt-6 max-w-2xl text-base leading-relaxed">
@@ -670,14 +668,14 @@ export function MusicHubPage() {
             <TrackTable
               id="instrumental"
               title="Instrumental music"
-              lede={`${instrumental.length} loops and cues built to sit under gameplay, dialogue and film, made with Stable Audio 3.0 Small Music. Each row shows the prompt behind it, so you can copy one and change the instruments, the tempo or the mood.`}
+              lede={`${instrumental.length} instrumentals made with ACE-Step 1.5 XL: the beats people stream to drive, study and train to, and one trailer cue. Each row shows the prompt behind it, so you can copy one and change the instruments, the tempo or the mood.`}
               tracks={instrumental}
               manifest={manifest}
             />
             <TrackTable
               id="vocal"
               title="Songs with lyrics"
-              lede={`${vocal.length} songs from ACE-Step, the model that takes a lyric sheet and sings it. Write the words, describe the style, and it performs them. Every track page shows the exact lyrics behind the take.`}
+              lede={`${vocal.length} songs from ACE-Step 1.5 XL, which takes a lyric sheet and sings it, in English, Spanish, Portuguese and Korean. Write the words, describe the style, and it performs them. Every track page shows the exact lyrics behind the take.`}
               tracks={vocal}
               manifest={manifest}
             />
@@ -769,10 +767,10 @@ export function MusicHubPage() {
                 </p>
                 <p>
                   Each track names the model that made it, because the terms
-                  for commercial use come from the model. The sung tracks use
-                  ACE-Step, which is MIT. The instrumentals use Stable Audio
-                  3.0 Small Music, which is free for commercial use below USD
-                  $1M in annual revenue.{" "}
+                  for commercial use come from the model. The catalogue uses
+                  ACE-Step 1.5 XL, which is MIT. The samples further down use
+                  Stable Audio 3.0 Small Music, which is free for commercial
+                  use below USD $1M in annual revenue.{" "}
                   <Link to={MODELS_HUB_HREF} className="text-foreground underline underline-offset-4">
                     Read every model&rsquo;s terms
                   </Link>

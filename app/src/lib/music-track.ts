@@ -57,7 +57,7 @@ export function trackToSound(track: MusicTrack, meta: MusicTrackMeta): Sound {
 }
 
 /** Fetches `site/public/music/manifest.json`, written by
- *  `scripts/gen-music-tracks.mjs` alongside the MP3s. */
+ *  `scripts/gen-music-catalog.ts` alongside the MP3s. */
 export function useMusicManifest(): { manifest: MusicManifest | null; failed: boolean } {
   const [manifest, setManifest] = useState<MusicManifest | null>(null);
   const [failed, setFailed] = useState(false);

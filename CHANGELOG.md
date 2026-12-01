@@ -14,6 +14,7 @@ to follow [Semantic Versioning](https://semver.org/).
 - **A star button in the top bar.** From 1024 px wide, the right end of the app's top bar (the title bar in the desktop app) has **Star** with the project's GitHub star count. The count comes with the daily update check, so the app makes no extra request; with update checks off the button shows no number.
 - **Mirli Cloud in the sidebar.** A **Mirli Cloud** entry under About Mirli opens the waitlist. Phones and tablets have it, and Star on GitHub, at the foot of the "You" sheet.
 - **Two new tips while the desktop app starts:** one asking for a star on GitHub, one about Mirli Cloud. Their links open in your browser.
+- **Effects are in the export.** Exporting a story now runs each track through its device rack (compressor, EQ, reverb, delay, distortion, gate, limiter, autotune) before the track's volume, the same order the timeline plays them in. Bypassed devices are left out, and reverb and delay tails ring on past the last clip until they fade. Agents get the same mixdown from `soundbox.export_story`.
 - **Sort the Library.** A sort menu at the end of the filter row lists sounds newest first, oldest first, longest first, shortest first or by name. The API's `GET /api/sounds` takes the same orders as `sort=newest|oldest|longest|shortest|name`.
 
 ### Changed
@@ -35,6 +36,13 @@ to follow [Semantic Versioning](https://semver.org/).
 - **The desktop title bar lines up with what is under it.** The sidebar button sits above the sidebar's icons, and with the sidebar folded the back button sits above the page's left edge.
 - **Links to websites open in your browser in the desktop app.** A link to GitHub, mirli.app or anywhere else off your computer used to open a bare window inside Mirli on Windows and do nothing on macOS and Linux. It now opens in your default browser, where you are signed in.
 - **The mirli.app home page opens with sounds you can play.** Six example renders sit around the headline as cards, each drawn as its own waveform; press one to hear it. On a narrow window they are one row that scrolls sideways. The app screenshot now follows below.
+
+### Fixed
+- **Deleting a sound that has stems or edited versions works.** It used to fail with a server error. The stems and edits stay in the library and only lose their link to the original.
+- **A sound on a story's timeline can't be deleted by accident.** Deleting it now stops with a message naming the story, instead of a server error. Take it off the timeline first.
+- **"Normalise loudness" can be switched off.** Switching it off in Settings did nothing, because the server ignored the change. Over the API, `PATCH /api/settings` with `"normalize_lufs": null` now turns normalisation off.
+- **Agents can see what each model supports.** `soundbox.list_models` over MCP now returns `supports` for every model: `lyrics`, `negative_prompt`, `seed`, `extend`, `cover` and `repaint`. The tool descriptions already told agents to check it there.
+- **`npx soundbox` works after the first build of a fresh clone.** It used to need a second `npm install` after `npm run build`. Before the build, the command now says to run `npm run build`.
 
 ## [0.6.4] - 2026-11-25
 

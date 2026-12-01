@@ -179,6 +179,15 @@ const DEFAULT_SETTINGS: SettingsData = {
  *  than persisted into settings.json where it would linger forever. */
 const SETTING_KEYS = Object.keys(DEFAULT_SETTINGS) as (keyof SettingsData)[];
 
+/**
+ * Settings where a client's `null` is a value to store, not a field it left
+ * out. Everywhere else a patch's nulls are dropped (see `updateSettings`), and
+ * the fields that need clearing use "" for it. Loudness is a number, so its
+ * "off" has to be null: `normalize_lufs: null` writes audio at the level the
+ * model produced it.
+ */
+export const NULLABLE_SETTINGS: readonly (keyof SettingsData)[] = ["normalize_lufs"];
+
 export interface PublicSettings {
   data_dir: string;
   hf_token_set: boolean;
@@ -525,11 +534,16 @@ export class Config {
    * `undefined` and `null` values are skipped rather than written, matching the
    * Python behaviour: PATCH bodies omit fields they don't mean to change, and
    * a serialiser that turns "omitted" into `null` must not clear the token.
+   * The exception is `NULLABLE_SETTINGS`, where null is the "off" value.
    */
   updateSettings(patch: Partial<SettingsData>): Settings {
     for (const key of SETTING_KEYS) {
       const value = patch[key];
-      if (value === undefined || value === null) continue;
+      if (value === undefined) continue;
+      if (value === null) {
+        if (NULLABLE_SETTINGS.includes(key)) Object.assign(this.settings, { [key]: null });
+        continue;
+      }
       // "" is how a client asks for the default back — `updateSettings` drops
       // nulls, so an empty string is the only way to say it. Normalised here
       // rather than stored, so settings.json never holds a blank path.

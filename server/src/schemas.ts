@@ -1103,8 +1103,8 @@ export interface StoryTrack {
   /** With any track soloed, only soloed tracks are heard. */
   soloed: boolean;
   gain_db: number;
-  /** The track's insert chain, in order. Heard in the studio's timeline
-   *  playback; the export mixdown is still dry. See ./devices.ts. */
+  /** The track's insert chain, in order. Heard in the studio's playback and
+   *  rendered into the export (see ./audio/rack.ts). See ./devices.ts. */
   devices: DeviceSpec[];
 }
 

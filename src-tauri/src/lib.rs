@@ -45,6 +45,29 @@ fn backend_health() -> bool {
 /// Adopted servers (`owned` empty) are left alone rather than killed, same as
 /// at launch — we didn't start it, so we don't get to stop it either; the
 /// user should restart it themselves in that case.
+/// Open an off-machine web page (GitHub, mirli.app, Mirli Cloud) in the
+/// default browser.
+///
+/// The app's outbound links (the star, Mirli Cloud, About) call this directly
+/// rather than leaning on `target="_blank"` alone: WebView2's new-window
+/// request did not reliably reach `popout_handler`, and those links did
+/// nothing. It is async so the open runs off the UI thread, the same way the
+/// opener plugin's own command does. Only http(s) pages on another host are
+/// opened; anything else is refused, so the page cannot use this to launch
+/// local files or programs.
+#[tauri::command]
+async fn open_in_browser(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    let parsed: Url = url.parse().map_err(|_| format!("not a URL: {url}"))?;
+    if !is_off_machine_web_page(&parsed) {
+        return Err(format!("not an off-machine web page: {url}"));
+    }
+    app.opener().open_url(parsed.as_str(), None::<&str>).map_err(|e| {
+        let msg = format!("could not open {parsed} in the browser: {e}");
+        backend::log_line(&msg);
+        msg
+    })
+}
+
 #[tauri::command]
 fn restart_backend(app: tauri::AppHandle) -> Result<(), String> {
     let state = app.state::<AppState>();
@@ -160,9 +183,14 @@ fn popout_handler(
     static NEXT: AtomicU32 = AtomicU32::new(1);
     move |url, features| {
         if is_off_machine_web_page(&url) {
-            if let Err(e) = app.opener().open_url(url.as_str(), None::<&str>) {
-                backend::log_line(&format!("could not open {url} in the browser: {e}"));
-            }
+            // Off the UI thread: this runs inside WebView2's new-window
+            // callback, and the shell launch has no reason to block it.
+            let app = app.clone();
+            std::thread::spawn(move || {
+                if let Err(e) = app.opener().open_url(url.as_str(), None::<&str>) {
+                    backend::log_line(&format!("could not open {url} in the browser: {e}"));
+                }
+            });
             return NewWindowResponse::Deny;
         }
         if url.as_str() != "about:blank" {
@@ -227,7 +255,7 @@ pub fn run() {
         .manage(AppState {
             backend: Mutex::new(None),
         })
-        .invoke_handler(tauri::generate_handler![backend_health, restart_backend])
+        .invoke_handler(tauri::generate_handler![backend_health, restart_backend, open_in_browser])
         .setup(|app| {
             let window = WebviewWindowBuilder::new(
                 app,

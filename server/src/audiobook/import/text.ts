@@ -253,10 +253,18 @@ export function cleanParagraphs(paragraphs: string[], opts: CleanOptions = {}): 
   return cleaned.flatMap((p) => splitLongParagraph(p, max));
 }
 
+/** `s` without any of `chars` at its end. A backwards scan: the regex form
+ *  (`[...]+$`) is quadratic on a long run of them that isn't at the end. */
+export function trimEndChars(s: string, chars: string): string {
+  let end = s.length;
+  while (end > 0 && chars.includes(s[end - 1]!)) end--;
+  return s.slice(0, end);
+}
+
 /** Title case an ALL CAPS heading ("CHAPTER ONE" → "Chapter One"). Mixed case
  *  is left as written. */
 export function tidyTitle(title: string): string {
-  const s = normaliseWhitespace(title).replace(/[.:]+$/, "");
+  const s = trimEndChars(normaliseWhitespace(title), ".:");
   if (s !== s.toUpperCase() || !/\p{Lu}/u.test(s)) return s;
   return s.toLowerCase().replace(/(^|[\s(“"'«-])(\p{Ll})/gu, (_m, pre: string, c: string) => pre + c.toUpperCase())
     // Put Roman numerals back ("Chapter Lix" → "Chapter LIX"), up to CCCXCIX.

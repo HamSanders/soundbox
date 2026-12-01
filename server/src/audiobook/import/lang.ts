@@ -195,7 +195,12 @@ export const MATTER: Record<string, MatterKind> = {
 /** Normalise a title for name lookups: lower case, no trailing punctuation,
  *  straight apostrophes. */
 function norm(title: string): string {
-  return title.trim().toLowerCase().replace(/[’`]/g, "'").replace(/[\s.:;—–-]+$/u, "");
+  // Trailing whitespace and punctuation, scanned rather than matched with
+  // `[...]+$`, which is quadratic on a long run of them mid-title.
+  const s = title.trim().toLowerCase().replace(/[’`]/g, "'");
+  let end = s.length;
+  while (end > 0 && /[\s.:;—–-]/u.test(s[end - 1]!)) end--;
+  return s.slice(0, end);
 }
 
 const MATTER_LOOKUP: [string, MatterKind][] = Object.values(MATTER)

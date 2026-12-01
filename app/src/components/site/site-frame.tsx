@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { getCategory } from "@/content/sfx/categories";
 import { isPublished } from "@/content/sfx/types";
 import { trackBySlug } from "@/content/music/tracks";
+import { familyBySlug } from "@/content/music/families";
 import { cloudWaitlistHref } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
 
@@ -50,6 +51,11 @@ function siteCrumbs(pathname: string): Crumb[] {
   }
   if (root === "music") {
     const trail: Crumb[] = [{ label: "Music", to: "/music" }];
+    if (slug === "library") return [...trail, { label: "Library", to: "/music/library" }];
+    if (slug === "genre") {
+      const family = familyBySlug(leaf);
+      return family ? [...trail, { label: family.name, to: `/music/genre/${family.slug}` }] : trail;
+    }
     const track = slug ? trackBySlug(slug) : undefined;
     if (track) trail.push({ label: track.title, to: `/music/${track.slug}` });
     return trail;

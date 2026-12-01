@@ -305,6 +305,9 @@ export const UNGUARDED_ROUTES: readonly string[] = [
   "PATCH /api/profiles/:id",
   "POST /api/profiles/:id/activate",
   "GET /api/update",
+  // Sends only the email the person typed into the Mirli Cloud dialog, on
+  // their press, to the cloud.mirli.app waitlist (cloudWaitlist.ts).
+  "POST /api/cloud/waitlist",
   "GET /api/llm/status",
   "POST /api/enhance",
   "POST /api/enhance/lyrics",

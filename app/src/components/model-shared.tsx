@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useJobStream } from "@/hooks/use-job-stream";
 import type { AudioCppCatalogEntry, Capabilities, Job, Model } from "@/lib/api";
 import { useModelDetailStore } from "@/lib/model-detail-store";
-import { useCan, useModelAction } from "@/lib/queries";
+import { qk, useCan, useModelAction } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 export type ModelKind = "sfx" | "music" | "speech" | "voice-change" | "separation" | "other";
@@ -98,6 +98,8 @@ export function useModelJob(model: Model): { job: Job | null; downloading: boole
       if (job.status === "error") setFailure(model.id, job);
       setJob(model.id, null);
       void qc.invalidateQueries({ queryKey: ["models"] });
+      // A first download installs the runtime on the way.
+      void qc.invalidateQueries({ queryKey: qk.audiocppRuntime });
     }
   }, [job, jobId, model.id, qc, setJob, setFailure]);
 
@@ -106,8 +108,9 @@ export function useModelJob(model: Model): { job: Job | null; downloading: boole
     job,
     downloading,
     progressPct: Math.round((job?.progress ?? 0) * 100),
-    /** Installing dependencies is its own slow step, not "downloading". */
-    busyLabel: job?.phase === "installing" ? "Installing dependencies" : "Downloading weights",
+    /** A first download installs the audio.cpp runtime before the weights:
+     *  its own slow step, not "downloading". */
+    busyLabel: job?.phase === "installing" ? "Installing the audio.cpp runtime" : "Downloading weights",
   };
 }
 

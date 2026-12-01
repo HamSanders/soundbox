@@ -58,10 +58,10 @@ route answers `202 { "job_id": "..." }` and the work is followed through
 | GET | `/api/health` | Version, backend device, loaded model, queue length |
 | GET | `/api/models` | Every enabled model with status and licence |
 | GET | `/api/models/audiocpp/catalog` | Every catalog entry, enabled or not |
-| GET | `/api/models/audiocpp/runtime` | Which `audiocpp_cli` resolved, how, and where weights live |
-| POST | `/api/models/audiocpp/engine/install` | Install `audiocpp_cli`. Body `{ version?, backend? }` → job |
+| GET | `/api/models/audiocpp/runtime` | Which `audiocpp_cli` resolved, how, and where weights live. `install_job_id` is the job installing it right now, or `null` |
+| POST | `/api/models/audiocpp/engine/install` | Install `audiocpp_cli`. Body `{ version?, backend? }` → job. With an empty body, an install already running is the job |
 | GET | `/api/models/{id}` | One model |
-| POST | `/api/models/{id}/download` | Download weights → job. Continues an interrupted download |
+| POST | `/api/models/{id}/download` | Download weights → job. Installs `audiocpp_cli` first when none is found. Continues an interrupted download |
 | DELETE | `/api/models/{id}/download-failure` | Dismiss the remembered failure of the last download (`download_failure` on the model) |
 | POST | `/api/models/{id}/load` | Load into memory, unloading any other |
 | POST | `/api/models/{id}/unload` | Unload |
@@ -311,9 +311,10 @@ off (a path on the host, a local engine, or a URL the server would fetch), which
 ```
 `status` says whether the model can be used now, so it covers both the weights
 and the runtime. `needs_runtime` means the weights are downloaded but the
-audio.cpp runtime is not installed. Fix it with `soundbox model install audiocpp`
-(or `POST /api/models/audiocpp/engine/install`); there is nothing to download
-again. `installed_deps` reports the runtime half on its own.
+audio.cpp runtime is not installed. Fix it with **Install runtime** on the Models
+page, `soundbox model install audiocpp` or `POST /api/models/audiocpp/engine/install`;
+there is nothing to download again. A model that is `not_installed` needs none of
+this: its download installs the runtime first when none is found. `installed_deps` reports the runtime half on its own.
 `provider` says where the model runs. It is always `local`: weights on this
 machine, driven by audio.cpp, described by `hf_repo` and `vram_estimate_mb`.
 

@@ -137,7 +137,8 @@ export async function installedVersions(): Promise<string[]> {
   }
   const dirs: { name: string; mtime: number }[] = [];
   for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
+    // A dot name is an install still being unpacked (see install()).
+    if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
     const dir = join(root, entry.name);
     if (!(await isFile(join(dir, BINARY_NAME)))) continue;
     dirs.push({ name: entry.name, mtime: (await stat(dir)).mtimeMs });
@@ -167,7 +168,7 @@ export async function status(): Promise<InstallStatus> {
     version: managed ? basename(join(binary, "..")) : null,
     path: binary,
     backend: detectBackend(),
-    source: managed ? "managed" : (envVar(BIN_ENV) ?? "").trim() ? "env" : "path",
+    source: managed ? "managed" : binaryOverride() ? "env" : "path",
   };
 }
 
@@ -181,6 +182,17 @@ function isManagedPath(path: string): boolean {
 }
 
 /**
+ * The path `MIRLI_AUDIOCPP_BIN` names, or null when it is unset or blank.
+ *
+ * When it is set it is the only place `findBinary()` looks, so a managed
+ * install would never be used: callers that would install one first check
+ * this, and say the variable is wrong instead.
+ */
+export function binaryOverride(): string | null {
+  return (envVar(BIN_ENV) ?? "").trim() || null;
+}
+
+/**
  * Locate audiocpp_cli: explicit env var, then a `soundbox model install
  * audiocpp`-managed install, then PATH.
  *
@@ -188,7 +200,7 @@ function isManagedPath(path: string): boolean {
  * doesn't have a stray system-wide `audiocpp_cli` silently win instead.
  */
 export async function findBinary(): Promise<string | null> {
-  const override = (envVar(BIN_ENV) ?? "").trim();
+  const override = binaryOverride();
   if (override) return (await isFile(override)) ? override : null;
 
   const managed = await findManagedBinary();
@@ -643,59 +655,74 @@ export async function install(
   const companion = companionAsset(release, asset);
   const sums = checksumAsset(release);
 
-  const tmp = await mkdtemp(join(tmpdir(), "soundbox-audiocpp-install-"));
+  // Everything unpacks into a staging directory beside the real one, which
+  // only takes the version's name once the binary (and, for CUDA, the
+  // runtime DLLs) are all in place. A failed second download then leaves no
+  // half-install for findManagedBinary() to treat as finished. Beside, not in
+  // tmp, so the final rename never crosses drives.
+  await mkdir(installRoot(), { recursive: true });
+  const staging = await mkdtemp(join(installRoot(), `.partial-${resolvedVersion}-`));
+  let binary: string;
   try {
-    const checksumText = await fetchManifest(sums);
+    const tmp = await mkdtemp(join(tmpdir(), "soundbox-audiocpp-install-"));
+    try {
+      const checksumText = await fetchManifest(sums);
 
-    // The runtime package dwarfs the profile package (hundreds of MB vs tens),
-    // so it takes the bulk of the progress bar rather than an equal share.
-    const parts: { asset: ReleaseAsset; from: number; to: number }[] = companion
-      ? [
-          { asset, from: 0.0, to: 0.25 },
-          { asset: companion, from: 0.25, to: 0.9 },
-        ]
-      : [{ asset, from: 0.0, to: 0.9 }];
+      // The runtime package dwarfs the profile package (hundreds of MB vs tens),
+      // so it takes the bulk of the progress bar rather than an equal share.
+      const parts: { asset: ReleaseAsset; from: number; to: number }[] = companion
+        ? [
+            { asset, from: 0.0, to: 0.25 },
+            { asset: companion, from: 0.25, to: 0.9 },
+          ]
+        : [{ asset, from: 0.0, to: 0.9 }];
 
-    for (const part of parts) {
-      const archive = join(tmp, part.asset.name);
-      const sha256 = await download(part.asset.browser_download_url, archive, (f, m) =>
-        progress?.(part.from + f * (part.to - part.from), m),
-      );
-      // Before extraction: nothing unverified gets unpacked into the install
-      // directory, let alone run.
-      verifyAsset(GITHUB_REPO, part.asset, sha256, checksumText, installError);
-      progress?.(part.to, `Extracting ${part.asset.name}`);
-      // Both unpack into the same directory: the CUDA DLLs have to sit beside
-      // the executable that loads them.
-      await extract(archive, destDir);
-      // Reclaim as we go — profile plus runtime is well over a gigabyte of
-      // archives, and keeping both until the end doubles the peak disk use.
-      await rm(archive, { force: true }).catch(() => {});
+      for (const part of parts) {
+        const archive = join(tmp, part.asset.name);
+        const sha256 = await download(part.asset.browser_download_url, archive, (f, m) =>
+          progress?.(part.from + f * (part.to - part.from), m),
+        );
+        // Before extraction: nothing unverified gets unpacked into the install
+        // directory, let alone run.
+        verifyAsset(GITHUB_REPO, part.asset, sha256, checksumText, installError);
+        progress?.(part.to, `Extracting ${part.asset.name}`);
+        // Both unpack into the same directory: the CUDA DLLs have to sit beside
+        // the executable that loads them.
+        await extract(archive, staging);
+        // Reclaim as we go — profile plus runtime is well over a gigabyte of
+        // archives, and keeping both until the end doubles the peak disk use.
+        await rm(archive, { force: true }).catch(() => {});
+      }
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
     }
+
+    const found = await findExtractedBinary(staging);
+    if (found === null) {
+      throw new InstallError(
+        `Downloaded ${asset.name} but it contains no ${BINARY_NAME}. The ` +
+          `release layout may have changed — check ` +
+          `https://github.com/${GITHUB_REPO}/releases/tag/${resolvedVersion}.`,
+      );
+    }
+    const staged = join(staging, BINARY_NAME);
+    if (found !== staged) {
+      // Normalize to a predictable path regardless of the archive's internal
+      // folder structure, so findManagedBinary() doesn't need to search on every
+      // lookup.
+      await rename(found, staged);
+    }
+
+    if (process.platform !== "win32") {
+      const mode = (await stat(staged)).mode;
+      await chmod(staged, mode | 0o111);
+    }
+
+    await rm(destDir, { recursive: true, force: true });
+    await rename(staging, destDir);
+    binary = join(destDir, BINARY_NAME);
   } finally {
-    await rm(tmp, { recursive: true, force: true });
-  }
-
-  let binary = await findExtractedBinary(destDir);
-  if (binary === null) {
-    throw new InstallError(
-      `Downloaded ${asset.name} but it contains no ${BINARY_NAME}. The ` +
-        `release layout may have changed — check ` +
-        `https://github.com/${GITHUB_REPO}/releases/tag/${resolvedVersion}.`,
-    );
-  }
-  const target = join(destDir, BINARY_NAME);
-  if (binary !== target) {
-    // Normalize to a predictable path regardless of the archive's internal
-    // folder structure, so findManagedBinary() doesn't need to search on every
-    // lookup.
-    await rename(binary, target);
-    binary = target;
-  }
-
-  if (process.platform !== "win32") {
-    const mode = (await stat(binary)).mode;
-    await chmod(binary, mode | 0o111);
+    await rm(staging, { recursive: true, force: true }).catch(() => {});
   }
 
   progress?.(1.0, `Installed audio.cpp ${resolvedVersion}`);

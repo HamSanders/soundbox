@@ -385,7 +385,7 @@ export interface DownloadFailure extends Failure {
 
 export interface Job {
   id: string;
-  kind: "generate" | "download" | "separate" | "speak" | "convert" | "segment" | "export" | "selftest" | "transcribe";
+  kind: "generate" | "download" | "separate" | "speak" | "convert" | "segment" | "export" | "selftest" | "transcribe" | "sing";
   status: JobStatus;
   phase: JobPhase;
   progress: number;

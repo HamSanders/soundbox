@@ -1194,7 +1194,9 @@ export type JobKind =
   /** A model self-test: one short render, timed, nothing saved. */
   | "selftest"
   /** Speech to text for a voice clip's transcript. */
-  | "transcribe";
+  | "transcribe"
+  /** SPIKE (text to vocals): lyrics sung in a trained voice. */
+  | "sing";
 /** What `POST /api/transcribe` answers. */
 export interface Transcription {
   text: string;

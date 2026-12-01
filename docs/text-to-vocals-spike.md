@@ -280,6 +280,43 @@ components. HTDemucs: see its catalogue entry. Vevo2 (which registers an `svc` t
 not a candidate for a feature people release songs with. A singing-synthesis voicebank (b3) needs its own licence
 read before it is offered.
 
+## The real pipeline (path a), behind flags
+
+A working version of path (a): type lyrics and a style, pick a trained voice, and get a sung take back. It is the
+hand-run recipe in `mirli-voice-training/pipeline.sh`, moved into the server as one job.
+
+**Turn it on** (nothing changes without both flags):
+
+```bash
+MIRLI_SING=1 VITE_SING=1 MIRLI_SING_VOICES_DIR=<folder with voices/<slug>/voice.pth and model/*.pth> npm run dev
+```
+
+then open `#/voice/sing`. In mock mode the same route still shows the clickable mock.
+
+**What one take does** (`server/src/sing.ts`, the `sing` job):
+
+1. ACE-Step (XL Turbo when it is on disk) sings the lyrics with a stand-in singer, in the voice's own style. The
+   style is the prompt of the site track the voice was trained on (`app/src/content/music/tracks.ts`), and you can
+   edit it. It renders 1 to 3 tries.
+2. Each try is separated with HTDemucs at 44.1 kHz, and its vocal is transcribed with Qwen3-ASR. The try with the
+   lowest word error rate against the lyrics is kept. AI singers mumble, and this gate is the fix.
+3. The stand-in's median pitch picks a whole-octave shift toward the voice's median, so the key and the backing still
+   fit. RVC converts with the voice's `.pth` and `.index` (blend 0.5), and retries with `split_center_sec=24`, then
+   `20`, on the padding-crop error.
+4. ffmpeg mixes the converted vocal over bass, drums and other. The mix is levelled to -14 LUFS / -2 dBTP, the
+   vocal to -18 and the backing to -16, and all three are saved to the library without the library's own
+   normalising. The forced aligner times the *written* words against the converted vocal.
+
+The page plays the mix and underlines each word as it is sung (click a word to jump there). It links the vocal and
+backing on their own and shows what each try sang and how many of the words came through.
+
+**Guard rails.** The job refuses to start with less than about 9 GB of VRAM free and says why. ACE-Step XL next
+to a voice-training run has crashed the training with out-of-memory. Everything runs on the single generation
+worker, so nothing else uses the GPU during a take.
+
+**Not production-ready:** the voices come from a folder, not the voice library. The style is per voice, not
+learned. The take is not yet a Studio clip with notes. A 30-second take with two tries takes a couple of minutes.
+
 ## The prototype
 
 Behind mock mode only (`npm run dev:mock`, then open `#/voice/sing`). The route is not registered in a normal

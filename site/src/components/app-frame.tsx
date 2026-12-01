@@ -15,12 +15,13 @@
  * panels run edge to edge, as the app does on a phone.
  */
 
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { useTheme } from "next-themes";
 import { CloudIcon, DownloadIcon, MoonIcon, NewspaperIcon, ChartNoAxesGanttIcon, SunIcon, type LucideIcon } from "@/lib/icons";
 
 import { AmbientBackground } from "@/components/ambient-background";
+import { ThemeDialog } from "@/components/theme-dialog";
+import { preferBackground } from "@/lib/ui-prefs";
 import { BrandMark } from "@/components/brand-mark";
 import { SitePanel, type Crumb } from "@/components/site/site-frame";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -32,6 +33,10 @@ import { postBySlug } from "../blog/posts";
 import { docBySlug } from "../docs/pages";
 import { getLander } from "../landers/content";
 import { GROUPS, SiteHeader } from "./site-header";
+
+// The site starts on the Liquid background for anyone who has not picked one
+// (the app starts on Pixel). Browser only: the prerender draws no background.
+if (typeof window !== "undefined") preferBackground("liquid");
 
 /** /sfx and /music: pages that draw their own panels and dock a player. */
 function drawsOwnPanel(pathname: string): boolean {
@@ -137,18 +142,23 @@ function RailButton({
   );
 }
 
+/** Theme: the app's own dialog (light or dark, and the moving background
+ *  behind the panels), opened from the rail as the app's sidebar opens it.
+ *  The icon shows the mode you are in. */
 function ThemeButton() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const dark = resolvedTheme !== "light";
+  const [open, setOpen] = useState(false);
   return (
-    <RailButton label={dark ? "Light theme" : "Dark theme"}>
-      <button type="button" aria-label={dark ? "Switch to the light theme" : "Switch to the dark theme"} onClick={() => setTheme(dark ? "light" : "dark")}>
-        {/* Both drawn and one hidden by the theme class, so the prerendered
-            HTML is right before next-themes knows the theme. */}
-        <SunIcon className="hidden dark:block" aria-hidden="true" />
-        <MoonIcon className="dark:hidden" aria-hidden="true" />
-      </button>
-    </RailButton>
+    <>
+      <RailButton label="Theme">
+        <button type="button" aria-label="Theme" onClick={() => setOpen(true)}>
+          {/* Both drawn and one hidden by the theme class, so the prerendered
+              HTML is right before next-themes knows the theme. */}
+          <MoonIcon className="hidden dark:block" aria-hidden="true" />
+          <SunIcon className="dark:hidden" aria-hidden="true" />
+        </button>
+      </RailButton>
+      <ThemeDialog open={open} onOpenChange={setOpen} />
+    </>
   );
 }
 

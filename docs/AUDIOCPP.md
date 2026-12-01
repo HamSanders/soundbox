@@ -105,6 +105,12 @@ What was measured:
   ("unknown RVC request option"), although its own option table lists it.
   Later builds accept it. Only the packaged voices, whose indexes are built in,
   were converted end to end here; a user-trained checkpoint was not.
+- RVC cuts input longer than 32 s at quiet points about every 30 s. On some
+  vocals that leaves a last piece too short for its padding crop, and the run
+  fails with "RVC synthesized audio is too short for Python padding crop"
+  (seen on a 33.559 s vocal stem with 0.6.1 and 0.9.6, every voice). Mirli
+  retries with `split_center_sec` 24, then 20, which moves the cuts. Turning
+  splitting off also works, but runs out of memory on a 244 s vocal.
 - RVC's packaged `default` voice crashes the binary (0xC0000005) whenever
   `retrieval_blend` is above 0. The catalog leaves it out. `manthos`, `chocola`
   and `fraise` run cleanly on 244 s of singing.

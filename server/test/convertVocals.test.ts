@@ -13,14 +13,17 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { Config } from "../src/config.js";
 import { ModelError } from "../src/errors.js";
 import {
+  AudioCppModel,
   convertCommand,
   convertRequestOptions,
   catalog,
+  isPaddingCropFailure,
+  splitRetries,
   type ModelSpec,
 } from "../src/models/audiocpp.js";
 import { convertRequestSchema } from "../src/schemas.js";
@@ -159,6 +162,67 @@ describe("convertCommand", () => {
     expect(cmd.slice(1, 3)).toEqual(["--task", "svc"]);
     expect(cmd[cmd.indexOf("--voice-ref") + 1]).toBe("ref.wav");
     expect(cmd[cmd.indexOf("--seed") + 1]).toBe("7");
+  });
+});
+
+describe("RVC's padding-crop failure", () => {
+  // audio.cpp 0.6.1 and 0.9.6 both fail a 33.559 s htdemucs vocal stem with
+  // this, whatever the voice; split_center_sec 24 or 20 converts it.
+  const CROP =
+    "audio.cpp exited with code 1.\n\naudiocpp_cli failed: RVC synthesized audio is too short for Python padding crop";
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("is recognised in the CLI's error, and nothing else is", () => {
+    expect(isPaddingCropFailure(new ModelError(CROP))).toBe(true);
+    expect(isPaddingCropFailure(new ModelError("audio.cpp exited with code 3221225477."))).toBe(false);
+    expect(isPaddingCropFailure(new Error(CROP))).toBe(false);
+  });
+
+  it("is retried with the cut points moved, for RVC only", () => {
+    const base = { voice_id: "fraise", retrieval_blend: "0.750" };
+    expect(splitRetries("rvc", base)).toEqual([
+      { ...base, split_center_sec: "24" },
+      { ...base, split_center_sec: "20" },
+    ]);
+    expect(splitRetries("seed_vc", base)).toEqual([]);
+  });
+
+  /** A model whose single attempt is scripted: `outcomes` in order, an
+   *  Error to throw or anything else to return. */
+  function scripted(id: string, outcomes: unknown[]) {
+    const model = new AudioCppModel(spec(id), tmpdir());
+    vi.spyOn(model, "loaded", "get").mockReturnValue(true);
+    const calls: Record<string, string>[] = [];
+    const once = vi
+      .spyOn(model as unknown as { convertOnce: (...a: unknown[]) => Promise<unknown> }, "convertOnce")
+      .mockImplementation(async (_src, _ref, options) => {
+        calls.push(options as Record<string, string>);
+        const next = outcomes[calls.length - 1];
+        if (next instanceof Error) throw next;
+        return next;
+      });
+    return { model, calls, once };
+  }
+
+  it("converts on the retry and says which options it used", async () => {
+    const audio = { audio: [new Float32Array(4)], sampleRate: 40000 };
+    const { model, calls } = scripted(RVC, [new ModelError(CROP), audio]);
+    await expect(model.convert("in.wav", { voiceId: "fraise" })).resolves.toBe(audio);
+    expect(calls.map((c) => c.split_center_sec)).toEqual([undefined, "24"]);
+    expect(calls[1].voice_id).toBe("fraise");
+  });
+
+  it("gives up after the last retry with the engine's own message", async () => {
+    const { model, calls } = scripted(RVC, [new ModelError(CROP), new ModelError(CROP), new ModelError(CROP)]);
+    await expect(model.convert("in.wav", { voiceId: "fraise" })).rejects.toThrow(/padding crop/);
+    expect(calls).toHaveLength(3);
+  });
+
+  it("does not retry any other failure", async () => {
+    const { model, calls } = scripted(RVC, [new ModelError("audio.cpp exited with code 3221225477.")]);
+    await expect(model.convert("in.wav", { voiceId: "fraise" })).rejects.toThrow(/3221225477/);
+    expect(calls).toHaveLength(1);
   });
 });
 

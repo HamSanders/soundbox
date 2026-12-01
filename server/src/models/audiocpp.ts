@@ -551,6 +551,32 @@ export function convertRequestOptions(
   return options;
 }
 
+/**
+ * Fallback request options for an RVC conversion that failed with "RVC
+ * synthesized audio is too short for Python padding crop".
+ *
+ * RVC cuts input longer than `split_threshold_sec` (32 s) at quiet points
+ * near every `split_center_sec` (30 s). On some vocals that leaves a last
+ * chunk too short for its own padding crop, and the run fails: measured on a
+ * 33.559 s htdemucs vocal stem with audio.cpp 0.6.1 and 0.9.6, every voice,
+ * with or without an index, while 33.55 s of the same stem converted. Moving
+ * the cut points moves that chunk: `split_center_sec` 24 and 20 both convert
+ * it. Turning splitting off also works, but runs out of memory on a 244 s
+ * vocal, so the centre is moved instead. Empty for every other family.
+ */
+export function splitRetries(
+  family: string,
+  requestOptions: Record<string, string>,
+): Record<string, string>[] {
+  if (family !== "rvc") return [];
+  return ["24", "20"].map((centre) => ({ ...requestOptions, split_center_sec: centre }));
+}
+
+/** The failure `splitRetries` is for, from either the CLI or the server. */
+export function isPaddingCropFailure(exc: unknown): boolean {
+  return exc instanceof ModelError && /too short for Python padding crop/i.test(exc.message);
+}
+
 /** The argv for one CLI conversion. Exported for the tests; spawns nothing. */
 export function convertCommand(a: {
   binary: string;
@@ -2192,6 +2218,29 @@ export class AudioCppModel {
     const requestOptions = convertRequestOptions(this.spec, target, options);
     const voiceRef = target.modelPath || target.voiceId ? null : (target.refPath ?? null);
     if (!this.loaded) await this.load();
+
+    const attempts = [requestOptions, ...splitRetries(this.spec.family, requestOptions)];
+    for (let i = 0; ; i++) {
+      try {
+        return await this.convertOnce(sourceWavPath, voiceRef, attempts[i], options);
+      } catch (exc) {
+        if (i + 1 >= attempts.length || !isPaddingCropFailure(exc)) throw exc;
+        log.warning(
+          `${this.spec.id}: RVC left a chunk too short to crop; retrying with ` +
+            `split_center_sec=${attempts[i + 1]["split_center_sec"]}`,
+        );
+      }
+    }
+  }
+
+  /** One conversion with one set of request options: the resident server
+   *  first, the CLI if there is none or it died under the request. */
+  private async convertOnce(
+    sourceWavPath: string,
+    voiceRef: string | null,
+    requestOptions: Record<string, string>,
+    options: { seed?: number | null; progress?: ProgressFn },
+  ): Promise<Awaited<ReturnType<typeof readWav>>> {
     const weights = this.model!;
     const { progress } = options;
 

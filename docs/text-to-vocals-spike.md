@@ -1,0 +1,270 @@
+# Spike: text to vocals
+
+Status: spike, 2026-12-01. A design and a clickable mock, not a feature. Nothing here ships until the engine
+questions in [What does not exist yet](#what-does-not-exist-yet) are answered.
+
+**Goal.** Type words, give them a melody, and hear them sung in a voice you trained, then keep the take in
+Studio next to the rest of the song.
+
+Reference research, with sources and what we could not verify: [text-to-vocals-reference.md](./text-to-vocals-reference.md).
+Builds on two open PRs: Convert vocals (HamSanders/soundbox#235) and Train your singing voice
+(HamSanders/soundbox#234).
+
+## Recommendation (read this if nothing else)
+
+1. **Build path (a) first, as a page.** Lyrics and a style go to ACE-Step, the vocal is separated and converted
+   to the trained voice, and the result comes back as a dry vocal and a mix. Every step already runs in Mirli or
+   in the proven `pipeline.sh`. It is one server job chaining existing jobs, plus one page. It gives the user a
+   song in their own voice this week, with no new model.
+2. **Make every take a Studio clip that remembers how it was made** (words, notes, voice, shift, seed). That
+   one data shape is what lets the later paths drop in without another redesign.
+3. **Spend one engine day on path (b) before designing its editor further.** Measure two ways to make a guide
+   vocal follow drawn notes (below) with the melody-tracking metric the convert session already uses. Build the
+   lyric roll only if one of them keeps the melody on 90% or more of voiced frames.
+4. **Path (c) is mostly done** once #235 lands: the coach becomes the recording step, and Convert does the rest.
+   Its remaining piece is turning a sung take into notes, which path (b) needs too.
+
+## What Audimee's feature does, in one paragraph
+
+Typed lyrics are laid on a melody in a piano roll. The melody comes from notes you draw, an imported `.mid`, or a
+rough vocal. A phoneme lane shapes each syllable. Editing a word or note and pressing Re-sing re-renders only that
+part. You choose from about 41 stock voices. Output is a dry stem per singer or a mix, plus the melody as MIDI.
+Whether your own trained voice can sing in it is not stated anywhere public. Details and sources are in the
+reference file.
+
+## What Mirli already has
+
+| Piece | Where | State |
+|---|---|---|
+| Lyrics-conditioned song generation | ACE-Step 1.5 (`audiocpp-ace-step*`), `lyrics` field | Shipped. No melody control: it writes its own tune. |
+| Cover / repaint of an existing clip with ACE-Step | `edit: "cover"`, `"repaint"` | Shipped for music. Never tried with a dry synth melody as the source. |
+| Stem separation | HTDemucs, BS-RoFormer, Mel-Band RoFormer; `soundbox.separate` | Shipped |
+| Convert a vocal to a trained voice, with pitch shift and auto-octave | RVC / Seed-VC singing, `/voice/convert` | #235, open |
+| Train a singing voice, `trained` voice metadata (`f0_median_hz`, ...) | Applio sidecar, `/voice/singing` | #234, open |
+| Pitch detection, `hzToMidi`, scale snapping | `app/src/lib/pitch.ts`; YIN in `server/src/audio/pitch.ts` | Shipped |
+| Notes: record, import/export `.mid`, piano roll, quantise | `lib/midi.ts`, `midi-store`, `components/piano-roll.tsx` | Shipped |
+| A clip that remembers its notes and can be re-rendered | `ClipMidi` on a story clip (`role: "dry" \| "cover"`) | Shipped |
+| Device rack with autotune | `soundbox.add_device` `autotune` | Shipped |
+| Recording coach (live pitch roll, exercises, take checks) | outside the repo, a local HTML page | Prototype |
+| RVC `pitch_path` (a CSV of F0 that overrides the extracted pitch) | audio.cpp RVC option table | Listed by the binary, **never tried** |
+
+## The three paths
+
+### (a) Lyrics + style → ACE-Step → separate → convert to my voice
+
+```
+lyrics ─┐
+style  ─┴─► ACE-Step song ─► separate ─► vocal ─► octave into my range ─► RVC (my voice) ─┐
+                                   └──────► instrumental ──────────────────────────────────┴─► mix, level
+```
+
+- **Exists:** every box. `pipeline.sh` runs it end to end; the user trained a voice and heard results.
+- **Missing:** a server job that chains generate → separate → convert → mix and reports progress as one job;
+  the shift choice (median sung pitch against the voice's `f0_median_hz`, octave steps only so the key is kept)
+  moved from Python into the server; a page. The user does not choose the melody. If they want a different tune,
+  they render another seed.
+- **Limits:** ACE-Step's tune and phrasing are its own. Lyrics are sometimes dropped or repeated; the ASR check
+  in `pipeline.sh` (Qwen3-ASR) can flag that as a take check. The trained voice is weak on highs, so a melody
+  that sits high after the octave shift will sound thin. Show that before rendering (see Range below).
+
+### (b) Lyrics + a melody (MIDI or drawn notes) → a guide vocal → convert
+
+This is Audimee's core feature, and Mirli has no model that sings given notes. There is no singing-synthesis
+model in the audio.cpp catalogue. Three ways to get a guide vocal, in the order to try them:
+
+| Option | How | What it needs | Risk |
+|---|---|---|---|
+| b1. **Forced pitch** | Speak each syllable with a TTS voice, stretch each one to its note's length, then RVC with `pitch_path` set to an F0 curve drawn from the notes | Syllable splitting, per-syllable TTS or alignment (Qwen3-ASR timestamps, if it gives them, **unverified**), time-stretch, `pitch_path` CSV writer. All local, all deterministic. | Sounds like sung speech: vowels too short, consonants smeared by the stretch. `pitch_path` untested. |
+| b2. **ACE-Step cover of a synth melody** | Render the notes dry (the existing `renderNotes` with a voice-like preset), then ACE-Step `cover` with the lyrics and a "solo vocal, a cappella" style | Nothing new to build to test it | ACE-Step may not keep the melody. Measure it with the YIN melody-tracking score (share of voiced frames within 1 st). |
+| b3. **A real singing-synthesis model** | A DiffSinger-family model, as OpenUtau uses | Not in audio.cpp; a sidecar like the Applio one; a licence read for every voicebank | The most work, and the best result if b1 and b2 fall short. |
+
+A fourth, hybrid route is **(a) then fix it**: render with ACE-Step, turn the separated vocal into notes, let the
+user correct the notes, and re-convert with RVC `pitch_path` set from the corrected notes. That fixes wrong
+notes, but not words or rhythm.
+
+- **Missing, whichever option wins:** a syllable splitter (English first), notes-with-lyrics as data, notes →
+  F0 CSV, the lyric roll editor, Re-sing of a selected range (render, then crossfade the span into the take).
+
+### (c) Sing it into the coach → convert
+
+```
+coach (record, live pitch, take checks) ─► take ─► Convert vocals (#235) ─► my trained voice
+```
+
+- **Exists:** recording and conversion (#235), the coach as a separate page.
+- **Missing:** the coach inside the app as the recording step. This is also the step for recording training
+  takes in #234. Also missing: a sung take turned into notes (YIN frames → note segments), which opens the take
+  in the lyric roll. That is ACE Studio's "vocal to MIDI" pattern, and b1/b3 can use it as their input.
+
+## UX: the standalone page
+
+Route: `/voice/sing`, under Voice next to Convert and Train. One column, no panels in panels, hairlines between
+sections, top to bottom in the order the decisions are made: words, tune, voice, then takes.
+
+```
+ Sing                                                     
+ Type words, give them a tune, hear them in your voice.   
+ ──────────────────────────────────────────────────────── 
+ Words                                                    
+ ┌──────────────────────────────────────────────────────┐ 
+ │ [verse]                                              │ 
+ │ Lights on the harbour, I'm walking home              │ 
+ └──────────────────────────────────────────────────────┘ 
+ ──────────────────────────────────────────────────────── 
+ Tune     ( Write one for me )( My notes )( I'll sing it )
+                                                          
+   Write one for me → a style line + seed            (a)  
+   My notes         → the lyric roll ▼               (b)  
+   I'll sing it     → record with the coach          (c)  
+ ──────────────────────────────────────────────────────── 
+ Voice    [● My voice · trained ▾]    Shift  [-12] st  ◦ auto octave
+          your range  C2 ━━━━━━━━━━━━━ G3  · 3 notes above it
+ ──────────────────────────────────────────────────────── 
+ 4 lines, 0:18 · ACE-Step + RVC                [ Sing ]   
+ ──────────────────────────────────────────────────────── 
+ Takes                                                    
+  ▶ Take 3  ~~~▁▃▅▇▅▃▁~~~  0:18  My voice  ★  ⤓  Studio ↗
+  ▶ Take 2  ~~~▁▂▅▆▄▂▁~~~  0:18  My voice     ⤓  Studio ↗
+```
+
+### The lyric roll (path b, and path c after a take becomes notes)
+
+```
+ BPM [92]  Key [A minor ▾]  Snap [1/8 ▾]   [Import .mid]  [Fit words to notes]
+     ┌────────┬────────┬────────┬────────┬────────┐
+  G3 │░░░░░░░░░░░░░░░ above your range ░░░░░░░░░░│   ← shaded band, from the voice
+  E3 │             ┌Lights┐                       │
+  D3 │  ┌on─┐┌the┐ │      │┌har──┐         ┌home┐ │
+  C3 │  └───┘└───┘ └──────┘└─────┘┌bour┐┌I'm┐     │
+  A2 │                            └────┘└───┘     │
+     └────────┴────────┴────────┴────────┴────────┘
+       words: Lights · on · the · har-bour · I'm · walk-ing · home
+              ↑ the next unplaced syllable is underlined
+```
+
+- Drag on the grid to draw a note, the gestures of the existing piano roll.
+- **Fit words to notes** hands out the syllables in order, one per note. A note whose label is `-` holds the
+  previous syllable. Double-click a note to change its syllable.
+- Notes above or below the chosen voice's range are outlined in `warn`. The voice's range comes from the
+  trained voice's metadata. Auto octave moves the whole tune by octaves until the most notes fit.
+- Select notes, then **Re-sing selection** renders only that span into the take. (Audimee's Re-sing, stated.)
+- No phoneme lane in v1. It is the most expensive editor piece and depends on which engine wins (b1 exposes
+  timing per syllable; b2 exposes nothing).
+
+### States
+
+| State | What the page shows |
+|---|---|
+| No trained voice | The voice list offers RVC's packaged voices and a line linking to Train your voice |
+| Missing models | One line per missing model (ACE-Step, separator, RVC) with Install, as Convert does |
+| Rendering | The take row appears at once with the job's stage (Writing the song → Separating → Converting → Mixing) |
+| Words dropped | The ASR check marks the take: "2 lines not heard". The take is still kept. |
+
+## UX: in Studio
+
+Studio is the timeline and story editor. The page above is a front door; Studio is where takes live.
+
+### A Vocal lane
+
+```
+ ┌ Lane 3 · Vocal · My voice ─────────── M S ── [Autotune][EQ][Comp] ┐
+ │ ┌Take 3 ────────────────┐┌Take 3 ──────────┐                     │
+ │ │ Lights on the harbour  ││ walking home    │   ← words on the clip│
+ │ │ ▁▃▅▇▅▃▁▁▂▅▆▄           ││ ▂▄▆▅▃▁          │                     │
+ │ └───────────────────────┘└─────────────────┘                     │
+ │   └ 2 more takes ▾  (stacked, pick one per phrase)                │
+ └───────────────────────────────────────────────────────────────────┘
+```
+
+- A Vocal lane is an ordinary lane whose clips carry vocal provenance. The lane header names the voice.
+- **Double-click a clip** to open the lyric roll in the Piano roll panel. The roll gains a words row when the
+  clip is a vocal. This is the existing "Edit notes" flow, not a second editor.
+- **Right-click a clip:** Re-sing, Re-sing in another voice, New take (same notes, new seed), Convert...
+  (opens Convert with this clip as the source), Use as training take (sends it to Train, for sung takes only),
+  Export MIDI.
+- **Takes stack** on the lane as alternates. Pick one per phrase. The others stay one click away.
+- The device rack already has autotune, EQ and compression, so a vocal lane needs no new devices.
+- **From the page:** "Studio ↗" on a take creates or opens a story, adds a Vocal lane, and places the dry vocal
+  at 0:00 and the instrumental (path a) on its own lane under it.
+
+### Data: one shape for every path
+
+Extend `ClipMidi` rather than add a parallel type (proposal, not built):
+
+```ts
+interface ClipMidi {
+  notes: { note: number; velocity: number; start_s: number; duration_s: number; lyric?: string }[];
+  bpm?: number;
+  instrument: string;
+  role: "dry" | "cover" | "vocal";            // + "vocal"
+  vocal?: {
+    path: "song" | "notes" | "sung";          // (a) | (b) | (c)
+    lyrics: string;                           // the words box, verbatim
+    voice_id: string;                         // the trained voice
+    semitone_shift: number;
+    style?: string; seed?: number;            // path (a)
+    source_sound_id?: string;                 // path (c): the recorded take
+  };
+  take_id: string;
+}
+```
+
+Path (a) fills `notes` from the separated vocal after the fact, so every vocal clip can open in the roll.
+
+### MCP
+
+The tool table and `registerTool` calls must agree (`site/plugins/developer-facts.ts`), so this is listed rather
+than added: a `soundbox.sing` tool (`lyrics`, `voice_id`, optional `notes` or `style`, `story_id` to land as a
+Vocal lane) and a `studio_apply` op to re-sing a clip. An agent writing a song can then sing it in the user's
+voice.
+
+## What does not exist yet
+
+| Need | For | Size |
+|---|---|---|
+| Chained job: generate → separate → convert → mix, one progress stream | (a) | Medium. Server only. Every step exists. |
+| Shift choice from the vocal's median pitch against the voice's `f0_median_hz` | (a), (c) | Small. The maths is in `pipeline.sh`. |
+| ASR lyric check on a take | (a) | Small. Qwen3-ASR is in the catalogue. |
+| `ClipMidi.role: "vocal"` + `lyric` per note + `vocal` provenance | all | Small, schema + migration |
+| Audio → notes (YIN frames into note segments) | (a) notes view, (c) | Medium |
+| A guide vocal that follows drawn notes | (b) | **Unknown.** The engine day decides between b1, b2 and b3. |
+| Syllable splitter (English), notes → F0 CSV for RVC `pitch_path` | (b) | Small to medium |
+| Lyric roll (words row on the piano roll, Fit words, range band) | (b), (c) | Medium. The prototype has a sketch. |
+| Re-sing a selection and crossfade it in | (b) | Medium |
+| Coach inside the app | (c), training | Medium. It exists as a page. |
+
+## Licences to keep in view
+
+ACE-Step 1.5 XL: MIT, commercial yes. RVC: shown as conditional in the catalogue because of its bundled
+components. HTDemucs: see its catalogue entry. Vevo2 (which registers an `svc` task) is CC-BY-NC-ND, so it is
+not a candidate for a feature people release songs with. A singing-synthesis voicebank (b3) needs its own licence
+read before it is offered.
+
+## The prototype
+
+Behind mock mode only (`npm run dev:mock`, then open `#/voice/sing`). The route is not registered in a normal
+build, and nothing links to it. It shows:
+
+- the one-column page with all three tune modes,
+- a working lyric roll: draw notes, Fit words, double-click to rename a syllable, the range band and out-of-range
+  outlines for the mock trained voice, auto octave,
+- Sing, which adds a take row that walks through the job's stages and plays the notes as a plain synth guide
+  (no model; it is there so the flow can be felt),
+- Studio ↗ on a take, which only shows what would land in Studio.
+
+Screenshots, taken headlessly from the mock build:
+
+| | |
+|---|---|
+| ![My notes, light, auto octave on](./text-to-vocals/01-notes-light.png) | ![My notes, dark](./text-to-vocals/01-notes-dark.png) |
+| Lyric roll with words fitted; the tune moved down an octave into the trained voice's range | The same in dark |
+| ![Auto octave off: notes above the range in rust](./text-to-vocals/01b-out-of-range.png) | ![Another voice, dark](./text-to-vocals/07-other-voice-dark.png) |
+| Auto octave off: the trained voice's weak highs show as rust notes | A packaged voice with a higher range |
+| ![A take rendering](./text-to-vocals/02-rendering.png) | ![Song mode with takes](./text-to-vocals/03-song-mode-takes.png) |
+| A take lists at once and walks the job's stages | Write one for me, with a take check ("1 line not heard") |
+| ![Recording](./text-to-vocals/05-sing-recording.png) | ![The sung take as notes](./text-to-vocals/06-sing-as-notes.png) |
+| I'll sing it: the coach's slot | The sung take turned into notes you can fix |
+
+![Studio hand-off](./text-to-vocals/04-to-studio.png)
+
+Studio ↗ on a take only says what would land in Studio.

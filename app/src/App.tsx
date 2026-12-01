@@ -36,6 +36,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { DashboardPage } from "@/routes/dashboard";
 import { CALLS_ENABLED } from "@/lib/features";
+import { IS_MOCK } from "@/lib/api";
 
 /*
  * Every page but the landing one loads on first visit. As one bundle the app
@@ -62,6 +63,8 @@ const ActivityPage = lazy(() => import("@/routes/activity").then((m) => ({ defau
 const CallsHomePage = lazy(() => import("@/routes/calls/calls-home").then((m) => ({ default: m.CallsHomePage })));
 const VoiceCallPage = lazy(() => import("@/routes/calls/voice-call").then((m) => ({ default: m.VoiceCallPage })));
 const CharacterEditorPage = lazy(() => import("@/routes/calls/character-editor").then((m) => ({ default: m.CharacterEditorPage })));
+// Spike (docs/text-to-vocals-spike.md): mock mode only, linked from nowhere.
+const SingSpikePage = lazy(() => import("@/routes/sing-spike").then((m) => ({ default: m.SingSpikePage })));
 const SoundDetailPage = lazy(() => import("@/routes/sound-detail").then((m) => ({ default: m.SoundDetailPage })));
 
 const queryClient = new QueryClient({
@@ -227,6 +230,7 @@ function AppShellReady() {
                 what comes out of it is an input to the Script Builder rather
                 than a piece of work in it. */}
             <Route path="/voice/lab" element={<VoiceLabPage />} />
+            {IS_MOCK && <Route path="/voice/sing" element={<SingSpikePage />} />}
             <Route path="/voice/new" element={<VoiceCreatePage />} />
             <Route path="/voice/new/clone" element={<VoiceCloneCreatePage />} />
             <Route path="/voice/new/builtin" element={<VoiceBuiltinCreatePage />} />

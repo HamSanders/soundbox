@@ -1206,6 +1206,7 @@ function mockUpdateStatus(): UpdateStatus {
     checked_at: on ? new Date().toISOString() : null,
     endpoint: "https://mirli.app/api/update",
     error: null,
+    stars: on ? 1284 : null,
   };
 }
 

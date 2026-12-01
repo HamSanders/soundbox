@@ -39,8 +39,12 @@ function hostOf(url: string): string {
   return new URL(url).host;
 }
 
-function answer(latest: string | null, url = "https://github.com/HamSanders/soundbox/releases/tag/v9.9.9") {
-  return vi.fn(async () => new Response(JSON.stringify({ latest, url }), { status: 200 }));
+function answer(
+  latest: string | null,
+  url = "https://github.com/HamSanders/soundbox/releases/tag/v9.9.9",
+  stars: unknown = undefined,
+) {
+  return vi.fn(async () => new Response(JSON.stringify({ latest, url, stars }), { status: 200 }));
 }
 
 describe("isNewer", () => {
@@ -137,6 +141,34 @@ describe("UpdateChecker", () => {
     expect((await checker.check()).url).toBeNull();
   });
 
+  it("keeps the star count from the answer, and hides it once the check is off", async () => {
+    const config = new Config(dataDir);
+    const checker = new UpdateChecker(config, {
+      fetch: answer("9.9.9", undefined, 1284) as unknown as typeof fetch,
+    });
+    expect((await checker.check()).stars).toBe(1284);
+    // Saved with the answer, so a restart still has it.
+    expect(new UpdateChecker(config).status().stars).toBe(1284);
+    config.updateSettings({ update_check: false });
+    expect(checker.status().stars).toBeNull();
+  });
+
+  it("drops a star count that is not a whole number, and keeps the last good one", async () => {
+    const config = new Config(dataDir);
+    const good = new UpdateChecker(config, { fetch: answer("9.9.9", undefined, 40) as unknown as typeof fetch });
+    await good.check();
+    for (const bad of [-1, 1.5, "many", null]) {
+      const checker = new UpdateChecker(config, {
+        fetch: answer("9.9.9", undefined, bad) as unknown as typeof fetch,
+      });
+      expect((await checker.check()).stars).toBe(40);
+    }
+    const fresh = new UpdateChecker(new Config(await mkdtemp(join(dataDir, "fresh-"))), {
+      fetch: answer("9.9.9", undefined, "many") as unknown as typeof fetch,
+    });
+    expect((await fresh.check()).stars).toBeNull();
+  });
+
   it("counts a double click once", async () => {
     const fetchFn = answer("9.9.9");
     const checker = new UpdateChecker(new Config(dataDir), { fetch: fetchFn as unknown as typeof fetch });
@@ -188,6 +220,9 @@ describe("the endpoint", () => {
           headers: { location: "https://github.com/HamSanders/soundbox/releases/tag/v0.5.1" },
         });
       }
+      if (hostOf(url) === "api.github.com") {
+        return new Response(JSON.stringify({ stargazers_count: 1284 }), { status: 200 });
+      }
       return new Response("[]", { status: 200 });
     }) as typeof fetch;
     return {
@@ -209,6 +244,7 @@ describe("the endpoint", () => {
     expect(await res.json()).toEqual({
       latest: "0.5.1",
       url: "https://github.com/HamSanders/soundbox/releases/tag/v0.5.1",
+      stars: 1284,
     });
     expect(res.headers.get("cache-control")).toBe("no-store");
     const store = calls.find((c) => hostOf(c.url) === "redis.example")!;
@@ -234,6 +270,27 @@ describe("the endpoint", () => {
       expect(res.status).toBe(400);
       expect(calls).toHaveLength(0);
     }
+  });
+
+  it("asks GitHub for stars at most once an hour, and still answers when it cannot", async () => {
+    let t = NOW;
+    const { deps: d, calls } = deps({ now: () => t });
+    const ask = () => handle(new Request("https://mirli.app/api/update?v=0.4.1&p=linux-x64"), d);
+    await ask();
+    t += 30 * 60 * 1000;
+    expect((await (await ask()).json()).stars).toBe(1284);
+    expect(calls.filter((c) => hostOf(c.url) === "api.github.com")).toHaveLength(1);
+
+    resetCache();
+    const limited = deps();
+    const base = limited.deps.fetch;
+    limited.deps.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (hostOf(String(input)) === "api.github.com") return new Response("{}", { status: 403 });
+      return base(input, init);
+    }) as typeof fetch;
+    const res = await handle(new Request("https://mirli.app/api/update?v=0.4.1&p=linux-x64"), limited.deps);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ latest: "0.5.1", stars: null });
   });
 
   it("still answers when no counter is configured or the counter is down", async () => {

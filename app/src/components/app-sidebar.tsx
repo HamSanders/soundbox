@@ -14,6 +14,7 @@ import {
   ActivityIcon,
   BotIcon,
   ChevronDownIcon,
+  CloudIcon,
   CpuIcon,
   DownloadIcon,
   FolderIcon,
@@ -73,7 +74,7 @@ import {
 } from "@/lib/queries";
 import { useUiPrefs, wantsRail } from "@/lib/ui-prefs";
 import { formatMb, formatRelative } from "@/lib/format";
-import { SITE_URL } from "@/lib/marketing-links";
+import { cloudWaitlistHref, SITE_URL } from "@/lib/marketing-links";
 import { useSessionStore } from "@/lib/session-store";
 import { api, type Model, type Session, type Sound } from "@/lib/api";
 import { useDetailStore } from "@/lib/detail-store";
@@ -791,6 +792,16 @@ export function AppSidebar() {
                 <a href={SITE_URL} target="_blank" rel="noreferrer noopener">
                   <InfoIcon />
                   <span>About Mirli</span>
+                </a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            {/* The hosted version, while it takes a waitlist. Here with About
+                rather than in the top bar: findable, never in the way. */}
+            <SidebarMenuItem>
+              <SidebarMenuButton tooltip="Mirli Cloud" asChild>
+                <a href={cloudWaitlistHref("app-sidebar")} target="_blank" rel="noreferrer noopener">
+                  <CloudIcon />
+                  <span>Mirli Cloud</span>
                 </a>
               </SidebarMenuButton>
             </SidebarMenuItem>

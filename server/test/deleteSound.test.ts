@@ -44,6 +44,9 @@ function tone(name: string): Sound {
 }
 
 const del = (id: string) =>
+  app.inject({ method: "DELETE", url: `/api/sounds/${id}?permanent=true`, headers: { "x-soundbox": "1" } });
+/** Without `?permanent`, DELETE moves it to the trash (see ../src/trash.ts). */
+const trash = (id: string) =>
   app.inject({ method: "DELETE", url: `/api/sounds/${id}`, headers: { "x-soundbox": "1" } });
 
 const onDisk = (id: string) => existsSync(svc.absolutePath(id) ?? "");
@@ -104,6 +107,18 @@ describe("DELETE /api/sounds/{id}", () => {
     expect(r.statusCode).toBe(409);
     expect(r.json().detail).toContain("Haunted house");
     expect(r.json().detail).toContain("Trailer");
+  });
+
+  it("trashes a sound nothing points at, and refuses one on a timeline", async () => {
+    expect((await trash(tone("Free").id)).statusCode).toBe(204);
+
+    const sound = tone("Door");
+    const story = svc.createStory("Haunted house");
+    svc.createSegment(story.id, { text: "", track_index: 0, sound_id: sound.id });
+    const r = await trash(sound.id);
+    expect(r.statusCode).toBe(409);
+    expect(r.json().detail).toContain("Haunted house");
+    expect(onDisk(sound.id)).toBe(true);
   });
 
   it("answers 404 for a sound that does not exist", async () => {

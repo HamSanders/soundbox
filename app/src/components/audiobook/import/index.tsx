@@ -69,9 +69,22 @@ import {
 
 
 /** Only our own cover route or a local blob (the demo's uploaded file) ever
- *  goes into an image's src. */
+ *  goes into an image's src. Parsed rather than prefix-matched, so a path
+ *  like `/api/../x` or another origin can't slip through, and rebuilt from
+ *  the parsed parts. */
 function safeImageUrl(url: string | null): string | null {
-  return url && (url.startsWith("blob:") || url.startsWith("/api/")) ? url : null;
+  if (!url) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(url, window.location.origin);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol === "blob:") return parsed.href;
+  if (parsed.origin === window.location.origin && parsed.pathname.startsWith("/api/")) {
+    return parsed.pathname + parsed.search;
+  }
+  return null;
 }
 
 export interface ImportWizardProps {

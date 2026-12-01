@@ -17,7 +17,8 @@
  */
 
 import type { Element } from "domhandler";
-import { unzipSync } from "fflate";
+import { unzipCapped } from "./unzip.js";
+import { sniffCoverMime } from "./cover.js";
 import { DomUtils } from "htmlparser2";
 
 import type { Manuscript, ManuscriptSection } from "../types.js";
@@ -36,7 +37,7 @@ const text = (el: Element | undefined) => (el ? normaliseWhitespace(DomUtils.tex
 export function fb2Xml(bytes: Uint8Array): string {
   let data = bytes;
   if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
-    const files = unzipSync(bytes);
+    const files = unzipCapped(bytes, (name) => name.toLowerCase().endsWith(".fb2"));
     const name = Object.keys(files).find((n) => n.toLowerCase().endsWith(".fb2"));
     if (!name) throw new Error("This archive has no .fb2 file in it.");
     data = files[name]!;
@@ -120,7 +121,9 @@ export function parseFb2(bytes: Uint8Array, opts: ParseOptions = {}): Manuscript
     if (bin) {
       try {
         const data = Buffer.from(DomUtils.textContent(bin).replace(/\s+/g, ""), "base64");
-        if (data.length) m.cover = { bytes: new Uint8Array(data), mime: bin.attribs["content-type"] ?? "image/jpeg" };
+        const bytes = new Uint8Array(data);
+        const mime = sniffCoverMime(bytes);
+        if (mime) m.cover = { bytes, mime };
       } catch {
         /* a broken cover isn't worth failing the import over */
       }

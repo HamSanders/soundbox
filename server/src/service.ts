@@ -1528,16 +1528,15 @@ export class MirliService {
         fade_out_s: fades.out,
         gain_db: segment.gain_db,
       });
-      lanes.set(segment.track_index, lane);
     }
     // Each lane is a bus: its devices run over its clips' sum, then its
     // fader, the order the studio plays them in (see device-chain.ts).
-    const lanes = new Set(clips.map((c) => c.lane));
+    const laneIds = new Set(clips.map((c) => c.lane));
     const plan: MixPlan = {
       clips,
       beds: [...beds(this).bedTracks(storyId)], // [audiobooks:export]
       includeBeds: options.includeBeds ?? true,
-      lanes: [...lanes].map((lane) => [
+      lanes: [...laneIds].map((lane) => [
         lane,
         {
           devices: (tracks.get(lane)?.devices ?? []).filter((d) => !d.bypassed),

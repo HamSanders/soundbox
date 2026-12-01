@@ -234,6 +234,19 @@ describe("audiobook MCP tools", () => {
     );
   });
 
+  it("reads no path over /mcp on a server that may not read its own disk", async () => {
+    const file = join(dataDir, "sandboxed.txt");
+    await writeFile(file, "Chapter 1\n\nA line.");
+    const caps = svc.capabilities as { filesystem: boolean };
+    const was = caps.filesystem;
+    caps.filesystem = false;
+    try {
+      await expect(tool("soundbox.import_manuscript", { path: file })).rejects.toThrow(/own disk/);
+    } finally {
+      caps.filesystem = was;
+    }
+  });
+
   it("says plainly when a route is missing", async () => {
     await expect(routeCall(svc, "GET", "/api/audiobooks/x/not-a-route")).rejects.toThrow(
       /not available in this version/,

@@ -42,6 +42,7 @@ import { COMPARISON, COMPARISON_HEAD } from "@/content/comparison";
 import { COMMERCIAL, FREE, GPU, MAC, MODELS_FAQ, OFFLINE, RENAMED } from "@/content/faq";
 import { HeroClips } from "@/components/hero-clips";
 import { type ExampleId } from "@/content/examples";
+import { assetUrl } from "@/lib/asset-url";
 import { cloudWaitlistHref, MODELS_HUB_HREF, REPO_URL, repoFile } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
 import { SiteArt, type ArtSlot } from "@/components/site-art";

@@ -17,7 +17,8 @@
 import { posix } from "node:path";
 
 import type { Document, Element } from "domhandler";
-import { unzipSync } from "fflate";
+import { unzipCapped } from "./unzip.js";
+import { sniffCoverMime } from "./cover.js";
 import { DomUtils } from "htmlparser2";
 
 import type { Manuscript, ManuscriptSection } from "../types.js";
@@ -47,7 +48,7 @@ class Zip {
   private readonly lower = new Map<string, string>();
 
   constructor(bytes: Uint8Array) {
-    this.files = unzipSync(bytes);
+    this.files = unzipCapped(bytes);
     for (const name of Object.keys(this.files)) this.lower.set(name.toLowerCase(), name);
   }
 
@@ -245,7 +246,9 @@ export function parseEpub(bytes: Uint8Array, opts: ParseOptions = {}): Manuscrip
     items.find((i) => i.mediaType.startsWith("image/") && /cover/i.test(`${i.id} ${i.href}`));
   if (coverItem && coverItem.mediaType.startsWith("image/")) {
     const b = zip.get(coverItem.href);
-    if (b) m.cover = { bytes: b, mime: coverItem.mediaType };
+    // The manifest's media-type is the file's say-so; the bytes decide.
+    const mime = b ? sniffCoverMime(b) : null;
+    if (b && mime) m.cover = { bytes: b, mime };
   }
 
   /* table of contents */

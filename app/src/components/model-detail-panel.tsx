@@ -23,7 +23,6 @@ import {
 } from "@/lib/icons";
 
 import { DockFrame } from "@/components/dock-frame";
-import { usePanelWidth } from "@/hooks/use-panel-width";
 import { AudioCppRuntimeInstall } from "@/components/audiocpp-runtime";
 import { FailureCard } from "@/components/failure-card";
 import { LicenseChip, LicensePanel } from "@/components/license-badge";

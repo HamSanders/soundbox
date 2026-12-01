@@ -18,6 +18,7 @@
 
 import { audiobooks } from "./audiobook/service.js";
 import { TRASH_DAYS } from "./db.js";
+import { SoundInUse } from "./errors.js";
 import type { MirliService } from "./service.js";
 
 export { TRASH_DAYS };
@@ -44,14 +45,25 @@ function purgeAt(deletedAt: string): string {
 }
 
 /** Move to the trash. False when there is no such thing (or it is already
- *  there). */
+ *  there). A sound a story timeline plays, or a session holding one, is
+ *  refused with `SoundInUse` naming the stories, as a permanent delete is:
+ *  in the trash it would leave a clip with no audio, and the purge could
+ *  never delete it. */
 export async function trashItem(svc: MirliService, kind: TrashKind, id: string): Promise<boolean> {
   const now = new Date().toISOString();
   switch (kind) {
-    case "sound":
-      return svc.db.getSound(id) !== null && svc.db.setTrashed("sound", id, now);
-    case "session":
-      return svc.db.getSession(id) !== null && svc.db.setTrashed("session", id, now);
+    case "sound": {
+      if (svc.db.getSound(id) === null) return false;
+      const stories = svc.db.storiesUsing("sound", id);
+      if (stories.length > 0) throw new SoundInUse(stories);
+      return svc.db.setTrashed("sound", id, now);
+    }
+    case "session": {
+      if (svc.db.getSession(id) === null) return false;
+      const stories = svc.db.storiesUsing("session", id);
+      if (stories.length > 0) throw new SoundInUse(stories, "session");
+      return svc.db.setTrashed("session", id, now);
+    }
     case "book":
       return await audiobooks(svc).trashBook(id);
   }
@@ -128,8 +140,17 @@ export async function purgeTrash(svc: MirliService, opts: { all?: boolean; befor
     : (opts.before ?? new Date(Date.now() - TRASH_DAYS * DAY_MS)).toISOString();
   let n = 0;
   for (const id of audiobooks(svc).trashedBooksBefore(cutoff)) if (await audiobooks(svc).deleteBook(id)) n++;
-  for (const id of svc.db.trashedBefore("session", cutoff)) if (await svc.deleteSession(id)) n++;
-  for (const id of svc.db.trashedBefore("sound", cutoff)) if (await svc.deleteSound(id)) n++;
+  // Something put on a timeline after it was trashed is refused with
+  // SoundInUse; it stays in the trash rather than stopping the whole purge.
+  const purge = async (del: () => Promise<boolean>) => {
+    try {
+      if (await del()) n++;
+    } catch (exc) {
+      if (!(exc instanceof SoundInUse)) throw exc;
+    }
+  };
+  for (const id of svc.db.trashedBefore("session", cutoff)) await purge(() => svc.deleteSession(id));
+  for (const id of svc.db.trashedBefore("sound", cutoff)) await purge(() => svc.deleteSound(id));
   return n;
 }
 

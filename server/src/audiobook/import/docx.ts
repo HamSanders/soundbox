@@ -12,7 +12,7 @@
  */
 
 import type { Element } from "domhandler";
-import { unzipSync } from "fflate";
+import { ArchiveTooLarge, unzipCapped } from "./unzip.js";
 import { DomUtils } from "htmlparser2";
 
 import type { Manuscript } from "../types.js";
@@ -109,8 +109,9 @@ export function parseDocx(bytes: Uint8Array, opts: ParseOptions = {}): Manuscrip
   const m = emptyManuscript();
   let files: Record<string, Uint8Array>;
   try {
-    files = unzipSync(bytes);
-  } catch {
+    files = unzipCapped(bytes, (name) => name.startsWith("word/") || name.startsWith("docProps/"));
+  } catch (exc) {
+    if (exc instanceof ArchiveTooLarge) throw exc;
     throw new Error("This Word document could not be opened; the file may be damaged.");
   }
   const read = (name: string) => (files[name] ? decoder.decode(files[name]) : null);

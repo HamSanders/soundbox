@@ -210,6 +210,10 @@ function routes(app: FastifyInstance, svc: MirliService): void {
     if (!cover) throw new HttpError(404, "No cover");
     return reply
       .header("Content-Type", cover.mime)
+      // Only an image the parser recognised gets here, but the browser is
+      // told not to guess and not to run anything if it ever isn't one.
+      .header("X-Content-Type-Options", "nosniff")
+      .header("Content-Security-Policy", "sandbox; default-src 'none'")
       .header("Cache-Control", "private, max-age=3600")
       .send(Buffer.from(cover.bytes));
   });

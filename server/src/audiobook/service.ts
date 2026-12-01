@@ -361,7 +361,13 @@ export class AudiobookService {
         sceneBreakS: book.settings.pacing.scene_break_s ?? 2,
       });
     }
-    if (manuscript.cover) await this.setCover(book.id, manuscript.cover.bytes, manuscript.cover.mime);
+    // The chapters are in by now: a cover that can't be stored leaves the
+    // book without one rather than failing the import half done.
+    if (manuscript.cover) {
+      await this.setCover(book.id, manuscript.cover.bytes, manuscript.cover.mime).catch((exc: unknown) => {
+        console.warn(`Audiobook import: cover not kept: ${exc instanceof Error ? exc.message : String(exc)}`);
+      });
+    }
     this.hub.publish(book.id, { type: "chapters" });
     return this.getBook(book.id)!;
   }

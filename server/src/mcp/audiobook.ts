@@ -215,6 +215,10 @@ export async function importManuscript(
     let bytes: Buffer;
     let filename: string;
     if (args.path) {
+      // A sandboxed server does not read its own disk for anyone: /mcp is
+      // mounted whatever the UI shows, so the check lives here, not only in
+      // the assistant's route.
+      if (!svc.capabilities.filesystem) throw new Error("This server does not read files from its own disk.");
       const path = args.path.trim();
       if (!isAbsolute(path)) throw new Error("`path` must be absolute.");
       if (isUncPath(path)) throw new Error("Network paths are not read.");

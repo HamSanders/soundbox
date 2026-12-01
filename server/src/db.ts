@@ -869,13 +869,7 @@ export class Database {
    *  `SoundInUse`, before anything is removed. */
   deleteSession(sessionId: string): string[] {
     const del = this.conn.transaction((id: string) => {
-      const stories = this.prep(
-        `SELECT st.id AS id, st.title AS title FROM stories st
-          WHERE EXISTS (SELECT 1 FROM story_segments seg
-                          JOIN sounds s ON s.id = seg.sound_id
-                         WHERE seg.story_id = st.id AND s.session_id = ?)
-          ORDER BY st.updated_at DESC, st.title`,
-      ).all(id) as StoryRef[];
+      const stories = this.storiesUsing("session", id);
       if (stories.length > 0) throw new SoundInUse(stories, "session");
       const rows = this.prep("SELECT filename FROM sounds WHERE session_id=?").all(id) as {
         filename: string;
@@ -1862,18 +1856,27 @@ export class Database {
    *    is refused with `SoundInUse` naming the stories; taking clips off a
    *    timeline is the user's call, not a side effect of tidying the library.
    */
+  /** The stories with a clip on their timeline that plays this sound, or
+   *  any sound in this session. A delete or a trip to the trash is refused
+   *  while there are any (`SoundInUse`). */
+  storiesUsing(kind: "sound" | "session", id: string): StoryRef[] {
+    const match = kind === "sound" ? "seg.sound_id = ?" : "s.session_id = ?";
+    return this.prep(
+      `SELECT st.id AS id, st.title AS title FROM stories st
+        WHERE EXISTS (SELECT 1 FROM story_segments seg
+                        JOIN sounds s ON s.id = seg.sound_id
+                       WHERE seg.story_id = st.id AND ${match})
+        ORDER BY st.updated_at DESC, st.title`,
+    ).all(id) as StoryRef[];
+  }
+
   deleteSound(soundId: string): string | null {
     const del = this.conn.transaction((id: string) => {
       const row = this.prep("SELECT filename FROM sounds WHERE id=?").get(id) as
         | { filename: string }
         | undefined;
       if (row === undefined) return null;
-      const stories = this.prep(
-        `SELECT st.id AS id, st.title AS title FROM stories st
-          WHERE EXISTS (SELECT 1 FROM story_segments seg
-                         WHERE seg.story_id = st.id AND seg.sound_id = ?)
-          ORDER BY st.updated_at DESC, st.title`,
-      ).all(id) as StoryRef[];
+      const stories = this.storiesUsing("sound", id);
       if (stories.length > 0) throw new SoundInUse(stories);
       this.prep("UPDATE sounds SET parent_id=NULL WHERE parent_id=?").run(id);
       this.prep("DELETE FROM sound_tags WHERE sound_id=?").run(id);

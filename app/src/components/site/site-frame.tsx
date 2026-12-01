@@ -14,9 +14,9 @@
  * From `md` up the panel is one screen tall, as the app's is: it stops above
  * the dock, the bar stays put along its top, and the page scrolls inside it.
  * The prerendered HTML is the same either way, and `#anchor` links scroll the
- * panel. Below `md` the document scrolls, under the site's own top nav. The
- * site's other pages pass `fit="content"` and keep scrolling the document
- * (the homepage's scroll-driven product shots read the window's scroll).
+ * panel. Below `md` the document scrolls, under the site's own top nav. Every
+ * site page uses this; `fit="content"` (the document scrolls, the bar sticks)
+ * is kept for a page that has to run on past the fold.
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";

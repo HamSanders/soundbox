@@ -75,10 +75,11 @@ function pageCrumbs(pathname: string): Crumb[] {
 export function FramedPage() {
   const pathname = useLocation().pathname.replace(/\/+$/, "") || "/";
   if (drawsOwnPanel(pathname)) return <Outlet />;
-  // Clipped so a page's full-bleed band keeps to the panel's rounded corners;
-  // `clip` makes no scroll box, so the bar and the docs' sidebars still stick.
+  // One screen tall, as /music and /sfx are: the page scrolls inside the
+  // panel, the bar stays along its top, and the panel stops above the docked
+  // player (`--site-dock`) instead of running on under it.
   return (
-    <SitePanel trail={pageCrumbs(pathname)} fit="content" className="md:overflow-clip">
+    <SitePanel trail={pageCrumbs(pathname)}>
       <Outlet />
     </SitePanel>
   );

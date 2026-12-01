@@ -35,7 +35,7 @@ import { cn } from "@/lib/utils";
  */
 const SLOTS = [
   "xl:top-11 xl:left-[22%] xl:w-[16.5%]",
-  "xl:-top-2.5 xl:left-[71.5%] xl:w-[27%]",
+  "xl:top-8 xl:left-[71.5%] xl:w-[27%]",
   "xl:top-[286px] xl:left-[7%] xl:w-[17%]",
   "xl:top-[390px] xl:left-[76%] xl:w-[19%]",
   "xl:-bottom-2.5 xl:left-[9%] xl:w-[27%]",
@@ -170,7 +170,7 @@ export function HeroClips({
         })}
       </ul>
       {player.element}
-      <SiteDock frosted audio={player} trailing={<DockPrompt id={player.current?.id} />} />
+      <SiteDock audio={player} trailing={<DockPrompt id={player.current?.id} />} />
     </>
   );
 }

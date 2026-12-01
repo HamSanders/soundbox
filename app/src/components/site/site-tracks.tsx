@@ -24,6 +24,7 @@ import {
   PlayIcon,
   SkipBackIcon,
   SkipForwardIcon,
+  XIcon,
 } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,8 @@ export interface SiteAudio {
   toggle: (id: string) => void;
   step: (dir: 1 | -1) => void;
   seekTo: (seconds: number) => void;
+  /** Stop and put the dock away, as the app's player closes. */
+  close: () => void;
   /** Set while a scrub is held, so the frame loop does not fight the pointer. */
   dragging: React.MutableRefObject<boolean>;
   element: ReactNode;
@@ -129,6 +132,18 @@ export function useSiteAudio(queue: SiteTrack[], initialId?: string): SiteAudio 
       else play(id);
     },
     step,
+    close: () => {
+      const audio = audioRef.current;
+      if (audio) {
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+      }
+      loaded.current = null;
+      setCurrentId(undefined);
+      setTime(0);
+      setLoadedDuration(0);
+    },
     seekTo: (seconds) => {
       const audio = audioRef.current;
       if (!audio) return;
@@ -270,17 +285,29 @@ export function SiteInlinePlayer({ audio, id, label }: { audio: SiteAudio; id: s
   );
 }
 
-/** The bottom dock, as the app's: the sound, transport and timeline, extras,
- *  on the ground under the panels rather than in a box of its own. Frosted,
- *  because here the page scrolls behind it. */
+/** The bottom dock, as the app's (`PlayerDock` with `ground`): from `md` up
+ *  it has no fill of its own and sits on the ground under the panels, its
+ *  edges lined up with theirs. Below `md` the page scrolls under it, so there
+ *  it keeps a frosted fill. The close button stops the sound and puts the
+ *  dock away, and the panels take the room back (`--site-dock-live`, read by
+ *  the frame's `--site-dock`). */
 export function SiteDock({ audio, trailing }: { audio: SiteAudio; trailing?: ReactNode }) {
   const { current, playing } = audio;
+  const open = current != null;
+  useEffect(() => {
+    const root = document.documentElement.style;
+    if (open) root.removeProperty("--site-dock-live");
+    else root.setProperty("--site-dock-live", "0px");
+    return () => {
+      root.removeProperty("--site-dock-live");
+    };
+  }, [open]);
   if (!current) return null;
   return (
     <div
       role="region"
       aria-label="Now playing"
-      className="bg-sidebar/80 supports-[backdrop-filter]:bg-sidebar/60 fixed inset-x-0 bottom-0 z-40 grid h-[72px] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 backdrop-blur-xl md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]"
+      className="max-md:bg-sidebar/80 max-md:supports-[backdrop-filter]:bg-sidebar/60 fixed inset-x-0 bottom-0 z-40 grid h-[72px] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 max-md:backdrop-blur-xl md:right-2 md:left-14 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] md:px-2"
     >
       {/* Narrow windows: the timeline runs along the dock's top edge. */}
       <SiteScrubber audio={audio} className="absolute inset-x-0 -top-2 md:hidden" />
@@ -322,7 +349,12 @@ export function SiteDock({ audio, trailing }: { audio: SiteAudio; trailing?: Rea
         </div>
       </div>
 
-      <div className="hidden min-w-0 items-center justify-end gap-1 md:flex">{trailing}</div>
+      <div className="flex min-w-0 items-center justify-end gap-1">
+        <div className="hidden items-center gap-1 md:flex">{trailing}</div>
+        <Button variant="ghost" size="icon-sm" aria-label="Close player" onClick={audio.close}>
+          <XIcon />
+        </Button>
+      </div>
     </div>
   );
 }
@@ -349,7 +381,7 @@ export function SiteTrackList({ children, className }: { children: ReactNode; cl
 }
 
 /**
- * One row: a 56px squircle tile that shows play on hover, the title over a
+ * One row: an 80px squircle tile that shows play on hover, the title over a
  * Courier log line, then model and length on a wide container, and the row's
  * own actions.
  */
@@ -386,8 +418,8 @@ export function SiteTrackRow({
     <li
       id={id}
       className={cn(
-        "relative grid scroll-mt-24 grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-4 rounded-md px-2 py-2 transition-colors hover:bg-muted/60",
-        "@2xl:grid-cols-[3.5rem_minmax(0,1fr)_10rem_3.5rem_auto]",
+        "relative grid scroll-mt-24 md:scroll-mt-4 grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-x-5 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted/60",
+        "@2xl:grid-cols-[5rem_minmax(0,1fr)_11rem_3.5rem_2.5rem]",
         isCurrent && "bg-muted/60",
         active && "before:bg-signal before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full",
       )}
@@ -397,8 +429,8 @@ export function SiteTrackRow({
         onClick={onPlay}
         aria-label={`${active ? "Pause" : "Play"} ${title}`}
         className={cn(
-          "group/tile focus-visible:ring-ring/50 relative flex size-14 items-center justify-center overflow-hidden outline-none focus-visible:ring-3",
-          SQUIRCLE_BOX.thumb,
+          "group/tile focus-visible:ring-ring/50 relative flex size-20 items-center justify-center overflow-hidden outline-none focus-visible:ring-3",
+          SQUIRCLE_BOX.row,
         )}
       >
         {tile}
@@ -409,13 +441,13 @@ export function SiteTrackRow({
             isCurrent ? "opacity-100" : "opacity-0",
           )}
         >
-          {active ? <PauseIcon className="size-4 fill-current" /> : <PlayIcon className="size-4 fill-current" />}
+          {active ? <PauseIcon className="size-5 fill-current" /> : <PlayIcon className="size-5 fill-current" />}
         </span>
       </button>
-      <div className="min-w-0">
+      <div className="flex min-w-0 flex-col gap-0.5">
         <Link
           to={href}
-          className="focus-visible:ring-ring/50 block max-w-full truncate rounded text-sm leading-snug font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+          className="focus-visible:ring-ring/50 block max-w-full truncate rounded text-[15px] leading-snug font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3"
         >
           {title}
         </Link>
@@ -449,7 +481,8 @@ export interface SiteRailGroup {
 /**
  * The left rail of the public /music and /sfx pages: grouped jump links, then
  * a "make your own" card pinned to the bottom. A panel of its own beside the
- * page, as the app's Create panel sits beside its page: sticky, above the
+ * page, as the app's Create panel sits beside its page, in frosted glass over
+ * the moving ground (`.site-glass` in index.css): sticky, above the
  * dock, and only from `lg` up; below that the page is one column and the
  * rail's links would only repeat the headings.
  *
@@ -459,7 +492,7 @@ export function SiteRail({ groups, cta }: { groups: SiteRailGroup[]; cta?: React
   return (
     <nav
       aria-label="On this page"
-      className="bg-background ring-border sticky top-2 hidden h-[calc(100svh-1rem-var(--site-dock,0px))] flex-col gap-7 overflow-y-auto rounded-xl px-3 py-5 ring-1 lg:flex"
+      className="site-glass sticky top-2 hidden h-[calc(100svh-1rem-var(--site-dock,0px))] flex-col gap-7 overflow-y-auto rounded-xl px-3 py-5 lg:flex"
     >
       {groups.map((group) => (
         <div key={group.heading}>
@@ -469,7 +502,7 @@ export function SiteRail({ groups, cta }: { groups: SiteRailGroup[]; cta?: React
               <li key={href}>
                 <a
                   href={href}
-                  className="text-muted-foreground hover:text-foreground hover:bg-card focus-visible:ring-ring/50 flex items-center gap-3 rounded-sm px-3 py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-3"
+                  className="text-muted-foreground hover:text-foreground hover:bg-(--nav-glass-hover) focus-visible:ring-ring/50 flex items-center gap-3 rounded-sm px-3 py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-3"
                 >
                   <Icon className="size-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">{label}</span>
@@ -487,7 +520,7 @@ export function SiteRail({ groups, cta }: { groups: SiteRailGroup[]; cta?: React
 /** The "make your own" card at the foot of the rail. */
 export function SiteRailCard({ title, body, action }: { title: string; body: string; action: ReactNode }) {
   return (
-    <div className="bg-card rounded-md p-4">
+    <div className="bg-card/55 ring-(--nav-glass-rim) rounded-md p-4 ring-1">
       <p className="text-sm font-semibold">{title}</p>
       <p className="text-muted-foreground mt-1 text-xs leading-relaxed">{body}</p>
       <div className="mt-3">{action}</div>

@@ -63,6 +63,7 @@ import { toast } from "sonner";
 import { AUDIO_ACCEPT, stemOf, toWav } from "@/lib/audio-file";
 import { formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useMidiStore } from "@/lib/midi-store";
 import { createLaneChain } from "@/lib/device-chain";
 import { currentSoundDrag, getSoundDrag, isSoundDrag } from "@/lib/dnd";
 import { laneColor, laneIsFree, lanesFor, nextFreeTrack } from "@/lib/lanes";
@@ -3372,9 +3373,12 @@ function ClipWords({
   width: number;
 }) {
   const trim = segment.trim_start_s ?? 0;
+  // While this clip is open in the roll, draw the roll's notes, so a word
+  // changed there changes here as you type it.
+  const live = useMidiStore((s) => (s.source?.segmentId === segment.id ? s.notes : null));
   let lastRight = -Infinity;
   const words: { x: number; text: string }[] = [];
-  for (const n of segment.midi?.notes ?? []) {
+  for (const n of live ?? segment.midi?.notes ?? []) {
     if (!n.lyric) continue;
     const x = (n.start_s - trim) * pxPerSecond;
     const w = n.lyric.length * 5.5 + 3;
@@ -3383,7 +3387,13 @@ function ClipWords({
     lastRight = x + w;
   }
   return (
-    <div className="bg-card/80 pointer-events-none absolute inset-x-0 bottom-0 h-3.5" aria-hidden="true">
+    <div
+      className={cn(
+        "bg-card/80 pointer-events-none absolute inset-x-0 bottom-0 h-3.5",
+        live && "border-signal border-t",
+      )}
+      aria-hidden="true"
+    >
       {words.map((w, i) => (
         <span
           key={i}

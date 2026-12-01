@@ -177,7 +177,11 @@ notes, in what key, is the useful part. So the second prototype puts that in Stu
 
 - **The Vocal lane** shows each clip's words along its bottom edge, at the time each is sung. A word that would
   overlap the one before is skipped, so a zoomed-out clip stays readable.
-- **Right-click → Edit words and notes** opens the take in the existing Piano roll panel. There is no new editor.
+- **Double-click a sung clip** (or right-click → Edit words and notes) to open it in the existing Piano roll
+  panel; there is no new editor. The clip is selected, the roll's header says "editing" and the clip's name, and
+  the clip's word strip gets a signal line and follows the roll live, so a word renamed in the roll changes on
+  the clip as you type. Other clips still open the Sample panel on double-click. In the mock, an edit lives in
+  the roll until a re-sing would save it; reloading drops it.
 - **The roll** gains, for a sung take:
   - the syllable above each note; double-click a note to change its word;
   - a **Key** picker with **Detect**. Rows outside the key go grey, the keyboard names only the notes in the key,
@@ -319,3 +323,7 @@ else appears only when notes have words.
 | The Vocal lane: the words under the waveform, at the time each is sung | Edit words and notes: A minor shaded, range edges, "No" in rust above the range, "night" off key |
 | ![An off-key word, renamed](./text-to-vocals/10-off-key-word.png) | ![Dark](./text-to-vocals/11-roll-words-key-dark.png) |
 | Clicking "night" in the sheet finds its note. Double-clicking renamed it "dark"; Detect named A minor | The same in dark |
+
+![Double-click opens the roll](./text-to-vocals/12-double-click-opens-roll.png)
+
+Double-clicking the clip opens it in the roll. Renaming "night" to "dark" there changes the clip's words at once.

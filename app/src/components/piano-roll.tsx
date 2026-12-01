@@ -92,6 +92,8 @@ export function PianoRollTitle() {
   const bpm = useMidiStore((s) => s.bpm);
   const setBpm = useMidiStore((s) => s.setBpm);
   const noteCount = useMidiStore((s) => s.notes.length);
+  const source = useMidiStore((s) => s.source);
+  const vocal = useMidiStore((s) => s.vocal);
 
   return (
     <div className="flex min-w-0 items-center gap-3">
@@ -113,6 +115,14 @@ export function PianoRollTitle() {
       <span className="text-muted-foreground truncate text-xs">
         {noteCount === 0 ? "empty" : `${noteCount} ${noteCount === 1 ? "note" : "notes"}`}
       </span>
+      {/* SPIKE: which clip these notes belong to, so the roll never looks
+          like a loose document. */}
+      {source && vocal && (
+        <span className="label-caps min-w-0 truncate">
+          <span className="text-muted-foreground">editing </span>
+          {source.name}
+        </span>
+      )}
       <Button
         size="icon-xs"
         variant="ghost"

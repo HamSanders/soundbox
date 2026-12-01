@@ -395,7 +395,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     name: "soundbox.add_device",
     title: "Add an effect to a track",
     blurb:
-      "Puts a compressor, EQ, reverb, delay, distortion, gate, limiter or autotune on one lane's rack. The studio shows it as it lands; the export still mixes dry.",
+      "Puts a compressor, EQ, reverb, delay, distortion, gate, limiter or autotune on one lane's rack. The studio shows it as it lands, and the export renders it.",
     group: "arrangement",
     args: [
       { name: "story_id", type: "string", required: true },

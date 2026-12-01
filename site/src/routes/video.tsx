@@ -68,7 +68,7 @@ export function VideoPage() {
           <div className="relative z-10 mx-auto max-w-[41rem] px-4 pt-16 pb-10 text-center xl:px-0 xl:pt-44 xl:pb-0">
             <p className="label-caps text-muted-foreground inline-flex items-center gap-2">
               <span aria-hidden="true" className="bg-signal size-1.5 rounded-full" />
-              Hover or tap a shot to hear it
+              Press play on any shot
             </p>
             <h1
               id="video-h1"

@@ -290,14 +290,25 @@ export function SiteInlinePlayer({ audio, id, label }: { audio: SiteAudio; id: s
  *  edges lined up with theirs. Below `md` the page scrolls under it, so there
  *  it keeps a frosted fill. The close button stops the sound and puts the
  *  dock away, and the panels take the room back (`--site-dock-live`, read by
- *  the frame's `--site-dock`). */
-export function SiteDock({ audio, trailing }: { audio: SiteAudio; trailing?: ReactNode }) {
+ *  the frame's `--site-dock`). The hero cards on the homepage and /video
+ *  open the same dock, so it sets the room it needs on any page. */
+export function SiteDock({
+  audio,
+  trailing,
+  frosted = false,
+}: {
+  audio: SiteAudio;
+  trailing?: ReactNode;
+  /** Keep the frosted fill at every width: for a page whose document scrolls
+   *  under the dock (the homepage and /video), not a one-screen panel. */
+  frosted?: boolean;
+}) {
   const { current, playing } = audio;
   const open = current != null;
   useEffect(() => {
     const root = document.documentElement.style;
-    if (open) root.removeProperty("--site-dock-live");
-    else root.setProperty("--site-dock-live", "0px");
+    // Claimed while open, on any page: the frame reads it to leave room.
+    root.setProperty("--site-dock-live", open ? "72px" : "0px");
     return () => {
       root.removeProperty("--site-dock-live");
     };
@@ -307,7 +318,10 @@ export function SiteDock({ audio, trailing }: { audio: SiteAudio; trailing?: Rea
     <div
       role="region"
       aria-label="Now playing"
-      className="max-md:bg-sidebar/80 max-md:supports-[backdrop-filter]:bg-sidebar/60 fixed inset-x-0 bottom-0 z-40 grid h-[72px] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 max-md:backdrop-blur-xl md:right-2 md:left-14 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] md:px-2"
+      className={cn(
+        "max-md:bg-sidebar/80 max-md:supports-[backdrop-filter]:bg-sidebar/60 fixed inset-x-0 bottom-0 z-40 grid h-[72px] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 max-md:backdrop-blur-xl md:right-2 md:left-14 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] md:px-2",
+        frosted && "bg-sidebar/80 supports-[backdrop-filter]:bg-sidebar/60 backdrop-blur-xl md:rounded-t-xl",
+      )}
     >
       {/* Narrow windows: the timeline runs along the dock's top edge. */}
       <SiteScrubber audio={audio} className="absolute inset-x-0 -top-2 md:hidden" />

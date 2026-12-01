@@ -6,6 +6,9 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Train your own singing voice.** Voice Lab → Singing voices trains a model of one singer's voice from 1 to 60 minutes of their recordings (about 10 is plenty): upload takes, record them, or add a folder, confirm it is your voice or the singer agreed, and train on your NVIDIA GPU (about 20 minutes for 7 minutes of singing). The trained voice then converts any vocal into that voice, moving it by whole octaves to suit the voice's register. Training needs a one-time install of about 7 GB; nothing leaves your computer.
+
 ## [0.7.3] - 2026-12-01
 
 ### Added

@@ -271,10 +271,57 @@ export interface ModelParam {
  * every speech surface can offer one control — pick the voice, and the model
  * comes with it — instead of two that can be put out of step.
  */
+/**
+ * "clone" and "builtin" speak scripts. "trained" is a singing voice trained
+ * on the user's own clips: it only converts recordings (the Convert vocals
+ * page), never reads a script, and is listed apart (`listTrainedVoices`).
+ */
+export type VoiceKind = "clone" | "builtin" | "trained";
+
+/** Draft (gathering clips), training, or ready to convert with. A failed or
+ *  cancelled run goes back to where it was, with `last_error` set. */
+export type TrainedVoiceStatus = "draft" | "training" | "ready";
+
+/** What a trained voice carries beyond the common fields. */
+export interface TrainedVoiceInfo {
+  status: TrainedVoiceStatus;
+  /** Median pitch of the training audio: the server suggests an octave
+   *  shift from it when converting. */
+  f0_median_hz: number | null;
+  sample_rate: number | null;
+  epochs: number | null;
+  has_index: boolean;
+  /** Seconds of clips the current model was trained on. */
+  dataset_s: number | null;
+  /** Wall time of the last successful run. */
+  train_s: number | null;
+  trained_at: string | null;
+  last_error: string | null;
+}
+
+/** Can this machine train voices? `GET /api/trainer`. */
+export interface TrainerStatus {
+  installed: boolean;
+  source: "env" | "managed";
+  python: string;
+  applio_dir: string;
+  install_job_id: string | null;
+  /** Why training is unavailable here (e.g. a Mac), or null. */
+  problem: string | null;
+}
+
+/** What adding a folder of takes did: the ones it used and the ones it
+ *  could not, with why. */
+export interface TrainingFolderResult {
+  voice: Voice;
+  added: string[];
+  skipped: { file: string; reason: string }[];
+}
+
 export interface Voice {
   id: string;
   name: string;
-  kind: "clone" | "builtin";
+  kind: VoiceKind;
   created_at: string;
   /** clone: served URL of the reference clip, playable directly. */
   reference_file?: string | null;
@@ -296,6 +343,8 @@ export interface Voice {
   /** clone: the clips this voice is made from, oldest first. With one, it is
    *  `reference_file`; with several, `reference_file` is them joined. */
   samples?: VoiceSample[];
+  /** trained only: the model's state. `samples` are its training clips. */
+  trained?: TrainedVoiceInfo | null;
 }
 
 /** One clip a clone voice is made from. */
@@ -370,8 +419,13 @@ export interface SpeakRequest {
 export interface ConvertRequest {
   model: string;
   source_sound_id: string;
-  /** Must be a "clone" voice — conversion needs reference audio to match. */
+  /** A "clone" voice (its reference clip is matched zero-shot) or a ready
+   *  "trained" voice (its own model; the server runs it on the rvc family
+   *  whatever `model` says). */
   voice_id: string;
+  /** trained voices: semitones to move the melody first. Omit for the
+   *  server's suggestion, the octave nearest the voice's own register. */
+  pitch_shift?: number | null;
   seed?: number | null;
   session_id?: string | null;
   project_id?: string | null;
@@ -1179,7 +1233,11 @@ export type JobKind =
   /** A model self-test: one short render, timed, nothing saved. */
   | "selftest"
   /** Speech to text for a voice clip's transcript. */
-  | "transcribe";
+  | "transcribe"
+  /** Training a singing voice from its clips. */
+  | "train_voice"
+  /** Setting up the voice trainer's Python environment. */
+  | "install_trainer";
 /** What `POST /api/transcribe` answers. */
 export interface Transcription {
   text: string;
@@ -1859,6 +1917,20 @@ export interface MirliApi {
   speak(req: SpeakRequest): Promise<JobRef>;
   /** Re-voice an existing sound through a "vc"-task model. */
   convert(req: ConvertRequest): Promise<JobRef>;
+  /** Trained singing voices, newest first. Not in `listVoices`, which is
+   *  the voices a script can be read in. */
+  listTrainedVoices(): Promise<Voice[]>;
+  /** Start a trained voice. `consent` must be true or the server refuses. */
+  createTrainedVoice(req: { name: string; notes?: string | null; consent: true }): Promise<Voice>;
+  /** Add a training clip: a WAV (any length up to an hour) or a library sound. */
+  addTrainingClip(voiceId: string, source: { file: Blob } | { sourceSoundId: string }): Promise<Voice>;
+  /** Add every .wav in a folder on the server's disk. */
+  addTrainingFolder(voiceId: string, path: string): Promise<TrainingFolderResult>;
+  /** Train (or retrain) a voice from its clips. */
+  trainVoice(voiceId: string, opts?: { epochs?: number; batch_size?: number }): Promise<JobRef>;
+  getTrainerStatus(): Promise<TrainerStatus>;
+  /** Install the trainer (about 7 GB): a job. */
+  installTrainer(): Promise<JobRef>;
   /** List the folders inside `path` on the server's disk, for the "Browse…"
    *  pickers. Omit `path` to start at the server user's home directory. */
   browseDirectories(path?: string | null): Promise<DirectoryListing>;
@@ -2434,6 +2506,30 @@ export const httpApi: MirliApi = {
 
   convert: (req) =>
     request<JobRef>("/api/convert", { method: "POST", body: JSON.stringify(req) }),
+
+  listTrainedVoices: () => request<Voice[]>("/api/voices?kind=trained"),
+  createTrainedVoice: (req) =>
+    request<Voice>("/api/voices/trained", { method: "POST", body: JSON.stringify(req) }),
+  // Raw WAV body like uploadVoice, or JSON naming a library sound.
+  addTrainingClip: (voiceId, source) =>
+    request<Voice>(
+      `/api/voices/${encodeURIComponent(voiceId)}/training-clips`,
+      "file" in source
+        ? { method: "POST", body: source.file, headers: { "Content-Type": "audio/wav" } }
+        : { method: "POST", body: JSON.stringify({ source_sound_id: source.sourceSoundId }) },
+    ),
+  addTrainingFolder: (voiceId, path) =>
+    request<TrainingFolderResult>(
+      `/api/voices/${encodeURIComponent(voiceId)}/training-clips/folder`,
+      { method: "POST", body: JSON.stringify({ path }) },
+    ),
+  trainVoice: (voiceId, opts) =>
+    request<JobRef>(`/api/voices/${encodeURIComponent(voiceId)}/train`, {
+      method: "POST",
+      body: JSON.stringify(opts ?? {}),
+    }),
+  getTrainerStatus: () => request<TrainerStatus>("/api/trainer"),
+  installTrainer: () => request<JobRef>("/api/trainer/install", { method: "POST", body: "{}" }),
 
   browseDirectories: (path) =>
     request<DirectoryListing>(

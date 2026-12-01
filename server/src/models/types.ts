@@ -64,6 +64,14 @@ export type StreamChunk =
  *  module a model implementation already imports. */
 export type { ModelProvider } from "../schemas.js";
 
+export interface ConvertOptions {
+  seed?: number | null;
+  progress?: ProgressFn;
+  /** Per-request options for the family, on top of the catalogue's own,
+   *  e.g. RVC's voice_model_path and semitone_shift. */
+  requestOptions?: Record<string, string | number>;
+}
+
 export interface GenerationModel {
   readonly id: string;
   readonly provider: ModelProvider;
@@ -99,10 +107,13 @@ export interface GenerationModel {
     text: string,
     options: SpeakOptions & { signal: AbortSignal },
   ): AsyncGenerator<StreamChunk>;
+  /** Re-voice a recording. `voiceRefPath` is the clip to match, or null for a
+   *  family that takes its voice another way: RVC reads a trained model named
+   *  in `requestOptions` (`voice_model_path`). */
   convert(
     sourceWavPath: string,
-    voiceRefPath: string,
-    options?: { seed?: number | null; progress?: ProgressFn },
+    voiceRefPath: string | null,
+    options?: ConvertOptions,
   ): Promise<RenderedAudio>;
   separate(
     sourceWavPath: string,

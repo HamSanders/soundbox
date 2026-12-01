@@ -240,14 +240,47 @@ export interface ModelInfo {
  *               any family that declares supports.voice_reference.
  *   "builtin" — a name from one family's own voice list (spec.voice_ids), so
  *               it only means anything to that model. `model_id` records which.
+ *   "trained" — a singing voice trained on the user's own clips: an RVC model
+ *               file, used only by voice conversion (never by speech). Listed
+ *               apart from the others (`GET /api/voices?kind=trained`) so
+ *               every speech surface keeps seeing only voices it can read in.
+ *               See docs/singing-voice-training.md.
  *
  * Saved rather than re-picked per generation because a voice is the unit
  * people reuse: a character keeps their voice across a whole script.
  */
+export type VoiceKind = "clone" | "builtin" | "trained";
+
+/** Where a trained voice is in its life: clips being gathered, training, or
+ *  usable for conversion. A failed or cancelled run goes back to "draft" with
+ *  `last_error` set, so the clips are never lost to a bad run. */
+export type TrainedVoiceStatus = "draft" | "training" | "ready";
+
+/** What a `trained` voice carries beyond the common fields. */
+export interface TrainedVoiceInfo {
+  status: TrainedVoiceStatus;
+  /** Median pitch of the training audio, for the suggested octave shift when
+   *  converting. Null until trained, or when no pitch was found. */
+  f0_median_hz: number | null;
+  /** The model file's own rate (40000). Null until trained. */
+  sample_rate: number | null;
+  /** Epochs the current model was trained for. Null until trained. */
+  epochs: number | null;
+  /** A retrieval index was built alongside the model. */
+  has_index: boolean;
+  /** Seconds of clips the current model was trained on. */
+  dataset_s: number | null;
+  /** Wall time of the last successful run. */
+  train_s: number | null;
+  trained_at: string | null;
+  /** Why the last run failed or stopped, until the next one starts. */
+  last_error: string | null;
+}
+
 export interface Voice {
   id: string;
   name: string;
-  kind: "clone" | "builtin";
+  kind: VoiceKind;
   created_at: string;
   /** `clone`: served path to the reference clip. Null for `builtin`. */
   reference_file?: string | null;
@@ -272,6 +305,8 @@ export interface Voice {
    *  `reference_file` is that clip; with several, it is all of them joined.
    *  Always empty for `builtin`. */
   samples?: VoiceSample[];
+  /** `trained` only: the model's state. `samples` are its training clips. */
+  trained?: TrainedVoiceInfo | null;
 }
 
 /** One clip a clone voice was made from. */
@@ -385,7 +420,18 @@ export interface DownloadFailure extends Failure {
 
 export interface Job {
   id: string;
-  kind: "generate" | "download" | "separate" | "speak" | "convert" | "segment" | "export" | "selftest" | "transcribe";
+  kind:
+    | "generate"
+    | "download"
+    | "separate"
+    | "speak"
+    | "convert"
+    | "segment"
+    | "export"
+    | "selftest"
+    | "transcribe"
+    | "train_voice"
+    | "install_trainer";
   status: JobStatus;
   phase: JobPhase;
   progress: number;
@@ -796,10 +842,15 @@ export type SpeakStreamRequest = z.infer<typeof speakStreamRequestSchema>;
 export const convertRequestSchema = z.object({
   model: z.string(),
   source_sound_id: z.string(),
-  /** Saved Voice to convert *to*. Must be a "clone" voice: voice conversion
-   *  needs reference audio, and a builtin name gives the model nothing to
-   *  match against. */
+  /** Saved Voice to convert *to*. A "clone" voice (its reference clip is
+   *  matched zero-shot) or a ready "trained" voice (its own RVC model, which
+   *  runs on the `rvc` family whatever `model` says). A builtin name gives
+   *  the model nothing to match against. */
   voice_id: z.string(),
+  /** Semitones to move the melody before it is re-voiced, for a trained
+   *  voice. Omitted or null: the octave that brings the source's median
+   *  pitch nearest the voice's own. Ignored for clone voices. */
+  pitch_shift: z.number().int().min(-24).max(24).nullish(),
   seed: z.number().int().min(0).max(2 ** 31 - 1).nullish(),
   session_id: z.string().nullish(),
   project_id: z.string().nullish(),
@@ -830,6 +881,41 @@ export const voiceCreateSchema = z.object({
 });
 
 export type VoiceCreate = z.input<typeof voiceCreateSchema>;
+
+/** Start a trained singing voice: a name and an explicit yes to consent.
+ *  Its clips are added afterwards, then it is trained. */
+export const trainedVoiceCreateSchema = z.object({
+  name: z.string().min(1).max(120),
+  notes: z.string().max(2000).nullish(),
+  /** The person creating it confirms the voice is theirs, or that its owner
+   *  agreed. Required to be true: the server refuses anything else. */
+  consent: z.literal(true),
+});
+
+export type TrainedVoiceCreate = z.infer<typeof trainedVoiceCreateSchema>;
+
+/** Train (or retrain) a trained voice from its clips. */
+export const trainVoiceRequestSchema = z.object({
+  /** ~200 suits clean audio (RVC's FAQ); fewer is quicker and rougher. */
+  epochs: z.number().int().min(10).max(1000).default(200),
+  batch_size: z.number().int().min(1).max(32).default(8),
+});
+
+export type TrainVoiceRequest = z.input<typeof trainVoiceRequestSchema>;
+
+/** Whether this machine can train voices, and with what. */
+export interface TrainerStatus {
+  installed: boolean;
+  /** "env": paths from MIRLI_RVC_PYTHON / MIRLI_RVC_APPLIO_DIR. "managed":
+   *  Mirli's own environment under `<data dir>/runtimes/rvc-train`. */
+  source: "env" | "managed";
+  python: string;
+  applio_dir: string;
+  /** The running install job, if one is going. */
+  install_job_id: string | null;
+  /** Why training cannot run here, when it can't (no uv, unsupported OS). */
+  problem: string | null;
+}
 
 /** Add a clip to an existing clone voice from a library sound. (An upload
  *  from disk is a raw WAV body on the same route instead.) */

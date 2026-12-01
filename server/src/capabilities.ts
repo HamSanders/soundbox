@@ -162,6 +162,9 @@ export function withSetup(
  */
 export const GUARDED_ROUTES: Record<string, CapabilityKey> = {
   "GET /api/fs/dirs": "filesystem",
+  "POST /api/voices/:voice_id/training-clips/folder": "filesystem",
+  "POST /api/trainer/install": "downloads",
+  "POST /api/voices/:voice_id/train": "local_models",
   "POST /api/profiles": "filesystem",
   "DELETE /api/profiles/:id": "filesystem",
   "GET /api/endpoints": "custom_endpoints",
@@ -287,6 +290,9 @@ export const UNGUARDED_ROUTES: readonly string[] = [
   "DELETE /api/characters/:id",
   "GET /api/characters/:id/portrait",
   "GET /api/voices",
+  "POST /api/voices/trained",
+  "POST /api/voices/:voice_id/training-clips",
+  "GET /api/trainer",
   "POST /api/voices",
   "POST /api/voices/upload",
   "POST /api/voices/import",

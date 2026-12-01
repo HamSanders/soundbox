@@ -761,6 +761,9 @@ export function VoiceLabPage() {
               if (picked) importer.mutate(picked);
             }}
           />
+          <Button variant="ghost" asChild>
+            <Link to="/voice/singing">Singing voices</Link>
+          </Button>
           <Button asChild>
             <Link to="/voice/new">
               <PlusIcon />

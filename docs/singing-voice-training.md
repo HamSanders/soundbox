@@ -26,7 +26,7 @@ behind the same interface.**
 
 Both paths produce the same two files: an RVC `.pth` and a FAISS `.index`.
 They become a voice of a new kind, `trained`, that the Convert vocals page can
-pick (see [section 7](#7-proposed-build)).
+pick (see [section 7](#7-the-build)).
 
 Everything below was measured on 2026-12-01 on an AMD Ryzen 9 9900X with an
 RTX 5080 (16 GB, Blackwell sm_120) on Windows 11, unless a source is cited.
@@ -66,7 +66,7 @@ existing `audiocpp-rvc` entry's reasoning: everything we use is MIT-tagged, but
 ContentVec's and RMVPE's upstream checkpoints carry no licence of their own.
 This is not a placeholder: it records a specific, known gap. A trained voice
 inherits that flag. The bigger licence question is the user's own: whose
-voice they trained on (see [section 7](#7-proposed-build)).
+voice they trained on (see [section 7](#7-the-build)).
 
 ## 3. How much data, and what kind
 
@@ -241,7 +241,7 @@ the shared notes folder for whoever listens next.
    voices (`default`, `manthos`, `chocola`, `fraise`). The build should fix
    that description and stop offering RVC for clone voices.
 
-## 7. Proposed build
+## 7. The build
 
 **Recommendation: both paths behind one interface, local first.**
 
@@ -253,50 +253,61 @@ the shared notes folder for whoever listens next.
 | Work | Python env manager, job runner, UI | Container, gateway route in `~/mirli-cloud` (private, PR + CI deploy), upload/download, billing |
 | Inference | audio.cpp `rvc`, the same for both | |
 
-**This PR (local):**
+**What was built (local).** Agreed on 2026-12-01 and built in the same PR.
 
-- **Trainer sidecar.** `server/src/training/` installs a pinned Applio commit
-  into `~/.mirli/runtimes/rvc-train` with `uv` (Python 3.11, torch cu128), and
-  downloads only the four files listed in [section 2](#2-licences-of-the-weights-training-depends-on).
-  The installer runs on request; an explicit "Install trainer (7 GB)" button
-  starts it, and nothing downloads silently. Training runs as a normal job
-  (`kind: "train_voice"`) with phases preprocess → extract → train → index →
-  package. Progress comes from the epoch lines, and cancel kills the process
-  tree.
-- **A new voice kind.** `kind: "trained"`, stored under
-  `voices/<id>/model.pth` and `voices/<id>/model.index`, plus the training
-  clips as `voice_samples` so the voice can be retrained. Extra fields:
-  `f0_median_hz`, `sample_rate`, `epochs` and `train_seconds`.
-- **Conversion.** `runConvert` for a trained voice uses `audiocpp-rvc` and
-  passes `voice_model_path` and `retrieval_index_path` (when the binary
-  supports it), plus `semitone_shift`. When the request leaves the shift unset,
-  it defaults to the octave suggested from the two median pitches.
-- **Train singing voice page.** Upload or record clips, with a running total
-  against "10 minutes recommended, 1 minute minimum". Then a consent step
-  matching the Voice Lab clone copy ("your own voice, or someone who has said
-  yes"), plus a required checkbox, because training is a deliberate act on a
-  lot of someone's audio. After that the page shows progress by phase and
-  epoch, a Cancel button, and the finished voice with a "Try it" conversion.
-- **Mock mode.** The fake trains in seconds and produces a trained voice the
-  Convert page can pick.
-- **Shared type for the Convert vocals page.** Kept small:
-
-  ```ts
-  // schemas.ts
-  export type VoiceKind = "clone" | "builtin" | "trained";
-  export interface TrainedVoiceInfo {
-    f0_median_hz: number | null; // for the suggested octave shift
-    sample_rate: number;         // the .pth's rate (40000)
-    epochs: number;
-    has_index: boolean;
-  }
-  // Voice gains `trained?: TrainedVoiceInfo` (set only when kind === "trained").
-  // ConvertRequest gains `pitch_shift?: number | null` (semitones; null = suggest).
-  ```
-
-  The Convert vocals page lists `clone` voices (zero-shot, through Seed-VC)
-  and `trained` voices (through RVC) in one picker, grouped. It sends only
-  `voice_id`, and the server picks the model from the voice's kind.
+- **Trainer sidecar.** `server/src/training/rvcTrainer.ts` runs Applio's
+  `core.py` preprocess → extract → train (which also builds the index), then
+  a small packaging script. That script re-saves the checkpoint in the
+  original RVC layout and takes the median pitch from Applio's
+  `f0_voiced/*.npy` (113 Hz for the test voice, against librosa's 117).
+  - **Progress** comes from Applio's `epoch=N |` lines.
+  - **Cancel** kills the process tree (`taskkill /T` on Windows, a process
+    group elsewhere), since the data-loader workers outlive their parent.
+  - **Failure** is judged by the files each step leaves behind, because
+    Applio's CLI exits 0 even when a step fails.
+  - **Cleanup:** Applio's 1.3 GB working folder is deleted whatever happens.
+- **The environment.**
+  - `MIRLI_RVC_PYTHON` plus `MIRLI_RVC_APPLIO_DIR` use an existing install.
+  - Otherwise Mirli uses its own under `<data dir>/runtimes/rvc-train`. It is
+    installed on request (`POST /api/trainer/install`, a job) with `uv`:
+    Applio's tarball at the pinned commit, a Python 3.11 venv, the pinned
+    requirements from the cu128 index, then Applio's own `prerequisites`
+    download. That download is 1.9 GB, every sample rate, not the 0.74 GB
+    actually needed; trimming it is a follow-up.
+  - A marker file is written last, so a half-finished install never counts as
+    installed.
+- **The `trained` voice kind.**
+  - **Storage:** a `voices` row with a `trained` JSON column. Training clips
+    are `voice_samples` rows (`train-<id>-*.wav` in the sounds folder), and the
+    model is `<data dir>/voice-models/<id>/model.pth` plus `model.index`.
+  - **Visibility:** `GET /api/voices` still lists only the speech voices, so no
+    script surface ever offers a trained voice; `?kind=trained` lists them.
+    Speaking in one is refused.
+  - **Crash recovery:** a server restart resets a voice left mid-training.
+- **Conversion.** `POST /api/convert` with a trained voice runs on
+  `audiocpp-rvc` and passes `voice_model_path`, `retrieval_index_path`
+  (blend 0.5) and `semitone_shift`.
+  - **The suggested shift** is whole octaves. An octave is taken only once
+    the gap passes 9 semitones: the spike's own pair is 18.5 semitones apart,
+    right where nearest-octave rounding flips between −12 and −24.
+  - **Old binaries:** on an audio.cpp that refuses the index option, the
+    conversion is retried without it.
+- **The page.** Voice Lab → Singing voices (`/voice/singing`):
+  - New voice: a name, plus a consent checkbox that gates Create (the server
+    also refuses without `consent: true`).
+  - Clips: upload takes, record a take, or add a folder, with a minutes meter
+    toward 10.
+  - The trainer install panel, and a prompt to download the RVC model when it
+    is missing.
+  - Train with a length choice, a progress bar, and Cancel.
+  - Mock mode (`npm run dev:mock`) runs the whole flow.
+- **Live check of the built trainer.** On the spike's Applio install it ran
+  20 epochs on the 7-minute set in 291 s end to end, and audio.cpp 0.9.7
+  converted with the packaged model and index.
+- **Shared with the Convert vocals page.** The page lists both kinds:
+  `listVoices()` for clones and `listTrainedVoices()` (or
+  `useTrainedVoices()`) for trained voices. It sends `voice_id` and,
+  optionally, `pitch_shift`.
 
 **Later PR (cloud):** a RunPod serverless worker built from the same pinned
 Applio commit, and a gateway route in `~/mirli-cloud` that takes the sliced

@@ -56,7 +56,7 @@ import { BIN_ENV, binaryOverride, detectBackend, findBinary } from "./audiocppBi
 import { knownStreamingFamilies, refreshStreamingFamilies } from "./audiocppModes.js";
 import { explainEspeakFailure, withEspeakEnv } from "./espeak.js";
 import { paramsFor } from "./params.js";
-import type { SpeakOptions, StreamChunk } from "./types.js";
+import type { ConvertOptions, SpeakOptions, StreamChunk } from "./types.js";
 import { envVar } from "../env.js";
 
 const log = getLogger("mirli.audiocpp");
@@ -2048,8 +2048,8 @@ export class AudioCppModel {
    */
   async convert(
     sourceWavPath: string,
-    voiceRefPath: string,
-    options: { seed?: number | null; progress?: ProgressFn } = {},
+    voiceRefPath: string | null,
+    options: ConvertOptions = {},
   ): Promise<Awaited<ReturnType<typeof readWav>>> {
     if (this.spec.task !== "vc") {
       throw new ModelError(
@@ -2059,16 +2059,17 @@ export class AudioCppModel {
     if (!this.loaded) await this.load();
     const weights = this.model!;
     const { progress } = options;
+    const requestOptions = { ...this.spec.request_options, ...(options.requestOptions ?? {}) };
 
     {
       const body: Record<string, unknown> = {
         task: this.cliTask,
         audio: sourceWavPath,
-        voice_ref: voiceRefPath,
       };
+      if (voiceRefPath !== null) body["voice_ref"] = voiceRefPath;
       if (options.seed !== null && options.seed !== undefined) body["seed"] = options.seed;
-      if (Object.keys(this.spec.request_options).length) {
-        body["options"] = { ...this.spec.request_options };
+      if (Object.keys(requestOptions).length) {
+        body["options"] = requestOptions;
       }
       const served = await this.serverRun(body, progress);
       if (served?.audio) return decodeAudio(served.audio);
@@ -2087,7 +2088,7 @@ export class AudioCppModel {
         "--model", weights,
         "--backend", backend(),
         "--audio", sourceWavPath,
-        "--voice-ref", voiceRefPath,
+        ...(voiceRefPath !== null ? ["--voice-ref", voiceRefPath] : []),
         "--out", out,
         "--log",
         "--metrics",
@@ -2095,7 +2096,7 @@ export class AudioCppModel {
       if (options.seed !== null && options.seed !== undefined) {
         cmd.push("--seed", String(options.seed));
       }
-      for (const [key, value] of Object.entries(this.spec.request_options)) {
+      for (const [key, value] of Object.entries(requestOptions)) {
         cmd.push("--request-option", `${key}=${value}`);
       }
 

@@ -119,12 +119,19 @@ import type {
   StoryTrack,
   TagCount,
   TrackPatch,
+  TrainedVoiceCreate,
+  TrainedVoiceInfo,
+  TrainerStatus,
+  TrainVoiceRequest,
   Voice,
   VoiceCreate,
   VoiceExport,
   VoicePatch,
 } from "./schemas.js";
-import { originLabel } from "./schemas.js";
+import { originLabel, trainVoiceRequestSchema } from "./schemas.js";
+import { emptyTrainedInfo } from "./db.js";
+import { detectPitch } from "./audio/pitch.js";
+import * as trainer from "./training/rvcTrainer.js";
 import * as skillsMod from "./skills.js";
 import {
   REST_STEM_NAME,
@@ -227,6 +234,9 @@ const DEFAULT_STORY_TITLE = "Untitled story";
  */
 function openDatabase(path: string, prune: boolean): Database {
   const db = new Database(path);
+  // No job survives a restart, so a voice left "training" was interrupted.
+  const interrupted = db.resetInterruptedTraining();
+  if (interrupted) log.info(`reset ${interrupted} trained voice(s) interrupted mid-training`);
   if (!prune) return db;
   // Strays from a crash, where the per-job cleanup never got to run.
   const pruned = db.pruneEmptySessions();
@@ -234,6 +244,56 @@ function openDatabase(path: string, prune: boolean): Database {
   const prunedStories = db.pruneEmptyStories(DEFAULT_STORY_TITLE);
   if (prunedStories) log.info(`pruned ${prunedStories} unnamed empty story/stories`);
   return db;
+}
+
+/** The model every trained singing voice converts through. */
+export const TRAINED_VOICE_MODEL = "audiocpp-rvc";
+/** Shortest clip worth adding, and the bounds on a voice's whole set. */
+const MIN_TRAINING_CLIP_S = 1;
+const MIN_TRAINING_S = 60;
+const MAX_TRAINING_S = 60 * 60;
+
+/** Median sung pitch of a clip in Hz, or null when nothing in it is pitched.
+ *  The autotune detector over 2048-sample frames, a quarter-second apart at
+ *  most: plenty to place a voice's register. */
+export function medianPitch(audio: dsp.Audio, sampleRate: number): number | null {
+  const left = audio[0];
+  if (!left) return null;
+  const right = audio[1];
+  const size = 2048;
+  const hop = Math.max(size, Math.floor(sampleRate / 4));
+  const frame = new Float32Array(size);
+  const found: number[] = [];
+  for (let start = 0; start + size <= left.length; start += hop) {
+    for (let i = 0; i < size; i += 1) {
+      const l = left[start + i]!;
+      frame[i] = right ? (l + right[start + i]!) / 2 : l;
+    }
+    const hz = detectPitch(frame, sampleRate);
+    if (hz !== null) found.push(hz);
+  }
+  if (!found.length) return null;
+  found.sort((a, b) => a - b);
+  return found[Math.floor(found.length / 2)]!;
+}
+
+/**
+ * The shift that puts a source in a trained voice's register: whole octaves,
+ * so the melody's key is kept. Zero when either pitch is unknown. A spike
+ * conversion of a 328 Hz soprano into a 117 Hz voice needed -12; with no shift
+ * it still sounded like the soprano (docs/singing-voice-training.md).
+ *
+ * An octave is taken only once the gap passes 9 semitones, not 6: the
+ * spike's own pair is 18 semitones apart, right where nearest-octave
+ * rounding flips between -12 and -24, and RVC degrades faster with a big
+ * shift than with a melody that sits a little high for the voice.
+ */
+export function suggestedShift(sourceHz: number | null, voiceHz: number | null): number {
+  if (!sourceHz || !voiceHz) return 0;
+  const semitones = 12 * Math.log2(voiceHz / sourceHz);
+  const octaves = Math.floor((Math.abs(semitones) + 3) / 12);
+  if (octaves === 0) return 0;
+  return Math.max(-24, Math.min(24, Math.sign(semitones) * octaves * 12));
 }
 
 export class MirliService {
@@ -1573,6 +1633,11 @@ export class MirliService {
     if (voice.kind === "builtin") {
       return { refPath: null, builtinId: voice.voice_id ?? null, requestOptions };
     }
+    if (voice.kind === "trained") {
+      throw new ModelError(
+        `'${voice.name}' is a trained singing voice. It converts recordings and can't read a script.`,
+      );
+    }
     const refPath = this.voiceRefPath(voice.id);
     if (refPath === null) {
       throw new ModelError(`Voice '${voice.name}' has no reference clip on disk.`);
@@ -2494,6 +2559,16 @@ export class MirliService {
     if (voice === null) return null;
     const samples = voice.samples ?? [];
     if (!samples.some((s) => s.id === sampleId)) return null;
+    if (voice.kind === "trained") {
+      // Training clips are a working set, not a reference: any of them can
+      // go, but not out from under a run that is reading them.
+      if (voice.trained?.status === "training") {
+        throw new ModelError(`'${voice.name}' is training. Cancel it before changing its clips.`);
+      }
+      const gone = this.db.deleteVoiceSample(voiceId, sampleId);
+      if (gone) await rm(join(this.config.paths.sounds, gone), { force: true }).catch(() => {});
+      return this.db.getVoice(voiceId);
+    }
     if (samples.length <= 1) {
       throw new ModelError(
         `That is the only clip '${voice.name}' has. Add another first, or delete the voice.`,
@@ -2552,6 +2627,11 @@ export class MirliService {
   exportVoice(voiceId: string): VoiceExport | null {
     const voice = this.db.getVoice(voiceId);
     if (voice === null) return null;
+    if (voice.kind === "trained") {
+      // Its model is 130 MB and its clips can be an hour: not a JSON file.
+      throw new ModelError("Trained singing voices can't be exported to a file yet.");
+    }
+    const kind = voice.kind;
     const dir = this.config.paths.sounds;
     const samples = this.db.voiceSampleFilenames(voiceId).map((filename, i) => ({
       wav_base64: readFileSync(join(dir, filename)).toString("base64"),
@@ -2564,7 +2644,7 @@ export class MirliService {
       exported_at: now(),
       voice: {
         name: voice.name,
-        kind: voice.kind,
+        kind,
         voice_id: voice.voice_id ?? null,
         model_id: voice.model_id ?? null,
         notes: voice.notes ?? null,
@@ -2657,6 +2737,13 @@ export class MirliService {
   /** Deletes the voice and its reference clip. The clip lives under the
    *  voice's own id (see createVoice), so nothing else references it. */
   async deleteVoice(voiceId: string): Promise<boolean> {
+    const existing = this.db.getVoice(voiceId);
+    if (existing?.kind === "trained" && existing.trained?.status === "training") {
+      throw new ModelError(`'${existing.name}' is training. Cancel it before deleting the voice.`);
+    }
+    if (existing?.kind === "trained") {
+      await rm(this.trainedVoiceDir(voiceId), { recursive: true, force: true }).catch(() => {});
+    }
     const files = new Set(this.db.voiceSampleFilenames(voiceId));
     const reference = this.db.voiceFilename(voiceId);
     if (reference) files.add(reference);
@@ -2671,6 +2758,274 @@ export class MirliService {
   private voiceRefPath(voiceId: string): string | null {
     const filename = this.db.voiceFilename(voiceId);
     return filename === null ? null : resolve(this.config.paths.sounds, filename);
+  }
+
+  /* ---------------------------------------------------------- trained voices */
+
+  /** Swapped by the tests for a scripted fake; null runs real processes. */
+  trainerSpawner: trainer.Spawner | null = null;
+  /** Swapped by the tests: where the trainer is looked for. */
+  trainerEnv: NodeJS.ProcessEnv = process.env;
+  private installJobId: string | null = null;
+  private readonly trainJobs = new Map<string, string>();
+
+  private trainerRuntime(): trainer.TrainerRuntime {
+    return trainer.resolveRuntime(this.config.paths.runtimes, this.trainerEnv);
+  }
+
+  /** `<data dir>/voice-models/<id>`: a trained voice's model files. */
+  private trainedVoiceDir(voiceId: string): string {
+    return join(this.config.paths.voiceModels, voiceId);
+  }
+
+  private activeJob(jobId: string | null | undefined): string | null {
+    if (!jobId) return null;
+    const job = this.jobs.get(jobId);
+    return job && (job.status === "queued" || job.status === "running") ? job.id : null;
+  }
+
+  trainerStatus(): TrainerStatus {
+    const runtime = this.trainerRuntime();
+    return {
+      installed: trainer.isInstalled(runtime),
+      source: runtime.source,
+      python: runtime.python,
+      applio_dir: runtime.applioDir,
+      install_job_id: this.activeJob(this.installJobId),
+      problem: trainer.platformProblem(),
+    };
+  }
+
+  /** Set up the trainer's Python environment (about 7 GB). Runs as a job on
+   *  the same queue as everything else, so it can be watched and cancelled. */
+  submitInstallTrainer(): Job {
+    const running = this.activeJob(this.installJobId);
+    if (running) return this.jobs.get(running)!;
+    const runtime = this.trainerRuntime();
+    if (trainer.isInstalled(runtime)) throw new ModelError("The voice trainer is already installed.");
+    const job = this.jobs.submit("install_trainer", { model: "rvc-trainer" }, async (handle) => {
+      handle.phase("installing", "Setting up the voice trainer");
+      try {
+        await trainer.installTrainer(runtime, {
+          spawn: this.trainerSpawner ?? undefined,
+          isCancelled: () => handle.cancelled,
+          progress: (f, message) => {
+            if (!handle.cancelled) handle.progress(f * 0.99, message, "installing");
+          },
+        });
+      } catch (err) {
+        if (err instanceof trainer.TrainingCancelled) throw new CancelledJob();
+        throw new ModelError(err instanceof Error ? err.message : String(err));
+      }
+      return { sounds: [], installed: true };
+    });
+    this.installJobId = job.id;
+    return job;
+  }
+
+  listTrainedVoices(): Voice[] {
+    return this.db.listVoices(["trained"]);
+  }
+
+  /** Start a trained singing voice. Consent is checked by the schema (it must
+   *  be `true`); the clips come next, then training. */
+  createTrainedVoice(req: TrainedVoiceCreate): Voice {
+    const id = randomUUID();
+    this.db.createVoice(
+      {
+        id,
+        name: req.name,
+        kind: "trained",
+        created_at: now(),
+        model_id: TRAINED_VOICE_MODEL,
+        notes: req.notes ?? null,
+        trained: emptyTrainedInfo(),
+      },
+      null,
+    );
+    return this.db.getVoice(id)!;
+  }
+
+  private trainedVoice(voiceId: string): Voice & { trained: TrainedVoiceInfo } {
+    const voice = this.db.getVoice(voiceId);
+    if (voice === null) throw new ModelError(`Voice '${voiceId}' not found.`);
+    if (voice.kind !== "trained" || !voice.trained) {
+      throw new ModelError(`'${voice.name}' is not a trained singing voice.`);
+    }
+    return voice as Voice & { trained: TrainedVoiceInfo };
+  }
+
+  /**
+   * Add a training clip: a WAV from disk or the mic, or a library sound.
+   *
+   * Kept exactly as given (no tidy, no loudness change), like a clone's
+   * reference: the trainer slices on silence and normalises on its own.
+   */
+  addTrainingClip(
+    voiceId: string,
+    source: { audio: dsp.Audio; sampleRate: number } | { source_sound_id: string },
+  ): Voice {
+    const voice = this.trainedVoice(voiceId);
+    if (voice.trained.status === "training") {
+      throw new ModelError(`'${voice.name}' is training. Cancel it before adding clips.`);
+    }
+    const clip = "source_sound_id" in source ? this.sourceSoundAudio(source.source_sound_id) : source;
+    const seconds = dsp.frameCount(clip.audio) / clip.sampleRate;
+    if (seconds < MIN_TRAINING_CLIP_S) {
+      throw new ModelError(
+        `That clip is ${seconds.toFixed(1)}s. Training clips need at least ${MIN_TRAINING_CLIP_S}s of singing.`,
+      );
+    }
+    const existing = voice.samples ?? [];
+    const already = existing.reduce((n, s) => n + (s.duration_s ?? 0), 0);
+    if (already + seconds > MAX_TRAINING_S) {
+      throw new ModelError(
+        `With this clip '${voice.name}' would have ${Math.round((already + seconds) / 60)} minutes of audio. ` +
+          `Keep it under ${MAX_TRAINING_S / 60}: past about 30 minutes training only gets slower.`,
+      );
+    }
+    const sampleId = randomUUID();
+    const filename = `train-${voiceId}-${sampleId.slice(0, 8)}.wav`;
+    dsp.writeWav(join(this.config.paths.sounds, filename), clip.audio, clip.sampleRate);
+    const last = existing[existing.length - 1];
+    this.db.addVoiceSample({
+      id: sampleId,
+      voice_id: voiceId,
+      filename,
+      duration_s: seconds,
+      created_at: new Date(Math.max(Date.now(), last ? Date.parse(last.created_at) + 1 : 0)).toISOString(),
+    });
+    return this.db.getVoice(voiceId)!;
+  }
+
+  /** The training job for this voice, if one is queued or running. */
+  trainingJobFor(voiceId: string): string | null {
+    return this.activeJob(this.trainJobs.get(voiceId));
+  }
+
+  /**
+   * Train (or retrain) a voice from its clips.
+   *
+   * The model being replaced keeps working until the new one is saved: a
+   * retrain that fails or is cancelled leaves the voice as it was.
+   */
+  submitTrainVoice(voiceId: string, raw: TrainVoiceRequest = {}): Job {
+    const req = trainVoiceRequestSchema.parse(raw);
+    const voice = this.trainedVoice(voiceId);
+    const running = this.trainingJobFor(voiceId);
+    if (running) return this.jobs.get(running)!;
+    const runtime = this.trainerRuntime();
+    if (!trainer.isInstalled(runtime)) {
+      throw new ModelError("The voice trainer is not installed yet. Install it first (about 7 GB).");
+    }
+    const clips = voice.samples ?? [];
+    const total = clips.reduce((n, s) => n + (s.duration_s ?? 0), 0);
+    if (total < MIN_TRAINING_S) {
+      throw new ModelError(
+        `'${voice.name}' has ${Math.round(total)}s of clips. Training needs at least ` +
+          `${MIN_TRAINING_S / 60} minute, and about 10 minutes sounds much better.`,
+      );
+    }
+    const before = voice.trained;
+    this.db.setTrainedInfo(voiceId, { ...before, status: "training", last_error: null });
+    const job = this.jobs.submit(
+      "train_voice",
+      { model: "rvc-trainer", voice_id: voiceId, epochs: req.epochs, batch_size: req.batch_size },
+      (handle) => this.runTrainVoice(handle, voiceId, req.epochs, req.batch_size, total, before, runtime),
+    );
+    this.trainJobs.set(voiceId, job.id);
+    return job;
+  }
+
+  private async runTrainVoice(
+    handle: JobHandle,
+    voiceId: string,
+    epochs: number,
+    batchSize: number,
+    datasetSeconds: number,
+    before: TrainedVoiceInfo,
+    runtime: trainer.TrainerRuntime,
+  ): Promise<Record<string, unknown>> {
+    const started = Date.now();
+    const dir = this.trainedVoiceDir(voiceId);
+    const staging = join(dir, "staging");
+    const dataset = await mkdtemp(join(tmpdir(), "mirli-train-"));
+    const fail = (message: string) => {
+      // Back to what it was before this run, with the reason attached.
+      this.db.setTrainedInfo(voiceId, {
+        ...before,
+        status: before.trained_at ? "ready" : "draft",
+        last_error: message,
+      });
+    };
+    try {
+      handle.phase("loading", "Freeing the GPU");
+      // Training wants the whole card; a resident generation model would
+      // halve what it has and can push it out of memory.
+      await this.unloadResidentLocal();
+      const files = this.db.voiceSampleFilenames(voiceId);
+      for (const [i, name] of files.entries()) {
+        await copyFile(
+          join(this.config.paths.sounds, name),
+          join(dataset, `clip-${String(i).padStart(3, "0")}.wav`),
+        );
+      }
+      await rm(staging, { recursive: true, force: true });
+      const result = await trainer.trainVoice({
+        runtime,
+        datasetDir: dataset,
+        outDir: staging,
+        workName: `mirli-${voiceId.slice(0, 8)}`,
+        epochs,
+        batchSize,
+        spawn: this.trainerSpawner ?? undefined,
+        isCancelled: () => handle.cancelled,
+        progress: (phase, f, message) => {
+          // Never throw from here: it runs inside a stream's data handler.
+          if (handle.cancelled) return;
+          handle.progress(f * 0.99, message, phase === "train" ? "generating" : "loading");
+        },
+      });
+      // Swap the new model in only now, so a failed retrain kept the old one.
+      await rm(join(dir, "model.pth"), { force: true });
+      await rm(join(dir, "model.index"), { force: true });
+      await rename(result.modelPath, join(dir, "model.pth"));
+      if (result.indexPath) await rename(result.indexPath, join(dir, "model.index"));
+      await rm(staging, { recursive: true, force: true });
+      const info: TrainedVoiceInfo = {
+        status: "ready",
+        f0_median_hz: result.f0MedianHz === null ? null : Math.round(result.f0MedianHz * 10) / 10,
+        sample_rate: trainer.TRAIN_SAMPLE_RATE,
+        epochs,
+        has_index: result.indexPath !== null,
+        dataset_s: Math.round(datasetSeconds * 10) / 10,
+        train_s: Math.round((Date.now() - started) / 1000),
+        trained_at: now(),
+        last_error: null,
+      };
+      this.db.setTrainedInfo(voiceId, info);
+      return { sounds: [], voices: [voiceId] };
+    } catch (err) {
+      await rm(staging, { recursive: true, force: true }).catch(() => {});
+      if (err instanceof trainer.TrainingCancelled || err instanceof CancelledJob) {
+        fail("Training was cancelled.");
+        throw new CancelledJob();
+      }
+      const message = err instanceof Error ? err.message : String(err);
+      fail(message.split("\n")[0] ?? message);
+      throw new ModelError(message);
+    } finally {
+      await rm(dataset, { recursive: true, force: true }).catch(() => {});
+    }
+  }
+
+  /** Paths a ready trained voice converts with. */
+  private trainedModelFiles(voiceId: string): { model: string; index: string | null } | null {
+    const dir = this.trainedVoiceDir(voiceId);
+    const model = join(dir, "model.pth");
+    if (!existsSync(model)) return null;
+    const index = join(dir, "model.index");
+    return { model, index: existsSync(index) ? index : null };
   }
 
   /* ------------------------------------------------------------------- speak */
@@ -2966,6 +3321,15 @@ export class MirliService {
     }
     const voice = this.db.getVoice(request.voice_id);
     if (voice === null) throw new ModelError(`Voice '${request.voice_id}' not found.`);
+    if (voice.kind === "trained") {
+      if (voice.trained?.status !== "ready" || this.trainedModelFiles(voice.id) === null) {
+        throw new ModelError(`'${voice.name}' has not finished training yet.`);
+      }
+      // A trained voice is an RVC model: it runs on the rvc family whatever
+      // model the caller named, since no other family can read it.
+      const req = { ...request, model: TRAINED_VOICE_MODEL };
+      return this.jobs.submit("convert", { ...req }, (handle) => this.runConvert(handle, req, source));
+    }
     if (voice.kind !== "clone") {
       throw new ModelError(
         `'${voice.name}' is a built-in voice. Voice conversion needs a cloned voice with a reference clip to match against.`,
@@ -2995,8 +3359,15 @@ export class MirliService {
 
     const sourcePath = this.absolutePath(source.id);
     if (sourcePath === null) throw new ModelError(`Source sound '${source.id}' has no file on disk.`);
-    const refPath = this.voiceRefPath(req.voice_id);
-    if (refPath === null) throw new ModelError(`Voice '${req.voice_id}' has no reference clip.`);
+    const target = this.db.getVoice(req.voice_id);
+    const trainedFiles = target?.kind === "trained" ? this.trainedModelFiles(req.voice_id) : null;
+    if (target?.kind === "trained" && trainedFiles === null) {
+      throw new ModelError(`'${target.name}' has no trained model on disk. Train it again.`);
+    }
+    const refPath = trainedFiles ? null : this.voiceRefPath(req.voice_id);
+    if (!trainedFiles && refPath === null) {
+      throw new ModelError(`Voice '${req.voice_id}' has no reference clip.`);
+    }
 
     // Same rate-matching rule the separation path needs — these loaders are
     // trained at one rate and reject anything else rather than resampling.
@@ -3013,14 +3384,43 @@ export class MirliService {
       );
     }
 
+    // A trained voice sings at its own pitch: move the melody by the octave
+    // that brings the source nearest it, unless the caller chose a shift.
+    let shift: number | null = null;
+    const requestOptions: Record<string, string | number> = {};
+    if (trainedFiles) {
+      shift =
+        req.pitch_shift ??
+        suggestedShift(medianPitch(sourceAudio, sourceRate), target?.trained?.f0_median_hz ?? null);
+      requestOptions["voice_model_path"] = trainedFiles.model;
+      requestOptions["semitone_shift"] = shift;
+      if (trainedFiles.index) {
+        requestOptions["retrieval_index_path"] = trainedFiles.index;
+        requestOptions["retrieval_blend"] = 0.5;
+      }
+    }
+
     handle.checkCancelled();
     handle.phase("generating", "Converting voice");
     let converted;
-    try {
-      converted = await model.convert(inputPath, refPath, {
+    const run = (options: Record<string, string | number>) =>
+      model.convert(inputPath, refPath, {
         seed: req.seed ?? null,
         progress: reporter(handle, 0.3, 0.62, "Converting voice"),
+        ...(trainedFiles ? { requestOptions: options } : {}),
       });
+    try {
+      try {
+        converted = await run(requestOptions);
+      } catch (err) {
+        // audio.cpp before 0.9.x lists the index option but refuses it
+        // (docs/singing-voice-training.md). The model alone still converts.
+        if (!("retrieval_index_path" in requestOptions) || !/retrieval_index_path/.test(String(err))) throw err;
+        const rest = { ...requestOptions };
+        delete rest["retrieval_index_path"];
+        delete rest["retrieval_blend"];
+        converted = await run(rest);
+      }
     } finally {
       if (tmpDir) await rm(tmpDir, { recursive: true, force: true }).catch(() => {});
     }
@@ -3068,7 +3468,7 @@ export class MirliService {
     this.db.insertSound(sound, `${soundId}.wav`);
 
     this.models.touch();
-    return { sounds: [soundId] };
+    return shift === null ? { sounds: [soundId] } : { sounds: [soundId], pitch_shift: shift };
   }
 
   /** Filesystem path — MCP clients need this, HTTP clients need `file`. */

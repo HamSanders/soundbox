@@ -3389,9 +3389,9 @@ export class MirliService {
     let shift: number | null = null;
     const requestOptions: Record<string, string | number> = {};
     if (trainedFiles) {
-      shift =
-        req.pitch_shift ??
-        suggestedShift(medianPitch(sourceAudio, sourceRate), target?.trained?.f0_median_hz ?? null);
+      shift = req.auto_octave
+        ? suggestedShift(medianPitch(sourceAudio, sourceRate), target?.trained?.f0_median_hz ?? null)
+        : (req.semitones ?? 0);
       requestOptions["voice_model_path"] = trainedFiles.model;
       requestOptions["semitone_shift"] = shift;
       if (trainedFiles.index) {

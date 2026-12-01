@@ -307,7 +307,7 @@ the shared notes folder for whoever listens next.
 - **Shared with the Convert vocals page.** The page lists both kinds:
   `listVoices()` for clones and `listTrainedVoices()` (or
   `useTrainedVoices()`) for trained voices. It sends `voice_id` and,
-  optionally, `pitch_shift`.
+  optionally, `semitones` or `auto_octave: true`.
 
 **Later PR (cloud):** a RunPod serverless worker built from the same pinned
 Applio commit, and a gateway route in `~/mirli-cloud` that takes the sliced

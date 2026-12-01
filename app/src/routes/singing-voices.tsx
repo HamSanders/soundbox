@@ -402,8 +402,8 @@ function VoiceEditor({ voice, onDeleted }: { voice: Voice; onDeleted: () => void
           Trained on {minutes(info.dataset_s ?? 0)} for {info.epochs} epochs
           {info.train_s ? ` in ${minutes(info.train_s)}` : ""}.
           {info.f0_median_hz ? ` Sings around ${Math.round(info.f0_median_hz)} Hz; ` : " "}
-          pick it on the Convert vocals page, and a source in another register is moved by whole
-          octaves to suit it.
+          pick it on the Convert vocals page. A source in another register usually needs a
+          shift of an octave or two to sound like this voice.
         </p>
       )}
 

@@ -847,10 +847,13 @@ export const convertRequestSchema = z.object({
    *  runs on the `rvc` family whatever `model` says). A builtin name gives
    *  the model nothing to match against. */
   voice_id: z.string(),
-  /** Semitones to move the melody before it is re-voiced, for a trained
-   *  voice. Omitted or null: the octave that brings the source's median
-   *  pitch nearest the voice's own. Ignored for clone voices. */
-  pitch_shift: z.number().int().min(-24).max(24).nullish(),
+  /** Semitones to move the melody before it is re-voiced. Used by trained
+   *  voices here; the name matches the Convert vocals page's field. */
+  semitones: z.number().int().min(-24).max(24).default(0),
+  /** Trained voices: ignore `semitones` and shift by the octave that brings
+   *  the source's median pitch nearest the voice's own. The job's
+   *  `result.pitch_shift` says which shift was used. */
+  auto_octave: z.boolean().default(false),
   seed: z.number().int().min(0).max(2 ** 31 - 1).nullish(),
   session_id: z.string().nullish(),
   project_id: z.string().nullish(),

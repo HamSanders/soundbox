@@ -423,9 +423,12 @@ export interface ConvertRequest {
    *  "trained" voice (its own model; the server runs it on the rvc family
    *  whatever `model` says). */
   voice_id: string;
-  /** trained voices: semitones to move the melody first. Omit for the
-   *  server's suggestion, the octave nearest the voice's own register. */
-  pitch_shift?: number | null;
+  /** Semitones to move the melody first, -24 to 24 (default 0). */
+  semitones?: number;
+  /** trained voices: ignore `semitones` and use the server's suggestion, the
+   *  octave nearest the voice's own register. `result.pitch_shift` reports
+   *  what was used. */
+  auto_octave?: boolean;
   seed?: number | null;
   session_id?: string | null;
   project_id?: string | null;

@@ -370,7 +370,7 @@ describe("trained singing voices", () => {
       const resp = await app.inject({
         method: "POST",
         url: "/api/convert",
-        payload: { model: "audiocpp-seed-vc", source_sound_id: sourceId, voice_id: id },
+        payload: { model: "audiocpp-seed-vc", source_sound_id: sourceId, voice_id: id, auto_octave: true },
       });
       expect(resp.statusCode).toBe(202);
       const job = await waitForJob(app, resp.json().job_id);
@@ -386,11 +386,11 @@ describe("trained singing voices", () => {
         semitone_shift: -12,
       });
 
-      // An explicit shift wins over the suggestion.
+      // Without auto_octave, the caller's semitones are used as given.
       const chosen = await app.inject({
         method: "POST",
         url: "/api/convert",
-        payload: { model: TRAINED_VOICE_MODEL, source_sound_id: sourceId, voice_id: id, pitch_shift: 0 },
+        payload: { model: TRAINED_VOICE_MODEL, source_sound_id: sourceId, voice_id: id, semitones: 0 },
       });
       await waitForJob(app, chosen.json().job_id);
       expect(seen[1]!.options).toMatchObject({ semitone_shift: 0 });

@@ -10,8 +10,9 @@
  *
  * Mirli Cloud is deliberately not in the top bar: a standing upsell in the
  * corner of every page is too loud for someone who already runs Mirli. It sits
- * in the sidebar's footer beside About (app-sidebar.tsx), in the "You" sheet,
- * and among the desktop splash's tips.
+ * in the sidebar's footer beside About (app-sidebar.tsx) and in the "You"
+ * sheet, where it opens an in-app sign-up dialog (cloud-signup-dialog.tsx), and
+ * among the desktop splash's tips.
  *
  * The star count comes from the server (`stars` on `/api/update`), which
  * refreshes it every 15 minutes from mirli.app/api/stars while update checks

@@ -77,7 +77,7 @@ function Section({
   className?: string;
 }) {
   return (
-    <section aria-labelledby={id} className={cn("scroll-mt-20 pt-14", className)}>
+    <section aria-labelledby={id} className={cn("scroll-mt-20 pt-14 md:scroll-mt-0", className)}>
       <h2
         id={id}
         className="font-display text-2xl leading-none font-extrabold text-balance uppercase sm:text-3xl"

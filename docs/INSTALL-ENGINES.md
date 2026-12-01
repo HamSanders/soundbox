@@ -8,7 +8,7 @@ data folder. Nothing is installed system-wide.
 
 | Binary | Upstream | Role | Installed by |
 |---|---|---|---|
-| `audiocpp_cli` | [`0xShug0/audio.cpp`](https://github.com/0xShug0/audio.cpp) | Audio inference runtime | `soundbox model install audiocpp` |
+| `audiocpp_cli` | [`0xShug0/audio.cpp`](https://github.com/0xShug0/audio.cpp) | Audio inference runtime | With the first model download, **Install runtime** on the Models page, or `soundbox model install audiocpp` |
 | `llama-server` | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | Optional prompt assistant | `soundbox model install llm`, or the app when the prompt assistant is set to managed |
 | `sd-server` | [`leejet/stable-diffusion.cpp`](https://github.com/leejet/stable-diffusion.cpp) | Optional artwork generator | The app, when artwork is turned on in the setup wizard or in **Settings > Prompt assistant & artwork** (`POST /api/image/engine/install`) |
 

@@ -11,6 +11,7 @@ import { buildApp } from "../src/app.js";
 import { Config } from "../src/config.js";
 import { CancelledJob, ModelError } from "../src/errors.js";
 import { buildFailure } from "../src/failure.js";
+import { BIN_ENV } from "../src/models/audiocppBinary.js";
 import { AudioCppRuntime } from "../src/models/audiocppRuntime.js";
 import { DOWNLOAD_FAILURES_FILE, DownloadFailureStore } from "../src/models/downloadFailures.js";
 import type { ModelInfo } from "../src/schemas.js";
@@ -29,6 +30,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   await rm(dir, { recursive: true, force: true });
 });
 
@@ -80,7 +82,9 @@ describe("a model's last download failure", () => {
     app = buildApp(new Config(dir), { serveUi: false });
     await app.ready();
     // The runtime check is not what is under test, and must not depend on
-    // whether this machine has audio.cpp installed.
+    // whether this machine has audio.cpp installed. Pointing the env override
+    // at a path also stops the download from installing the runtime first.
+    vi.stubEnv(BIN_ENV, join(dir, "audiocpp_cli"));
     vi.spyOn(app.soundbox.models.get(MODEL), "requireDeps").mockResolvedValue();
     return app;
   }

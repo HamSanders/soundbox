@@ -99,7 +99,9 @@ A successful response is `200 OK` with the status:
     "source": "managed"
   },
   "models_dir": "/home/me/.mirli/models/audiocpp",
-  "models_dir_default": "/home/me/.mirli/models/audiocpp"
+  "models_dir_default": "/home/me/.mirli/models/audiocpp",
+  "install_job_id": null,
+  "env_override": null
 }
 ```
 
@@ -113,6 +115,8 @@ A successful response is `200 OK` with the status:
 | `engine.source` | string or null | `managed`, `env` (from `MIRLI_AUDIOCPP_BIN`) or `path` |
 | `models_dir` | string | The weights folder in force |
 | `models_dir_default` | string | The folder a managed install uses, so an override can be told apart |
+| `install_job_id` | string or null | The job installing the runtime right now, or `null` |
+| `env_override` | string or null | The value of `MIRLI_AUDIOCPP_BIN`, or `null` when it is not set |
 
 This endpoint returns only the common errors.
 
@@ -123,8 +127,9 @@ This endpoint returns only the common errors.
 Queues a job that downloads an `audiocpp_cli` release from GitHub, checks it
 against the release's checksums, and installs it under
 `<DATA_DIR>/bin/audiocpp/<VERSION>/`, shared by every profile. The newest
-install is the one used. While an install is running, the endpoint returns
-that job instead of queuing another. The body is optional.
+install is the one used. With an empty body, an install already running,
+including one a model download started, is returned instead of queuing
+another. The body is optional.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
@@ -152,3 +157,4 @@ install, such as a release with no asset for this machine, fails the job:
 | Status | Cause |
 |---|---|
 | `403` | The server's capabilities turn `downloads` off |
+| `409` | `MIRLI_AUDIOCPP_BIN` is set, so an installed runtime would never be used. Unset it first |

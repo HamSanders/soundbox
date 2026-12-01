@@ -45,6 +45,7 @@ const PAGE_NAMES: Record<string, string> = {
   blog: "Blog",
   press: "Press",
   download: "Download",
+  video: "Video",
 };
 
 /** Where a site page sits, for the panel bar: `Mirli / Docs / Install`. */
@@ -77,7 +78,7 @@ export function FramedPage() {
   // Clipped so a page's full-bleed band keeps to the panel's rounded corners;
   // `clip` makes no scroll box, so the bar and the docs' sidebars still stick.
   return (
-    <SitePanel trail={pageCrumbs(pathname)} className="md:overflow-clip">
+    <SitePanel trail={pageCrumbs(pathname)} fit="content" className="md:overflow-clip">
       <Outlet />
     </SitePanel>
   );
@@ -201,7 +202,8 @@ function IconRail() {
 export function AppFrame({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   // The docked player's height, which the rail and the panels stop above.
-  const dock = drawsOwnPanel(pathname.replace(/\/+$/, "")) ? "72px" : "0px";
+  // `--site-dock-live` is set to 0px by the dock itself once it is closed.
+  const dock = drawsOwnPanel(pathname.replace(/\/+$/, "")) ? "var(--site-dock-live, 72px)" : "0px";
   return (
     <TooltipProvider delayDuration={200}>
       <div style={{ "--site-dock": dock } as CSSProperties} className="contents">

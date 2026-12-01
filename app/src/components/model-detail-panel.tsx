@@ -27,6 +27,7 @@ import {
 } from "@/lib/icons";
 
 import { usePanelWidth } from "@/hooks/use-panel-width";
+import { AudioCppRuntimeInstall } from "@/components/audiocpp-runtime";
 import { FailureCard } from "@/components/failure-card";
 import { LicenseChip, LicensePanel } from "@/components/license-badge";
 import {
@@ -348,16 +349,13 @@ function ModelBody({ model, entry }: { model: Model; entry?: AudioCppCatalogEntr
         <Notice>
           <TriangleAlertIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           {model.auto_installable !== false ? (
-            <p className="leading-relaxed">
-              The weights are downloaded, but {model.name}&rsquo;s runtime isn&rsquo;t installed yet
-              {model.extras.length > 0 && (
-                <>
-                  {" "}
-                  (needs <code className="text-foreground/80">{model.extras.join(", ")}</code>)
-                </>
-              )}
-              . Mirli installs it for you.
-            </p>
+            <div className="min-w-0 flex-1 space-y-2.5 leading-relaxed">
+              <p>
+                The weights are downloaded, but the audio.cpp runtime that runs {model.name} isn&rsquo;t
+                installed yet. It is a one-off download that every model shares.
+              </p>
+              <AudioCppRuntimeInstall />
+            </div>
           ) : (
             <div className="space-y-2 leading-relaxed">
               <p>

@@ -24,6 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 
 import { ArtworkSettingsCard } from "@/components/artwork-settings";
+import { AudioCppRuntimeInstall } from "@/components/audiocpp-runtime";
 import { EndpointSettingsCard } from "@/components/endpoint-settings";
 import { FolderPickerDialog } from "@/components/folder-picker";
 import {
@@ -336,18 +337,21 @@ function ModelsGroup({ settings }: { settings: Settings }) {
                   </span>
                   {runtime.engine.backend ? ` on the ${runtime.engine.backend} backend.` : "."}
                 </>
-              ) : (
+              ) : runtime.env_override ? (
                 <>
-                  No audio.cpp runtime found — install it from the{" "}
-                  <Link to="/models" className="underline underline-offset-2">
-                    Models page
-                  </Link>
-                  .
+                  No audio.cpp runtime found: MIRLI_AUDIOCPP_BIN is set to{" "}
+                  <span className="text-foreground break-all">{runtime.env_override}</span>, but there
+                  is no file there. Fix the path, or unset it to have Mirli install its own copy.
                 </>
+              ) : (
+                <>No audio.cpp runtime found. A model&rsquo;s first download installs it, or install it now.</>
               )}
             </p>
             {runtime.engine.path && <p className="break-all">{runtime.engine.path}</p>}
           </div>
+        )}
+        {runtime && !runtime.engine.installed && !runtime.env_override && (
+          <AudioCppRuntimeInstall className="pt-2" />
         )}
       </SettingRow>
 

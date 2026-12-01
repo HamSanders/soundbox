@@ -9,6 +9,7 @@ import { BlogPostPage } from "./routes/blog-post";
 import { McpPage } from "./routes/mcp";
 import { PressPage } from "./routes/press";
 import { DownloadPage } from "./routes/download";
+import { VideoPage } from "./routes/video";
 import { DevelopersPage } from "./routes/developers";
 import { landerComponent, LANDER_PATHS } from "./routes/lander";
 import { DOC_PAGES } from "./docs/pages";
@@ -145,6 +146,13 @@ export const routes: RouteRecord[] = [
         path: "developers",
         Component: DevelopersPage,
         entry: "src/routes/developers.tsx",
+      },
+      {
+        // Mirli for video makers: a reel of the launch films, then the three
+        // layers of a soundtrack. Static, one page.
+        path: "video",
+        Component: VideoPage,
+        entry: "src/routes/video.tsx",
       },
       {
         path: "download",

@@ -193,6 +193,18 @@ export function useAudioCppRuntime(): UseQueryResult<AudioCppRuntimeStatus> {
   });
 }
 
+/** Starts the audio.cpp runtime install. The job id lands in the runtime
+ *  status (`install_job_id`), which is what every place showing the runtime
+ *  follows, so refetching it is how they all pick the job up. */
+export function useAudioCppEngineInstall() {
+  const qc = useQueryClient();
+  return useMutation<JobRef, Error, void>({
+    mutationFn: () => api.installAudioCppEngine(),
+    onError: fail("Could not start the install"),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: qk.audiocppRuntime }),
+  });
+}
+
 /** Toggles one audio.cpp catalog id on or off. Takes the *current* catalog so
  *  it can compute the full enabled-ids list to send — the backend replaces
  *  the whole list on PATCH, it doesn't diff. */

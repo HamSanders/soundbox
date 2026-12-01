@@ -6,6 +6,13 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Every render is checked before you hear it.** Mirli now listens for silent, clipped and blown-out renders as it saves them. If a take comes back silent or clipped, it makes it once more with a new seed. If that one fails too, it keeps it and labels it "Silent", "Clipped", "Garbled" or "Too loud" in the Library and the Studio. Agents see the same report as `quality` on generate and get_sound results.
+- **Speech is checked against its script.** With a transcription model (Qwen3-ASR) installed, Mirli transcribes each spoken line on the CPU and compares it with what you wrote. A line that comes back garbled gets a second take, the same as a silent one.
+
+### Changed
+- **Loudness normalising now stops at -1 dBTP.** Before, a loud, peaky sound could be normalised to within 0.1 dB of full scale, then clip once it was made into an MP3 or played in a browser. Those sounds now come out up to about a decibel quieter.
+
 ## [0.7.2] - 2026-12-01
 
 ### Fixed

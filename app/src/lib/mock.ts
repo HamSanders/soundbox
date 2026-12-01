@@ -7,6 +7,7 @@
  */
 
 import type {
+  SoundQa,
   InstrumentInfo,
   InstrumentRegions,
   Failure,
@@ -832,6 +833,8 @@ export interface SeedSound {
   lyrics?: string;
   voice_id?: string;
   project_id?: string | null;
+  /** The quality check's report, for a seed that should show the failed badge. */
+  qa?: SoundQa;
 }
 
 const plainSeedSounds: SeedSound[] = [
@@ -858,6 +861,22 @@ const plainSeedSounds: SeedSound[] = [
     prompt: "single footstep on loose gravel, outdoor, no reverb",
     tags: ["footstep", "foley"],
     model: "audiocpp-stable-audio-3-sfx",
+    // The one seed the automatic check failed, so the Library and the
+    // Studio's library pane have a badge to show.
+    qa: {
+      verdict: "fail",
+      reasons: ["clipped (14 flat tops)"],
+      lufs: -15.8,
+      true_peak_db: -1.0,
+      overs: 0,
+      flat_tops: 14,
+      silence: 0.12,
+      dc_offset: 0,
+      clicks: 0,
+      retried: true,
+      retry_reasons: ["clipped (9 flat tops)"],
+      version: 1,
+    },
     duration_s: 1.1,
     shape: "burst",
     favorite: false,
@@ -1065,6 +1084,7 @@ const sounds: MockSound[] = seedSounds.map((s, i) => {
     source: s.source ?? "app",
     client: s.client ?? null,
     voice_id: s.voice_id ?? null,
+    qa: s.qa ?? null,
     _shape: s.shape,
     _seed: seed,
   };

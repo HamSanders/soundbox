@@ -6,6 +6,9 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Star, Mirli Cloud and About open your browser again in the desktop app.** In 0.7.0 on Windows these links did nothing when pressed. The app now hands any link to another site straight to your default browser.
+
 ## [0.7.0] - 2026-12-01
 
 ### Added

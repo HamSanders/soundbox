@@ -16,7 +16,7 @@ import { AccessGate } from "@/components/access-gate";
 import { AppCommandPalette } from "@/components/app-command-palette";
 import { AppHeader } from "@/components/app-header";
 import { WindowTitleBar, WINDOW_TITLE_BAR_HEIGHT_PX } from "@/components/window-title-bar";
-import { isDesktop } from "@/lib/desktop";
+import { isDesktop, routeExternalLinksToBrowser } from "@/lib/desktop";
 import { SidebarPeekEdge } from "@/components/sidebar-peek";
 import { HeaderSlotProvider } from "@/components/header-slot";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -125,6 +125,8 @@ function AppShellReady() {
   // of the window, and every panel starts below it.
   const desktop = isDesktop();
   const topPx = desktop ? WINDOW_TITLE_BAR_HEIGHT_PX : 0;
+  // Outbound links (the star, Mirli Cloud, About) open in the default browser.
+  useEffect(() => (desktop ? routeExternalLinksToBrowser() : undefined), [desktop]);
   return (
     // Floating shell: the sidebar and the page are two panels on the
     // sidebar's ground (the `inset` variant), and the player runs full width

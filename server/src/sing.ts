@@ -218,9 +218,15 @@ function medianPitch(path: string): number | null {
   return found[Math.floor(found.length / 2)]!;
 }
 
-/** The octave shift, in semitones, that moves `fromHz` nearest `toHz`. */
+/**
+ * The octave shift, in semitones, toward `toHz`. Only when the stand-in is
+ * clearly an octave away (9 semitones or more): a near-tie, such as a C4
+ * stand-in for an F#4 voice, stays at pitch, because rounding it up pushes
+ * the voice a fifth above where it sings and that is where RVC voices strain.
+ */
 export function octaveShift(fromHz: number, toHz: number): number {
-  return 12 * Math.round(Math.log2(toHz / fromHz));
+  const semitones = 12 * Math.log2(toHz / fromHz);
+  return Math.abs(semitones) < 9 ? 0 : 12 * Math.round(semitones / 12);
 }
 
 /**

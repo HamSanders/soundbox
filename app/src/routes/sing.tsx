@@ -83,7 +83,7 @@ export function SingPage() {
   const [lyrics, setLyrics] = useState(DEFAULT_LYRICS);
   const [styleText, setStyleText] = useState("");
   const [styleEdited, setStyleEdited] = useState(false);
-  const [length, setLength] = useState("30");
+  const [length, setLength] = useState("45");
   const [takeCount, setTakeCount] = useState("2");
   const [takes, setTakes] = useState<Take[]>([]);
   const [sending, setSending] = useState(false);

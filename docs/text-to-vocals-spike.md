@@ -314,6 +314,20 @@ backing on their own and shows what each try sang and how many of the words came
 to a voice-training run has crashed the training with out-of-memory. Everything runs on the single generation
 worker, so nothing else uses the GPU during a take.
 
+**First real renders (2026-12-01, RTX 5080, Sunday Coat, the default lyrics):**
+
+| Run | Length, tries | Time | Kept try | Words heard | Shift | Audio QA (mix / vocal / backing) |
+|---|---|---|---|---|---|---|
+| 1 | 30 s, 2 | 77 s | 2 | 37% | +12 (rounded up from a near-tie) | PASS: -13.7 / -17.0 / -16.3 LUFS, -2.0 dBTP |
+| 2 | 45 s, 2 | 93 s | 1 | 56% | 0 | PASS: -13.5 / -17.2 / -15.8 LUFS, -2.0 dBTP |
+
+The first run is why the shift now waits for a clear octave (9 semitones or more) and the default length is 45 s:
+at 30 s ACE-Step spends about 10 s on an intro and the chorus is cut. "Words heard" is the ASR gate against the
+written lyrics. ACE-Step still slurs some lines ("harbour" was heard as "horizon"), and three tries and longer
+takes are the cheap fixes. Audio QA checks only levels, not whether the words are clear.
+
+![The real page after a take](./text-to-vocals/13-real-sing-sunday-coat.jpg)
+
 **Not production-ready:** the voices come from a folder, not the voice library. The style is per voice, not
 learned. The take is not yet a Studio clip with notes. A 30-second take with two tries takes a couple of minutes.
 

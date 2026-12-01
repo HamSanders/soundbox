@@ -30,6 +30,7 @@ describe("octaveShift", () => {
     expect(octaveShift(262, 134)).toBe(-12); // a C4 stand-in into a C3 voice
     expect(octaveShift(186, 372)).toBe(12);
     expect(octaveShift(300, 311)).toBe(0);
+    expect(octaveShift(260, 372)).toBe(0); // a near-tie stays at pitch
   });
 });
 

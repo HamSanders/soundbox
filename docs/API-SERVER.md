@@ -233,7 +233,7 @@ A successful response is `200 OK` with the update status:
 | `available` | boolean | `true` when `latest` is newer than `current`. Always `false` while the check is off |
 | `url` | string or null | The release page for `latest`. `null` while the check is off |
 | `checked_at` | string or null | ISO 8601 time of the last answer |
-| `stars` | number or null | The repository's GitHub star count, from the same answer. `null` while the check is off or before the first answer |
+| `stars` | number or null | The repository's GitHub star count, refreshed every 15 minutes from `/api/stars` while the check is on. `null` while the check is off or before the first answer |
 | `endpoint` | string | The address asked: `https://mirli.app/api/update`, or `MIRLI_UPDATE_URL` when set |
 | `error` | string or null | Why the last check failed |
 

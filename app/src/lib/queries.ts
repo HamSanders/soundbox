@@ -146,7 +146,9 @@ export function useUpdateStatus(): UseQueryResult<UpdateStatus> {
   return useQuery({
     queryKey: qk.update,
     queryFn: () => api.getUpdateStatus(),
-    refetchInterval: 30 * 60 * 1000,
+    // Every five minutes: cheap (a local request), and it is how the star
+    // button picks up the server's 15-minute star refresh.
+    refetchInterval: 5 * 60 * 1000,
     retry: false,
   });
 }

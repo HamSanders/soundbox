@@ -6,6 +6,10 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Links open in front.** On Windows, Star, Mirli Cloud and About could open your browser behind the app, so pressing them looked like nothing happened. The browser now comes to the front.
+- **The star count keeps up.** The Star button's number was a snapshot from the once-a-day update check. It now refreshes every 15 minutes while update checks are on, from a separate request that sends nothing and is not counted.
+
 ## [0.7.1] - 2026-12-01
 
 ### Fixed

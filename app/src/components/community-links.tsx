@@ -13,13 +13,14 @@
  * in the sidebar's footer beside About (app-sidebar.tsx), in the "You" sheet,
  * and among the desktop splash's tips.
  *
- * The star count comes from the daily update check (`stars` on
- * `/api/update`), never from a request of the app's own. With update checks
- * off the pill still links to the repository, without a number, and nothing
- * leaves the machine until it is pressed.
+ * The star count comes from the server (`stars` on `/api/update`), which
+ * refreshes it every 15 minutes from mirli.app/api/stars while update checks
+ * are on (server/src/updateCheck.ts); the page never asks GitHub itself. With
+ * update checks off the pill still links to the repository, without a number,
+ * and nothing leaves the machine until it is pressed.
  *
- * In the desktop app a link with `target="_blank"` opens in the default
- * browser (src-tauri/src/lib.rs, `popout_handler`), where the person is signed
+ * In the desktop app any link to another site opens in the default browser
+ * (`routeExternalLinksToBrowser` in lib/desktop.ts), where the person is signed
  * in to GitHub and can actually star.
  */
 

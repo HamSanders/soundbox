@@ -61,11 +61,34 @@ async fn open_in_browser(app: tauri::AppHandle, url: String) -> Result<(), Strin
     if !is_off_machine_web_page(&parsed) {
         return Err(format!("not an off-machine web page: {url}"));
     }
-    app.opener().open_url(parsed.as_str(), None::<&str>).map_err(|e| {
-        let msg = format!("could not open {parsed} in the browser: {e}");
-        backend::log_line(&msg);
-        msg
-    })
+    open_in_default_browser(&app, &parsed)
+}
+
+/// Hand a page to the default browser, and let it come to the front.
+///
+/// Windows only lets the foreground process raise a window. A browser that is
+/// already running gets the URL passed to it by a short-lived launcher, and
+/// without leave from us it opens the tab in a window behind the app, so the
+/// press looks like it did nothing. `AllowSetForegroundWindow` gives that
+/// leave; it only works because we are the foreground process, which we are,
+/// since the person just pressed something in our window.
+fn open_in_default_browser(app: &tauri::AppHandle, url: &Url) -> Result<(), String> {
+    #[cfg(windows)]
+    unsafe {
+        use windows::Win32::UI::WindowsAndMessaging::{AllowSetForegroundWindow, ASFW_ANY};
+        let _ = AllowSetForegroundWindow(ASFW_ANY);
+    }
+    match app.opener().open_url(url.as_str(), None::<&str>) {
+        Ok(()) => {
+            backend::log_line(&format!("opened {url} in the browser"));
+            Ok(())
+        }
+        Err(e) => {
+            let msg = format!("could not open {url} in the browser: {e}");
+            backend::log_line(&msg);
+            Err(msg)
+        }
+    }
 }
 
 #[tauri::command]
@@ -187,9 +210,7 @@ fn popout_handler(
             // callback, and the shell launch has no reason to block it.
             let app = app.clone();
             std::thread::spawn(move || {
-                if let Err(e) = app.opener().open_url(url.as_str(), None::<&str>) {
-                    backend::log_line(&format!("could not open {url} in the browser: {e}"));
-                }
+                let _ = open_in_default_browser(&app, &url);
             });
             return NewWindowResponse::Deny;
         }

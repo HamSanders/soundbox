@@ -228,7 +228,8 @@ voice sings it, and fix one word's note.
 
 Extend `ClipMidi` rather than add a parallel type. The round 2 prototype adds `lyric`, `role: "vocal"` and a
 `vocal` block to the app's type (`app/src/lib/api.ts`), with the range and key standing in for `voice_id` until a
-voice record carries its range. The server does not store any of it yet. The proposal:
+voice record carries its range. The server's `clipMidiSchema` accepts and stores the same fields, so a sung clip
+survives a reload on a real dev server. The proposal:
 
 ```ts
 interface ClipMidi {

@@ -11,8 +11,7 @@
  * Mirli Cloud is deliberately not in the top bar: a standing upsell in the
  * corner of every page is too loud for someone who already runs Mirli. It sits
  * in the sidebar's footer beside About (app-sidebar.tsx), in the "You" sheet,
- * and among the desktop splash's tips. `CloudPill` stays for any page that
- * wants it in context.
+ * and among the desktop splash's tips.
  *
  * The star count comes from the daily update check (`stars` on
  * `/api/update`), never from a request of the app's own. With update checks
@@ -24,15 +23,15 @@
  * in to GitHub and can actually star.
  */
 
-import { CloudIcon, StarIcon } from "@/lib/icons";
+import { StarIcon } from "@/lib/icons";
 
-import { cloudWaitlistHref, REPO_URL } from "@/lib/marketing-links";
+import { REPO_URL } from "@/lib/marketing-links";
 import { useUpdateStatus } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 /** `src` values the waitlist records, so it can tell the app's asks apart from
  *  the site's. Lowercase, digits and dashes, at most 32 characters. */
-export type CloudSource = "app-bar" | "app-sidebar" | "app-you" | "app-splash";
+export type CloudSource = "app-sidebar" | "app-you" | "app-splash";
 
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
@@ -70,22 +69,6 @@ export function StarPill({ className }: { className?: string }) {
           <span className="tabular-nums">{formatStars(stars)}</span>
         </>
       )}
-    </a>
-  );
-}
-
-/** "☁ Mirli Cloud", to the waitlist while it takes one. */
-export function CloudPill({ className, source = "app-bar" }: { className?: string; source?: CloudSource }) {
-  return (
-    <a
-      href={cloudWaitlistHref(source)}
-      target="_blank"
-      rel="noreferrer noopener"
-      title="Coming soon: make sounds from this app or your browser with no graphics card, and pay only for what you make. Join the waitlist."
-      className={cn(pill, "h-7 px-3", className)}
-    >
-      <CloudIcon className="size-3.5" aria-hidden="true" />
-      Mirli Cloud
     </a>
   );
 }

@@ -6,6 +6,8 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-01
+
 ### Added
 - **Join Mirli Cloud without leaving the app.** Mirli Cloud in the sidebar and in the "You" sheet now opens a small sign-up dialog: type your email, press Join, and you're on the waitlist. The dialog remembers that you joined.
 
@@ -460,7 +462,8 @@ Initial public release, MIT-licensed. Everything below is new.
   `SOUNDBOX_ALLOWED_HOSTS`), and requires JSON or an `X-Soundbox` header on
   mutating API requests.
 
-[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.7.3...HEAD
+[0.7.3]: https://github.com/HamSanders/soundbox/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/HamSanders/soundbox/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/HamSanders/soundbox/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/HamSanders/soundbox/compare/v0.6.4...v0.7.0

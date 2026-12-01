@@ -551,7 +551,9 @@ export class MirliService {
   submitGenerate(request: GenerateRequest): Job {
     const model = this.models.get(request.model); // throws ModelError on unknown id
     const info = model.describe();
-    if (request.duration_s > info.max_duration_s) {
+    // An extend past the maximum is not refused: runGenerate renders it as a
+    // series of windowed passes (see `extendWindowed`).
+    if (request.duration_s > info.max_duration_s && request.edit !== "extend") {
       throw new ModelError(
         `${info.name} generates at most ${g(info.max_duration_s)}s; ` +
           `${g(request.duration_s)}s was requested.`,

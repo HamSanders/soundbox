@@ -126,7 +126,7 @@ separator is installed, after the render.
 
 | Status | Cause |
 |---|---|
-| `400` | A [model error](./API-ERRORS.md#model-errors): an unknown `model`, `duration_s` past the model's maximum, `cfg` above its `max_cfg`, or a `separate.model` that is not a separator |
+| `400` | A [model error](./API-ERRORS.md#model-errors): an unknown `model`, `duration_s` past the model's maximum (except for `extend`), `cfg` above its `max_cfg`, or a `separate.model` that is not a separator |
 
 ## Split a sound into stems
 

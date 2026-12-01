@@ -765,12 +765,28 @@ export class Database {
 
   /** Delete a session and the sounds in it. Returns their filenames so the
    *  caller can unlink the audio — the rows going away does not free the disk,
-   *  and a library of orphaned WAVs is the classic version of this bug. */
+   *  and a library of orphaned WAVs is the classic version of this bug.
+   *
+   *  The same two foreign keys as `deleteSound`: a sound derived from one of
+   *  these (in this session or another) keeps its audio and loses the link,
+   *  and a sound on a story timeline refuses the whole delete with
+   *  `SoundInUse`, before anything is removed. */
   deleteSession(sessionId: string): string[] {
     const del = this.conn.transaction((id: string) => {
+      const stories = this.prep(
+        `SELECT st.id AS id, st.title AS title FROM stories st
+          WHERE EXISTS (SELECT 1 FROM story_segments seg
+                          JOIN sounds s ON s.id = seg.sound_id
+                         WHERE seg.story_id = st.id AND s.session_id = ?)
+          ORDER BY st.updated_at DESC, st.title`,
+      ).all(id) as StoryRef[];
+      if (stories.length > 0) throw new SoundInUse(stories, "session");
       const rows = this.prep("SELECT filename FROM sounds WHERE session_id=?").all(id) as {
         filename: string;
       }[];
+      this.prep(
+        "UPDATE sounds SET parent_id=NULL WHERE parent_id IN (SELECT id FROM sounds WHERE session_id=?)",
+      ).run(id);
       this.prep("DELETE FROM sounds WHERE session_id=?").run(id);
       this.prep("DELETE FROM sessions WHERE id=?").run(id);
       return rows.map((r) => r.filename);

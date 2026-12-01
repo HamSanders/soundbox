@@ -102,9 +102,9 @@ Each lane also has an insert chain, the studio's device rack.
 limiter or autotune on it; `soundbox.set_device` turns knobs or bypasses one;
 `soundbox.remove_device` takes it off. Values are in stored units: seconds,
 not milliseconds. "Warmer" on a voice is usually a little low lift and a high
-cut on the EQ; "tame the sibilance" is a high cut and gentle compression. The
-user hears devices in the studio, but `soundbox.export_story` mixes dry, so say
-so before an export that depends on them.
+cut on the EQ; "tame the sibilance" is a high cut and gentle compression.
+`soundbox.export_story` renders every track through its devices, bypassed ones
+excepted, so the exported file sounds like the studio's playback.
 
 Name your lanes when a story has more than one. "Track 1" tells the user
 nothing; "Narration" and "Music bed" tell them what they are looking at.

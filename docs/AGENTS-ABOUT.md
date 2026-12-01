@@ -56,8 +56,8 @@ against what the page actually shows: an action that names a clip the user delet
 resurrecting it. Deletes are held by default, and the tool's description tells the model to confirm them with the
 user first.
 
-## Why devices are not exported
+## How devices reach the export
 
 The device rack's audio graph lives in the app and runs during the studio's playback. The server stores each lane's
-chain so an agent's changes reach the studio, but the export is a server-side mixdown of the clips, and it does not
-run the rack. A mix with effects is therefore heard in the studio but not in the exported file.
+chain so an agent's changes reach the studio, and the export renders the same chain with the server's own DSP. Each
+device follows the algorithm the studio uses, so the exported file sounds like playback, though not bit-for-bit.

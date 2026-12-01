@@ -14,8 +14,10 @@
 3. Wait for the message *Story exported to the library*. The card shows the new sound, named after the story, with
    a player.
 
-The export leaves out muted clips, muted tracks, every unsoloed track once any track is soloed, and the effects on
-the device rack.
+The export leaves out muted clips, muted tracks and every unsoloed track once any track is soloed. Each track's
+device rack is applied after clip gain and before the track's volume, as the timeline plays it. Bypassed devices are
+skipped, and reverb and delay tails ring on past the last clip. The server renders the devices with its own DSP, so
+the file sounds the same as playback but is not bit-for-bit identical.
 
 ## Delete a story
 

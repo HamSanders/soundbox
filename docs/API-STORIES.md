@@ -290,8 +290,8 @@ A successful response is `204 No Content`.
 Starts an `export` job that mixes the story down to one new library sound.
 Muted clips and lanes that are not heard are left out, lane gain applies on top
 of each clip's, and clips that overlap on a lane crossfade across the overlap.
-The export mixdown is dry: devices are heard only in the studio's playback. The
-job fails when no heard clip has audio.
+Each lane's devices are rendered after clip gain and before lane gain, and
+bypassed devices are skipped. The job fails when no heard clip has audio.
 
 | Name | Type | Required | Description |
 |---|---|---|---|

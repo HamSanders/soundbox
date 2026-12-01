@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 
 import * as dsp from "./audio/dsp.js";
+import * as rack from "./audio/rack.js";
 import * as reference from "./audio/reference.js";
 import {
   VERSION,
@@ -1361,8 +1362,9 @@ export class MirliService {
    * Unlike `runSpeak`'s concatenation, this honours where clips actually sit:
    * each one is written at its own `start_s`, gaps stay silent, and clips that
    * overlap — the reason tracks exist — sum together. Muted clips are skipped
-   * and per-clip gain is applied on the way in, so what you export is what the
-   * timeline was playing.
+   * and per-clip gain is applied on the way in. Each track's device rack then
+   * runs over that track's clips (see ./audio/rack.ts) before its fader, so
+   * what you export is what the timeline was playing, effects included.
    */
   exportStory(storyId: string, handle?: JobHandle): Sound | null {
     const story = this.db.getStory(storyId);
@@ -1425,7 +1427,12 @@ export class MirliService {
     }
 
     handle?.phase("encoding", "Reading clips");
-    const placed: { audio: dsp.Audio; startS: number }[] = [];
+    // Clips are gathered per lane, because each lane is a bus: its clips sum
+    // first, then its devices run over the sum, then its fader. That is the
+    // order the studio plays them in (see device-chain.ts), and the only one
+    // where a reverb rings across the gap between two lines and a
+    // compressor hears the take rather than the track's volume.
+    const lanes = new Map<number, { audio: dsp.Audio; startS: number }[]>();
     let sampleRate = 0;
     for (const segment of segments) {
       const filename = this.db.getFilename(segment.sound_id!);
@@ -1451,7 +1458,6 @@ export class MirliService {
         if (from > 0 || to < full) audio = dsp.trimRange(audio, sampleRate, from, to);
       }
 
-      const gainDb = segment.gain_db + (trackGain(segment.track_index) ?? 0);
       // Fades last, after the trim that decides where the clip's edges are.
       // The lengths are the clip's own plus whatever an overlap on this lane
       // asks for — see `crossfades`.
@@ -1460,17 +1466,44 @@ export class MirliService {
         fades && (fades.in > 0 || fades.out > 0)
           ? dsp.applyFades(audio, sampleRate, fades.in, fades.out)
           : audio;
-      placed.push({
-        audio: gainDb ? dsp.applyGainDb(faded, gainDb) : faded,
+      const lane = lanes.get(segment.track_index) ?? [];
+      lane.push({
+        audio: segment.gain_db ? dsp.applyGainDb(faded, segment.gain_db) : faded,
         startS: segment.start_s,
       });
+      lanes.set(segment.track_index, lane);
     }
-    if (placed.length === 0) {
+    if (lanes.size === 0) {
       throw new ModelError("Nothing to export: every line's audio is missing from disk.");
     }
 
+    const chains = new Map(
+      this.db.listTracks(storyId).map((t) => [t.track_index, t.devices.filter((d) => !d.bypassed)]),
+    );
+    const busses: { audio: dsp.Audio; startS: number }[] = [];
+    /** Where the last clip ends. Anything a device rings on past it is kept
+     *  until it falls silent, and trimmed from there. */
+    let dryFrames = 0;
+    let lane = 0;
+    for (const [index, clips] of lanes) {
+      lane += 1;
+      let bus = dsp.mixTimeline(clips, sampleRate, { clipOutput: false });
+      dryFrames = Math.max(dryFrames, dsp.frameCount(bus));
+      const chain = chains.get(index) ?? [];
+      if (chain.length > 0) {
+        handle?.progress(
+          0.4 + (0.3 * lane) / lanes.size,
+          `Running track ${index + 1}'s devices`,
+          "encoding",
+        );
+        bus = rack.renderChain(dsp.padEnd(bus, rack.chainTailS(chain), sampleRate), sampleRate, chain);
+      }
+      const gainDb = trackGain(index) ?? 0;
+      busses.push({ audio: gainDb ? dsp.applyGainDb(bus, gainDb) : bus, startS: 0 });
+    }
+
     handle?.progress(0.7, "Mixing timeline", "encoding");
-    const mixed = dsp.mixTimeline(placed, sampleRate);
+    const mixed = dsp.trimTail(dsp.mixTimeline(busses, sampleRate), dryFrames);
     return this.writeSound(mixed, sampleRate, {
       model: "story",
       prompt: segments.map((s) => (s.speaker ? `${s.speaker}: ${s.text}` : s.text)).join("\n").slice(0, 2000),

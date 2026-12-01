@@ -1,4 +1,4 @@
-# Soundbox, headless. See docs/INSTALL.md#docker.
+# Soundbox, headless. See docs/INSTALL-DOCKER.md.
 #
 #   docker compose up -d
 #
@@ -35,7 +35,7 @@ services:
       SOUNDBOX_ALLOWED_HOSTS: "soundbox.example.lan"
       # An access token, 16+ characters, for use from other machines. The UI
       # then asks for it once; scripts and MCP clients send it as
-      # "Authorization: Bearer <token>". See docs/INSTALL.md#access-token.
+      # "Authorization: Bearer <token>". See docs/INSTALL-ACCESS.md#access-token.
       # SOUNDBOX_API_TOKEN: "change-me-to-a-long-random-string"
       # Needed only for gated Hugging Face models (docs/INSTALL.md, Step 3).
       # HF_TOKEN: "hf_..."

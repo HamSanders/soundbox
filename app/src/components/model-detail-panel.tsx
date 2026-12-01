@@ -372,7 +372,7 @@ function ModelBody({ model, entry }: { model: Model; entry?: AudioCppCatalogEntr
               <p>
                 See{" "}
                 <a
-                  href={repoFile("docs/INSTALL.md")}
+                  href={repoFile("docs/MODELS.md")}
                   target="_blank"
                   rel="noreferrer noopener"
                   className="text-foreground underline underline-offset-2"

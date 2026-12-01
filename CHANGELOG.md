@@ -11,6 +11,7 @@ to follow [Semantic Versioning](https://semver.org/).
 - **Phones get a bottom tab bar.** Below 600 px wide, Home, Library, Create, Studio and Voices sit in a bar along the bottom, with Create in the middle. The player sits just above it.
 - **Tablets get a rail.** From 600 to 839 px, the same places run down the left edge with their labels, and a menu button at the top opens the full sidebar.
 - **Touch-friendly controls.** On a touch screen every button has a tap area of at least 44 px, menu rows are 44 px tall, and controls that only appeared on hover are always shown. Timeline clips and tracks get a ⋯ button for the menu you'd normally right-click for; those menus open as a sheet from the bottom. The piano roll gets a Delete note button.
+- **Effects are in the export.** Exporting a story now runs each track through its device rack (compressor, EQ, reverb, delay, distortion, gate, limiter, autotune) before the track's volume, the same order the timeline plays them in. Bypassed devices are left out, and reverb and delay tails ring on past the last clip until they fade. Agents get the same mixdown from `soundbox.export_story`.
 - **Sort the Library.** A sort menu at the end of the filter row lists sounds newest first, oldest first, longest first, shortest first or by name. The API's `GET /api/sounds` takes the same orders as `sort=newest|oldest|longest|shortest|name`.
 
 ### Changed
@@ -27,11 +28,18 @@ to follow [Semantic Versioning](https://semver.org/).
 - **Studio has one icon everywhere.** The sidebar, the phone tab bar, the Home quick link and the website's app preview all show Studio as three timeline bars. It used to be chat bubbles in one place, sparkles in another and sliders in a third.
 - **The full sidebar starts at 840 px** instead of 768 px. Between 768 and 839 px you now get the tablet rail, and the Studio and the side panels use their narrow layouts.
 - **The header has no background.** It sits on the page like the panels do, and on pages that scroll it scrolls away with the page instead of staying pinned.
-- **Split stems, Open in Studio and Extend are on every Library row.** They were buried in the ⋯ menu, and Split disappeared when no separator model was installed. Now each row has labelled buttons for them (Extend on music only), and they head the ⋯ menu too. Split stems without a separator says what to install and links to Models. Extend works from the combined Library as well and opens the Music page with the edit set up, in the order you had the list sorted.
+- **Open in Studio and Extend are on every Library row.** They were buried in the ⋯ menu. Now each row has labelled buttons for them (Extend on music only), and they head the ⋯ menu too. **Open in Studio** asks whether to open the sound whole or split it into stems first, with a lane per stem; a stem or an edit opens whole straight away. Without a separator model the stems choice says what to install and links to Models. **Split into stems…**, which leaves the stems in the Library, is in the ⋯ menu. Extend works from the combined Library as well and opens the Music page with the edit set up, in the order you had the list sorted.
 - **Bigger Library rows.** Taller rows, larger cover tiles, names and filter controls, and a line under the title saying what you can do with a sound.
 - **The desktop app's sidebar has a Home entry.** The desktop window has no logo to click, so Home sits at the top of the sidebar and takes you back to the dashboard.
 - **The desktop title bar lines up with what is under it.** The sidebar button sits above the sidebar's icons, and with the sidebar folded the back button sits above the page's left edge.
 - **The mirli.app home page opens with sounds you can play.** Six example renders sit around the headline as cards, each drawn as its own waveform; press one to hear it. On a narrow window they are one row that scrolls sideways. The app screenshot now follows below.
+
+### Fixed
+- **Deleting a sound that has stems or edited versions works.** It used to fail with a server error. The stems and edits stay in the library and only lose their link to the original.
+- **A sound on a story's timeline can't be deleted by accident.** Deleting it now stops with a message naming the story, instead of a server error. Take it off the timeline first.
+- **"Normalise loudness" can be switched off.** Switching it off in Settings did nothing, because the server ignored the change. Over the API, `PATCH /api/settings` with `"normalize_lufs": null` now turns normalisation off.
+- **Agents can see what each model supports.** `soundbox.list_models` over MCP now returns `supports` for every model: `lyrics`, `negative_prompt`, `seed`, `extend`, `cover` and `repaint`. The tool descriptions already told agents to check it there.
+- **`npx soundbox` works after the first build of a fresh clone.** It used to need a second `npm install` after `npm run build`. Before the build, the command now says to run `npm run build`.
 
 ## [0.6.4] - 2026-11-25
 

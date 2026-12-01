@@ -64,8 +64,8 @@ two clips, call `soundbox.split_line`; the words stay with the first clip.
    change it.
 4. Optional: call `soundbox.export_story` for one mixed file.
 
-`export_story` mixes without the devices, which are heard only in the studio's playback. Tell the user before they rely
-on an export that should have effects.
+`export_story` renders each lane's devices into the mixdown, the same as the studio's playback. Bypassed devices are left
+out.
 
 ## Edit the studio the user has open
 

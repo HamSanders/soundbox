@@ -36,7 +36,7 @@ a connection, see [Connect an AI agent to Mirli](./CONNECT-AGENT.md#troubleshoot
 | New lines play on top of each other | Lines appended to a lane with audio share one `start_s` | See [Add lines to a story that already has audio](./AGENTS-STORY-CALLS.md#add-lines-to-a-story-that-already-has-audio) |
 | A changed line still sounds the same | Changing `text` or `delivery` does not re-read it | Call `speak_story` again |
 | `split_line` fails | The line has not been read, or `at_s` is outside the clip | Read it first, and pass a point inside the clip as it plays |
-| The export has no effects | Devices are heard in the studio only | Tell the user; `export_story` mixes without them |
+| The export has no effects | The devices are bypassed, or the export ran before they were added | Check the lane's chain with `get_story`, then export again |
 
 ## The open studio
 

@@ -92,8 +92,8 @@ Example arguments, a compressor on lane 2 with two knobs changed:
 ```
 
 **Result:** `story_id`, `track_index`, `device` (the new id), `clamped` (knobs set past their range, placed at the
-end), `devices` (the lane's whole chain), `note` and `open_in_studio`. Devices are heard in the studio's playback;
-`export_story` mixes without them.
+end), `devices` (the lane's whole chain), `note` and `open_in_studio`. Devices are heard in the studio's playback and
+rendered into `export_story`'s mixdown.
 
 **Errors:** a knob the device does not have (the error lists its knobs).
 

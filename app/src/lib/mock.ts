@@ -1302,7 +1302,7 @@ const MOCK_ENDPOINT_PRESETS: EndpointPreset[] = [
     id: "soundbox-music",
     label: "Another Mirli — music",
     hint: "A Mirli on another machine, such as a GPU box, through its /api/render route. Change the host and model, and put its access token in the key field.",
-    docs_url: "https://github.com/HamSanders/soundbox/blob/main/docs/API.md#render-and-wait",
+    docs_url: "https://github.com/HamSanders/soundbox/blob/main/docs/API-GENERATE.md#render-and-wait",
     hosted: false,
     pricing_url: "",
     endpoint: {
@@ -1538,10 +1538,26 @@ function imageStatusSnapshot(): ImageStatus {
     settings.image_mode === "external"
       ? settings.image_external_base_url.length > 0
       : settings.image_mode === "managed" && imageEngineInstalled && (model?.installed ?? false);
+  // The server's own sentences, in its order (`readiness` in
+  // server/src/image/service.ts), so a screenshot of the mock quotes the app.
+  const detail =
+    settings.image_mode === "off"
+      ? "Artwork is turned off."
+      : settings.image_mode === "external"
+        ? settings.image_external_base_url.length > 0
+          ? null
+          : "No endpoint set — add the base URL of your image server."
+        : !imageEngineInstalled
+          ? "The artwork engine isn't installed yet."
+          : model === null
+            ? `Unknown artwork model '${settings.image_model}'.`
+            : !model.installed
+              ? `${model.name} hasn't been downloaded yet.`
+              : null;
   return {
     mode: settings.image_mode,
     ready,
-    detail: ready ? null : "Artwork isn't set up yet.",
+    detail,
     engine: {
       installed: imageEngineInstalled,
       version: imageEngineInstalled ? "master-827-97d2990" : null,

@@ -19,7 +19,8 @@ import { ArrowRightIcon, PencilIcon } from "@/lib/icons";
 
 import { SeoHead } from "@/components/seo-head";
 import { DocsShell } from "../docs/shell";
-import { DOC_PAGES, docBySlug, type DocPage } from "../docs/pages";
+import { AUDIENCES, audienceOf, docBySlug, pagesInOrder, type DocPage } from "../docs/pages";
+import { DocHtml } from "../docs/doc-html";
 import { SignalChain } from "../docs/islands/signal-chain";
 
 const GITHUB_EDIT = "https://github.com/HamSanders/soundbox/blob/main/docs";
@@ -31,9 +32,13 @@ const ISLANDS: Record<string, { after: string; node: React.ReactNode }> = {
 };
 
 function DocBody({ page }: { page: DocPage }) {
-  const index = DOC_PAGES.findIndex((p) => p.slug === page.slug);
-  const previous = DOC_PAGES[index - 1];
-  const next = DOC_PAGES[index + 1];
+  const audience = audienceOf(page);
+  const ordered = pagesInOrder(audience);
+  const index = ordered.findIndex((p) => p.slug === page.slug);
+  const previous = index > 0 ? ordered[index - 1] : undefined;
+  const next = index >= 0 ? ordered[index + 1] : undefined;
+  const tab = AUDIENCES.find((a) => a.id === audience);
+  const file = `${page.slug.toUpperCase()}.md`;
   const island = ISLANDS[page.slug];
 
   return (
@@ -49,8 +54,8 @@ function DocBody({ page }: { page: DocPage }) {
             eyebrow, display title, one line of lede — so crossing from
             /welcome into /docs does not feel like leaving the site. */}
         <header className="mb-10">
-          <p className="label-caps text-primary">
-            {page.section}
+          <p className="label-caps text-muted-foreground">
+            {tab?.label} · {page.section}
           </p>
           <h1 className="font-heading mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
             {page.title}
@@ -62,10 +67,7 @@ function DocBody({ page }: { page: DocPage }) {
 
         {island?.after === "top" && <div className="mb-10">{island.node}</div>}
 
-        {/* The document itself. `soundbox-doc` carries the prose styling —
-            see index.css — because the HTML comes from markdown and cannot
-            carry classes of its own. */}
-        <div className="soundbox-doc" dangerouslySetInnerHTML={{ __html: page.html }} />
+        <DocHtml html={page.html} wide />
       </article>
 
       <footer className="border-border/60 mt-12 border-t pt-6">
@@ -89,15 +91,25 @@ function DocBody({ page }: { page: DocPage }) {
             </Link>
           )}
         </div>
-        <a
-          href={`${GITHUB_EDIT}/${page.slug.toUpperCase()}.md`}
-          target="_blank"
-          rel="noreferrer"
-          className="text-muted-foreground hover:text-foreground mt-4 inline-flex items-center gap-1.5 text-xs"
-        >
-          <PencilIcon className="size-3" />
-          Edit {page.slug.toUpperCase()}.md on GitHub
-        </a>
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs">
+          <a
+            href={`${GITHUB_EDIT}/${file}`}
+            target="_blank"
+            rel="noreferrer"
+            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
+          >
+            <PencilIcon className="size-3" />
+            Edit {file} on GitHub
+          </a>
+          {/* The page's Markdown, written by plugins/crawlers.ts on a root
+              build: what an agent or a reader with a script wants. */}
+          <a
+            href={`/docs/${page.slug}/index.md`}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            View as Markdown
+          </a>
+        </div>
       </footer>
     </>
   );

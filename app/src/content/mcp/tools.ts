@@ -95,7 +95,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
         required: true,
         note: "Material, action and space, e.g. “glass bottle shattering on tile, small reverberant room”. For a lyrics-conditioned model this sets genre and instrumentation instead.",
       },
-      { name: "duration_s", type: "number", note: "0.5–300, default 5. Clamped to the model's own maximum." },
+      { name: "duration_s", type: "number", note: "0.5–300, default 5. A value above the model's own maximum is refused." },
       { name: "model", type: "string", note: "Defaults to whichever model is already loaded." },
       { name: "negative_prompt", type: "string", note: "Ignored by models that lack it." },
       { name: "seed", type: "integer", note: "For reproducibility." },

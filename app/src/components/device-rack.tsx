@@ -564,8 +564,8 @@ export function DeviceCards({
 
       {chain.length === 0 && (
         <p className="text-muted-foreground/80 max-w-xs self-center px-3 text-xs leading-relaxed">
-          Nothing on {trackName(tracks, lane)} yet. Devices are heard on the timeline while it
-          plays; the export mixdown is still dry.
+          Nothing on {trackName(tracks, lane)} yet. Devices are heard while the timeline plays
+          and are in the export too.
         </p>
       )}
     </div>

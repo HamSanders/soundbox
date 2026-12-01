@@ -100,7 +100,7 @@ function CategoryTile({ category }: { category: SfxCategory }) {
 /** A section of plain reading text under the shelves. */
 function Prose({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="scroll-mt-20 pt-14">
+    <section aria-labelledby={id} className="scroll-mt-20 pt-14 md:scroll-mt-0">
       <h2 id={id} className="font-display text-2xl leading-none font-extrabold text-balance uppercase sm:text-3xl">
         {title}
       </h2>
@@ -195,7 +195,7 @@ export function SfxHubPage() {
             <SiteArt slot="sfx" shape="side" className="max-md:hidden" />
           </div>
 
-          <div id="collections" className="relative mt-12 scroll-mt-20">
+          <div id="collections" className="relative mt-12 scroll-mt-20 md:scroll-mt-4">
             <SearchIcon
               className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
               aria-hidden="true"

@@ -17,6 +17,7 @@ use std::time::Duration;
 
 use tauri::webview::{NewWindowFeatures, NewWindowResponse};
 use tauri::{Emitter, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_opener::OpenerExt;
 
 /// How long to wait for the backend before giving up and showing an error.
 /// Generous on purpose: a first launch after a model install can be slow.
@@ -144,8 +145,12 @@ fn find_checkout() -> Option<PathBuf> {
 /// for a blank window becomes a native window built from the opener's own
 /// webview configuration, which is what keeps the two related.
 ///
-/// Anything else (a link with `target="_blank"`) keeps the default
-/// behaviour; this exists for the panels, not as a general browser.
+/// A link with `target="_blank"` to a web page off this machine (GitHub,
+/// mirli.app, Mirli Cloud) opens in the default browser instead, where the
+/// person is signed in: a star needs their GitHub session, and wry would
+/// otherwise refuse the window on macOS and Linux and open a bare WebView2
+/// window on Windows. Anything else keeps the default behaviour; this exists
+/// for the panels, not as a general browser.
 /// Must match `POPOUT_CLOSE_TITLE` in app/src/lib/popout.ts.
 const POPOUT_CLOSE_TITLE: &str = "soundbox:close-popout";
 
@@ -154,6 +159,12 @@ fn popout_handler(
 ) -> impl Fn(Url, NewWindowFeatures) -> NewWindowResponse<tauri::Wry> + Send + 'static {
     static NEXT: AtomicU32 = AtomicU32::new(1);
     move |url, features| {
+        if is_off_machine_web_page(&url) {
+            if let Err(e) = app.opener().open_url(url.as_str(), None::<&str>) {
+                backend::log_line(&format!("could not open {url} in the browser: {e}"));
+            }
+            return NewWindowResponse::Deny;
+        }
         if url.as_str() != "about:blank" {
             return NewWindowResponse::Allow;
         }
@@ -184,6 +195,26 @@ fn popout_handler(
                 NewWindowResponse::Deny
             }
         }
+    }
+}
+
+/// An http(s) page on another host. The app's own server (127.0.0.1 or
+/// localhost on any port) is not one: its files and pages stay in the app.
+fn is_off_machine_web_page(url: &Url) -> bool {
+    if !matches!(url.scheme(), "http" | "https") {
+        return false;
+    }
+    let Some(host) = url.host_str() else {
+        return false;
+    };
+    // An IPv6 host comes back bracketed, as it is written in a URL.
+    let host = host.trim_start_matches('[').trim_end_matches(']');
+    if host.eq_ignore_ascii_case("localhost") {
+        return false;
+    }
+    match host.parse::<std::net::IpAddr>() {
+        Ok(ip) => !ip.is_loopback(),
+        Err(_) => true,
     }
 }
 
@@ -317,4 +348,29 @@ pub fn run() {
             }
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn off(u: &str) -> bool {
+        is_off_machine_web_page(&Url::parse(u).unwrap())
+    }
+
+    #[test]
+    fn web_pages_elsewhere_go_to_the_browser() {
+        assert!(off("https://github.com/HamSanders/soundbox"));
+        assert!(off("https://cloud.mirli.app/?src=app-bar"));
+        assert!(off("http://example.com/"));
+    }
+
+    #[test]
+    fn the_apps_own_server_and_other_schemes_stay() {
+        assert!(!off("http://127.0.0.1:17493/files/a.wav"));
+        assert!(!off("http://localhost:5173/"));
+        assert!(!off("http://[::1]:8000/"));
+        assert!(!off("about:blank"));
+        assert!(!off("mailto:someone@example.com"));
+    }
 }

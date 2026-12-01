@@ -725,6 +725,24 @@ h1 {
   }
 }
 
+/* A side panel of the same glass, at panel scale: the site's /music and /sfx
+   rail. Mostly see-through, so the moving ground shows through it, blurred and
+   a little richer; the nav's soft top edge and faint rim hold the shape, and
+   no drop shadow (hairlines, not shadows). Browsers without backdrop-filter
+   get a near-solid fill so the links stay readable. A utility, so a panel
+   can turn glass at a breakpoint (`md:site-glass`). */
+@utility site-glass {
+  background: color-mix(in oklab, var(--background) 92%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--nav-glass-edge),
+    inset 0 0 0 1px var(--nav-glass-rim);
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background: color-mix(in oklab, var(--background) 52%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    backdrop-filter: blur(22px) saturate(1.5);
+  }
+}
+
 /* The editor's selection (see `sound-editor.tsx`). wavesurfer draws the region
    inside a shadow root with its handles styled inline as thin grey rules; these
    make each edge a visible grip in the beak's yellow, the same colour as the

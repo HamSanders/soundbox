@@ -32,7 +32,7 @@
  *   version gets `<link rel="alternate" type="text/markdown">` pointing at it.
  */
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { readDeveloperFacts } from "./developer-facts";
@@ -47,8 +47,22 @@ interface Page {
 const REPO_ROOT = path.resolve(__dirname, "../..");
 const DOCS_DIR = path.join(REPO_ROOT, "docs");
 
-/** In llms-full.txt after the developers page, in this order. */
-const FULL_DOCS = ["MCP.md", "API.md", "INSTALL.md", "INSTALL-AGENT.md", "STREAMING.md"];
+/**
+ * In llms-full.txt after the developers page: the docs an agent driving
+ * Mirli needs, by file-name prefix, so the pages each was split into
+ * (`MCP-TOOLS.md`, `API-SOUNDS.md`, `AGENTS-RECIPES.md`) come along with it.
+ * In this order; within a prefix, the overview first and then by name.
+ */
+const FULL_DOC_PREFIXES = ["AGENTS", "CONNECT-AGENT", "MCP", "API", "INSTALL", "STREAMING"];
+
+function fullDocs(): string[] {
+  const files = readdirSync(DOCS_DIR).filter((f) => f.endsWith(".md"));
+  return FULL_DOC_PREFIXES.flatMap((prefix) =>
+    files
+      .filter((f) => f === `${prefix}.md` || f.startsWith(`${prefix}-`))
+      .sort((a, b) => (a === `${prefix}.md` ? -1 : b === `${prefix}.md` ? 1 : a.localeCompare(b))),
+  );
+}
 
 function decode(value: string): string {
   return value
@@ -224,7 +238,7 @@ export function writeCrawlerFiles(
   /* ------------------------------------------------------- llms-full.txt */
   const full = [
     developersMd.trimEnd(),
-    ...FULL_DOCS.filter((f) => existsSync(path.join(DOCS_DIR, f))).map((f) =>
+    ...fullDocs().map((f) =>
       [
         "",
         "---",

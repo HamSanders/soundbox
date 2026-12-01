@@ -19,11 +19,18 @@
 
 .soundbox-doc {
   color: var(--foreground);
-  /* ~72 characters. A docs column that fills a 27" monitor is one nobody
-     finishes a paragraph of. */
+  /* ~72 characters, which is what a blog post is read at. */
   max-width: 46rem;
   font-size: 0.975rem;
   line-height: 1.75;
+}
+
+/* A documentation page fills the column the docs shell gives it. The shell
+   caps that column (see `DocsShell`), so the tables and code blocks, which
+   are most of a reference page, get the room and a paragraph still stops
+   short of filling a 27" monitor. */
+.soundbox-doc.soundbox-doc-wide {
+  max-width: none;
 }
 
 /* --------------------------------------------------------------- headings */
@@ -102,14 +109,13 @@
   color: color-mix(in oklch, var(--primary) 70%, transparent);
 }
 
-/* A quote is a note in these docs — drawn as the card the app uses for one. */
+/* A plain quote is an example or an aside: set off by a rule down its edge.
+   A callout (`> [!NOTE]`) is drawn separately, under "callouts". */
 .soundbox-doc blockquote {
   border: 0;
-  border-radius: var(--radius-xl, 0.9rem);
-  background: color-mix(in oklch, var(--primary) 7%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--primary) 22%, transparent);
-  padding: 0.85rem 1.1rem;
-  color: var(--foreground);
+  border-left: 2px solid var(--border-strong);
+  padding: 0.1rem 0 0.1rem 1rem;
+  color: var(--muted-foreground);
 }
 
 .soundbox-doc blockquote > :first-child {
@@ -151,21 +157,62 @@
 
 .soundbox-doc img,
 .soundbox-doc video {
+  display: block;
   max-width: 100%;
   height: auto;
-  border-radius: var(--radius-xl, 0.9rem);
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--border) 70%, transparent);
+  margin-block: 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* A screenshot alone in a paragraph: the paragraph adds no space of its own. */
+.soundbox-doc p > img:only-child {
+  margin-block: 0;
 }
 
 /* ------------------------------------------------------------------ code */
 
+/**
+ * Token colours for the site's own code theme (`CODE_THEME` in
+ * `plugins/markdown.ts`). The hues are the track hues from `lib/lanes.ts`,
+ * which already skip the beak yellow (hue 55, reserved for "sound is
+ * happening") and the teal neighbourhood, at a lightness that clears 4.5:1 on
+ * the block's ground in each theme.
+ */
+.soundbox-doc {
+  --code-bg: var(--card);
+  --code-bar: var(--secondary);
+  --code-fg: var(--foreground);
+  --code-comment: var(--muted-foreground);
+  --code-punct: color-mix(in oklch, var(--foreground) 62%, var(--code-bg));
+  --code-key: oklch(0.47 0.13 225);
+  --code-string: oklch(0.47 0.12 131);
+  --code-constant: oklch(0.5 0.15 17);
+  --code-keyword: oklch(0.47 0.16 263);
+  --code-option: oklch(0.48 0.15 301);
+  --code-variable: oklch(0.48 0.14 339);
+}
+
+.dark .soundbox-doc {
+  /* A recessed well, like an input: code is something you take away. */
+  --code-bg: var(--field);
+  --code-bar: var(--card);
+  --code-key: oklch(0.8 0.1 225);
+  --code-string: oklch(0.8 0.11 131);
+  --code-constant: oklch(0.78 0.11 17);
+  --code-keyword: oklch(0.78 0.11 263);
+  --code-option: oklch(0.79 0.1 301);
+  --code-variable: oklch(0.8 0.09 339);
+}
+
 .soundbox-doc :not(pre) > code {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.85em;
-  padding: 0.14em 0.4em;
-  border-radius: 0.4rem;
-  background: color-mix(in oklch, var(--primary) 10%, transparent);
-  color: color-mix(in oklch, var(--primary) 82%, var(--foreground));
+  padding: 0.12em 0.36em;
+  border-radius: 0.25rem;
+  /* Quiet: inline code is a word in a sentence, not a highlight. */
+  background: color-mix(in oklch, var(--muted) 70%, transparent);
+  color: var(--foreground);
   /* Long identifiers in prose break rather than push the column wide. */
   overflow-wrap: anywhere;
 }
@@ -175,19 +222,72 @@
 }
 
 /**
- * Code blocks are cards, like everything else on this site — Shiki's own
- * background is overridden so a block reads as part of the page rather than a
- * screenshot of GitHub. Only the token colours are Shiki's.
+ * A code block is a card with a bar: what it is on the left (the block's
+ * title, else its language), Copy on the right. Hairline, 6px corners, no
+ * shadow, as every card on this site.
  */
+.soundbox-doc .doc-code {
+  margin: 1.35rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  overflow: hidden;
+}
+
+.soundbox-doc .doc-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.1rem;
+  padding: 0 0.4rem 0 0.9rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--code-bar);
+  font-family: var(--font-log);
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.soundbox-doc .doc-copy {
+  font: inherit;
+  color: var(--muted-foreground);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+
+.soundbox-doc .doc-copy:hover {
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+.soundbox-doc .doc-copy:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.soundbox-doc .doc-copy[data-copied] {
+  color: var(--ok);
+}
+
 .soundbox-doc pre {
-  margin-block: 1.35rem;
-  padding: 0.9rem 1.05rem;
-  border-radius: var(--radius-xl, 0.9rem);
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--border) 70%, transparent);
+  margin: 0;
+  padding: 0.85rem 1rem;
   overflow-x: auto;
   font-size: 0.8rem;
   line-height: 1.65;
-  background: color-mix(in oklch, var(--muted) 45%, transparent) !important;
+  background: var(--code-bg) !important;
+  color: var(--code-fg);
+}
+
+/* A `pre` written straight into a page (an island, an old blog post) still
+   reads as a card. */
+.soundbox-doc > pre {
+  margin: 1.35rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .soundbox-doc pre code {
@@ -195,15 +295,111 @@
   background: transparent !important;
 }
 
-/* Shiki emits both themes at once (`defaultColor: false`), one custom property
-   per token each. Which is used has to be decided here, because the build
-   cannot know which theme a reader has chosen. */
-.soundbox-doc pre.shiki span {
-  color: var(--shiki-light);
+/* ------------------------------------------------------------------ tabs */
+
+/**
+ * Tabs over code: the same step for each OS, the same config for each MCP
+ * client. The chosen tab is marked with an ink underline; the beak yellow is
+ * for sound, not for selection.
+ */
+.soundbox-doc .doc-tabs {
+  margin: 1.35rem 0;
 }
 
-.dark .soundbox-doc pre.shiki span {
-  color: var(--shiki-dark);
+.soundbox-doc .doc-tabs-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.6rem;
+}
+
+.soundbox-doc .doc-tabs-list [role="tab"] {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 0.45rem 0;
+  cursor: pointer;
+}
+
+.soundbox-doc .doc-tabs-list [role="tab"]:hover {
+  color: var(--foreground);
+}
+
+.soundbox-doc .doc-tabs-list [role="tab"][aria-selected="true"] {
+  color: var(--foreground);
+  border-bottom-color: var(--foreground);
+  font-weight: 500;
+}
+
+.soundbox-doc .doc-tabs-list [role="tab"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.soundbox-doc .doc-tabs-panel > .doc-code {
+  margin: 0;
+}
+
+/* -------------------------------------------------------------- callouts */
+
+/**
+ * GitHub's alert syntax (`> [!WARNING]`), rendered by marked-alert. A card
+ * with a coloured rule down its edge and the type named in the rule's colour:
+ * the status colours the app already uses, never a fill behind text.
+ */
+.soundbox-doc .markdown-alert {
+  --alert: var(--muted-foreground);
+  margin: 1.35rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--alert);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.soundbox-doc .markdown-alert-note {
+  --alert: oklch(var(--lane-l) var(--lane-c) 225);
+}
+
+.soundbox-doc .markdown-alert-tip {
+  --alert: var(--ok);
+}
+
+.soundbox-doc .markdown-alert-important {
+  --alert: oklch(var(--lane-l) var(--lane-c) 263);
+}
+
+.soundbox-doc .markdown-alert-warning {
+  --alert: var(--warn);
+}
+
+.soundbox-doc .markdown-alert-caution {
+  --alert: var(--danger);
+}
+
+.soundbox-doc .markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--alert);
+}
+
+.soundbox-doc .markdown-alert-title svg {
+  fill: currentColor;
+  flex: none;
+  margin: 0;
+}
+
+.soundbox-doc .markdown-alert > :last-child {
+  margin-bottom: 0;
 }
 
 /* ---------------------------------------------------------------- tables */
@@ -234,4 +430,13 @@
 
 .soundbox-doc tbody tr:last-child td {
   border-bottom: 0;
+}
+
+/* A table's first column is a name: a field, a flag, a variable. Broken
+   mid-word (`negativ e_promp t`) it cannot be read or searched for, so it
+   keeps its width and the table scrolls if it must. */
+.soundbox-doc td:first-child code,
+.soundbox-doc th:first-child code {
+  white-space: nowrap;
+  overflow-wrap: normal;
 }

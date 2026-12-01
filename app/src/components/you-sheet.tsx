@@ -6,6 +6,7 @@ import {
   BotIcon,
   CheckIcon,
   ChevronRightIcon,
+  CloudIcon,
   CpuIcon,
   FolderIcon,
   InfoIcon,
@@ -13,24 +14,27 @@ import {
   MoonIcon,
   PlusIcon,
   SettingsIcon,
+  StarIcon,
   SunIcon,
   UserIcon,
   type LucideIcon,
 } from "@/lib/icons";
 import { create } from "zustand";
 
+import { formatStars, useStarCount } from "@/components/community-links";
 import { ProfileManagerDialog } from "@/components/profile-manager";
 import { initials } from "@/components/profile-switcher";
 import { ThemeDialog } from "@/components/theme-dialog";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { SITE_URL } from "@/lib/marketing-links";
+import { cloudWaitlistHref, REPO_URL, SITE_URL } from "@/lib/marketing-links";
 import { useActivateProfile, useProfiles } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 /**
  * "You": everything that is not one of the five tab-bar places, on phones and
- * tablets. Projects, Models, Agents, Activity and Settings, then Theme and
- * About, with the profile at the top like an account page. Model A in
+ * tablets. Projects, Models, Agents, Activity and Settings, then Theme,
+ * About, a star on GitHub and Mirli Cloud (the top bar's two pills, which
+ * phones have no room for), with the profile at the top like an account page. Model A in
  * docs/device-nav/DESIGN.md.
  *
  * Opened from the header's profile button on a phone and from the foot of the
@@ -67,6 +71,7 @@ export function YouSheet() {
   const activate = useActivateProfile();
   const [themeOpen, setThemeOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
+  const stars = useStarCount();
 
   const profiles = data?.profiles ?? [];
   const active = profiles.find((p) => p.active);
@@ -145,6 +150,24 @@ export function YouSheet() {
             <a href={SITE_URL} target="_blank" rel="noreferrer noopener" className={rowClass} onClick={close}>
               <InfoIcon />
               <span className="flex-1">About Mirli</span>
+            </a>
+            <a href={REPO_URL} target="_blank" rel="noreferrer noopener" className={rowClass} onClick={close}>
+              <StarIcon />
+              <span className="flex-1">Star on GitHub</span>
+              {stars !== null && (
+                <span className="text-muted-foreground label-caps tabular-nums">{formatStars(stars)}</span>
+              )}
+            </a>
+            <a
+              href={cloudWaitlistHref("app-you")}
+              target="_blank"
+              rel="noreferrer noopener"
+              className={rowClass}
+              onClick={close}
+            >
+              <CloudIcon />
+              <span className="flex-1">Mirli Cloud</span>
+              <span className="text-muted-foreground label-caps">Waitlist</span>
             </a>
           </div>
         </SheetContent>

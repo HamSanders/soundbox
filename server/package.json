@@ -15,8 +15,8 @@
     "directory": "server"
   },
   "bin": {
-    "soundbox": "./dist/cli.js",
-    "soundbox-mcp": "./dist/mcp/stdio.js"
+    "soundbox": "./bin/soundbox.js",
+    "soundbox-mcp": "./bin/soundbox-mcp.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",

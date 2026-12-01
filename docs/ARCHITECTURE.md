@@ -1,184 +1,101 @@
-# How Mirli is put together
+# About Mirli's architecture
 
 Mirli is a local audio workstation: a web app, an HTTP API and an MCP server,
-all served by one process on one port, generating audio with open-weight models
-that run on your own machine. Nothing leaves the box unless you export it.
+generating audio with open-weight models on your own machine. This page
+explains why it is one process on one port, why slow work runs as jobs, and
+the rules to keep when you change it. The paths, tables and job kinds are
+listed in the [internals reference](./ARCHITECTURE-REFERENCE.md).
 
-This page describes the pieces, where the boundaries sit and why, so you can
-find the right file to change.
+The pieces fit together like this:
+
+```text
+browser or desktop webview     agent (MCP client)     scripts (HTTP)
+            |                          |                     |
+            +--------------------------+---------------------+
+                                       |
+                                       v
+     +-------------------------------------------------------+
+     | Mirli server (Fastify, 127.0.0.1:17494)               |
+     |   /   /api/*   /v1/*   /mcp   /files/*   /artwork/*   |
+     |                                                       |
+     |   job queue, one worker  -->  audio.cpp               |
+     |   SQLite and files       -->  ~/.mirli                |
+     +-------------------------------------------------------+
+```
 
 ## One process, one port
 
-The server is a [Fastify](https://fastify.dev) app that serves four things:
+The server serves the built web app, the HTTP API, the OpenAI-compatible
+routes, the MCP endpoint and the audio files from one origin. That choice
+removes a class of problems:
 
-| Path      | What it is                                                            |
-| --------- | --------------------------------------------------------------------- |
-| `/`       | The built web app: the whole UI, as static files                       |
-| `/api/*`  | The HTTP API                                                          |
-| `/mcp`    | The MCP endpoint an agent connects to                                 |
-| `/files/*`| The audio itself, straight off disk                                   |
+- The app needs no CORS configuration.
+- The desktop shell launches one process and points a window at it. See
+  [About the desktop shell](./DESKTOP-SHELL.md).
+- An agent's MCP session and your browser read the same database, so what
+  one does, the other sees.
 
-With everything on one origin, the app needs no CORS configuration, the
-desktop shell launches one process, and an agent's MCP session and your browser
-session read the same database.
+Your prompts and audio stay on the machine unless you export them or add a
+[custom endpoint](./ENDPOINTS.md). The one request Mirli makes on its own is
+a daily update check that carries the version and the platform;
+[PRIVACY.md](./PRIVACY.md) covers it and how to turn it off.
 
-The default port is **17494**.
+## A sound is a file plus a row
 
-## The repository
+Each sound is a plain WAV that any audio tool can open, plus a database row
+with the prompt, the model, the seed and the peaks. Everything lives in one
+data folder, so a backup is a copy of that folder, plus the sounds folder if
+it was moved to another disk. The only state kept anywhere else is a handful
+of interface preferences in the browser.
 
-Three npm workspaces plus a Rust shell:
+Migrations only add. A database made by an older build keeps working, so an
+upgrade never strands a library.
 
-```
-soundbox/
-├── app/        the web app: React 19, Vite, Tailwind v4, shadcn/ui
-├── server/     the server: Fastify, better-sqlite3, the model adapters
-├── site/       the public static site, built from app/ components
-├── src-tauri/  the desktop shell
-├── docs/       these pages
-└── scripts/    dev, build, and the content generators
-```
+## Slow work runs as jobs
 
-`app/` and `site/` are two build targets over **one source tree**. The site
-imports the app's components through the `@/*` alias and prerenders them to
-static HTML, so a page like `/sfx` is written once and shipped twice: inside
-the app, and as a crawlable page with no backend. See
-[the site build](#the-public-site) below.
+Generating, reading a script, splitting stems, exporting a mix and
+downloading weights all take seconds to minutes. Each runs as a job: the
+request returns a job id at once, and the client follows an event stream for
+the phase and progress. A client never blocks, and closing the tab does not
+cancel the work, because the job lives in the server's memory, not in the
+request.
 
-## Where your data lives
+Jobs run one at a time, through a single worker. The GPU can only do one
+generation at a time anyway, and a queue that allowed two would turn one slow
+render into two slower ones and risk running out of memory.
+Jobs started by agents and by you share the queue and both appear on the
+**Activity** page.
 
-Everything is under one directory: `~/.mirli` by default (or `~/.soundbox`
-on an install from before the rename, while no `~/.mirli` exists), or wherever
-`MIRLI_DATA_DIR` points.
+## One engine for every local model
 
-```
-~/.mirli/
-├── soundbox.db      SQLite: every row of metadata
-├── sounds/          one .wav per generated sound
-├── models/          downloaded weights (GGUF and friends)
-├── cache/           model and download scratch
-└── settings.json    your settings
-```
+Most models run through [audio.cpp](./AUDIOCPP.md), one native binary with
+CUDA, HIP, Metal, Vulkan and CPU backends and no Python. Adding a model is
+usually a catalogue entry rather than a new dependency. Every model's licence
+is shown before download, because open weights do not always permit
+commercial use of the output.
 
-A sound is a file plus a row. The row carries the prompt, the model, the seed
-and the peaks; the file is a plain WAV any audio tool can open. To back up,
-copy the directory. Mirli keeps no state anywhere else.
+## Agents and the UI drive the same operations
 
-### The database
+The MCP server exposes what the UI does: generating, listing, speaking, and
+the studio. When an agent works on a story, any browser watching it is told.
+The studio says what the agent is doing ("An agent is writing lines") and
+pauses editing until it finishes, so the two don't conflict. See
+[MCP tools](./MCP.md).
 
-| Table            | What it holds                                                       |
-| ---------------- | ------------------------------------------------------------------- |
-| `sounds`         | Every generated or imported clip, with its full provenance          |
-| `sound_tags`     | The tag index                                                       |
-| `sessions`       | A sitting: the sounds made in one run of the composer               |
-| `projects`       | A folder you put sounds in on purpose                               |
-| `stories`        | A script/arrangement you keep coming back to                        |
-| `story_segments` | The clips on a story's timeline                                     |
-| `story_tracks`   | Per-lane mute, solo, gain and name                                  |
-| `voices`         | Builtin voices and clones                                           |
-| `mcp_calls`      | What agents have done, so the Activity page can show it             |
+## The public site reuses the app
 
-Migrations are additive and run at startup: new columns are added to existing
-databases, never removed. A database made by an older build keeps working.
+`site/` prerenders the app's own components to static HTML, so the public
+pages and the app share one design system, one waveform player and one set
+of tokens. The cost is that the site has no backend: a component that calls
+the live API cannot appear there.
 
-## How a generation flows
+## Rules to keep when you change something
 
-Every slow operation is a **job**, and all jobs have the same shape:
-
-```
-POST /api/generate   →  { job_id }
-GET  /api/jobs/:id/events   (Server-Sent Events)
-     ↓
-   queued → loading → generating → encoding → done
-```
-
-The client never blocks. It gets a job id, subscribes to the event stream, and
-watches the phase and progress; the finished job carries the ids of the sounds
-it produced. The same machinery covers every long operation:
-
-| Job kind   | Started by                                            |
-| ---------- | ----------------------------------------------------- |
-| `generate` | Making a sound or a track from a prompt               |
-| `speak`    | Reading a line, or a whole story                      |
-| `separate` | Splitting a track into stems                          |
-| `download` | Fetching a model's weights                            |
-| `segment`  | Regenerating one line of a story                      |
-| `export`   | Mixing a story's timeline down to one file            |
-| `convert`  | Voice conversion                                      |
-
-A job is a row and an event stream, independent of any open request. Closing
-the tab does not cancel the work, and jobs started by agents and by you both
-appear on the Activity page.
-
-## Models
-
-A model is described by a `ModelSpec` and carries a `task`:
-
-| Task  | Meaning                            | Example                     |
-| ----- | ---------------------------------- | --------------------------- |
-| `gen` | Text to audio (SFX or music)       | Stable Audio, ACE-Step      |
-| `tts` | Text to speech                     | Chatterbox                  |
-| `vc`  | Voice conversion                   | —                           |
-| `sep` | Source separation into stems       | HTDemucs                    |
-
-Most run through **audio.cpp**: one native binary with CUDA, HIP, Metal, Vulkan
-and CPU backends, and no Python in the inference path. Adding a model is
-therefore usually a catalogue entry with no new dependencies;
-[audio.cpp](./AUDIOCPP.md) has the details.
-
-Every model's licence is shown before you download it. Open weights do not
-always permit commercial use of the output.
-
-## The web app
-
-React 19 with a `HashRouter`, TanStack Query for server state, and Zustand for
-the few pieces of global state. The main one is what is playing, so that only
-one player sounds at a time.
-
-Three surfaces you will meet in the code:
-
-- **Generate** (`/app`, `/console`): the composer. A prompt, a model, some
-  parameters, N takes. The console is the same session with a hardware-style
-  front panel.
-- **The studio** (`/voice/:storyId`): the timeline, with lanes, clips, a mixer,
-  a device rack, and an export. See [the studio](./STUDIO.md).
-- **The library** (`/library/*`, `/sounds/:id`): everything you have made,
-  searchable, taggable, and editable without changing the original.
-
-### The public site
-
-`site/` is a second Vite entry that prerenders app components to static HTML
-with [vite-react-ssg](https://github.com/Daydreamer-riri/vite-react-ssg). It has
-no backend: the pages it renders (`/sfx`, `/music`, `/models`, `/docs`) read
-from content files and manifests instead of the API, so they can be served
-from any static host.
-
-It reuses the app's components, so both share one design system, one waveform
-player and one set of tokens. Components that call a live backend cannot be
-used there; the two files that do are aliased out.
-
-## The desktop app
-
-`src-tauri/` is a thin Rust shell: it starts the same server, waits for
-`/api/health`, and points a webview at it. There is no second copy of the UI and
-no separate API. [Desktop app](./DESKTOP.md) has the details.
-
-## Agents
-
-The MCP server exposes the same operations the UI drives: generating, listing,
-speaking, and the studio (create a story, add lines, mix a track, export).
-When an agent works on a story, any browser watching it is notified, and the
-studio shows "an agent is writing" and pauses editing so the two do not
-conflict. See [MCP tools](./MCP.md).
-
-## Conventions worth knowing before you change something
-
-- **Non-destructive edits.** Every tool that changes audio writes a *new* sound
-  with `parent_id` set. Nothing overwrites a file you made.
+- **Edits are non-destructive.** Every tool that changes audio writes a new
+  sound with `parent_id` set. Nothing overwrites a file you made.
 - **The timeline and the export must agree.** Playback while arranging and
   the mixdown are two implementations of one rule. Where they could drift, the
   code comments say so and point at the other implementation.
-- **Estimates are labelled.** If a value is estimated, the UI says so on
-  screen. Lyrics highlighting is divided evenly across the clip (not aligned
-  to the audio), and the page states this.
+- **Estimates are labelled.** If a value is estimated, the UI says so.
 - **Comments explain decisions.** A comment says why the code works this way
   and what the alternative would have cost.

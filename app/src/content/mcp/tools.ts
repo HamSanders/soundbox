@@ -101,7 +101,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
         required: true,
         note: "Material, action and space, e.g. “glass bottle shattering on tile, small reverberant room”. For a lyrics-conditioned model this sets genre and instrumentation instead.",
       },
-      { name: "duration_s", type: "number", note: "0.5–300, default 5. Clamped to the model's own maximum." },
+      { name: "duration_s", type: "number", note: "0.5–300, default 5. A value above the model's own maximum is refused, except for an extend, which runs in windowed passes." },
       { name: "model", type: "string", note: "Defaults to whichever model is already loaded." },
       { name: "negative_prompt", type: "string", note: "Ignored by models that lack it." },
       { name: "seed", type: "integer", note: "For reproducibility." },
@@ -150,7 +150,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     name: "soundbox.list_models",
     title: "List sound models",
     blurb:
-      "Available models with status and licence. Also lists each speech model's delivery options. A misspelled option is ignored silently, with no error.",
+      "Available models with status, licence and what each one supports: lyrics, a negative prompt, a seed, and the extend, cover and repaint edits. Also lists each speech model's delivery options. A misspelled option is ignored silently, with no error.",
     group: "sounds",
     args: [],
   },
@@ -421,7 +421,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     name: "soundbox.add_device",
     title: "Add an effect to a track",
     blurb:
-      "Puts a compressor, EQ, reverb, delay, distortion, gate, limiter or autotune on one lane's rack. The studio shows it as it lands; the export still mixes dry.",
+      "Puts a compressor, EQ, reverb, delay, distortion, gate, limiter or autotune on one lane's rack. The studio shows it as it lands, and the export renders it.",
     group: "arrangement",
     args: [
       { name: "story_id", type: "string", required: true },

@@ -95,7 +95,7 @@ builds finish. The updater's bundles and `latest.json` are not in it and are
 not touched; they are covered by the updater key. If a build fails and you
 re-run it, re-run failed jobs so **Checksums** runs after it. If you replace
 an installer on the draft by hand, re-run **Checksums** too, or the list will
-be wrong. [DESKTOP.md](./DESKTOP.md#checking-a-download) tells users how to
+be wrong. [DESKTOP.md](./DESKTOP.md#download-checksums) tells users how to
 check a download.
 
 The tag is created by the merge. Don't push version tags by hand, except for

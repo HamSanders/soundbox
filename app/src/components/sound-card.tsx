@@ -42,7 +42,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { StemPickerDialog } from "@/components/stem-picker";
+import { OpenInStudioDialog, StemPickerDialog } from "@/components/stem-picker";
 import { useVoice } from "@/components/voice-avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PeakGlyph } from "@/components/peak-glyph";
@@ -68,7 +68,7 @@ import { useDock } from "@/lib/dock";
 import { instrumentIcon } from "@/lib/instrument-icons";
 import { recipeLine } from "@/lib/recipe";
 import { cn } from "@/lib/utils";
-import type { EditKind, Sound } from "@/lib/api";
+import type { EditKind, Sound, StemSelection } from "@/lib/api";
 
 interface SoundCardProps {
   sound: Sound;
@@ -160,9 +160,10 @@ export function SoundCard({
   const [opening, setOpening] = useState(false);
   const navigate = useNavigate();
   const [separating, setSeparating] = useState(false);
-  /** Which split the picker is open for: the plain one, or the one that opens
-   *  the result in the studio. Both ask the same two questions. */
-  const [stemPicker, setStemPicker] = useState<"library" | "studio" | null>(null);
+  /** The library split's stem picker, and the Studio dialog (whole, or split
+   *  onto lanes). */
+  const [stemPicker, setStemPicker] = useState(false);
+  const [studioDialog, setStudioDialog] = useState(false);
   const qc = useQueryClient();
   // First available stem-separation model, if any — sep models aren't
   // model-per-sound configurable from here, so "split into stems" always
@@ -242,13 +243,13 @@ export function SoundCard({
     "max-w-full text-sm font-medium",
   );
 
-  /** "Split stems" stays on every row even before a separator model is
-   *  installed — a button that only appears after you have found and
-   *  installed the right model is one nobody finds. Without one, it says what
-   *  is missing and where to get it. */
+  /** "Split into stems…" (into the library) is in the ··· menu even before a
+   *  separator model is installed: without one, it says what is missing and
+   *  where to get it. The row's Studio dialog does the same for its stems
+   *  option. */
   const splitStems = () => {
     if (sepModel) {
-      setStemPicker("library");
+      setStemPicker(true);
       return;
     }
     toast("Splitting into stems needs a separator model", {
@@ -257,20 +258,23 @@ export function SoundCard({
     });
   };
 
-  /** Open this sound whole on a fresh studio timeline, no split, and go
-   *  there once the server has laid it out. */
-  const openWholeInStudio = () => {
+  /** Open this sound on a fresh studio timeline, whole or split into a lane
+   *  per stem, and go there once the server has laid it out. */
+  const openStudio = (stems: StemSelection | null) => {
     setOpening(true);
     openInStudio.mutate(
-      { soundId: sound.id, separate: false },
+      stems ? { soundId: sound.id, separate: true, stems } : { soundId: sound.id, separate: false },
       {
         onSuccess: ({ job_id }) => {
           const stop = api.subscribeJob(job_id, (job) => {
             if (job.status === "done") {
               stop();
               setOpening(false);
+              setStudioDialog(false);
               void qc.invalidateQueries({ queryKey: ["sounds"] });
               const storyId = job.result?.story_id as string | undefined;
+              // Stems on lanes with nothing written is the Music Builder's
+              // shape, and what the server files it as; a whole sound too.
               if (storyId) navigate(`/studio/music/${storyId}`);
             } else if (job.status === "error" || job.status === "cancelled") {
               stop();
@@ -284,53 +288,36 @@ export function SoundCard({
     );
   };
 
-  /**
-   * The split, wherever it was asked for.
-   *
-   * One dialog for both entry points because the questions are identical and
-   * only the destination differs: the Library's split leaves the stems in the
-   * library, "open in studio" lays the same stems out on lanes.
-   */
+  /** A derived sound (a stem, an edit) has nothing left to split, so it opens
+   *  whole straight away; anything else asks whole or stems. */
+  const startStudio = () => {
+    if (sound.parent_id != null) openStudio(null);
+    else setStudioDialog(true);
+  };
+
+  const studioDialogEl = sound.parent_id == null && (
+    <OpenInStudioDialog
+      open={studioDialog}
+      onOpenChange={setStudioDialog}
+      soundName={sound.name}
+      canSplit={splittable}
+      busy={opening}
+      onOpen={openStudio}
+      onGetModel={() => {
+        setStudioDialog(false);
+        navigate("/models");
+      }}
+    />
+  );
+
+  /** The library split: each stem kept becomes its own sound. */
   const stemDialog = sepModel && (
     <StemPickerDialog
-      open={stemPicker !== null}
-      onOpenChange={(o) => !o && setStemPicker(null)}
-      busy={separating || opening}
-      confirmLabel={stemPicker === "studio" ? "Split and open" : "Split"}
-      description={
-        stemPicker === "studio"
-          ? `“${sound.name}” opens on a timeline with a lane per stem you keep.`
-          : `Each stem you keep becomes its own sound in the library, under “${sound.name}”.`
-      }
+      open={stemPicker}
+      onOpenChange={setStemPicker}
+      busy={separating}
+      description={`Each stem you keep becomes its own sound in the library, under “${sound.name}”.`}
       onConfirm={(stems) => {
-        if (stemPicker === "studio") {
-          setOpening(true);
-          openInStudio.mutate(
-            { soundId: sound.id, separate: true, stems },
-            {
-              onSuccess: ({ job_id }) => {
-                const stop = api.subscribeJob(job_id, (job) => {
-                  if (job.status === "done") {
-                    stop();
-                    setOpening(false);
-                    setStemPicker(null);
-                    void qc.invalidateQueries({ queryKey: ["sounds"] });
-                    const storyId = job.result?.story_id as string | undefined;
-                    // Stems on lanes with nothing written: the Music Builder's
-                    // shape, and what the server files it as.
-                    if (storyId) navigate(`/studio/music/${storyId}`);
-                  } else if (job.status === "error" || job.status === "cancelled") {
-                    stop();
-                    setOpening(false);
-                    toast.error(job.error || "Could not open this in the studio");
-                  }
-                });
-              },
-              onError: () => setOpening(false),
-            },
-          );
-          return;
-        }
         setSeparating(true);
         separate.mutate(
           { modelId: sepModel.id, sourceSoundId: sound.id, stems },
@@ -340,7 +327,7 @@ export function SoundCard({
                 if (job.status === "done") {
                   stop();
                   setSeparating(false);
-                  setStemPicker(null);
+                  setStemPicker(false);
                   void qc.invalidateQueries({ queryKey: ["sounds"] });
                   const n = (job.result?.sounds as string[] | undefined)?.length ?? 0;
                   toast.success(n ? `Split into ${n} stem${n === 1 ? "" : "s"}` : "Stems ready");
@@ -482,15 +469,9 @@ export function SoundCard({
                 <ScissorsIcon />
                 Split into stems…
               </DropdownMenuItem>
-              {splittable && (
-                <DropdownMenuItem disabled={opening} onClick={() => setStemPicker("studio")}>
-                  <SlidersHorizontalIcon />
-                  Split and open in Studio…
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem disabled={opening} onClick={openWholeInStudio}>
+              <DropdownMenuItem disabled={opening} onClick={startStudio}>
                 <SlidersHorizontalIcon />
-                Open in Studio
+                {sound.parent_id == null ? "Open in Studio…" : "Open in Studio"}
               </DropdownMenuItem>
               {canExtend && (
                 <DropdownMenuItem onClick={() => onEdit!("extend", sound)}>
@@ -590,7 +571,7 @@ export function SoundCard({
     </>
   );
 
-  /** The three things people come to the Library to do with a sound, as
+  /** What people come to the Library to do with a sound, as
    *  labelled buttons on the row itself rather than three levels into the
    *  ··· menu. Labels show when the row is wide enough; narrower, the icon
    *  stays with a tooltip. */
@@ -620,8 +601,7 @@ export function SoundCard({
   );
   const quickActions = (
     <>
-      {quickAction("stems", "Split stems", <ScissorsIcon />, splitStems, separating)}
-      {quickAction("studio", "Open in Studio", <SlidersHorizontalIcon />, openWholeInStudio, opening)}
+      {quickAction("studio", "Open in Studio", <SlidersHorizontalIcon />, startStudio, opening)}
       {canExtend && quickAction("extend", "Extend", <ExpandIcon />, () => onEdit!("extend", sound))}
     </>
   );
@@ -806,6 +786,7 @@ export function SoundCard({
           {actions}
         </div>
         {stemDialog}
+        {studioDialogEl}
       </li>
     );
   }
@@ -822,6 +803,7 @@ export function SoundCard({
       >
         {row}
         {stemDialog}
+        {studioDialogEl}
       </div>
     );
   }
@@ -838,6 +820,7 @@ export function SoundCard({
     >
       {row}
       {stemDialog}
+      {studioDialogEl}
     </Card>
   );
 }

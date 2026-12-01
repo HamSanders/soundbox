@@ -8,8 +8,8 @@
  * Two things deliberately absent:
  *
  * - **Audio metadata.** Duration, sample rate and the 256 waveform peaks live
- *   beside the MP3s in `site/public/music/manifest.json` (see
- *   `scripts/gen-music-tracks.mjs`). Twelve tracks' worth of peaks is ~20 KB
+ *   beside the MP3s in `site/public/music/manifest.json` (written by
+ *   `scripts/gen-music-catalog.ts`). Twenty tracks' worth of peaks is ~35 KB
  *   of numbers; bundling it would dominate the page's JS for data the player
  *   only needs once it renders.
  * - **Any notion of an "album" or an "artist".** The reference layout this
@@ -20,8 +20,25 @@
  *   claim on it" cannot open with an invented discography.
  */
 
-/** The two music models in the lineup, and the only two allowed on this page. */
-export type MusicModelId = "audiocpp-stable-audio-3-small-music" | "audiocpp-ace-step";
+/** The music models a track may credit. The current catalogue is rendered on
+ *  the last three; the first two stay because the label roster and the game
+ *  music still credit them. */
+export type MusicModelId =
+  | "audiocpp-stable-audio-3-small-music"
+  | "audiocpp-ace-step"
+  | "audiocpp-ace-step-xl-turbo"
+  | "audiocpp-ace-step-xl-sft"
+  | "audiocpp-minimax-music3";
+
+/** Where a track was rendered. Most of the catalogue runs on one desktop GPU;
+ *  the full-length XL SFT songs need more passes and memory than that card
+ *  had free, so they ran on a rented one. The page says which, per track. */
+export type MusicRenderHost = "desktop" | "cloud";
+
+export const MUSIC_RENDER_HOSTS: Record<MusicRenderHost, string> = {
+  desktop: "One desktop GPU (RTX 5080, 16 GB)",
+  cloud: "A rented RTX 4090 (RunPod serverless), same open weights",
+};
 
 /** Presentational grouping. Also the sidebar's section list. */
 export type MusicCollection = "instrumental" | "vocal";
@@ -59,6 +76,12 @@ export interface MusicTrack {
    *  section *and* in the trending section, rather than being pulled out of
    *  the taxonomy the rest of the page depends on. */
   trending?: boolean;
+  /** Seed of the kept take, so the exact render can be reproduced from the
+   *  prompt, lyrics, model and duration above. Written by
+   *  `scripts/gen-music-catalog.ts` when it picks a take. */
+  seed?: number;
+  /** Where it was rendered; omitted means the desktop GPU. */
+  host?: MusicRenderHost;
   /** Scene label for the trending rows — "Amapiano", "Melodic drill". Distinct
    *  from `genre` only in that it names the *scene* a listener would search
    *  for, which is not always what the prompt calls the arrangement. */
@@ -69,6 +92,9 @@ export interface MusicTrack {
 export const MUSIC_MODEL_NAMES: Record<MusicModelId, string> = {
   "audiocpp-stable-audio-3-small-music": "Stable Audio 3.0 Small Music",
   "audiocpp-ace-step": "ACE-Step 1.5 Turbo",
+  "audiocpp-ace-step-xl-turbo": "ACE-Step 1.5 XL Turbo",
+  "audiocpp-ace-step-xl-sft": "ACE-Step 1.5 XL SFT",
+  "audiocpp-minimax-music3": "MiniMax-Music3",
 };
 
 /** Licence surfaced next to each track, matching the licence findings in
@@ -83,5 +109,17 @@ export const MUSIC_MODEL_LICENSES: Record<MusicModelId, { name: string; note: st
   "audiocpp-ace-step": {
     name: "MIT License",
     note: "The LICENSE file in ace-step/ACE-Step-1.5 is MIT, which permits commercial use with no threshold. MIT has no output clause; the model card says generated music may be used commercially, which is the publisher's stated intent rather than a contractual grant.",
+  },
+  "audiocpp-ace-step-xl-turbo": {
+    name: "MIT License",
+    note: "Same MIT licence as the rest of ACE-Step 1.5; the XL GGUF is a community conversion of the official weights. Commercial use with no revenue threshold.",
+  },
+  "audiocpp-ace-step-xl-sft": {
+    name: "MIT License",
+    note: "The non-distilled XL, under the same MIT licence: commercial use with no revenue threshold. It runs 50 sampling steps with real guidance where the Turbo runs 8, which is where its extra quality and its extra render time both come from.",
+  },
+  "audiocpp-minimax-music3": {
+    name: "MiniMax-Music3 Community License",
+    note: "Commercial use is allowed below USD $20M annual revenue, and a commercial product must display \"MiniMax-Music3\" in its interface. Its use policy asks that published output be labelled as machine-generated.",
   },
 };

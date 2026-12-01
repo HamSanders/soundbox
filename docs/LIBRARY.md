@@ -1,147 +1,70 @@
-# The library
+# Find and manage your sounds
 
-Everything Mirli makes is saved automatically. There is no "save" button:
-a generation writes a WAV to disk and a row to the database before you hear
-it. The library is where you find it again.
+To open the library, click **Library** in the sidebar.
 
-## What a sound carries
+![The Library page with the ⋯ menu open for Vault door slam, showing Split into stems, Open in Studio, Rename, Download, Open in Finder and Delete](../site/public/docs/making/docs-making-library-menu.webp)
 
-Every clip keeps the settings that made it:
+## Find a sound
 
-| Field                        | Why it is there                                              |
-| ---------------------------- | ------------------------------------------------------------ |
-| Prompt, negative prompt      | What you asked for, verbatim                                 |
-| Model                        | Which one answered                                           |
-| Seed, steps, CFG             | Enough to render it again                                    |
-| Duration, sample rate, size  | Facts about the file on disk                                 |
-| Peaks                        | 256 measured points, so every waveform draws without decoding |
-| Source                       | `app`, `api` or `mcp` (who asked)                            |
-| Parent                       | Set on anything derived from another sound                   |
+- To see one kind of sound, click the **All**, **Music**, **SFX** or **Speech**
+  tab.
+- To search names, prompts and tags, enter text in the search box.
+- To narrow the list, use the **Tag** and **Model** filters.
+- To see only the sounds you starred, click **Favourites**.
+- To see only what an AI agent made for you, click **By agents**.
 
-"Reuse this prompt" copies all of it back to the composer, so you can make a
-variation of an earlier sound.
+## Play a sound and see its details
 
-## Finding things
+1. To play a sound, click its row. It plays in the player bar.
+2. To see how it was made, click **⋯** on the row, and then select **Details**.
+   A panel opens with the waveform, the prompt, the model and the seed.
+3. To open the sound's own page, with its editing tools, select **Open full
+   page** from the same menu.
 
-- **Search** matches prompts and names.
-- **Categories** (SFX, Music, Text to Speech) are separate lists, narrowed by
-  the models in each category, so a music render never appears while you are
-  browsing SFX.
-- **Tags** are yours, free-form, and indexed.
-- **Favourites** are marked with a star.
-- **Agent-made** sounds can be filtered on their own, to see what an agent
-  generated.
+## Rename, favourite, download or delete a sound
 
-## The details panel
+In the row's **⋯** menu, select **Rename**, **Add to favourites**,
+**Download** or **Delete**. **Delete** removes the sound and its file.
 
-Clicking a sound opens its details in a panel docked on the right: the
-waveform with the edit tools below, its stems, and the settings that made it.
-Click the name to rename it. Voices (in Voice Lab), models (on the Models
-page) and classics (in Listen → Explore) open in the same panel.
+> [!NOTE]
+> A sound placed on a story's timeline in the studio cannot be deleted. Mirli
+> names the story that uses it; take the sound off that timeline first.
 
-The panel sits beside the page rather than over it, so the list stays usable:
-click another row and the panel shows that one instead, and the player keeps
-playing. On a narrow window it covers the page. Drag its left edge to make it
-wider or narrower; the width is remembered in this browser.
+## File sounds into projects
 
-What is open is part of the address (`?detail=sound:<id>`), so **Back** closes
-the panel, **Forward** opens it again, and a copied link opens the page with
-the panel showing. **Escape** or the close button closes it too.
+A project is a folder you file sounds into, such as everything for one game or
+one episode.
 
-## Sessions and projects
+1. In the sidebar, click **Projects**.
+2. Click **New project**.
+3. Enter a name for the project, and then press <kbd>Enter</kbd>.
+4. In the library, on a sound's row, click the folder icon, and then select the
+   project.
+5. To see everything in a project, click it on the **Projects** page.
 
-- A **session** is a sitting. It is created on your first generation, titled
-  from the prompt, and collects everything made in that run automatically. Use
-  it to find what you made on a given day.
-- A **project** is a folder you put things in yourself. Use it to collect what
-  a track is made of.
+To file new sounds as you make them, set the **Project** box in the **Create**
+panel. Deleting a project keeps its sounds; they stay in the library, unfiled.
 
-A sound inherits its session's project, and can be moved to a project of its
-own. The library shows whether a sound's project is inherited or set directly.
+## Find the files on your computer
 
-## Editing without destroying
+- To show a sound's file, select **Open in Finder** in its row's **⋯** menu
+  (it opens File Explorer on Windows).
+- To see or change where new sounds are written, go to
+  **Settings > Storage > Sounds folder**. **Browse** moves the folder, and your
+  existing sounds move with it.
+- To choose what **Download** gives you, go to
+  **Settings > Sound & files > File format**. WAV keeps full quality; MP3 is
+  smaller. MP3 needs ffmpeg installed; without it you get the WAV.
 
-Every tool that changes audio writes a **new sound** with `parent_id` pointing
-at the original. Nothing is overwritten.
+## Back up your library
 
-A sound's page has a waveform over a time ruler. Drag across the waveform to
-select a range; click the ruler to move the playhead. With the editor focused,
-Space plays, Left and Right seek, and Escape clears the selection. Under it,
-the tools are grouped by what they act on:
+Copy the folder shown in **Settings > Storage > Data directory**, and the sounds
+folder too if you moved it. Together they hold your sounds and the library
+itself, which cannot be downloaded again. Models are kept separately and can be
+downloaded again.
 
-| Tool          | Acts on    | What it does                                     |
-| ------------- | ---------- | ------------------------------------------------ |
-| Trim          | Selection  | Keep the selection, discard the rest             |
-| Repaint       | Selection  | Regenerate the selection, keep the rest (needs a model that can repaint) |
-| Reverse       | Whole clip | Backwards                                        |
-| Volume        | Whole clip | Gain in dB, or normalize to a LUFS target        |
-| EQ            | Whole clip | High-pass or low-pass: cut below or above a frequency |
-| Pitch & speed | Whole clip | Pitch in semitones without changing the length, or speed without changing the pitch |
+## What's next
 
-Each Apply produces a new clip and opens it. The original is unchanged.
-
-## Stems
-
-If a separator model (HTDemucs) is installed, any sound can be **split into
-stems**: vocals, drums, bass, other. The stems are ordinary library sounds with
-their parent set, so you can search, tag and arrange them like any other.
-
-When you split, choose the stems you want and what happens to the others:
-
-- **Scrap them:** the stems you did not pick are never written. A split for
-  the drums alone leaves one new sound.
-- **Keep as one:** the rest is summed into a single `(rest)` sound, the
-  original minus what you took out. The pieces still add back up to the take.
-
-On a sound's page, **Split into stems** is beside Play for music, and in the
-⋯ menu for anything else. The stems then appear under the waveform as one
-synced player. They share the source's length and start together. To arrange
-them, press **Open stems in Studio** there, or choose **Split and open in
-Studio** when you split: either puts one stem on each lane. **Open in Studio**
-on its own opens the sound whole, on one lane.
-
-## Where the files are
-
-```
-~/.mirli/sounds/<id>.wav
-```
-
-Plain WAV, one per sound, named by id. The library's "reveal" opens your file
-manager with the file selected. Downloads can be converted to mp3 if ffmpeg is
-installed. Without it you get the WAV, and the app tells you.
-
-The audio is plain files and the metadata is one SQLite file, so to back up
-your work, copy `~/.mirli`.
-
-## Deleting and the Trash
-
-Deleting never asks first. The sound, session or audiobook goes at once, and a
-toast says so with an **Undo** button for a few seconds. Deleting a session
-takes the sounds made in it along.
-
-After the toast has gone, it is still in the **Trash** (in the sidebar's
-footer, beside Settings and Activity) for 30 days. Each entry shows what it
-was, when it was deleted and how many days are left. **Restore** puts it back
-as it was: a session with its sounds, a book with its chapters and voiced
-audio. Things deleted by an agent over MCP land there too, since an agent's
-delete shows no toast.
-
-After 30 days an item is deleted for good, file included. **Delete forever**
-on one entry, or **Empty trash**, does it now; those two ask once, on the
-button itself, because they can't be undone. Deleting a sound for good removes
-its row and its file, and never a derived clip made from it.
-
-## From the API
-
-```bash
-# Everything, newest first
-curl 'http://127.0.0.1:17494/api/sounds?limit=20'
-
-# Only sounds from these models, matching "rain"
-curl 'http://127.0.0.1:17494/api/sounds?q=rain&models=audiocpp-stable-audio-3-small-music,audiocpp-ace-step'
-
-# One sound, in full
-curl 'http://127.0.0.1:17494/api/sounds/<id>'
-```
-
-Every endpoint is in the [API reference](./API.md).
+- [Edit a sound and split stems](./LIBRARY-EDITING.md).
+- Arrange your sounds on a timeline in the [studio](./STUDIO.md).
+- [Make sound effects](./GENERATING-SFX.md) or [make music](./GENERATING-MUSIC.md).

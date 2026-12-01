@@ -392,7 +392,7 @@ mod kill_on_close {
 /// at all, so stdout alone made "the server never started" undiagnosable in
 /// the one build users run. The server writes its own rotating log under the
 /// data directory, which is where everything after launch is (see
-/// docs/INSTALL.md#troubleshooting).
+/// docs/INSTALL-TROUBLESHOOTING.md).
 pub fn log_path() -> PathBuf {
     std::env::temp_dir().join("soundbox-desktop.log")
 }

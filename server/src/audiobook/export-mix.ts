@@ -8,6 +8,10 @@
  * database at all. `MirliService.mixStory` (and through it `exportStory`)
  * runs both in-process; audiobook export runs the renderer on the worker.
  *
+ * Each lane is a bus, in the order the studio plays it (app/src/lib/
+ * device-chain.ts): its clips sum, its device rack runs over the sum, then its
+ * fader. Device tails ring on past the last clip until they fall silent.
+ *
  * Reading clips was the slow part: wavefile's float conversion took about a
  * quarter of a second per 9-second clip, a minute and a half for an hour-long
  * chapter. `readWavFast` decodes plain PCM and float WAV directly, with the
@@ -19,6 +23,8 @@ import { readFileSync } from "node:fs";
 
 import { type DuckOptions, applyDucking } from "../audio/duck.js";
 import * as dsp from "../audio/dsp.js";
+import * as rack from "../audio/rack.js";
+import type { DeviceSpec } from "../devices.js";
 
 /** One audible clip, everything the renderer needs to place it. */
 export interface PlannedClip {
@@ -31,7 +37,14 @@ export interface PlannedClip {
   length_s: number | null;
   fade_in_s: number;
   fade_out_s: number;
-  /** Clip gain plus track gain. */
+  /** The clip's own gain. The track's gain is its lane's `gain_db` in
+   *  `MixPlan.lanes`, applied after the lane's devices. */
+  gain_db: number;
+}
+
+/** A lane's insert chain (bypassed devices already left out) and fader. */
+export interface PlannedLane {
+  devices: DeviceSpec[];
   gain_db: number;
 }
 
@@ -41,6 +54,36 @@ export interface MixPlan {
    *  is not an audiobook chapter or has no beds. */
   beds: [lane: number, duck: DuckOptions | null][];
   includeBeds: boolean;
+  /** Per-lane devices and fader. A lane missing here has neither. */
+  lanes?: [lane: number, bus: PlannedLane][];
+}
+
+/* ---------------------------------------------------------------- busses */
+
+/**
+ * Run each lane's devices over its bus, then its fader. Returns the lanes and
+ * where the dry mix ends, for `dsp.trimTail` to cut the device tails back to
+ * once they fall silent.
+ */
+export function runLaneBusses(
+  lanes: Map<number, dsp.Audio>,
+  busses: MixPlan["lanes"],
+  sampleRate: number,
+): { lanes: Map<number, dsp.Audio>; dryFrames: number } {
+  let dryFrames = 0;
+  for (const audio of lanes.values()) dryFrames = Math.max(dryFrames, dsp.frameCount(audio));
+  const byLane = new Map(busses ?? []);
+  const out = new Map<number, dsp.Audio>();
+  for (const [index, audio] of lanes) {
+    const bus = byLane.get(index);
+    let result = audio;
+    if (bus && bus.devices.length > 0) {
+      result = rack.renderChain(dsp.padEnd(result, rack.chainTailS(bus.devices), sampleRate), sampleRate, bus.devices);
+    }
+    if (bus?.gain_db) result = dsp.applyGainDb(result, bus.gain_db);
+    out.set(index, result);
+  }
+  return { lanes: out, dryFrames };
 }
 
 /* ------------------------------------------------------------- decoding */
@@ -219,8 +262,12 @@ export function renderMixLanes(
   return { lanes: layLanes(placed, sampleRate), sampleRate };
 }
 
-/** The whole mixdown from a plan, beds ducked: what the worker runs. */
+/** The whole mixdown from a plan, devices run and beds ducked: what the
+ *  worker runs. */
 export function renderMix(plan: MixPlan, read = readWavFast): { audio: dsp.Audio; sampleRate: number } {
-  const { lanes, sampleRate } = renderMixLanes(plan, read);
-  return { audio: sumLanes(duckLanes(lanes, plan.beds, sampleRate, plan.includeBeds)), sampleRate };
+  const rendered = renderMixLanes(plan, read);
+  const { sampleRate } = rendered;
+  const { lanes, dryFrames } = runLaneBusses(rendered.lanes, plan.lanes, sampleRate);
+  const mixed = sumLanes(duckLanes(lanes, plan.beds, sampleRate, plan.includeBeds));
+  return { audio: dsp.trimTail(mixed, dryFrames), sampleRate };
 }

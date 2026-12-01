@@ -15,6 +15,7 @@ import {
   BookOpenIcon, // [audiobooks:core]
   BotIcon,
   ChevronDownIcon,
+  CloudIcon,
   CpuIcon,
   DownloadIcon,
   FolderIcon,
@@ -66,7 +67,7 @@ import {
 } from "@/lib/queries";
 import { useUiPrefs, wantsRail } from "@/lib/ui-prefs";
 import { formatMb, formatRelative } from "@/lib/format";
-import { SITE_URL } from "@/lib/marketing-links";
+import { cloudWaitlistHref, SITE_URL } from "@/lib/marketing-links";
 import { useSessionStore } from "@/lib/session-store";
 import { api, type Model, type Session, type Sound } from "@/lib/api";
 import { DETAIL_PARAM, dockKey } from "@/lib/dock";
@@ -768,6 +769,16 @@ export function AppSidebar() {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <WhatsNew />
+            {/* The hosted version, while it takes a waitlist. Here with About
+                rather than in the top bar: findable, never in the way. */}
+            <SidebarMenuItem>
+              <SidebarMenuButton tooltip="Mirli Cloud" asChild>
+                <a href={cloudWaitlistHref("app-sidebar")} target="_blank" rel="noreferrer noopener">
+                  <CloudIcon />
+                  <span>Mirli Cloud</span>
+                </a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
             {can.updates && <UpdateNotice />}
             <SidebarMenuItem>
               <ThemeButton />

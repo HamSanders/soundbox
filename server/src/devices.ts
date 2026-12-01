@@ -13,9 +13,9 @@
  * not that place. The chain is stored on the track row, next to name, mute,
  * solo and gain, and travels with the row when lanes are renumbered.
  *
- * What it still is not: part of the export. `export_story` mixes the clips
- * dry, exactly as before — the devices are heard in the studio's timeline
- * playback. Every tool that writes a chain says so.
+ * The export reads the chain from here too: `exportStory` runs each track's
+ * bus through it, in order, with the offline versions of the devices in
+ * `./audio/rack.ts`.
  */
 
 import { randomBytes } from "node:crypto";

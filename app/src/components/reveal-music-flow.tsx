@@ -10,10 +10,10 @@
  * parts. Those are the things a list of results cannot teach.
  *
  * **The mode toggle is the argument, so it is a real control.** The division
- * on this page is not a stylistic preference: Stable Audio 3.0 Small Music has
- * no vocal path at all, and ACE-Step is the lyrics-conditioned model — see the
- * docstring in `content/music/tracks.ts`, which is why the page splits its
- * track lists by model in the first place. A reader told that in prose has to
+ * on this page is not a stylistic preference: an instrumental is a render with
+ * no lyrics field, and a song is a render whose words are their own input to a
+ * lyrics-conditioned model — see the docstring in `content/music/tracks.ts`,
+ * which is why the page splits its track lists that way. A reader told that in prose has to
  * take it on faith; a reader who flips the switch and watches the lyrics field
  * appear along with a different model name has seen it. Everything downstream
  * — the model credit, the render, which stem carries a voice — follows from
@@ -56,7 +56,7 @@ import { laneColor } from "@/lib/lanes";
 import { resultPeaksFor, type ClipShape } from "@/lib/studio-scene";
 import { cn } from "@/lib/utils";
 
-/** Both example tracks render at twenty seconds; the panel draws them at a
+/** The example tracks run two and a half to three and a half minutes; the panel draws them at a
  *  shorter nominal length purely because bar count is a drawing decision. */
 const CLIP_S = 3.2;
 
@@ -70,8 +70,8 @@ type Mode = "instrumental" | "vocal";
  * not a broken test. So every field is read through a fallback and the panel
  * degrades to the shape of the story rather than to a stack trace.
  */
-const INSTRUMENTAL_TRACK = trackBySlug("neon-arcade-nights");
-const VOCAL_TRACK = trackBySlug("victory-lap");
+const INSTRUMENTAL_TRACK = trackBySlug("midnight-drift");
+const VOCAL_TRACK = trackBySlug("glow-in-the-dark");
 
 interface Example {
   slug: string;
@@ -88,18 +88,18 @@ interface Example {
 
 const EXAMPLES: Record<Mode, Example> = {
   instrumental: {
-    slug: INSTRUMENTAL_TRACK?.slug ?? "neon-arcade-nights",
-    title: INSTRUMENTAL_TRACK?.title ?? "Neon Arcade Nights",
+    slug: INSTRUMENTAL_TRACK?.slug ?? "midnight-drift",
+    title: INSTRUMENTAL_TRACK?.title ?? "Midnight Drift",
     prompt: INSTRUMENTAL_TRACK?.prompt ?? "",
-    model: MUSIC_MODEL_NAMES["audiocpp-stable-audio-3-small-music"],
+    model: MUSIC_MODEL_NAMES[INSTRUMENTAL_TRACK?.model ?? "audiocpp-ace-step-xl-turbo"],
     shape: "steady",
   },
   vocal: {
-    slug: VOCAL_TRACK?.slug ?? "victory-lap",
-    title: VOCAL_TRACK?.title ?? "Victory Lap",
+    slug: VOCAL_TRACK?.slug ?? "glow-in-the-dark",
+    title: VOCAL_TRACK?.title ?? "Glow in the Dark",
     prompt: VOCAL_TRACK?.prompt ?? "",
     lyrics: VOCAL_TRACK?.lyrics,
-    model: MUSIC_MODEL_NAMES["audiocpp-ace-step"],
+    model: MUSIC_MODEL_NAMES[VOCAL_TRACK?.model ?? "audiocpp-minimax-music3"],
     shape: "swell",
   },
 };
@@ -240,9 +240,9 @@ export function RevealMusicFlow() {
       title="How a track on this page gets made"
       intro={
         <>
-          Two models, split by one capability: Stable Audio 3.0 Small Music has no vocal path,
-          so it makes the instrumentals; ACE-Step takes lyrics, so it makes the sung tracks.
-          Pick a path in the panel and the rest of it follows. Both models are listed on{" "}
+          Two paths, split by one field: leave the lyrics out and ACE-Step 1.5 XL makes an
+          instrumental; hand it a song sheet and it sings it as a full song. Pick a path in
+          the panel and the rest of it follows. Every model is listed on{" "}
           <Link to="/models" className="text-foreground underline underline-offset-4">
             the model page
           </Link>
@@ -288,8 +288,8 @@ export function RevealMusicFlow() {
 
             <p className="text-muted-foreground mt-2 text-[11px] leading-relaxed">
               {mode === "instrumental"
-                ? "Stable Audio 3.0 Small Music: no lyrics field, because the model has no vocal path."
-                : "ACE-Step 1.5 Turbo: lyrics-conditioned, so the words are their own input."}
+                ? `${EXAMPLES.instrumental.model}: no lyrics, so it plays an instrumental.`
+                : `${EXAMPLES.vocal.model}: lyrics-conditioned, so the words are their own input.`}
             </p>
 
             {/* One fixed-height stage for every step. Four stem rows are taller

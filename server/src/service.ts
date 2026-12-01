@@ -32,6 +32,7 @@ import {
 import { Database, type ListSoundsOptions, type UpdateSoundPatch } from "./db.js";
 import { normalizeChain } from "./devices.js";
 import {
+  AudioCppModel,
   CATALOG_EXTRA,
   MODELS,
   backend,
@@ -43,7 +44,7 @@ import {
 import { listGpus, pickGpu } from "./gpu.js";
 import { HistoryStore } from "./history.js";
 import { beds } from "./audiobook/beds.js"; // [audiobooks:soundscape]
-import { EmptyMixError, type MixPlan, type PlannedClip, renderMixLanes, sumLanes } from "./audiobook/export-mix.js"; // [audiobooks:export]
+import { EmptyMixError, type MixPlan, type PlannedClip, renderMixLanes, runLaneBusses, sumLanes } from "./audiobook/export-mix.js"; // [audiobooks:export]
 import { DOWNLOAD_FAILURES_FILE, DownloadFailureStore } from "./models/downloadFailures.js";
 import { ModelManager } from "./models/manager.js";
 import * as audiocppBinary from "./models/audiocppBinary.js";
@@ -78,6 +79,13 @@ export interface AudioCppRuntimeStatus {
   /** What a managed install would use, so the UI can label an override as one
    *  and offer to clear it. */
   models_dir_default: string;
+  /** The job installing the runtime right now, whichever started it (Install
+   *  runtime, or a model download that needed it first); null when none is.
+   *  The app follows it so every place showing the runtime shows progress. */
+  install_job_id: string | null;
+  /** MIRLI_AUDIOCPP_BIN when set. It outranks any install, so while it names
+   *  a missing file the app offers to fix the variable, not an install. */
+  env_override: string | null;
 }
 import { coverArtPrompt, voiceAvatarPrompt } from "./image/prompts.js";
 import { imageModelSpec } from "./image/catalog.js";
@@ -239,6 +247,13 @@ export class MirliService {
   readonly models: ModelManager;
   /** Each model's last failed download, kept on disk — see downloadFailures.ts. */
   readonly downloadFailures: DownloadFailureStore;
+  /**
+   * The audio.cpp runtime install in flight, and the job running it. Several
+   * jobs can want the runtime at once (first-run setup queues one download per
+   * kind of sound), and two installs unpacking into the same version folder
+   * would trip over each other, so the later ones wait for this one.
+   */
+  private audiocppInstall: { done: Promise<unknown>; jobId: string } | null = null;
   /** What this server allows, from its environment at start; see capabilities.ts. */
   readonly serverCapabilities: Capabilities;
   readonly jobs: JobManager;
@@ -402,10 +417,20 @@ export class MirliService {
     const active = this.jobs.findActive("download", modelId);
     if (active !== null) return active;
 
-    // audio.cpp has no pip extras to install — it's a native binary, not a
-    // Python stack — so unlike the removed model-specific models there's
-    // nothing to auto-install before downloading weights.
     const runner = async (handle: JobHandle): Promise<Record<string, unknown>> => {
+      // An audio.cpp model's weights are fetched through the audio.cpp runtime,
+      // and the desktop build does not ship one, so a first download on a new
+      // machine installs it first, in this same job. Everything that reaches
+      // this method (Models, first-run setup, the API, agents) gets it, behind
+      // the same `downloads` capability as the download itself.
+      try {
+        await this.ensureAudiocppEngineFor(modelId, handle);
+      } catch (exc) {
+        if (!(exc instanceof CancelledJob)) {
+          this.downloadFailures.record(modelId, buildFailure(exc, { stage: "installing" }));
+        }
+        throw exc;
+      }
       handle.phase("downloading", `Downloading ${modelId}`);
       const report = reporter(handle, 0.0, 1.0, `Downloading ${modelId}`, "downloading");
       // The fetch loop reports once per chunk, so checking here is what makes
@@ -530,7 +555,9 @@ export class MirliService {
   submitGenerate(request: GenerateRequest): Job {
     const model = this.models.get(request.model); // throws ModelError on unknown id
     const info = model.describe();
-    if (request.duration_s > info.max_duration_s) {
+    // An extend past the maximum is not refused: runGenerate renders it as a
+    // series of windowed passes (see `extendWindowed`).
+    if (request.duration_s > info.max_duration_s && request.edit !== "extend") {
       throw new ModelError(
         `${info.name} generates at most ${g(info.max_duration_s)}s; ` +
           `${g(request.duration_s)}s was requested.`,
@@ -1385,8 +1412,9 @@ export class MirliService {
    * Unlike `runSpeak`'s concatenation, this honours where clips actually sit:
    * each one is written at its own `start_s`, gaps stay silent, and clips that
    * overlap — the reason tracks exist — sum together. Muted clips are skipped
-   * and per-clip gain is applied on the way in, so what you export is what the
-   * timeline was playing.
+   * and per-clip gain is applied on the way in. Each track's device rack then
+   * runs over that track's clips (see ./audio/rack.ts) before its fader, so
+   * what you export is what the timeline was playing, effects included.
    */
   exportStory(storyId: string, handle?: JobHandle): Sound | null {
     // [audiobooks:export] mixdown factored into mixStory so audiobook export
@@ -1426,6 +1454,7 @@ export class MirliService {
     // this part". Both have to be honoured or the export is not what was
     // playing.
     const gains = this.trackGains(storyId);
+    const tracks = new Map(this.db.listTracks(storyId).map((t) => [t.track_index, t]));
     const trackGain = (lane: number): number | null =>
       gains.has(lane) ? gains.get(lane)! : gains.get(Number.NaN)!;
     const segments = this.db
@@ -1497,13 +1526,24 @@ export class MirliService {
         length_s: segment.duration_s ?? null,
         fade_in_s: fades.in,
         fade_out_s: fades.out,
-        gain_db: segment.gain_db + (trackGain(segment.track_index) ?? 0),
+        gain_db: segment.gain_db,
       });
+      lanes.set(segment.track_index, lane);
     }
+    // Each lane is a bus: its devices run over its clips' sum, then its
+    // fader, the order the studio plays them in (see device-chain.ts).
+    const lanes = new Set(clips.map((c) => c.lane));
     const plan: MixPlan = {
       clips,
       beds: [...beds(this).bedTracks(storyId)], // [audiobooks:export]
       includeBeds: options.includeBeds ?? true,
+      lanes: [...lanes].map((lane) => [
+        lane,
+        {
+          devices: (tracks.get(lane)?.devices ?? []).filter((d) => !d.bypassed),
+          gain_db: trackGain(lane) ?? 0,
+        },
+      ]),
     };
     return { story, segments, plan };
   }
@@ -1532,14 +1572,15 @@ export class MirliService {
       throw exc;
     }
     const { sampleRate } = rendered;
-    handle?.progress(0.7, "Mixing timeline", "encoding");
+    handle?.progress(0.5, "Running the tracks' devices", "encoding");
     // Each track is laid into its own lane buffer (same rate, length and
-    // channels, all starting at 0) before the lanes are summed and clipped,
-    // which is exactly what `mixTimeline` does in one go. Lanes exist so
-    // audiobook beds can be ducked under narration here.
-    let lanes = rendered.lanes;
+    // channels, all starting at 0), run through its devices and fader, then
+    // the lanes are summed and clipped. Lanes also let audiobook beds be
+    // ducked under narration here.
+    const bussed = runLaneBusses(rendered.lanes, plan.lanes, sampleRate);
+    let lanes = bussed.lanes;
     lanes = beds(this).duckChapterLanes(story.id, lanes, sampleRate, options.includeBeds ?? true); // [audiobooks:soundscape]
-    return { story, segments, audio: sumLanes(lanes), sampleRate };
+    return { story, segments, audio: dsp.trimTail(sumLanes(lanes), bussed.dryFrames), sampleRate };
   }
 
   /**
@@ -3874,22 +3915,78 @@ export class MirliService {
       engine,
       models_dir: this.models.audiocppRoot,
       models_dir_default: join(this.config.paths.models, "audiocpp"),
+      install_job_id:
+        this.audiocppInstall?.jobId ?? this.jobs.findActive("download", "audiocpp-engine")?.id ?? null,
+      env_override: audiocppBinary.binaryOverride(),
     };
   }
 
+  /**
+   * Install the runtime on its own (Models, Settings, `soundbox model install
+   * audiocpp` over HTTP). With no version or backend asked for, an install
+   * already running (one a model download started, say) is the answer: the
+   * caller follows that job rather than queueing a second one.
+   */
   submitAudiocppEngineInstall(version?: string, backend?: string): Job {
     const active = this.jobs.findActive("download", "audiocpp-engine");
     if (active !== null) return active;
+    if (version === undefined && backend === undefined && this.audiocppInstall) {
+      const running = this.jobs.get(this.audiocppInstall.jobId);
+      if (running && (running.status === "queued" || running.status === "running")) return running;
+    }
     const runner = async (handle: JobHandle): Promise<Record<string, unknown>> => {
-      handle.phase("installing", "Installing the audio.cpp runtime");
-      await audiocppBinary.install(
-        version ?? audiocppBinary.DEFAULT_VERSION,
-        backend ?? null,
-        (fraction, message) => handle.progress(fraction, message, "installing"),
-      );
+      await this.installAudiocppEngine(handle, version, backend);
       return { model: "audiocpp-engine" };
     };
     return this.jobs.submit("download", { model: "audiocpp-engine" }, runner);
+  }
+
+  /**
+   * Before an audio.cpp model's download: install the runtime when none is
+   * found. Does nothing for other models, when a runtime resolves, or when
+   * MIRLI_AUDIOCPP_BIN is set. That variable outranks any install, so a copy
+   * would never be used, and the download goes on to `requireDeps`, which
+   * names the variable as what to fix.
+   */
+  private async ensureAudiocppEngineFor(modelId: string, handle: JobHandle): Promise<void> {
+    if (!(this.models.get(modelId) instanceof AudioCppModel)) return;
+    if (audiocppBinary.binaryOverride() !== null) return;
+    if ((await audiocppBinary.findBinary()) !== null) return;
+    await this.installAudiocppEngine(handle);
+  }
+
+  /**
+   * One audio.cpp install at a time. A job that finds another install running
+   * waits for it, then stops there if that left a runtime and it asked for no
+   * particular version or backend; otherwise it installs.
+   */
+  private async installAudiocppEngine(
+    handle: JobHandle,
+    version?: string,
+    backend?: string,
+  ): Promise<void> {
+    const specific = version !== undefined || backend !== undefined;
+    while (this.audiocppInstall) {
+      handle.phase("installing", "Waiting for the audio.cpp runtime install to finish");
+      await this.audiocppInstall.done.catch(() => undefined);
+      handle.checkCancelled();
+      // Checked again after the await: another waiter may have started the
+      // next install in the meantime, and the loop then waits for that one.
+      if (!this.audiocppInstall && !specific && (await audiocppBinary.findBinary()) !== null) return;
+    }
+    handle.phase("installing", "Installing the audio.cpp runtime");
+    const done = audiocppBinary.install(
+      version ?? audiocppBinary.DEFAULT_VERSION,
+      backend ?? null,
+      (fraction, message) => handle.progress(fraction, message, "installing"),
+    );
+    const entry = { done, jobId: handle.job.id };
+    this.audiocppInstall = entry;
+    try {
+      await done;
+    } finally {
+      if (this.audiocppInstall === entry) this.audiocppInstall = null;
+    }
   }
 
   /* ------------------------------------------------------------------- mcp */

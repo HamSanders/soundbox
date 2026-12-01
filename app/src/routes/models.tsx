@@ -43,6 +43,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useJobStream } from "@/hooks/use-job-stream";
 import { formatBytes, formatMb } from "@/lib/format";
 import { useDockId } from "@/lib/dock";
+import { AudioCppRuntimeNotice } from "@/components/audiocpp-runtime";
 import { useModelDetailStore } from "@/lib/model-detail-store";
 import {
   useAudioCppCatalog,
@@ -365,6 +366,9 @@ export function ModelsPage() {
             : "Models that run elsewhere: each render is sent to them, so there is nothing to download."}
         </p>
       </div>
+
+      {/* Every local model needs it, and nothing else on the page says so. */}
+      <AudioCppRuntimeNotice />
 
       {can.downloads && !isLoading && !isError && (models?.length ?? 0) > 0 && (
         <ModelPacks models={models!} hfTokenSet={settings?.hf_token_set ?? false} />

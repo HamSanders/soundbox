@@ -18,7 +18,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { ZodError } from "zod";
 
 import { VERSION, type Config } from "./config.js";
-import { ModelError, QueueFull } from "./errors.js";
+import { ModelError, QueueFull, SoundInUse } from "./errors.js";
 import { buildFailure } from "./failure.js";
 import { registerModels } from "./routes/models.js";
 import { registerInstruments } from "./routes/instruments.js";
@@ -307,6 +307,11 @@ export function buildApp(config: Config, options: BuildAppOptions = {}): Fastify
     // no room in the queue this second.
     if (error instanceof QueueFull) {
       return reply.code(429).send({ detail: error.message });
+    }
+    // 409: the request is fine, the library just is not in a state where it
+    // can be done. The message names the stories to take the sound off first.
+    if (error instanceof SoundInUse) {
+      return reply.code(409).send({ detail: error.message });
     }
     if (error instanceof HttpError) {
       return reply.code(error.status).send({ detail: error.message });

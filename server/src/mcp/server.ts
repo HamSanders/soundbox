@@ -29,7 +29,15 @@ import { z } from "zod";
 
 import { DEFAULT_HOST, DEFAULT_PORT, VERSION } from "../config.js";
 import { allowedHostEntries, isListedHost, isTrustedOrigin } from "../origins.js";
-import type { Job, ModelInfo, McpToolInfo, Origin, Sound, StorySegment } from "../schemas.js";
+import type {
+  Job,
+  ModelInfo,
+  ModelSupports,
+  McpToolInfo,
+  Origin,
+  Sound,
+  StorySegment,
+} from "../schemas.js";
 import type { MirliService } from "../service.js";
 import { findSections } from "../llm/docs.js";
 import { STUDIO_ACTIONS_HELP, applyToStudio, liveContext, resolveStudio } from "../studio-link.js";
@@ -107,8 +115,8 @@ Each lane of a story has an insert chain, the studio's device rack:
 soundbox.add_device puts a compressor, eq, reverb, delay, distortion, gate,
 limiter or autotune on a track, soundbox.set_device turns its knobs or
 bypasses it, and soundbox.remove_device takes it off. The studio shows each
-change as it lands. Devices are heard in the studio's playback only;
-soundbox.export_story mixes dry, so say so if the user is about to export.
+change as it lands. soundbox.export_story renders each track through its
+devices, bypassed ones excepted, so the exported file has the effects on it.
 
 Speaking is slow: one subprocess per line. soundbox.speak_story blocks until
 every silent line has been read, so expect minutes on a long script.
@@ -179,6 +187,31 @@ export interface GenerateResult {
   elapsed_s: number;
 }
 
+/**
+ * The slice of `ModelInfo.supports` an agent can act on: one flag per optional
+ * soundbox.generate argument. The rest of that table (`steps`, `cfg`,
+ * `streaming`, …) drives the app's own controls and has no MCP argument, so it
+ * is left out rather than listed for every model on every call.
+ */
+export const MCP_SUPPORTS = [
+  "negative_prompt",
+  "seed",
+  "lyrics",
+  "extend",
+  "cover",
+  "repaint",
+] as const satisfies readonly (keyof ModelSupports)[];
+
+export type SupportsSummary = Record<(typeof MCP_SUPPORTS)[number], boolean>;
+
+/** Shared with the stdio bridge, which builds its list from `GET /api/models`
+ *  and so may be handed a server's JSON rather than a typed `ModelInfo`. */
+export function summariseSupports(supports: Partial<ModelSupports> | null | undefined): SupportsSummary {
+  const out = {} as SupportsSummary;
+  for (const key of MCP_SUPPORTS) out[key] = supports?.[key] === true;
+  return out;
+}
+
 export interface ModelSummary {
   id: string;
   name: string;
@@ -200,6 +233,12 @@ export interface ModelSummary {
   max_duration_s: number;
   sample_rate: number;
   gated: boolean;
+  /**
+   * What soundbox.generate can ask of this model beyond a prompt. `lyrics` on
+   * a model without `supports.lyrics` is dropped without a word and an `edit`
+   * the model does not declare is refused, so this is what to read first.
+   */
+  supports: SupportsSummary;
   /**
    * For a text-to-speech model, the knobs it will actually listen to — pass
    * them as `delivery` to soundbox.speak, add_lines or update_line.
@@ -299,6 +338,7 @@ function summarise(info: ModelInfo): ModelSummary {
     max_duration_s: info.max_duration_s,
     sample_rate: info.sample_rate,
     gated: info.gated,
+    supports: summariseSupports(info.supports),
     delivery:
       info.task === "tts" && info.params.length > 0
         ? info.params.map((p) => ({
@@ -361,7 +401,10 @@ export const MCP_TOOLS: McpToolInfo[] = [
       "licence. `task` says which surface a model belongs to — \"gen\" for " +
       "soundbox.generate, \"tts\" for the speech tools, \"sep\" for " +
       "soundbox.separate — and calling one on the wrong surface is refused. " +
-      "Check `commercial_use` before using output commercially. For a " +
+      "Check `commercial_use` before using output commercially. `supports` " +
+      "says which optional soundbox.generate arguments a model takes: " +
+      "`lyrics`, `negative_prompt`, `seed`, and the `extend` / `cover` / " +
+      "`repaint` edits. For a " +
       "text-to-speech model this is also where the `delivery` knobs it accepts " +
       "come from — the authority on those names, since a wrong one is ignored " +
       "silently rather than rejected.",
@@ -489,7 +532,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
       "autotune) on one lane of a story, at the end of its chain or at " +
       "`position`. It starts at its defaults; pass `params` to set knobs as it " +
       "goes on. The studio's device rack shows it straight away. Heard in the " +
-      "studio's timeline playback; soundbox.export_story still mixes dry.",
+      "studio's playback and in soundbox.export_story's mixdown.",
     calls: 0,
   },
   {
@@ -540,7 +583,8 @@ export const MCP_TOOLS: McpToolInfo[] = [
     title: "Mix a story down",
     description:
       "Mix the whole arrangement to one sound, honouring where each clip sits, " +
-      "its trim, its gain, and whether it is muted.",
+      "its trim, its gain, and whether it is muted, with each track run " +
+      "through its device rack.",
     calls: 0,
   },
   // [audiobooks:soundscape] audiobook tools, implemented in ./audiobook.ts
@@ -784,8 +828,9 @@ const GENERATE_INPUT = {
     .max(300)
     .default(5.0)
     .describe(
-      "Clip length in seconds. Clamped to the model's own max_duration_s — " +
-        "check soundbox.list_models for per-model limits.",
+      "Clip length in seconds. A value above the model's own max_duration_s " +
+        "is refused with an error, except for edit \"extend\", which renders a longer " +
+        "target in windowed passes; check soundbox.list_models for per-model limits.",
     ),
   model: z
     .string()
@@ -1949,7 +1994,7 @@ export function buildMcp(
       track_index: trackIndex,
       ...extra,
       devices: chainOf(svc, storyId, trackIndex),
-      note: "Heard in the studio's timeline playback; soundbox.export_story mixes dry.",
+      note: "Heard in the studio's playback and in soundbox.export_story's mixdown.",
       open_in_studio: studioUrl(svc, storyId),
     });
   }

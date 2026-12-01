@@ -72,6 +72,11 @@ import type { AgentCall, AgentPlan, AgentPlanRequest, AgentRunResult, TrashItem,
 
 /** `npm run dev:mock:sandboxed`: play a sandboxed server (MIRLI_SANDBOXED=1). */
 const MOCK_SANDBOXED = import.meta.env.VITE_MOCK_SANDBOXED === "1";
+/** `VITE_MOCK_NO_AUDIOCPP=1`: start like a fresh desktop install, with no
+ *  audio.cpp runtime, so Install runtime and a first download installing it
+ *  can be tried. */
+let audiocppEngineInstalled = import.meta.env.VITE_MOCK_NO_AUDIOCPP !== "1";
+let audiocppEngineJob: Job | null = null;
 import { clampDeviceParams, createDevice } from "./devices";
 import {
   demoCatalog,
@@ -550,9 +555,7 @@ const models: Model[] = [
     extras: ["audio-cpp"],
     status: "not_installed",
     installed_deps: false,
-    auto_installable: false,
-    manual_install_reason:
-      "This model runs on audio.cpp, a native binary rather than a Python package — there is nothing for pip to install.",
+    auto_installable: true,
     error: null,
   },
   {
@@ -584,9 +587,7 @@ const models: Model[] = [
     extras: ["audio-cpp"],
     status: "not_installed",
     installed_deps: false,
-    auto_installable: false,
-    manual_install_reason:
-      "This model runs on audio.cpp, a native binary rather than a Python package — there is nothing for pip to install.",
+    auto_installable: true,
     error: null,
   },
   {
@@ -626,9 +627,7 @@ const models: Model[] = [
     // audio-to-audio actions at all — the rows are gated on a ready model.
     status: "installed",
     installed_deps: true,
-    auto_installable: false,
-    manual_install_reason:
-      "This model runs on audio.cpp, a native binary rather than a Python package — there is nothing for pip to install.",
+    auto_installable: true,
     error: null,
   },
   {
@@ -804,9 +803,7 @@ function audioCppModelFromCatalog(
     // be the mock contradicting itself.
     status: DOWNLOADED_EXTRAS.has(entry.id) ? "installed" : "not_installed",
     installed_deps: false,
-    auto_installable: false,
-    manual_install_reason:
-      "This model runs on audio.cpp, a native binary rather than a Python package — there is nothing for pip to install.",
+    auto_installable: true,
     error: null,
   };
 }
@@ -1240,6 +1237,7 @@ function mockUpdateStatus(): UpdateStatus {
     checked_at: on ? new Date().toISOString() : null,
     endpoint: "https://mirli.app/api/update",
     error: null,
+    stars: on ? 1284 : null,
   };
 }
 
@@ -1335,7 +1333,7 @@ const MOCK_ENDPOINT_PRESETS: EndpointPreset[] = [
     id: "soundbox-music",
     label: "Another Mirli — music",
     hint: "A Mirli on another machine, such as a GPU box, through its /api/render route. Change the host and model, and put its access token in the key field.",
-    docs_url: "https://github.com/HamSanders/soundbox/blob/main/docs/API.md#render-and-wait",
+    docs_url: "https://github.com/HamSanders/soundbox/blob/main/docs/API-GENERATE.md#render-and-wait",
     hosted: false,
     pricing_url: "",
     endpoint: {
@@ -1571,10 +1569,26 @@ function imageStatusSnapshot(): ImageStatus {
     settings.image_mode === "external"
       ? settings.image_external_base_url.length > 0
       : settings.image_mode === "managed" && imageEngineInstalled && (model?.installed ?? false);
+  // The server's own sentences, in its order (`readiness` in
+  // server/src/image/service.ts), so a screenshot of the mock quotes the app.
+  const detail =
+    settings.image_mode === "off"
+      ? "Artwork is turned off."
+      : settings.image_mode === "external"
+        ? settings.image_external_base_url.length > 0
+          ? null
+          : "No endpoint set — add the base URL of your image server."
+        : !imageEngineInstalled
+          ? "The artwork engine isn't installed yet."
+          : model === null
+            ? `Unknown artwork model '${settings.image_model}'.`
+            : !model.installed
+              ? `${model.name} hasn't been downloaded yet.`
+              : null;
   return {
     mode: settings.image_mode,
     ready,
-    detail: ready ? null : "Artwork isn't set up yet.",
+    detail,
     engine: {
       installed: imageEngineInstalled,
       version: imageEngineInstalled ? "master-827-97d2990" : null,
@@ -2264,14 +2278,55 @@ async function runRepaintJob(
   emit(job);
 }
 
+/** The runtime install, in whichever job asked for it first. Mirrors the
+ *  server: one install at a time, and a later job waits for it. */
+async function installAudioCppEngineIn(job: Job): Promise<boolean> {
+  if (audiocppEngineInstalled) return true;
+  job.status = "running";
+  job.phase = "installing";
+  job.started_at ??= new Date().toISOString();
+  if (audiocppEngineJob && audiocppEngineJob.id !== job.id) {
+    job.message = "Waiting for the audio.cpp runtime install to finish";
+    emit(job);
+    while (!audiocppEngineInstalled && audiocppEngineJob) await wait(200);
+    return audiocppEngineInstalled;
+  }
+  audiocppEngineJob = job;
+  try {
+    for (let i = 1; i <= 10; i++) {
+      await wait(250);
+      if (cancelled.has(job.id)) return false;
+      job.progress = i / 10;
+      job.message =
+        i < 3
+          ? "Installing audio.cpp v0.9.6 (audio-v0.9.6-bin-windows-x64-cuda12.4.zip)"
+          : `Downloading audio-v0.9.6-cudart-windows-x64-cuda12.4.zip — ${i * 52} MB of 520 MB`;
+      emit(job);
+    }
+    audiocppEngineInstalled = true;
+    return true;
+  } finally {
+    audiocppEngineJob = null;
+  }
+}
+
 async function runDownloadJob(job: Job, modelId: string) {
   const model = models.find((e) => e.id === modelId);
+  // A first audio.cpp download installs the runtime on the way, as the server does.
+  if (modelId.startsWith("audiocpp-") && !audiocppEngineInstalled) {
+    if (model) model.status = "downloading";
+    if (!(await installAudioCppEngineIn(job))) {
+      if (model) model.status = "not_installed";
+      return;
+    }
+    job.progress = 0;
+  }
   // A repair of an incomplete model picks up where the part left off.
   const resumed = model?.status === "incomplete";
   if (model) model.status = "downloading";
   job.status = "running";
   job.phase = "loading";
-  job.started_at = new Date().toISOString();
+  job.started_at ??= new Date().toISOString();
   for (let i = 1; i <= 12; i++) {
     await wait(230);
     if (cancelled.has(job.id)) {
@@ -2528,7 +2583,12 @@ export const mockApi: MirliApi = {
     // lists them only when asked: only ones from elsewhere.
     const local = !MOCK_SANDBOXED && (settings.setup !== "simple" || settings.setup_include_local);
     const all = local ? [...models, ...extra] : models.filter((m) => m.provider && m.provider !== "local");
-    return all.map((e) => ({ ...e }));
+    // Weights on disk with no runtime to run them read as the server reports them.
+    return all.map((e) =>
+      !audiocppEngineInstalled && e.id.startsWith("audiocpp-") && e.status === "installed"
+        ? { ...e, status: "needs_runtime" as const, installed_deps: false }
+        : { ...e },
+    );
   },
 
   async getAudioCppRuntime() {
@@ -2536,16 +2596,36 @@ export const mockApi: MirliApi = {
     const managedDir = "C:\\Users\\you\\.soundbox\\models\\audiocpp";
     return {
       mode: settings.audiocpp_mode,
-      engine: {
-        installed: true,
-        version: "release-0.6.1",
-        path: "C:\\Users\\you\\.soundbox\\bin\\audiocpp\\release-0.6.1\\audiocpp_cli.exe",
-        backend: "cuda",
-        source: "managed" as const,
-      },
+      engine: audiocppEngineInstalled
+        ? {
+            installed: true,
+            version: "release-0.6.1",
+            path: "C:\\Users\\you\\.soundbox\\bin\\audiocpp\\release-0.6.1\\audiocpp_cli.exe",
+            backend: "cuda",
+            source: "managed" as const,
+          }
+        : { installed: false, version: null, path: null, backend: null, source: null },
       models_dir: settings.audiocpp_models_dir || managedDir,
       models_dir_default: managedDir,
+      install_job_id: audiocppEngineJob?.id ?? null,
+      env_override: null,
     };
+  },
+
+  async installAudioCppEngine(): Promise<JobRef> {
+    await wait(60);
+    if (audiocppEngineJob) return { job_id: audiocppEngineJob.id };
+    const job = newJob("download", { model: "audiocpp-engine" });
+    void (async () => {
+      if (!(await installAudioCppEngineIn(job))) return;
+      job.status = "done";
+      job.phase = "done";
+      job.progress = 1;
+      job.message = "Installed audio.cpp v0.9.6";
+      job.finished_at = new Date().toISOString();
+      emit(job);
+    })();
+    return { job_id: job.id };
   },
 
   async listAudioCppCatalog() {

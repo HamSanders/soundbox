@@ -31,7 +31,7 @@ your issue tells you to paste a command that downloads something, or to
 install a "fixed" build from a link, don't run it, whoever seems to have
 posted it. An automatic check hides the obvious ones and labels the rest
 `possible-scam`, but it can't catch everything.
-[docs/DESKTOP.md](docs/DESKTOP.md#checking-a-download) shows how to check an
+[docs/DESKTOP.md](docs/DESKTOP.md#download-checksums) shows how to check an
 installer against the release's `SHA256SUMS.txt`.
 
 ## Where your data lives
@@ -48,7 +48,7 @@ Inside it: the library index (`soundbox.db`), your generated sounds
 (`sounds/`, which Settings can move elsewhere on its own), model weights
 (`models/`), the downloaded runtimes (`bin/`), `settings.json` (which holds
 your Hugging Face token if you saved one) and the server log,
-`soundbox-<port>.log`. [docs/INSTALL.md](docs/INSTALL.md#where-things-go) has
+`soundbox-<port>.log`. [docs/INSTALL-CONFIG.md](docs/INSTALL-CONFIG.md#data-folder) has
 the full layout. To back up your work, copy the folder.
 
 The desktop app also writes a few start-up lines to `soundbox-desktop.log`

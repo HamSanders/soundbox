@@ -52,7 +52,7 @@ import {
   type ModelSupports,
   type LicenseInfo,
 } from "../schemas.js";
-import { BIN_ENV, detectBackend, findBinary } from "./audiocppBinary.js";
+import { BIN_ENV, binaryOverride, detectBackend, findBinary } from "./audiocppBinary.js";
 import { knownStreamingFamilies, refreshStreamingFamilies } from "./audiocppModes.js";
 import { explainEspeakFailure, withEspeakEnv } from "./espeak.js";
 import { paramsFor } from "./params.js";
@@ -889,15 +889,24 @@ export class AudioCppModel {
   error: string | null = null;
 
   readonly extras = [EXTRA];
-  /** There is nothing for a package manager to install — the dependency is a
-   *  prebuilt audiocpp_cli binary the user fetches themselves. */
-  readonly autoInstallable = false;
-  readonly manualInstallReason =
-    "This model runs on audio.cpp, a native binary rather than a Python " +
-    "package — there is nothing for pip to install. Run " +
-    "`soundbox model install audiocpp`, or download a prebuilt " +
-    "audiocpp_cli from the audio.cpp releases page and set " +
-    "MIRLI_AUDIOCPP_BIN to it.";
+  /** The dependency is the prebuilt audiocpp_cli, and Mirli fetches it itself:
+   *  a download installs it first when none is found (`submitDownload` in
+   *  service.ts), and `POST /api/models/audiocpp/engine/install` installs it
+   *  on its own. The one case Mirli cannot fix is MIRLI_AUDIOCPP_BIN naming a
+   *  missing file, because that variable outranks any install. */
+  get autoInstallable(): boolean {
+    return binaryOverride() === null;
+  }
+
+  get manualInstallReason(): string | null {
+    const override = binaryOverride();
+    if (override === null) return null;
+    return (
+      `${BIN_ENV} is set to ${override}, and Mirli looks only there for the ` +
+      `audio.cpp runtime. Fix the path, or unset ${BIN_ENV} so Mirli can ` +
+      `install its own copy.`
+    );
+  }
 
   constructor(
     spec: ModelSpec,
@@ -969,12 +978,24 @@ export class AudioCppModel {
 
   async requireDeps(): Promise<void> {
     if ((await findBinary()) !== null) return;
+    const override = binaryOverride();
+    if (override !== null) {
+      // The variable outranks every other place the binary could be, so
+      // installing a copy would not help: name the setting that is wrong.
+      throw new ModelError(
+        `No audio.cpp runtime found: ${BIN_ENV} is set to ${override}, but ` +
+          `there is no file there.\n\n` +
+          `Fix the path, or unset ${BIN_ENV} and install the runtime from Models.`,
+      );
+    }
+    // A download installs the runtime first, so this is reached by loading,
+    // generating or testing a model whose weights are already on disk.
     throw new ModelError(
-      `${this.spec.name} runs on the audio.cpp binary, which isn't on ` +
-        `this machine yet.\n\n` +
-        `Download a prebuilt audiocpp_cli from ` +
-        `https://github.com/0xShug0/audio.cpp/releases (Windows CUDA/CPU packages, ` +
-        `or \`brew install audio-cpp\` on macOS), then point Mirli at it:\n` +
+      `No audio.cpp runtime found. ${this.spec.name} runs on the audio.cpp ` +
+        `runtime, which isn't installed on this machine yet.\n\n` +
+        `Install it from Models with Install runtime: it is a one-off download ` +
+        `that every model shares. To use a copy you built or installed ` +
+        `yourself instead, point Mirli at it:\n` +
         `    ${BIN_ENV}=/path/to/audiocpp_cli` +
         (process.platform === "win32" ? ".exe" : ""),
     );

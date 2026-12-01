@@ -73,12 +73,47 @@ if (urls.length === 0) fail("sitemap.xml lists no pages");
 const foreign = urls.filter((u) => !u.startsWith(`${origin}/`));
 if (foreign.length) fail(`sitemap has URLs outside ${origin}, e.g. ${foreign[0]}`);
 
-// The stripped text only feeds a change hash; it is never rendered or sent.
-// Angle brackets are blanked last so no tag text survives in any form.
+/**
+ * `html` without its `<tag ...>...</tag>` blocks, except those whose opening
+ * tag `keep` accepts. A plain scan rather than a regex replace: the result
+ * only feeds a change hash and is never rendered or sent, but CodeQL reads a
+ * regex that strips `<script>` as an HTML sanitizer and flags it.
+ */
+function dropBlocks(html, tag, keep = () => false) {
+  const lower = html.toLowerCase();
+  const open = `<${tag}`;
+  const close = `</${tag}>`;
+  let out = "";
+  let i = 0;
+  for (;;) {
+    const start = lower.indexOf(open, i);
+    if (start < 0) break;
+    const next = lower[start + open.length];
+    if (next !== undefined && !/[\s>/]/.test(next)) {
+      // `<scripts`, `<styled`: another tag that only starts the same way.
+      out += html.slice(i, start + 1);
+      i = start + 1;
+      continue;
+    }
+    const headEnd = lower.indexOf(">", start);
+    const end = headEnd < 0 ? -1 : lower.indexOf(close, headEnd);
+    if (end < 0) break;
+    const blockEnd = end + close.length;
+    out += keep(lower.slice(start, headEnd + 1)) ? html.slice(i, blockEnd) : html.slice(i, start);
+    i = blockEnd;
+  }
+  return out + html.slice(i);
+}
+
+// Script and style blocks, stylesheet links and hashed asset names change on
+// every build without the page changing, so they are left out of the hash.
+// JSON-LD stays: it is page content.
 function fingerprint(html) {
-  const text = html
-    .replace(/<script\b(?![^>]*application\/ld\+json)[^>]*>[\s\S]*?<\/script>/gi, "")
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
+  const withoutCode = dropBlocks(
+    dropBlocks(html, "script", (head) => head.includes("application/ld+json")),
+    "style",
+  );
+  const text = withoutCode
     .replace(/<link\b[^>]*>/gi, "")
     .replace(/\/assets\/[^"'\s),]+/g, "/assets/")
     .replace(/[<>]/g, " ")

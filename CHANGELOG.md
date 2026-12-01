@@ -6,6 +6,10 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Updating no longer looks like a crash.** On Windows the app closes while an update installs. Until now nothing was on screen during that time, so it looked like Mirli had quit. A small progress window now shows while the update installs, and when Mirli reopens its window comes to the front.
+- **One Mirli at a time.** Opening the desktop app while it's already running brings the open window forward instead of opening a second one.
+
 ## [0.7.2] - 2026-12-01
 
 ### Fixed

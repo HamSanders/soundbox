@@ -22,11 +22,11 @@ under "All types".
 **Delete** (in a book's menu on the shelf) moves the book to the Trash with
 its chapters and voiced audio, without asking first. The toast that follows
 has **Undo**; after that, restore it from **Trash** in the sidebar within 30
-days ([Deleting and the Trash](./LIBRARY.md#deleting-and-the-trash)).
+days ([Restore from the Trash](./LIBRARY.md#restore-from-the-trash)).
 
-An agent can do all of it too, through the MCP tools under
-[Audiobooks in MCP.md](./MCP.md#audiobooks). The HTTP API is under
-[Audiobooks in API.md](./API.md#audiobooks).
+An agent can do all of it too, through the
+[audiobook MCP tools](./MCP-AUDIOBOOKS.md). Scripts can use the
+[audiobook endpoints](./API-AUDIOBOOKS.md) of the HTTP API.
 
 ## Import
 

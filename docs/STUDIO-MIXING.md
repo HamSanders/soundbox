@@ -32,12 +32,14 @@ The timeline has no volume control for a single clip. Do one of these:
 
 ## Remove a track
 
-> [!WARNING]
-> Removing a track removes every clip on it, and undo does not bring them back. The sounds stay in your library.
+Removing a track removes every clip on it too, the same rule as Audacity. The sounds stay in your library.
 
 1. Point to the track's controls. A bin icon appears.
-2. Click the bin icon.
-3. If the track has clips, confirm.
+2. Click the bin icon. The track goes at once, without asking.
+
+To bring it back, click **Undo** in the message that appears when the track had clips, or press <kbd>Ctrl</kbd>+<kbd>Z</kbd>
+(<kbd>Command</kbd>+<kbd>Z</kbd> on a Mac). The track returns where it was, with its name, mix and devices, and its clips on
+it.
 
 ## What's next
 

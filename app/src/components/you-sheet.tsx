@@ -24,9 +24,10 @@ import { create } from "zustand";
 import { formatStars, useStarCount } from "@/components/community-links";
 import { ProfileManagerDialog } from "@/components/profile-manager";
 import { initials } from "@/components/profile-switcher";
+import { CloudSignupDialog } from "@/components/cloud-signup-dialog";
 import { ThemeDialog } from "@/components/theme-dialog";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { cloudWaitlistHref, REPO_URL, SITE_URL } from "@/lib/marketing-links";
+import { REPO_URL, SITE_URL } from "@/lib/marketing-links";
 import { useActivateProfile, useProfiles } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
@@ -70,6 +71,7 @@ export function YouSheet() {
   const { data } = useProfiles();
   const activate = useActivateProfile();
   const [themeOpen, setThemeOpen] = useState(false);
+  const [cloudOpen, setCloudOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
   const stars = useStarCount();
 
@@ -158,21 +160,23 @@ export function YouSheet() {
                 <span className="text-muted-foreground label-caps tabular-nums">{formatStars(stars)}</span>
               )}
             </a>
-            <a
-              href={cloudWaitlistHref("app-you")}
-              target="_blank"
-              rel="noreferrer noopener"
+            <button
+              type="button"
               className={rowClass}
-              onClick={close}
+              onClick={() => {
+                close();
+                setCloudOpen(true);
+              }}
             >
               <CloudIcon />
-              <span className="flex-1">Mirli Cloud</span>
+              <span className="flex-1 text-left">Mirli Cloud</span>
               <span className="text-muted-foreground label-caps">Waitlist</span>
-            </a>
+            </button>
           </div>
         </SheetContent>
       </Sheet>
       <ThemeDialog open={themeOpen} onOpenChange={setThemeOpen} />
+      <CloudSignupDialog open={cloudOpen} onOpenChange={setCloudOpen} />
       <ProfileManagerDialog open={manageOpen} onOpenChange={setManageOpen} profiles={profiles} />
     </>
   );

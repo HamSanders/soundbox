@@ -267,9 +267,32 @@ fn is_off_machine_web_page(url: &Url) -> bool {
     }
 }
 
+/// Bring the main window to the front: restored if minimized, shown if hidden.
+///
+/// Windows may still refuse to raise a window for a process that isn't in the
+/// foreground; it flashes the taskbar button instead, which still says where
+/// the app went.
+fn bring_to_front(app: &tauri::AppHandle) {
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.unminimize();
+        let _ = win.show();
+        let _ = win.set_focus();
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    // Registered first, as the plugin requires, so a second launch exits
+    // before it builds a window or touches the server. Without it, opening
+    // Mirli while it runs (easy to do while an update is reopening it) gave
+    // two windows sharing one server.
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        backend::log_line("another launch while running; bringing the window forward");
+        bring_to_front(app);
+    }));
+    let app = builder
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -372,6 +395,14 @@ pub fn run() {
                         }
                         Err(e) => notify("error", &format!("Bad server URL: {e}")),
                     }
+                }
+
+                // The installer started this launch, not a click, so the window
+                // would otherwise come up behind whatever the person has open
+                // and the update looks like the app closed for good.
+                if updater::just_updated() {
+                    backend::log_line("reopened after an update; bringing the window forward");
+                    bring_to_front(&handle);
                 }
 
             });

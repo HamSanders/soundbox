@@ -6,6 +6,8 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-01
+
 ### Added
 - **"You" on phones and tablets.** A profile button at the top right of a phone, and "You" at the foot of the tablet rail, open a sheet with your profile, Projects, Models, Agents, Activity, Settings, Theme and About.
 - **Phones get a bottom tab bar.** Below 600 px wide, Home, Library, Create, Studio and Voices sit in a bar along the bottom, with Create in the middle. The player sits just above it.
@@ -439,7 +441,8 @@ Initial public release, MIT-licensed. Everything below is new.
   `SOUNDBOX_ALLOWED_HOSTS`), and requires JSON or an `X-Soundbox` header on
   mutating API requests.
 
-[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.6.4...HEAD
+[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/HamSanders/soundbox/compare/v0.6.4...v0.7.0
 [0.6.4]: https://github.com/HamSanders/soundbox/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/HamSanders/soundbox/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/HamSanders/soundbox/compare/v0.6.0...v0.6.2

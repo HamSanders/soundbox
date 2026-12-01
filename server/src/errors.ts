@@ -86,7 +86,9 @@ export interface StoryRef {
  */
 export class SoundInUse extends Error {
   readonly stories: StoryRef[];
-  constructor(stories: StoryRef[]) {
+  /** `session`: the delete was of a whole session, one of whose sounds is on
+   *  a timeline. */
+  constructor(stories: StoryRef[], target: "sound" | "session" = "sound") {
     const titles = stories.map((s) => `"${s.title}"`);
     const shown = titles.slice(0, 3);
     const more = titles.length - shown.length;
@@ -96,10 +98,12 @@ export class SoundInUse extends Error {
         : shown.length > 1
           ? `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`
           : shown[0];
+    const subject = target === "session" ? "A sound in this session" : "This sound";
+    const then = target === "session" ? "delete the session" : "delete it";
     super(
       stories.length === 1
-        ? `This sound is on the timeline of the story ${list}. Remove it from that timeline first, then delete it.`
-        : `This sound is on the timelines of ${stories.length} stories: ${list}. Remove it from those timelines first, then delete it.`,
+        ? `${subject} is on the timeline of the story ${list}. Remove it from that timeline first, then ${then}.`
+        : `${subject} is on the timelines of ${stories.length} stories: ${list}. Remove it from those timelines first, then ${then}.`,
     );
     this.name = "SoundInUse";
     this.stories = stories;

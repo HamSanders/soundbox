@@ -633,7 +633,8 @@ const GENERATE_INPUT = {
     .default(5.0)
     .describe(
       "Clip length in seconds. A value above the model's own max_duration_s " +
-        "is refused with an error; check soundbox.list_models for per-model limits.",
+        "is refused with an error, except for edit \"extend\", which renders a longer " +
+        "target in windowed passes; check soundbox.list_models for per-model limits.",
     ),
   model: z
     .string()

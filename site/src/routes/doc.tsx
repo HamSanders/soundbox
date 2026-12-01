@@ -24,6 +24,10 @@ import { DocHtml } from "../docs/doc-html";
 import { SignalChain } from "../docs/islands/signal-chain";
 
 const GITHUB_EDIT = "https://github.com/HamSanders/soundbox/blob/main/docs";
+const GITHUB_RAW = "https://github.com/HamSanders/soundbox/raw/main/docs";
+/** plugins/crawlers.ts writes each doc's `index.md` only on a root build, so
+ *  the dev server and a sub-path build (GitHub Pages) have none to link to. */
+const HAS_MARKDOWN_MIRRORS = !import.meta.env.DEV && import.meta.env.BASE_URL === "/";
 
 /** Which live component sits under which page, and the file it is spliced
  *  into. Keyed by slug so the markdown never has to know it is on a website. */
@@ -102,9 +106,10 @@ function DocBody({ page }: { page: DocPage }) {
             Edit {file} on GitHub
           </a>
           {/* The page's Markdown, written by plugins/crawlers.ts on a root
-              build: what an agent or a reader with a script wants. */}
+              build: what an agent or a reader with a script wants. Elsewhere,
+              the raw source on GitHub. */}
           <a
-            href={`/docs/${page.slug}/index.md`}
+            href={HAS_MARKDOWN_MIRRORS ? `/docs/${page.slug}/index.md` : `${GITHUB_RAW}/${file}`}
             className="text-muted-foreground hover:text-foreground"
           >
             View as Markdown

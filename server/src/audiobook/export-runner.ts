@@ -79,7 +79,14 @@ export function runMaster(job: MasterJob): Promise<MasterJobResult> {
       ch.byteOffset === 0 && ch.byteLength === ch.buffer.byteLength ? ch : ch.slice(),
     );
     w.ref();
-    w.postMessage({ id, job: { ...job, audio } }, (audio ?? []).map((ch) => ch.buffer as ArrayBuffer));
+    try {
+      w.postMessage({ id, job: { ...job, audio } }, (audio ?? []).map((ch) => ch.buffer as ArrayBuffer));
+    } catch (exc) {
+      // A job that can't be cloned never reaches the worker: forget it here,
+      // or the worker stays ref'd waiting for an answer that never comes.
+      pending.delete(id);
+      throw exc;
+    }
   }).finally(() => {
     if (pending.size === 0) worker?.unref();
   });

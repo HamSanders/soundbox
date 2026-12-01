@@ -48,6 +48,9 @@ import { isBlackKey, liveVoice, noteLabel, unmuteAudio } from "@/lib/midi";
 import type { Voice } from "@/lib/midi";
 import { cn } from "@/lib/utils";
 import { TakeActions } from "@/components/take-actions";
+import { KEY_NAMES } from "@/lib/pitch";
+import { degree, detectKey, inKey, keyName, phrases, pitchTag } from "@/lib/vocal";
+import type { MusicalKey, VocalRange } from "@/lib/vocal";
 import type { TakeActionsProps } from "@/components/take-actions";
 
 /** The drawn pitch range, C2 to C7. Five octaves covers anything played on a
@@ -89,6 +92,8 @@ export function PianoRollTitle() {
   const bpm = useMidiStore((s) => s.bpm);
   const setBpm = useMidiStore((s) => s.setBpm);
   const noteCount = useMidiStore((s) => s.notes.length);
+  const source = useMidiStore((s) => s.source);
+  const vocal = useMidiStore((s) => s.vocal);
 
   return (
     <div className="flex min-w-0 items-center gap-3">
@@ -110,6 +115,14 @@ export function PianoRollTitle() {
       <span className="text-muted-foreground truncate text-xs">
         {noteCount === 0 ? "empty" : `${noteCount} ${noteCount === 1 ? "note" : "notes"}`}
       </span>
+      {/* SPIKE: which clip these notes belong to, so the roll never looks
+          like a loose document. */}
+      {source && vocal && (
+        <span className="label-caps min-w-0 truncate">
+          <span className="text-muted-foreground">editing </span>
+          {source.name}
+        </span>
+      )}
       <Button
         size="icon-xs"
         variant="ghost"
@@ -143,6 +156,14 @@ export function PianoRoll({
   const addNotes = useMidiStore((s) => s.addNotes);
   const updateNote = useMidiStore((s) => s.updateNote);
   const removeNote = useMidiStore((s) => s.removeNote);
+  // SPIKE (text to vocals): the key, the singer's range, and the words.
+  const key = useMidiStore((s) => s.key);
+  const setKey = useMidiStore((s) => s.setKey);
+  const range = useMidiStore((s) => s.range);
+  const vocal = useMidiStore((s) => s.vocal);
+  const source = useMidiStore((s) => s.source);
+  const sung = notes.some((n) => n.lyric);
+  const [editing, setEditing] = useState<string | null>(null);
 
   const [pxPerBeat, setPxPerBeat] = useState(52);
   const [snap, setSnap] = useState("0.25");
@@ -211,6 +232,30 @@ export function PianoRoll({
 
   const noteAtY = (y: number): number =>
     Math.min(HIGH, Math.max(LOW, HIGH - Math.floor(y / ROW_H)));
+
+  // SPIKE: a take opened from a clip scrolls to where its notes are. Five
+  // octaves is taller than the panel, and a sung part sits below the middle.
+  useEffect(() => {
+    const box = scroller.current;
+    const now = useMidiStore.getState().notes;
+    if (!box || now.length === 0) return;
+    const pitches = now.map((n) => n.note);
+    const mid = (Math.max(...pitches) + Math.min(...pitches)) / 2;
+    box.scrollTop = Math.max(0, (HIGH - mid) * ROW_H + RULER_H - box.clientHeight / 2);
+  }, [source?.take_id]);
+
+  /** Select a note and bring it into view, from the words sheet. */
+  const reveal = (note: RollNote): void => {
+    select(note.id);
+    hear(note.note, 0.3);
+    const box = scroller.current;
+    if (!box) return;
+    box.scrollTo({
+      left: Math.max(0, note.start_s * pxPerSecond - box.clientWidth / 3),
+      top: Math.max(0, (HIGH - note.note) * ROW_H - box.clientHeight / 2),
+      behavior: "smooth",
+    });
+  };
 
   /* ---------------------------------------------------------------- gestures */
 
@@ -404,7 +449,18 @@ export function PianoRoll({
         <span className="text-muted-foreground text-xs">
           Drag to draw · drag a note&apos;s right edge to lengthen ·{" "}
           <kbd className="text-foreground">Alt</kbd> defeats snapping
+          {sung && <> · double-click a note to change its word</>}
         </span>
+        <KeyPicker
+          value={key}
+          onChange={setKey}
+          onDetect={() => {
+            const found = detectKey(notes);
+            setKey(found);
+            if (found) toast(`Sounds like ${keyName(found)}`);
+          }}
+          canDetect={notes.length > 0}
+        />
       </div>
 
       {/* --------------------------------------------------- keyboard and grid */}
@@ -427,14 +483,19 @@ export function PianoRoll({
                 key={note}
                 onPointerDown={() => hear(note, 0.4)}
                 className={cn(
-                  "border-border/40 flex cursor-pointer items-center justify-end border-b pr-1 text-[0.6rem] select-none",
+                  "border-border/40 relative flex cursor-pointer items-center justify-end border-b pr-1 text-[0.6rem] select-none",
                   isBlackKey(note)
                     ? "bg-foreground text-background hover:bg-foreground/80"
                     : "bg-background text-muted-foreground hover:bg-muted",
                 )}
                 style={{ height: ROW_H }}
               >
-                {note % 12 === 0 ? noteLabel(note) : ""}
+                {/* SPIKE: with a key set, every note of the key is named and
+                    the root gets a signal tick: the rows you can sing on. */}
+                {key && degree(note, key) === 1 && (
+                  <span className="bg-signal absolute inset-y-0.5 left-0 w-0.5" aria-hidden="true" />
+                )}
+                {key ? (inKey(note, key) ? noteLabel(note) : "") : note % 12 === 0 ? noteLabel(note) : ""}
               </div>
             ))}
           </div>
@@ -476,15 +537,56 @@ export function PianoRoll({
                 backgroundSize: `100% ${ROW_H * 2}px, 100% 100%, 100% 100%`,
               }}
             >
+              {/* SPIKE: the key, as rows that are not in it going grey. */}
+              {key &&
+                rows.map((row) =>
+                  inKey(row, key) ? null : (
+                    <div
+                      key={`k${row}`}
+                      aria-hidden="true"
+                      className="bg-foreground/10 pointer-events-none absolute inset-x-0"
+                      style={{ top: (HIGH - row) * ROW_H, height: ROW_H }}
+                    />
+                  ),
+                )}
+              {/* SPIKE: the singer's range, as two dashed edges that say whose. */}
+              {range && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="border-warn/60 text-warn label-caps pointer-events-none absolute inset-x-0 border-b border-dashed pl-1 text-[10px] leading-none"
+                    style={{ top: (HIGH - range.high - 1) * ROW_H, height: ROW_H }}
+                  >
+                    above {range.name.toLowerCase()}&apos;s range
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="border-warn/60 text-warn label-caps pointer-events-none absolute inset-x-0 border-t border-dashed pt-0.5 pl-1 text-[10px] leading-none"
+                    style={{ top: (HIGH - range.low + 1) * ROW_H, height: ROW_H }}
+                  >
+                    below
+                  </div>
+                </>
+              )}
               {notes.map((note) => {
                 const selected = note.id === selectedId;
+                const offKey = key !== null && !inKey(note.note, key);
+                const outOfRange = range !== null && (note.note < range.low || note.note > range.high);
                 return (
                   <div
                     key={note.id}
                     role="button"
                     tabIndex={-1}
-                    aria-label={`${noteLabel(note.note)}, ${note.duration_s.toFixed(2)} seconds`}
+                    aria-label={`${note.lyric ? `${note.lyric}: ` : ""}${noteLabel(note.note)}, ${note.duration_s.toFixed(2)} seconds${offKey ? ", off key" : ""}${outOfRange ? ", outside the range" : ""}`}
+                    title={[
+                      note.lyric && `“${note.lyric}”`,
+                      pitchTag(note.note, key),
+                      outOfRange && `outside ${range?.name}'s range`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                     onPointerDown={(event) => onNotePointerDown(event, note)}
+                    onDoubleClick={() => !readOnly && setEditing(note.id)}
                     onPointerMove={onPointerMove}
                     onPointerUp={onPointerUp}
                     onPointerCancel={onPointerUp}
@@ -499,6 +601,10 @@ export function PianoRoll({
                       selected
                         ? "border-foreground bg-primary"
                         : "border-primary/60 bg-primary/70 hover:bg-primary",
+                      // SPIKE: outside the singer's range fills rust; off the
+                      // key gets a dashed rust edge. Two marks, two questions.
+                      outOfRange && "bg-warn hover:bg-warn",
+                      offKey && "border-warn border-2 border-dashed",
                     )}
                     style={{
                       left: note.start_s * pxPerSecond,
@@ -507,7 +613,33 @@ export function PianoRoll({
                       height: ROW_H - 2,
                       opacity: 0.5 + note.velocity * 0.5,
                     }}
-                  />
+                  >
+                    {editing === note.id ? (
+                      <input
+                        autoFocus
+                        aria-label="Word on this note"
+                        defaultValue={note.lyric ?? ""}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        className="bg-background text-foreground absolute -top-5 left-0 z-30 h-5 w-24 rounded-sm border px-1 text-xs"
+                        onBlur={(e) => {
+                          const lyric = e.target.value.trim();
+                          updateNote(note.id, { lyric: lyric || undefined });
+                          setEditing(null);
+                        }}
+                        onKeyDown={(e) => {
+                          e.stopPropagation();
+                          if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur();
+                        }}
+                      />
+                    ) : (
+                      sung && (
+                        // Above the bar, so a short note still shows its word.
+                        <span className="text-foreground pointer-events-none absolute -top-[13px] left-0 text-[10px] leading-none whitespace-nowrap">
+                          {note.lyric || "·"}
+                        </span>
+                      )
+                    )}
+                  </div>
                 );
               })}
             </div>
@@ -515,12 +647,189 @@ export function PianoRoll({
         </div>
       </div>
 
-      <TakeActions
-        playheadS={playheadS}
-        readOnly={readOnly}
-        canCover={canCover}
-        onPlace={onPlace}
-      />
+      {(sung || key) && (
+        <WordsSheet
+          notes={notes}
+          secPerBeat={secPerBeat}
+          musicalKey={key}
+          range={range}
+          selectedId={selectedId}
+          onPick={reveal}
+        />
+      )}
+
+      {vocal ? (
+        // SPIKE: a sung take is not rendered on a synth; it is sung again,
+        // and only the phrases that changed (see the spike doc).
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            onClick={() =>
+              toast(`Re-singing as ${vocal.voice_name}`, {
+                description:
+                  "Mock: the real job re-sings only the phrases whose words or notes changed.",
+              })
+            }
+          >
+            Re-sing changed phrases
+          </Button>
+          <span className="text-muted-foreground label-caps">
+            {vocal.voice_name} ·{" "}
+            {vocal.path === "song"
+              ? "tune written by ACE-Step"
+              : vocal.path === "sung"
+                ? "from your singing"
+                : "from drawn notes"}
+            {vocal.semitone_shift
+              ? ` · moved ${vocal.semitone_shift > 0 ? "+" : ""}${vocal.semitone_shift} semitones`
+              : ""}
+          </span>
+        </div>
+      ) : (
+        <TakeActions
+          playheadS={playheadS}
+          readOnly={readOnly}
+          canCover={canCover}
+          onPlace={onPlace}
+        />
+      )}
     </div>
   );
 }
+
+/* ------------------------------------------- SPIKE: the key and the words */
+
+const NO_KEY = "none";
+
+function KeyPicker({
+  value,
+  onChange,
+  onDetect,
+  canDetect,
+}: {
+  value: MusicalKey | null;
+  onChange: (key: MusicalKey | null) => void;
+  onDetect: () => void;
+  canDetect: boolean;
+}) {
+  return (
+    <div className="ml-auto flex items-center gap-1.5">
+      <Label htmlFor="roll-key" className="text-muted-foreground text-[0.7rem]">
+        Key
+      </Label>
+      <Select
+        value={value ? `${value.root}:${value.scale}` : NO_KEY}
+        onValueChange={(v) => {
+          if (v === NO_KEY) return onChange(null);
+          const [root, scale] = v.split(":").map(Number);
+          onChange({ root: root ?? 0, scale: scale === 2 ? 2 : 1 });
+        }}
+      >
+        <SelectTrigger id="roll-key" size="sm" className="h-7 w-32">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={NO_KEY}>No key</SelectItem>
+          {([1, 2] as const).flatMap((scale) =>
+            KEY_NAMES.map((_, root) => (
+              <SelectItem key={`${root}:${scale}`} value={`${root}:${scale}`}>
+                {keyName({ root, scale })}
+              </SelectItem>
+            )),
+          )}
+        </SelectContent>
+      </Select>
+      <Button size="sm" variant="outline" className="h-7" disabled={!canDetect} onClick={onDetect}>
+        Detect
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * The words with the note each one is sung on, a line per phrase.
+ *
+ * The roll answers "where is this note"; this answers "what am I singing",
+ * which is the question a singer asks. Each word is a button that finds its
+ * note in the roll.
+ */
+function WordsSheet({
+  notes,
+  secPerBeat,
+  musicalKey,
+  range,
+  selectedId,
+  onPick,
+}: {
+  notes: RollNote[];
+  secPerBeat: number;
+  musicalKey: MusicalKey | null;
+  range: VocalRange | null;
+  selectedId: string | null;
+  onPick: (note: RollNote) => void;
+}) {
+  const lines = phrases(notes, secPerBeat);
+  const offKey = musicalKey ? notes.filter((n) => !inKey(n.note, musicalKey)).length : 0;
+  const outside = range ? notes.filter((n) => n.note < range.low || n.note > range.high).length : 0;
+  return (
+    <div className="border-border/70 max-h-44 shrink-0 overflow-auto rounded-lg border px-3 py-2">
+      <div className="text-muted-foreground label-caps mb-1 flex flex-wrap gap-x-3">
+        <span className="text-foreground">
+          Words and notes{musicalKey ? ` · ${keyName(musicalKey)}` : ""}
+        </span>
+        {musicalKey && (
+          <span className={cn(offKey > 0 && "text-warn")}>
+            {offKey === 0 ? "every note in key" : `${offKey} off key`}
+          </span>
+        )}
+        {range && (
+          <span className={cn(outside > 0 && "text-warn")}>
+            {outside === 0
+              ? `all in ${range.name.toLowerCase()}'s range, ${noteLabel(range.low)} to ${noteLabel(range.high)}`
+              : `${outside} outside ${range.name.toLowerCase()}'s range`}
+          </span>
+        )}
+      </div>
+      {lines.map((line, i) => (
+        <div key={i} className="flex flex-wrap gap-x-0.5 gap-y-1 py-0.5">
+          {line.map((n) => {
+            const off = musicalKey !== null && !inKey(n.note, musicalKey);
+            const out = range !== null && (n.note < range.low || n.note > range.high);
+            const d = musicalKey ? degree(n.note, musicalKey) : null;
+            return (
+              <button
+                key={n.id}
+                type="button"
+                onClick={() => onPick(n)}
+                title={off ? "Off key: click to find it in the roll" : "Find it in the roll"}
+                className={cn(
+                  "hover:bg-muted flex flex-col items-start rounded-[4px] px-1 py-0.5 text-left",
+                  n.id === selectedId && "bg-muted",
+                )}
+              >
+                <span
+                  className={cn(
+                    "text-sm leading-tight",
+                    off && "decoration-warn underline decoration-dashed underline-offset-4",
+                  )}
+                >
+                  {n.lyric || "·"}
+                </span>
+                <span
+                  className={cn(
+                    "readout text-muted-foreground text-[10px] leading-tight",
+                    (off || out) && "text-warn",
+                  )}
+                >
+                  {noteLabel(n.note)}
+                  {musicalKey ? ` ${d ?? "×"}` : ""}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+

@@ -42,6 +42,8 @@ export interface MidiNote {
   velocity: number;
   start_s: number;
   duration_s: number;
+  /** SPIKE (text to vocals): the syllable sung on this note. */
+  lyric?: string;
 }
 
 const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];

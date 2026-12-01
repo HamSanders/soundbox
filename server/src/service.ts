@@ -1619,7 +1619,7 @@ export class MirliService {
   importSound(
     audio: dsp.Audio,
     sampleRate: number,
-    options: { name: string; source: string; projectId?: string | null },
+    options: { name: string; source: string; projectId?: string | null; normalize?: boolean },
   ): Sound {
     return this.writeSound(audio, sampleRate, {
       model: options.source,
@@ -1630,7 +1630,7 @@ export class MirliService {
       cfg: null,
       projectId: options.projectId ?? null,
       trim: false,
-      normalize: true,
+      normalize: options.normalize ?? true,
     });
   }
 

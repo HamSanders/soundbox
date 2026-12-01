@@ -385,7 +385,7 @@ export interface DownloadFailure extends Failure {
 
 export interface Job {
   id: string;
-  kind: "generate" | "download" | "separate" | "speak" | "convert" | "segment" | "export" | "selftest" | "transcribe";
+  kind: "generate" | "download" | "separate" | "speak" | "convert" | "segment" | "export" | "selftest" | "transcribe" | "sing";
   status: JobStatus;
   phase: JobPhase;
   progress: number;
@@ -963,6 +963,8 @@ export const clipMidiSchema = z.object({
         velocity: z.number().min(0).max(1),
         start_s: z.number().min(0).max(3600),
         duration_s: z.number().gt(0).max(600),
+        /** SPIKE (text to vocals): the syllable sung on this note. */
+        lyric: z.string().max(40).optional(),
       }),
     )
     .min(1)
@@ -978,9 +980,23 @@ export const clipMidiSchema = z.object({
       strength: z.number().min(0).max(1),
     })
     .nullish(),
-  role: z.enum(["dry", "cover"]).default("dry"),
+  /** SPIKE (text to vocals): "vocal" is a sung take whose notes carry words. */
+  role: z.enum(["dry", "cover", "vocal"]).default("dry"),
   /** Shared by the dry clip and its cover. */
   take_id: z.string().min(1).max(64),
+  /** SPIKE (text to vocals): how a sung take was made, and the singer's range
+   *  and key for the roll. See docs/text-to-vocals-spike.md. */
+  vocal: z
+    .object({
+      path: z.enum(["song", "notes", "sung"]),
+      lyrics: z.string().max(20000),
+      voice_name: z.string().max(80),
+      low: z.number().int().min(0).max(127),
+      high: z.number().int().min(0).max(127),
+      semitone_shift: z.number().int().min(-48).max(48),
+      key: z.object({ root: z.number().int().min(0).max(11), scale: z.union([z.literal(1), z.literal(2)]) }).nullable(),
+    })
+    .optional(),
 });
 
 export type ClipMidi = z.infer<typeof clipMidiSchema>;

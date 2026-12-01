@@ -2370,6 +2370,14 @@ export function StudioEditor({
             // clip and brings the panel that describes it back onto the stack.
             onOpenSample={(id) => {
               setSelectedId(id);
+              // SPIKE (text to vocals): a sung clip opens in the piano roll,
+              // because its words and notes are what you came to change.
+              const seg = (segments.data ?? []).find((x) => x.id === id);
+              if (seg?.midi?.role === "vocal") {
+                if (useMidiStore.getState().source?.segmentId !== id) editNotes(seg);
+                else showPanel("roll", true);
+                return;
+              }
               showPanel("sample", true);
             }}
             // Same road a recording takes: into the library first, then onto

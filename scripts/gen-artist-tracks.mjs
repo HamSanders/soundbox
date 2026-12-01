@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Renders one signature track per artist on the /music roster.
 //
-// Same shape as gen-music-tracks.mjs: POST /api/generate, poll the job, pull
+// Same shape as the render step of gen-music-catalog.ts: POST /api/generate, poll the job, pull
 // the WAV, encode it to MP3, write a manifest beside the
 // files. Output lands next to the artist covers in site/public/music/artists/
 // as <slug>.mp3, with manifest.json keyed by slug.

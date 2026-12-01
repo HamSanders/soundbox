@@ -592,11 +592,10 @@ Drag a dial up and down to change it (hold `Shift` for a four-times finer
 sweep). Dials also work from the keyboard: arrows nudge by one step, `Shift` +
 arrow by ten, `Home` and `End` jump to the ends. Wet/dry is a horizontal slider.
 
-> **Devices are heard on the timeline; they are not baked into the export.** The
-> mixdown applies clip gain, track gain, mute, solo, trims and fades, but no
-> devices. Applying the rack on export would need a second implementation of all
-> eight devices in the server's DSP. The rack shows this warning where you add a
-> device.
+> **Devices are in the export.** The mixdown runs each track's clips through
+> its rack, in order, before the track's volume, the same way the timeline
+> plays them. Bypassed devices are left out. Reverb and delay tails are kept
+> past the last clip until they fade out.
 >
 Racks are stored with the story, on each track next to its name, mute, solo
 and volume, so they reach every window and every machine that opens the story,
@@ -824,7 +823,12 @@ not on any particular phrasing.
 - Clip gain and track gain both apply; muted clips and un-soloed tracks are left
   out.
 - Trims are applied, so a shortened clip is short in the file too.
-- Devices are **not** applied. See the rack, above.
+- Each track's devices are applied, after the clip gain and before the track
+  gain. Bypassed devices are skipped, and reverb and delay tails ring on past
+  the last clip.
+- The server renders the devices from the same settings with its own DSP. Each
+  one follows the algorithm the studio's version uses, so it sounds the same,
+  but the file is not bit-for-bit what the browser played.
 
 The result is a normal sound. It appears in your library with the story's title
 and can be dropped onto another timeline.
@@ -863,8 +867,7 @@ Splitting a voiced line keeps all the words on the first half, because there is
 no reliable way to tell which words fall on each side of the cut.
 
 An agent can change the same track properties the export applies: name, mute,
-solo and gain. There is no MCP tool for the device rack, because the export
-ignores it.
+solo, gain and the device rack.
 
 The studio runs on an ordinary HTTP API: `/api/stories`, its `/tracks` and
 `/segments`, and `/export`. See [the API reference](./API.md) to call it

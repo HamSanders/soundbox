@@ -144,7 +144,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     name: "soundbox.list_models",
     title: "List sound models",
     blurb:
-      "Available models with status and licence. Also lists each speech model's delivery options. A misspelled option is ignored silently, with no error.",
+      "Available models with status, licence and what each one supports: lyrics, a negative prompt, a seed, and the extend, cover and repaint edits. Also lists each speech model's delivery options. A misspelled option is ignored silently, with no error.",
     group: "sounds",
     args: [],
   },
@@ -395,7 +395,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     name: "soundbox.add_device",
     title: "Add an effect to a track",
     blurb:
-      "Puts a compressor, EQ, reverb, delay, distortion, gate, limiter or autotune on one lane's rack. The studio shows it as it lands; the export still mixes dry.",
+      "Puts a compressor, EQ, reverb, delay, distortion, gate, limiter or autotune on one lane's rack. The studio shows it as it lands, and the export renders it.",
     group: "arrangement",
     args: [
       { name: "story_id", type: "string", required: true },

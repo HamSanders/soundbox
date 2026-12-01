@@ -11,6 +11,7 @@ to follow [Semantic Versioning](https://semver.org/).
 - **Phones get a bottom tab bar.** Below 600 px wide, Home, Library, Create, Studio and Voices sit in a bar along the bottom, with Create in the middle. The player sits just above it.
 - **Tablets get a rail.** From 600 to 839 px, the same places run down the left edge with their labels, and a menu button at the top opens the full sidebar.
 - **Touch-friendly controls.** On a touch screen every button has a tap area of at least 44 px, menu rows are 44 px tall, and controls that only appeared on hover are always shown. Timeline clips and tracks get a ⋯ button for the menu you'd normally right-click for; those menus open as a sheet from the bottom. The piano roll gets a Delete note button.
+- **Effects are in the export.** Exporting a story now runs each track through its device rack (compressor, EQ, reverb, delay, distortion, gate, limiter, autotune) before the track's volume, the same order the timeline plays them in. Bypassed devices are left out, and reverb and delay tails ring on past the last clip until they fade. Agents get the same mixdown from `soundbox.export_story`.
 - **Sort the Library.** A sort menu at the end of the filter row lists sounds newest first, oldest first, longest first, shortest first or by name. The API's `GET /api/sounds` takes the same orders as `sort=newest|oldest|longest|shortest|name`.
 
 ### Changed
@@ -34,6 +35,11 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 - **A new desktop install can make sound without a command line.** The desktop app does not ship the audio.cpp runtime, and nothing in the app installed it, so every model download failed with "isn't on this machine yet". A model's first download now installs the runtime before the weights, from the Models page, first-run setup and the API alike. The Models page says when the runtime is missing and has **Install runtime**, as do a **Runtime missing** model's details and Settings → Models & engines. If `MIRLI_AUDIOCPP_BIN` points at a missing file, Mirli does not install over it and says to fix the path. Servers with downloads turned off (`MIRLI_DISABLE=downloads`) still refuse both.
+- **Deleting a sound that has stems or edited versions works.** It used to fail with a server error. The stems and edits stay in the library and only lose their link to the original.
+- **A sound on a story's timeline can't be deleted by accident.** Deleting it now stops with a message naming the story, instead of a server error. Take it off the timeline first.
+- **"Normalise loudness" can be switched off.** Switching it off in Settings did nothing, because the server ignored the change. Over the API, `PATCH /api/settings` with `"normalize_lufs": null` now turns normalisation off.
+- **Agents can see what each model supports.** `soundbox.list_models` over MCP now returns `supports` for every model: `lyrics`, `negative_prompt`, `seed`, `extend`, `cover` and `repaint`. The tool descriptions already told agents to check it there.
+- **`npx soundbox` works after the first build of a fresh clone.** It used to need a second `npm install` after `npm run build`. Before the build, the command now says to run `npm run build`.
 
 ## [0.6.4] - 2026-11-25
 

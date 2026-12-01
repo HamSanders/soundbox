@@ -66,13 +66,16 @@ export function openInBrowser(url: string): Promise<void> {
 }
 
 /**
- * Send every link to an off-machine page (the star, Mirli Cloud, About, docs)
- * to the default browser.
+ * Send every link to an off-machine page (the star, About, docs) to the
+ * default browser, in a new tab.
  *
  * A link with `target="_blank"` was meant to reach the shell's new-window
  * handler, which opens the browser, but in WebView2 those presses did
  * nothing. So the press is caught here, on the way down, and handed to the
- * shell's `open_in_browser` command instead. A link without a target is
+ * shell's `open_in_browser` command instead. The page is served from
+ * http://127.0.0.1, which Tauri treats as a remote origin, so the command only
+ * works because src-tauri/capabilities/app-window.json grants it (with
+ * build.rs declaring it). A link without a target is
  * caught too: followed in place it would swap the app out of its own window.
  * Returns the cleanup.
  */
@@ -86,7 +89,14 @@ export function routeExternalLinksToBrowser(): () => void {
     if (link.hasAttribute("download")) return;
     if (!isOffMachineWebPage(link.href)) return;
     event.preventDefault();
-    void openInBrowser(link.href).catch((err) => console.error("could not open link", err));
+    const href = link.href;
+    void openInBrowser(href).catch((err) => {
+      // Never let a press vanish: if the command is refused (it was, in 0.7.1
+      // and 0.7.2, before capabilities/app-window.json granted it), hand the
+      // page to the shell's new-window handler, which opens the browser too.
+      console.error("could not open link", err);
+      window.open(href, "_blank", "noopener");
+    });
   };
   document.addEventListener("click", onPress, true);
   document.addEventListener("auxclick", onPress, true);

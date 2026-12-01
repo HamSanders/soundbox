@@ -6,6 +6,12 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Join Mirli Cloud without leaving the app.** Mirli Cloud in the sidebar and in the "You" sheet now opens a small sign-up dialog: type your email, press Join, and you're on the waitlist. The dialog remembers that you joined.
+
+### Fixed
+- **Star and About open in your browser for real this time.** In 0.7.1 and 0.7.2 the desktop app's links to other sites were still dead: the app page wasn't allowed to call the command that opens the browser, and the refusal was silent. It is allowed now, and if opening ever fails the link falls back to the shell's own handler rather than doing nothing. The Activity page's backend check and Restart button had the same problem and work again too.
+
 ## [0.7.2] - 2026-12-01
 
 ### Fixed

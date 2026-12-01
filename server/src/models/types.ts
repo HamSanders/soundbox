@@ -24,7 +24,7 @@
 
 import type { Audio } from "../audio/dsp.js";
 import type { ModelInfo, ModelProvider } from "../schemas.js";
-import type { EditSpec, ProgressFn } from "./audiocpp.js";
+import type { EditSpec, ProgressFn, VcSettings, VcTarget } from "./audiocpp.js";
 
 /** What every task method returns: samples plus the rate they are at. */
 export interface RenderedAudio {
@@ -99,10 +99,12 @@ export interface GenerationModel {
     text: string,
     options: SpeakOptions & { signal: AbortSignal },
   ): AsyncGenerator<StreamChunk>;
+  /** Re-voice a clip. `target` names the voice (a reference clip, a voice
+   *  the package ships, or a trained checkpoint); see audiocpp.ts VcTarget. */
   convert(
     sourceWavPath: string,
-    voiceRefPath: string,
-    options?: { seed?: number | null; progress?: ProgressFn },
+    target: VcTarget,
+    options?: VcSettings & { seed?: number | null; progress?: ProgressFn },
   ): Promise<RenderedAudio>;
   separate(
     sourceWavPath: string,

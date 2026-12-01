@@ -23,6 +23,7 @@ import {
   LibraryIcon,
   ChartNoAxesGanttIcon,
   MicIcon,
+  MicVocalIcon,
   PhoneIcon,
   MoonIcon,
   PlusIcon,
@@ -118,6 +119,7 @@ const NAV_STUDIO: NavItem[] = [
     hue: "studio",
   },
   { to: "/voice/lab", label: "Voice Lab", icon: MicIcon, end: false, hue: "voice" },
+  { to: "/voice/convert", label: "Convert Vocals", icon: MicVocalIcon, end: false, hue: "voice" },
   // Calls: talking with a character in real time, by voice. Pulled from
   // releases until they are ready (lib/features.ts).
   ...(CALLS_ENABLED ? [{ to: "/calls", label: "Calls", icon: PhoneIcon, end: false, hue: "voice" } as NavItem] : []),

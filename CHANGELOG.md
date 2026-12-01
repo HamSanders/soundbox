@@ -6,6 +6,9 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Convert vocals.** A new page beside the Voice Lab sings a recorded vocal again in another voice, keeping the melody, timing and words. Upload, record or pick a vocal, optionally strip the instrumental first, pick a cloned voice (Seed-VC singing) or one of RVC's voices, shift the pitch by semitones, set the strength, and run several conversions at once. Every take lands in your library. Voices trained from your recordings appear there once training exists. `POST /api/convert` takes the same new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
+
 ## [0.7.2] - 2026-12-01
 
 ### Fixed

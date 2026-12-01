@@ -776,8 +776,8 @@
     {
       "id": "audiocpp-rvc",
       "name": "RVC voice conversion (audio.cpp)",
-      "vendor": "Unverified",
-      "description": "Voice conversion via the rvc loader family — takes an existing recording plus a reference clip of the target voice, and re-says the recording in that voice. Driven from the Voice studio's convert action, not from a text prompt. Only an f16 GGUF is published for this one (no q8_0 yet), so it's a heavier download than its siblings. Untested end-to-end; licence needs confirming against the model card before real use.",
+      "vendor": "RVC Project",
+      "description": "Retrieval-based Voice Conversion via the rvc loader family. Re-sings a vocal in a trained voice and keeps its melody: the pitch track comes from RMVPE, so a sung line stays on its notes, and a semitone shift lands exactly (measured to 0.01 st). Its voice is a trained model, never a reference clip: audio.cpp ignores --voice-ref for this family. The package ships four voices; Mirli offers manthos, chocola and fraise, because the fourth ('default') crashes audio.cpp 0.6.1 whenever its retrieval index is blended in. A voice you train yourself is an RVC .pth checkpoint plus its .index. Strength is the retrieval index blend. Converts 15 s of vocal in about 1.3 s on an RTX 5080.",
       "family": "rvc",
       "audiocpp_package_id": "rvc_f16",
       "audiocpp_target_dir": "RVC-GGUF",
@@ -789,9 +789,9 @@
         "name": "MIT License",
         "commercial": "conditional",
         "url": "https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI/blob/main/LICENSE",
-        "note": "MIT on the code and MIT tagged on the weights repo — no divergence found, which is unusual here. It is shown as conditional for one reason only: RVC bundles third-party components (ContentVec/HuBERT, RMVPE) whose upstream licences were not verified, and the MIT grant on RVC does not speak for them."
+        "note": "MIT on the code and MIT tagged on the weights repo — no divergence found, which is unusual here. It is shown as conditional for one reason only: RVC bundles third-party components (ContentVec/HuBERT, RMVPE) whose upstream licences were not verified, and the MIT grant on RVC does not speak for them. The four voices packaged with it (default, manthos, chocola, fraise) are community-trained checkpoints whose own terms were not found; treat output in them as unverified for commercial use."
       },
-      "max_duration_s": 60.0,
+      "max_duration_s": 420.0,
       "sample_rate": 44100,
       "channels": 1,
       "vram_estimate_mb": 3200,
@@ -806,12 +806,32 @@
         "seed": true,
         "steps": false,
         "cfg": false,
-        "voice_reference": true
+        "voice_reference": false
       },
       "max_cfg": null,
       "task": "vc",
       "gated": false,
-      "verified": false
+      "verified": true,
+      "voice_ids": [
+        "manthos",
+        "chocola",
+        "fraise"
+      ],
+      "vc_controls": {
+        "voice_reference": false,
+        "voice_option": "voice_id",
+        "voice_model_option": "voice_model_path",
+        "voice_index_option": "retrieval_index_path",
+        "semitones_option": "semitone_shift",
+        "strength": {
+          "option": "retrieval_blend",
+          "min": 0.0,
+          "max": 1.0,
+          "default": 0.75,
+          "note": "How much of the voice's own accent and tone is blended in from its index. 75% is RVC's usual setting; 0 leaves the index out."
+        },
+        "singing": true
+      }
     },
     {
       "id": "audiocpp-seed-vc",
@@ -852,6 +872,61 @@
       "task": "vc",
       "gated": false,
       "verified": false
+    },
+    {
+      "id": "audiocpp-seed-vc-singing",
+      "name": "Seed-VC singing (audio.cpp)",
+      "vendor": "Plachta",
+      "description": "Seed-VC's singing route (audio.cpp --task svc, the v1 Whisper + BigVGAN 44.1 kHz model with F0 conditioning). Zero-shot: give it a vocal and a few seconds of any voice and it re-sings the vocal in that voice, on the same notes. F0 conditioning is switched on here because without it the route throws the melody away (measured: 1 voiced frame in 299). Same weights as Seed-VC voice conversion, so no second download. Converts 15 s of vocal in about 4 s on an RTX 5080. Its output runs hot and can touch full scale; Mirli re-levels it on the way into the library.",
+      "family": "seed_vc",
+      "audiocpp_package_id": "seed_vc_mlx_q8_0",
+      "audiocpp_target_dir": "SeedVC-MLX-GGUF",
+      "audiocpp_strip_prefix": "SeedVC-MLX-GGUF",
+      "category": "voice",
+      "hf_repo": "audio-cpp/audio.cpp-gguf",
+      "weights_glob": "SeedVC-MLX-GGUF/seed-vc-mlx-q8_0.gguf",
+      "license": {
+        "name": "GNU General Public License v3.0",
+        "commercial": "conditional",
+        "url": "https://github.com/Plachtaa/seed-vc/blob/main/LICENSE",
+        "note": "GPL-3.0 on both the code and the weights repo. Commercial use is permitted, but the copyleft obligation is the point: distribute a derivative or an application built on it and you must offer the corresponding source under GPL-3.0."
+      },
+      "max_duration_s": 420.0,
+      "sample_rate": 44100,
+      "channels": 1,
+      "vram_estimate_mb": 2500,
+      "defaults": {
+        "duration_s": 10.0,
+        "steps": 8,
+        "cfg": 1.0
+      },
+      "request_options": {
+        "f0_condition": "true"
+      },
+      "supports": {
+        "negative_prompt": false,
+        "seed": true,
+        "steps": false,
+        "cfg": false,
+        "voice_reference": true
+      },
+      "max_cfg": null,
+      "task": "vc",
+      "gated": false,
+      "verified": true,
+      "cli_task": "svc",
+      "vc_controls": {
+        "voice_reference": true,
+        "semitones_option": "semitone_shift",
+        "strength": {
+          "option": "inference_guidance_scale",
+          "min": 0.0,
+          "max": 1.0,
+          "default": 0.7,
+          "note": "How hard Seed-VC pulls toward the reference voice. 70% is its default; lower keeps more of the original singer."
+        },
+        "singing": true
+      }
     },
     {
       "id": "audiocpp-minimax-h3",

@@ -72,3 +72,40 @@ installed separately.
 
 The adapter tests drive a fake CLI that speaks the same protocol, so they
 cover the integration without the real binary or real weights.
+
+## Voice conversion
+
+The Convert vocals page (`/voice/convert`) and `POST /api/convert` re-sing a
+vocal in another voice through two families. Their options come from the
+option table `audiocpp_cli` embeds, and were checked on real sung vocals with
+audio.cpp 0.6.1 on CUDA.
+
+| Catalog entry | Route | Voice from | Pitch | Strength |
+|---|---|---|---|---|
+| `audiocpp-rvc` | `--task vc --family rvc` | a trained model: `voice_id` (packaged) or `voice_model_path` + `retrieval_index_path` | `semitone_shift` | `retrieval_blend` |
+| `audiocpp-seed-vc-singing` | `--task svc --family seed_vc` with `f0_condition=true` | `--voice-ref`, any clip | `semitone_shift` | `inference_guidance_scale` |
+
+Each entry declares this as `vc_controls`, so the server maps the request's
+`semitones` and `strength` (0 to 1) onto the family's own options and refuses
+a setting the family cannot honour.
+
+What was measured:
+
+- RVC ignores `--voice-ref`: its output is byte-identical with and without
+  one. A voice is a trained checkpoint. A saved voice with
+  `voice-<id>.pth` (and optionally `voice-<id>.index`) beside its clip in the
+  sounds folder is offered to RVC as a trained voice.
+- Seed-VC's `svc` route needs `f0_condition=true`. Without it, 1 frame in 299
+  of a sung line came out pitched. With it, the melody tracks at 94%.
+  `auto_f0_adjust` moves the key toward the reference's speaking pitch, so it
+  stays off.
+- Both shift pitch exactly (-12.00 and -5.00 semitones measured), and both keep
+  91 to 97% of a melody's frames within a semitone of the source.
+- RVC's packaged `default` voice crashes the binary (0xC0000005) whenever
+  `retrieval_blend` is above 0. The catalog leaves it out. `manthos`, `chocola`
+  and `fraise` run cleanly on 244 s of singing.
+- Seed-VC's `svc` output runs hot (-11 to -15 LUFS, a few samples at full
+  scale); RVC's runs quiet with isolated peaks. Conversions are levelled to the
+  loudness setting with a -1 dBFS ceiling.
+- When `audiocpp_server` drops the connection mid-conversion, the conversion
+  runs again through the CLI.

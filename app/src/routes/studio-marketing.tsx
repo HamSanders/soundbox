@@ -58,22 +58,16 @@ function Close() {
     >
       <div className="mx-auto w-full max-w-5xl">
         <div className="max-w-2xl">
-          <p className="label-caps text-primary">
-            Running it
-          </p>
           <h2
             id="studio-close-heading"
-            className="font-heading mt-2 text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
+            className="font-heading text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
           >
-            The studio ships with Mirli
+            The studio comes with Mirli
           </h2>
           <p className="text-muted-foreground mt-3 leading-relaxed">
-            There is no account and nothing extra to buy. The timeline runs
-            against the same local server on{" "}
-            <code className="font-mono text-xs">127.0.0.1:17494</code> as the
-            rest of the app, and generates with the models you downloaded. Read
-            each model's licence first: it decides what you may do with the
-            output.
+            It's free and there's no account to make. You generate with the
+            models you pick, and each model's licence says what you're allowed
+            to do with what it makes.
           </p>
         </div>
 
@@ -103,7 +97,7 @@ export function StudioMarketingPage() {
     <div className="text-foreground overflow-x-clip">
       <SeoHead
         title="Multi-track studio for generated audio | Mirli"
-        description="Cast a script across speakers, lay music and sound effects on a timeline, add per-track effects and mix down to one file. Everything is generated and arranged on your own machine."
+        description="Cast a script across voices, lay music and sound effects on a timeline, add effects to each track and mix it all down to one file."
         path="/studio"
         image="/product/app-studio.jpg"
         imageAlt="The Mirli studio: a script cast across three voices above a timeline with narration, dialogue, a music bed, ambience and sound effects on five lanes"

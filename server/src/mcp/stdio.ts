@@ -31,7 +31,7 @@ import { z } from "zod";
 import { bearerHeaders } from "../auth.js";
 import { DEFAULT_HOST, DEFAULT_PORT, VERSION } from "../config.js";
 import { ProgressReporter } from "./progress.js";
-import { MCP_INSTRUCTIONS } from "./server.js";
+import { MCP_INSTRUCTIONS, summariseSupports } from "./server.js";
 import { envVar } from "../env.js";
 
 const BASE_URL = envVar("MIRLI_URL") || `http://${DEFAULT_HOST}:${DEFAULT_PORT}`;
@@ -318,7 +318,9 @@ export function build(): McpServer {
     "soundbox.list_models",
     {
       title: "List sound models",
-      description: "List models with status and licence. Check commercial use terms.",
+      description:
+        "List models with status, licence and `supports` (which of lyrics, negative_prompt, " +
+        "seed and the extend / cover / repaint edits each one takes). Check commercial use terms.",
     },
     async () =>
       await report("soundbox.list_models", {}, clientOf(), async () => {
@@ -333,6 +335,7 @@ export function build(): McpServer {
             commercial_use: e.license.commercial,
             max_duration_s: e.max_duration_s,
             sample_rate: e.sample_rate,
+            supports: summariseSupports(e.supports),
           })),
         );
       }),

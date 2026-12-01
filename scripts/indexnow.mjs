@@ -73,20 +73,16 @@ if (urls.length === 0) fail("sitemap.xml lists no pages");
 const foreign = urls.filter((u) => !u.startsWith(`${origin}/`));
 if (foreign.length) fail(`sitemap has URLs outside ${origin}, e.g. ${foreign[0]}`);
 
-// The stripped text only feeds a change hash; it is never rendered. The loop
-// runs the passes until nothing changes so nested tags can't survive.
+// The stripped text only feeds a change hash; it is never rendered or sent.
+// Angle brackets are blanked last so no tag text survives in any form.
 function fingerprint(html) {
-  const strip = (s) =>
-    s
-      .replace(/<script\b(?![^>]*application\/ld\+json)[^>]*>[\s\S]*?<\/script>/gi, "")
-      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
-      .replace(/<link\b[^>]*>/gi, "");
-  let text = html;
-  for (let prev = null; prev !== text; ) {
-    prev = text;
-    text = strip(text);
-  }
-  text = text.replace(/\/assets\/[^"'\s),]+/g, "/assets/").replace(/\s+/g, " ");
+  const text = html
+    .replace(/<script\b(?![^>]*application\/ld\+json)[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
+    .replace(/<link\b[^>]*>/gi, "")
+    .replace(/\/assets\/[^"'\s),]+/g, "/assets/")
+    .replace(/[<>]/g, " ")
+    .replace(/\s+/g, " ");
   return createHash("sha256").update(text).digest("hex").slice(0, 16);
 }
 

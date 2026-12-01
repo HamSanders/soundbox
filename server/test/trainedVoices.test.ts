@@ -29,12 +29,28 @@ import { TRAINED_VOICE_MODEL, medianPitch, suggestedShift } from "../src/service
 import type { ChildLike, Spawner } from "../src/training/rvcTrainer.js";
 import type { Job } from "../src/schemas.js";
 
-function sineWav(seconds: number, hz = 220, rate = 16_000): Buffer {
+/** A mono 16-bit sine WAV, written by hand: a minute of clip at the low
+ *  default rate stays small and fast, since CI runners are slower than a
+ *  desktop and these tests make several. */
+function sineWav(seconds: number, hz = 220, rate = 4_000): Buffer {
   const n = Math.round(seconds * rate);
-  const ch = Array.from({ length: n }, (_, i) => Math.round(Math.sin((2 * Math.PI * hz * i) / rate) * 8000));
-  const wav = new WaveFile();
-  wav.fromScratch(1, rate, "16", ch);
-  return Buffer.from(wav.toBuffer());
+  const buf = Buffer.alloc(44 + n * 2);
+  buf.write("RIFF", 0);
+  buf.writeUInt32LE(36 + n * 2, 4);
+  buf.write("WAVEfmt ", 8);
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20);
+  buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(rate, 24);
+  buf.writeUInt32LE(rate * 2, 28);
+  buf.writeUInt16LE(2, 32);
+  buf.writeUInt16LE(16, 34);
+  buf.write("data", 36);
+  buf.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i += 1) {
+    buf.writeInt16LE(Math.round(Math.sin((2 * Math.PI * hz * i) / rate) * 8000), 44 + i * 2);
+  }
+  return buf;
 }
 
 /** A child process that does `work` and then closes, or never closes until
@@ -161,7 +177,8 @@ describe("suggested pitch shift", () => {
   });
 });
 
-describe("trained singing voices", () => {
+// Each case runs a whole job through the queue; give slow CI runners room.
+describe("trained singing voices", { timeout: 30_000 }, () => {
   let app: FastifyInstance;
   let dataDir: string;
   let fake: FakeApplio;

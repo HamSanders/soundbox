@@ -246,6 +246,9 @@ function openDatabase(path: string, prune: boolean): Database {
   return db;
 }
 
+/** The ids `randomUUID()` mints for voices. */
+const VOICE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
 /** The model every trained singing voice converts through. */
 export const TRAINED_VOICE_MODEL = "audiocpp-rvc";
 /** Shortest clip worth adding, and the bounds on a voice's whole set. */
@@ -2742,7 +2745,7 @@ export class MirliService {
       throw new ModelError(`'${existing.name}' is training. Cancel it before deleting the voice.`);
     }
     if (existing?.kind === "trained") {
-      await rm(this.trainedVoiceDir(voiceId), { recursive: true, force: true }).catch(() => {});
+      await rm(this.trainedVoiceDir(existing.id), { recursive: true, force: true }).catch(() => {});
     }
     const files = new Set(this.db.voiceSampleFilenames(voiceId));
     const reference = this.db.voiceFilename(voiceId);
@@ -2773,8 +2776,15 @@ export class MirliService {
     return trainer.resolveRuntime(this.config.paths.runtimes, this.trainerEnv);
   }
 
-  /** `<data dir>/voice-models/<id>`: a trained voice's model files. */
+  /**
+   * `<data dir>/voice-models/<id>`: a trained voice's model files.
+   *
+   * Callers pass the id read back from the database, never the one in the
+   * request URL, and it must be one of the UUIDs the server itself mints:
+   * nothing a client sends can name a folder outside `voice-models`.
+   */
   private trainedVoiceDir(voiceId: string): string {
+    if (!VOICE_ID.test(voiceId)) throw new ModelError(`'${voiceId}' is not a voice id.`);
     return join(this.config.paths.voiceModels, voiceId);
   }
 
@@ -2928,10 +2938,11 @@ export class MirliService {
     }
     const before = voice.trained;
     this.db.setTrainedInfo(voiceId, { ...before, status: "training", last_error: null });
+    const id = voice.id; // the database's copy, not the request's
     const job = this.jobs.submit(
       "train_voice",
-      { model: "rvc-trainer", voice_id: voiceId, epochs: req.epochs, batch_size: req.batch_size },
-      (handle) => this.runTrainVoice(handle, voiceId, req.epochs, req.batch_size, total, before, runtime),
+      { model: "rvc-trainer", voice_id: id, epochs: req.epochs, batch_size: req.batch_size },
+      (handle) => this.runTrainVoice(handle, id, req.epochs, req.batch_size, total, before, runtime),
     );
     this.trainJobs.set(voiceId, job.id);
     return job;
@@ -3360,7 +3371,7 @@ export class MirliService {
     const sourcePath = this.absolutePath(source.id);
     if (sourcePath === null) throw new ModelError(`Source sound '${source.id}' has no file on disk.`);
     const target = this.db.getVoice(req.voice_id);
-    const trainedFiles = target?.kind === "trained" ? this.trainedModelFiles(req.voice_id) : null;
+    const trainedFiles = target?.kind === "trained" ? this.trainedModelFiles(target.id) : null;
     if (target?.kind === "trained" && trainedFiles === null) {
       throw new ModelError(`'${target.name}' has no trained model on disk. Train it again.`);
     }

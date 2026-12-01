@@ -30,9 +30,11 @@ const PLATFORMS = new Set(["win32-x64", "darwin-arm64", "darwin-x64", "linux-x64
 const VERSION_RE = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 const KEEP_SECONDS = 60 * 60 * 24 * 400;
 const LATEST_TTL_MS = 5 * 60 * 1000;
-/** Stars move slowly and the API's unauthenticated limit is 60 an hour per
- *  address, so one look an hour per warm instance is plenty. */
-const STARS_TTL_MS = 60 * 60 * 1000;
+/** How long a warm instance reuses a star count. The app's star button
+ *  refreshes every few minutes through /api/stars (api/stars.ts), so this
+ *  is what "live" means: within ten minutes. Six looks an hour per instance
+ *  stays well inside the API's unauthenticated limit of 60 an hour. */
+const STARS_TTL_MS = 10 * 60 * 1000;
 const TIMEOUT_MS = 4000;
 
 export interface Deps {
@@ -68,7 +70,7 @@ async function latestVersion(deps: Deps): Promise<string | null> {
  *  it from). `GITHUB_TOKEN`, when set, lifts the rate limit. A failure answers
  *  with the last count seen, or null: stars are decoration, never a reason for
  *  the update check to fail. */
-async function starCount(deps: Deps): Promise<number | null> {
+export async function starCount(deps: Deps): Promise<number | null> {
   if (starsCache && deps.now() - starsCache.at < STARS_TTL_MS) return starsCache.stars;
   try {
     const headers: Record<string, string> = {

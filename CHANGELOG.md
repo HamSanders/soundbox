@@ -6,6 +6,8 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-01
+
 ### Fixed
 - **Star, Mirli Cloud and About open your browser again in the desktop app.** In 0.7.0 on Windows these links did nothing when pressed. The app now hands any link to another site straight to your default browser.
 
@@ -444,7 +446,8 @@ Initial public release, MIT-licensed. Everything below is new.
   `SOUNDBOX_ALLOWED_HOSTS`), and requires JSON or an `X-Soundbox` header on
   mutating API requests.
 
-[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/HamSanders/soundbox/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/HamSanders/soundbox/compare/v0.6.4...v0.7.0
 [0.6.4]: https://github.com/HamSanders/soundbox/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/HamSanders/soundbox/compare/v0.6.2...v0.6.3

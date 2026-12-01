@@ -101,6 +101,10 @@ What was measured:
   stays off.
 - Both shift pitch exactly (-12.00 and -5.00 semitones measured), and both keep
   91 to 97% of a melody's frames within a semitone of the source.
+- 0.6.1's CLI accepts `voice_model_path` but rejects `retrieval_index_path`
+  ("unknown RVC request option"), although its own option table lists it.
+  Later builds accept it. Only the packaged voices, whose indexes are built in,
+  were converted end to end here; a user-trained checkpoint was not.
 - RVC's packaged `default` voice crashes the binary (0xC0000005) whenever
   `retrieval_blend` is above 0. The catalog leaves it out. `manthos`, `chocola`
   and `fraise` run cleanly on 244 s of singing.

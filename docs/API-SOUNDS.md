@@ -34,6 +34,45 @@ The sound endpoints return this object:
 | `parent_id` | string or null | The sound it was derived from (a stem, an edit, a split half) |
 | `artwork` | string or null | URL of its cover art, `/artwork/<FILE>.png` |
 | `voice_id` | string or null | The saved voice that read it, when exactly one did |
+| `qa` | object or null | The automatic quality check. See [Quality check](#quality-check). Null for sounds it never ran on |
+
+### Quality check
+
+Mirli checks every render from generate, speak, a story line and a voice
+conversion before saving it. It does not check imports, stems, splits or
+mixes, so their `qa` is null, as it is for sounds made before the check.
+
+| Field | Type | Description |
+|---|---|---|
+| `verdict` | string | `pass`, `warn` or `fail` |
+| `reasons` | string[] | What it found, failures first. For a dialogue, a fault in one line reads `line 2: silent` |
+| `lufs` | number or null | Integrated loudness of the file |
+| `true_peak_db` | number or null | True peak of the file, in dBTP |
+| `overs`, `flat_tops`, `clicks` | integer | Samples over full scale, clipped runs, and sharp jumps |
+| `silence` | number | Share of the model's output under -60 dBFS, 0 to 1 |
+| `dc_offset` | number | Mean of the signal |
+| `retried` | boolean | Present and true when a failed first take was replaced |
+| `retry_reasons` | string[] | Why the first take failed |
+| `speech` | object | For speech, when a transcription model is installed: `wer` (word error rate against the script, 0 is word for word), `lines_checked` and `model` |
+| `version` | integer | Version of the thresholds |
+
+A render fails when the model's output is silent or clipped, when the file's
+true peak is above -0.5 dBTP, when samples go past full scale, or when the
+file is louder than -8 LUFS. It warns on a true peak above -1 dBTP, loudness
+above -12 or below -35 LUFS, more than 60% silence, DC offset and clicks. A
+bell or a coin has a sharp attack, so clicks only ever warn.
+
+Speech gets one more check when a transcription model (Qwen3-ASR) is
+installed. Each line is transcribed on the CPU, so the voice model keeps the
+GPU, and compared with the script. Half the words wrong or more fails as
+garbled; a quarter or more warns. Lines under four words, stage directions in
+brackets and numbers are not judged. The check listens to at most 60 seconds
+of speech per request, about 15 seconds of extra work on a desktop CPU.
+
+When the model's output is silent, clipped or garbled and the request did not set a
+`seed`, Mirli throws that take away and renders once more with a new seed. If
+the second take fails too, it is kept and marked, and the app shows a
+"Silent", "Clipped", "Garbled" or "Too loud" label on it.
 
 ## List sounds
 

@@ -27,6 +27,7 @@ import {
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { QualityBadge } from "@/components/quality-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -688,6 +689,7 @@ export function SoundCard({
             className="text-muted-foreground mt-0.5 flex min-w-0 items-center gap-1 truncate text-xs"
             title={recipeLine(sound, modelName)}
           >
+            <QualityBadge qa={sound.qa} className="mr-1" />
             <UserRoundIcon className="size-3 shrink-0" aria-hidden="true" />
             <span className="truncate">{recipeLine(sound, modelName)}</span>
             {sound.tags.length > 0 && (
@@ -800,6 +802,7 @@ export function SoundCard({
             {sound.name}
           </button>
           <p className="text-muted-foreground mt-0.5 truncate text-sm" title={log}>
+            <QualityBadge qa={sound.qa} className="mr-2 align-middle" />
             {/* The model rides here until the row is wide enough for its own
                 column. */}
             <span className="@6xl:hidden">{modelName ?? sound.model} · </span>

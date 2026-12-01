@@ -113,4 +113,11 @@ export interface GenerationModel {
     wavPath: string,
     options?: { language?: string | null; progress?: ProgressFn },
   ): Promise<{ text: string; language: string | null }>;
+  /**
+   * Speech to text on the CPU, outside the model manager: nothing is loaded
+   * or unloaded, so whatever model holds the GPU keeps it. Used by the
+   * automatic quality check to listen to a line the moment it is spoken.
+   * Resolves null when the weights or the binary are missing.
+   */
+  transcribeOnCpu?(wavPath: string, timeoutS?: number): Promise<string | null>;
 }

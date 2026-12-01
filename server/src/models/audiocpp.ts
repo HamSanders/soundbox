@@ -2203,6 +2203,28 @@ export class AudioCppModel {
    * `--text-out` and the per-segment detail (where the detected language
    * lives) with `--segments-out`.
    */
+  async transcribeOnCpu(wavPath: string, timeoutS = 120): Promise<string | null> {
+    if (this.spec.task !== "asr") return null;
+    const weights = await this.weightsFile();
+    const binary = await findBinary();
+    if (weights === null || binary === null) return null;
+    const tmp = await mkdtemp(join(tmpdir(), "soundbox-audiocpp-asr-check-"));
+    try {
+      const textOut = join(tmp, "transcript.txt");
+      // Always the CPU: the GPU belongs to the speech model that just read the
+      // line, and taking it would mean unloading that model and loading it back.
+      await runChild(
+        [binary, "--task", "asr", "--family", this.spec.family, "--model", weights,
+          "--backend", "cpu", "--audio", wavPath, "--text-out", textOut],
+        undefined,
+        timeoutS,
+      );
+      return await readFile(textOut, "utf8").catch(() => null);
+    } finally {
+      await rm(tmp, { recursive: true, force: true }).catch(() => {});
+    }
+  }
+
   async transcribe(
     wavPath: string,
     options: { language?: string | null; progress?: ProgressFn } = {},

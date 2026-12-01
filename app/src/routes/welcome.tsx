@@ -59,7 +59,7 @@ const HERO_SAMPLES: ExampleId[] = [
   "song-own-machine",
   "chip-ambience",
   "inst-lofi",
-  "voice-intro",
+  "voice-narrator-carol",
   "door-heavy-vault",
 ];
 
@@ -192,7 +192,7 @@ function Hero() {
     <>
       <section
         aria-labelledby="hero-heading"
-        className="border-border/60 relative overflow-hidden border-b"
+        className="relative overflow-x-clip"
       >
         {/* Decorative only: a soft wash behind the headline, drawn from the
             accent token. Hidden from assistive tech. */}

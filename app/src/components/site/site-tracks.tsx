@@ -290,14 +290,15 @@ export function SiteInlinePlayer({ audio, id, label }: { audio: SiteAudio; id: s
  *  edges lined up with theirs. Below `md` the page scrolls under it, so there
  *  it keeps a frosted fill. The close button stops the sound and puts the
  *  dock away, and the panels take the room back (`--site-dock-live`, read by
- *  the frame's `--site-dock`). */
+ *  the frame's `--site-dock`). The hero cards on the homepage and /video
+ *  open the same dock, so it claims its room on any page. */
 export function SiteDock({ audio, trailing }: { audio: SiteAudio; trailing?: ReactNode }) {
   const { current, playing } = audio;
   const open = current != null;
   useEffect(() => {
     const root = document.documentElement.style;
-    if (open) root.removeProperty("--site-dock-live");
-    else root.setProperty("--site-dock-live", "0px");
+    // Claimed while open, on any page: the frame reads it to leave room.
+    root.setProperty("--site-dock-live", open ? "72px" : "0px");
     return () => {
       root.removeProperty("--site-dock-live");
     };

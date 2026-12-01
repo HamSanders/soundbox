@@ -75,13 +75,14 @@ import {
 } from "@/lib/queries";
 import { useUiPrefs, wantsRail } from "@/lib/ui-prefs";
 import { formatMb, formatRelative } from "@/lib/format";
-import { cloudWaitlistHref, SITE_URL } from "@/lib/marketing-links";
+import { SITE_URL } from "@/lib/marketing-links";
 import { useSessionStore } from "@/lib/session-store";
 import { api, type Model, type Session, type Sound } from "@/lib/api";
 import { useDetailStore } from "@/lib/detail-store";
 import { cn } from "@/lib/utils";
 import { isDesktop } from "@/lib/desktop";
 import { CALLS_ENABLED } from "@/lib/features";
+import { CloudSignupDialog } from "@/components/cloud-signup-dialog";
 import { ThemeDialog } from "@/components/theme-dialog";
 import { hidesSidebar, useSidebarPeek } from "@/components/sidebar-peek";
 
@@ -704,6 +705,20 @@ function DeviceStatus() {
 
 /** Theme: opens a dialog for light or dark and the background behind the
  *  panels. The icon shows the mode you are in. */
+/** Mirli Cloud: opens the sign-up dialog rather than leaving the app. */
+function CloudButton() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <SidebarMenuButton tooltip="Mirli Cloud" onClick={() => setOpen(true)}>
+        <CloudIcon />
+        <span>Mirli Cloud</span>
+      </SidebarMenuButton>
+      <CloudSignupDialog open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
 function ThemeButton() {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme !== "light";
@@ -800,12 +815,7 @@ export function AppSidebar() {
             {/* The hosted version, while it takes a waitlist. Here with About
                 rather than in the top bar: findable, never in the way. */}
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Mirli Cloud" asChild>
-                <a href={cloudWaitlistHref("app-sidebar")} target="_blank" rel="noreferrer noopener">
-                  <CloudIcon />
-                  <span>Mirli Cloud</span>
-                </a>
-              </SidebarMenuButton>
+              <CloudButton />
             </SidebarMenuItem>
             {can.updates && <UpdateNotice />}
             <SidebarMenuItem>

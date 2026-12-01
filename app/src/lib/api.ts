@@ -1902,6 +1902,9 @@ export interface MirliApi {
   getUpdateStatus(): Promise<UpdateStatus>;
   /** Ask now, whatever the once-a-day throttle says. A no-op when the check is off. */
   checkForUpdate(): Promise<UpdateStatus>;
+  /** Put an email on the Mirli Cloud waitlist (the app's sign-up dialog). The
+   *  server passes it to cloud.mirli.app; nothing else goes with it. */
+  joinCloudWaitlist(email: string): Promise<{ status: "joined" }>;
   listProfiles(): Promise<ProfileList>;
   /** Creates without switching — making a library and opening it are separate
    *  decisions. */
@@ -2488,6 +2491,9 @@ export const httpApi: MirliApi = {
   getUpdateStatus: () => request<UpdateStatus>("/api/update"),
 
   checkForUpdate: () => request<UpdateStatus>("/api/update/check", { method: "POST" }),
+
+  joinCloudWaitlist: (email) =>
+    request<{ status: "joined" }>("/api/cloud/waitlist", { method: "POST", body: JSON.stringify({ email }) }),
 
   listProfiles: () => request<ProfileList>("/api/profiles"),
 

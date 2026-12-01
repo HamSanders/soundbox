@@ -3794,6 +3794,14 @@ export const mockApi: MirliApi = {
     return mockUpdateStatus();
   },
 
+  async joinCloudWaitlist(email: string) {
+    await wait(400);
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email.trim())) {
+      throw new ApiError("That doesn't look like an email address.", 400);
+    }
+    return { status: "joined" as const };
+  },
+
   async updateSettings(patch: SettingsPatch) {
     await wait(160);
     // Write-only keys are stripped and turned into their `*_set` booleans, the

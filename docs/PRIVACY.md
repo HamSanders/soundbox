@@ -53,6 +53,10 @@ when the check above is turned off.
   you do.
 - **OpenTelemetry export** sends MCP call traces to the collector you name. Off
   until you set one.
+- **The Mirli Cloud waitlist** gets the email address you type into the Mirli
+  Cloud dialog when you press Join. Your Mirli server passes it to
+  cloud.mirli.app; nothing about your install goes with it. The email you get
+  back has a link that takes you off the list.
 
 Nothing else is sent. If you see a request that is not on this page, please
 open an issue.

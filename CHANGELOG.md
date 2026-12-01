@@ -9,6 +9,16 @@ to follow [Semantic Versioning](https://semver.org/).
 ### Added
 - **Convert vocals.** A new page beside the Voice Lab sings a recorded vocal again in another voice, keeping the melody, timing and words. Upload, record or pick a vocal, optionally strip the instrumental first, pick a cloned voice (Seed-VC singing) or one of RVC's voices, shift the pitch by semitones, set the strength, and run several conversions at once. Every take lands in your library. Voices trained from your recordings appear there once training exists. `POST /api/convert` takes the same new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
 
+## [0.7.3] - 2026-12-01
+
+### Added
+- **Join Mirli Cloud without leaving the app.** Mirli Cloud in the sidebar and in the "You" sheet now opens a small sign-up dialog: type your email, press Join, and you're on the waitlist. The dialog remembers that you joined.
+
+### Fixed
+- **Star and About open in your browser for real this time.** In 0.7.1 and 0.7.2 the desktop app's links to other sites were still dead: the app page wasn't allowed to call the command that opens the browser, and the refusal was silent. It is allowed now, and if opening ever fails the link falls back to the shell's own handler rather than doing nothing. The Activity page's backend check and Restart button had the same problem and work again too.
+- **Updating no longer looks like a crash.** On Windows the app closes while an update installs. Until now nothing was on screen during that time, so it looked like Mirli had quit. A small progress window now shows while the update installs, and when Mirli reopens its window comes to the front.
+- **One Mirli at a time.** Opening the desktop app while it's already running brings the open window forward instead of opening a second one.
+
 ## [0.7.2] - 2026-12-01
 
 ### Fixed
@@ -455,7 +465,8 @@ Initial public release, MIT-licensed. Everything below is new.
   `SOUNDBOX_ALLOWED_HOSTS`), and requires JSON or an `X-Soundbox` header on
   mutating API requests.
 
-[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.7.3...HEAD
+[0.7.3]: https://github.com/HamSanders/soundbox/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/HamSanders/soundbox/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/HamSanders/soundbox/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/HamSanders/soundbox/compare/v0.6.4...v0.7.0

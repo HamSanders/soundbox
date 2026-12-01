@@ -12,6 +12,12 @@ Builds on two open PRs: Convert vocals (HamSanders/soundbox#235) and Train your 
 
 ## Recommendation (read this if nothing else)
 
+**Round 2 (after a look at the page):** Studio is the home, and the page is a tools-page front door. The part
+worth building first, whatever the path, is **seeing which word sits on which note, in which key**: words on the
+notes in the piano roll, the key shaded, a words-and-pitches sheet under the grid, and the singer's range on top.
+That is now in the prototype, inside full-frame Studio ([Words and key in Studio](#round-2-words-and-key-in-studio)).
+The order below still holds for the engine work; the editor lives in Studio rather than on the page.
+
 1. **Build path (a) first, as a page.** Lyrics and a style go to ACE-Step, the vocal is separated and converted
    to the trained voice, and the result comes back as a dry vocal and a mix. Every step already runs in Mirli or
    in the proven `pipeline.sh`. It is one server job chaining existing jobs, plus one page. It gives the user a
@@ -164,6 +170,33 @@ sections, top to bottom in the order the decisions are made: words, tune, voice,
 
 Studio is the timeline and story editor. The page above is a front door; Studio is where takes live.
 
+### Round 2: words and key in Studio
+
+Feedback on the page: it is harder to approach than full-frame Studio, but knowing what words land on what
+notes, in what key, is the useful part. So the second prototype puts that in Studio, on the panels it already has.
+
+- **The Vocal lane** shows each clip's words along its bottom edge, at the time each is sung. A word that would
+  overlap the one before is skipped, so a zoomed-out clip stays readable.
+- **Right-click → Edit words and notes** opens the take in the existing Piano roll panel. There is no new editor.
+- **The roll** gains, for a sung take:
+  - the syllable above each note; double-click a note to change its word;
+  - a **Key** picker with **Detect**. Rows outside the key go grey, the keyboard names only the notes in the key,
+    and the root gets a signal tick. A note off the key gets a dashed rust edge;
+  - the singer's **range** as two dashed rust lines ("above my voice's range", "below"). A note outside it is
+    filled rust;
+  - a **Words and notes** sheet under the grid: the lyric line by line, each syllable over its pitch and scale
+    degree (`har E3 5`), with a summary ("A minor · 1 off key · 1 outside my voice's range"). Click a word to find
+    its note;
+  - **Re-sing changed phrases** in place of the synth render buttons, plus a line saying how the take was made.
+- **Detect** is a plain count: for each of the 24 major and minor keys, how much of the melody's length sits in
+  it, plus a bonus when the last note is the root. That is enough for one phrase. A real build should read the
+  key from the backing track's chords, since a melody alone often fits two keys (C major and A minor here).
+
+Why this shape: the two warnings answer different questions. Rust fill means "your voice can't reach this";
+a dashed edge means "this isn't in the song's key". Together they tell you whether to move the whole song, one
+phrase, or one note. For path (a), where ACE-Step writes the tune, this is how you see what it wrote before your
+voice sings it, and fix one word's note.
+
 ### A Vocal lane
 
 ```
@@ -189,7 +222,9 @@ Studio is the timeline and story editor. The page above is a front door; Studio 
 
 ### Data: one shape for every path
 
-Extend `ClipMidi` rather than add a parallel type (proposal, not built):
+Extend `ClipMidi` rather than add a parallel type. The round 2 prototype adds `lyric`, `role: "vocal"` and a
+`vocal` block to the app's type (`app/src/lib/api.ts`), with the range and key standing in for `voice_id` until a
+voice record carries its range. The server does not store any of it yet. The proposal:
 
 ```ts
 interface ClipMidi {
@@ -267,4 +302,20 @@ Screenshots, taken headlessly from the mock build:
 
 ![Studio hand-off](./text-to-vocals/04-to-studio.png)
 
-Studio ↗ on a take only says what would land in Studio.
+Studio ↗ on a take says what would land in Studio, and links to the seeded song below.
+
+### Round 2: in Studio
+
+Mock mode also seeds a song, **Harbour lights (vocal spike)**, at `#/studio/music/story-spike-vocal`. It has a
+Backing lane and a Vocal lane whose clip carries 19 sung syllables. On purpose, one note is above the trained
+voice's range and one is off the key. The changes are in `piano-roll.tsx` (key, range, words, sheet),
+`story-timeline.tsx` (words on the clip, the menu label), `midi-store.ts` (key, range, vocal), `lib/vocal.ts` (key
+detection and helpers) and `mock.ts` (the seed). A MIDI take without words gets only the Key picker; everything
+else appears only when notes have words.
+
+| | |
+|---|---|
+| ![The Vocal lane with its words](./text-to-vocals/08-studio-vocal-lane.png) | ![The roll with words, key and range](./text-to-vocals/09-roll-words-key.png) |
+| The Vocal lane: the words under the waveform, at the time each is sung | Edit words and notes: A minor shaded, range edges, "No" in rust above the range, "night" off key |
+| ![An off-key word, renamed](./text-to-vocals/10-off-key-word.png) | ![Dark](./text-to-vocals/11-roll-words-key-dark.png) |
+| Clicking "night" in the sheet finds its note. Double-clicking renamed it "dark"; Detect named A minor | The same in dark |

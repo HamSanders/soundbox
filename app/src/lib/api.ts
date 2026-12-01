@@ -1061,15 +1061,30 @@ export interface StorySegment {
  */
 export interface ClipMidi {
   /** Seconds from the start of the take. */
-  notes: { note: number; velocity: number; start_s: number; duration_s: number }[];
+  notes: { note: number; velocity: number; start_s: number; duration_s: number; lyric?: string }[];
   /** The roll's tempo, for its bar grid. */
   bpm?: number;
   /** The dry synth preset (lib/midi `INSTRUMENTS`). */
   instrument: string;
   /** What the cover asked for; null on a take only placed dry. */
   cover?: { prompt: string; strength: number } | null;
-  role: "dry" | "cover";
+  /** SPIKE (text to vocals): "vocal" is a sung take whose notes carry words. */
+  role: "dry" | "cover" | "vocal";
   take_id: string;
+  /** SPIKE (text to vocals): how the take was sung, and the singer's range
+   *  and key for the roll. See docs/text-to-vocals-spike.md. */
+  vocal?: {
+    path: "song" | "notes" | "sung";
+    lyrics: string;
+    voice_name: string;
+    /** The voice's comfortable range, inclusive MIDI notes. */
+    low: number;
+    high: number;
+    semitone_shift: number;
+    /** Root pitch class and `SCALES` index (1 major, 2 minor); null until
+     *  detected or chosen. */
+    key: { root: number; scale: 1 | 2 } | null;
+  };
 }
 
 /**

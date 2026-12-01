@@ -2632,7 +2632,7 @@ function ClipMenu({
         {onEditNotes && segment.midi && (
           <MenuRow onClick={run(() => onEditNotes(segment))}>
             <MusicIcon className="size-3.5" />
-            Edit notes
+            {segment.midi.role === "vocal" ? "Edit words and notes" : "Edit notes"}
           </MenuRow>
         )}
         <MenuRow
@@ -3340,6 +3340,9 @@ function Clip({
       {segment.sound?.peaks?.length ? (
         <Waveform peaks={segment.sound.peaks} width={width} color={laneColor(lane, 0.85)} />
       ) : null}
+      {segment.midi?.role === "vocal" && (
+        <ClipWords segment={segment} pxPerSecond={pxPerSecond} width={width} />
+      )}
       <div className="absolute inset-x-0 top-0 flex items-center gap-1 px-1.5 py-0.5">
         {voice && width > 36 && (
           <VoiceAvatar voice={voice} className="size-3 rounded-full" />
@@ -3349,6 +3352,47 @@ function Clip({
         </span>
         {segment.muted && <VolumeXIcon className="size-2.5 shrink-0" aria-hidden="true" />}
       </div>
+    </div>
+  );
+}
+
+/**
+ * SPIKE (text to vocals): a sung clip's words, each under the moment it is
+ * sung, so the lane reads like a lyric sheet. Where the clip is too narrow
+ * for every word, a word that would collide with the one before is skipped
+ * rather than drawn on top of it.
+ */
+function ClipWords({
+  segment,
+  pxPerSecond,
+  width,
+}: {
+  segment: StorySegment;
+  pxPerSecond: number;
+  width: number;
+}) {
+  const trim = segment.trim_start_s ?? 0;
+  let lastRight = -Infinity;
+  const words: { x: number; text: string }[] = [];
+  for (const n of segment.midi?.notes ?? []) {
+    if (!n.lyric) continue;
+    const x = (n.start_s - trim) * pxPerSecond;
+    const w = n.lyric.length * 5.5 + 3;
+    if (x < 0 || x + w > width || x < lastRight) continue;
+    words.push({ x, text: n.lyric });
+    lastRight = x + w;
+  }
+  return (
+    <div className="bg-card/80 pointer-events-none absolute inset-x-0 bottom-0 h-3.5" aria-hidden="true">
+      {words.map((w, i) => (
+        <span
+          key={i}
+          className="text-foreground absolute top-0.5 font-[family-name:var(--font-log)] text-[9px] leading-none whitespace-nowrap"
+          style={{ left: w.x }}
+        >
+          {w.text}
+        </span>
+      ))}
     </div>
   );
 }

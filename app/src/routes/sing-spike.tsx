@@ -466,7 +466,13 @@ export function SingSpikePage() {
         ? `"Vocal · ${t.voice.name}" with Take ${t.n} at 0:00, and "Instrumental" under it`
         : `"Vocal · ${t.voice.name}" with Take ${t.n} at the playhead`;
     toast(`Would open Studio and add ${lanes}.`, {
-      description: "The clip keeps its words, notes, voice and shift, so Re-sing and Edit notes work there. (Spike: nothing is created.)",
+      description: "The clip keeps its words, notes, voice and shift. The seeded song shows what that looks like.",
+      action: {
+        label: "Open the seeded song",
+        onClick: () => {
+          window.location.hash = "#/studio/music/story-spike-vocal";
+        },
+      },
     });
   };
 

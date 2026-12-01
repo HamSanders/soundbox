@@ -23,6 +23,7 @@ import { DEFAULT_INSTRUMENT, quantize, writeMidiFile } from "@/lib/midi";
 import { saveBlob } from "@/lib/format";
 import type { MidiNote } from "@/lib/midi";
 import type { ClipMidi } from "@/lib/api";
+import type { MusicalKey, VocalRange } from "@/lib/vocal";
 
 /** The placed take the notes were loaded from, while they are being edited.
  *  Rendering then replaces that take's clips rather than placing new ones. */
@@ -56,12 +57,19 @@ interface MidiState {
   selectedId: string | null;
   /** Set while the notes are a placed take being edited. */
   source: TakeSource | null;
+  /** SPIKE (text to vocals): the key the roll shades, null for none. */
+  key: MusicalKey | null;
+  /** SPIKE: the singer's range, set while a sung take is being edited. */
+  range: VocalRange | null;
+  /** SPIKE: the sung take's own settings, kept so a re-sing can reuse them. */
+  vocal: ClipMidi["vocal"] | null;
 
   setInstrument: (id: string) => void;
   setBpm: (bpm: number) => void;
   setPrompt: (prompt: string) => void;
   setStrength: (strength: number) => void;
   select: (id: string | null) => void;
+  setKey: (key: MusicalKey | null) => void;
 
   /** Replace everything — an imported file, or a cleared take. Starts a new
    *  take: whatever clip was being edited is let go. */
@@ -112,15 +120,25 @@ export const useMidiStore = create<MidiState>((set) => ({
   strength: 0.8,
   selectedId: null,
   source: null,
+  key: null,
+  range: null,
+  vocal: null,
 
   setInstrument: (instrument) => set({ instrument }),
   setBpm: (bpm) => set({ bpm: Math.min(240, Math.max(20, Math.round(bpm) || 100)) }),
   setPrompt: (prompt) => set({ prompt }),
   setStrength: (strength) => set({ strength }),
   select: (selectedId) => set({ selectedId }),
+  setKey: (key) => set({ key }),
 
   setNotes: (notes) =>
-    set({ notes: sorted(notes.map(withId)), selectedId: null, source: null }),
+    set({
+      notes: sorted(notes.map(withId)),
+      selectedId: null,
+      source: null,
+      range: null,
+      vocal: null,
+    }),
   loadTake: (midi, source) =>
     set((s) => ({
       notes: sorted(midi.notes.map(withId)),
@@ -130,6 +148,11 @@ export const useMidiStore = create<MidiState>((set) => ({
       prompt: midi.cover?.prompt || s.prompt,
       strength: midi.cover?.strength ?? s.strength,
       source,
+      key: midi.vocal?.key ?? s.key,
+      range: midi.vocal
+        ? { low: midi.vocal.low, high: midi.vocal.high, name: midi.vocal.voice_name }
+        : null,
+      vocal: midi.vocal ?? null,
     })),
   detach: () => set({ source: null }),
   addNotes: (notes) => {
@@ -152,7 +175,7 @@ export const useMidiStore = create<MidiState>((set) => ({
         ? s
         : { notes: sorted(s.notes.map((n) => ({ ...n, ...quantizeOne(n, gridS) }))) },
     ),
-  clear: () => set({ notes: [], selectedId: null, source: null }),
+  clear: () => set({ notes: [], selectedId: null, source: null, range: null, vocal: null }),
 }));
 
 /** `quantize` from lib/midi works on plain notes; this keeps the id. */
@@ -182,11 +205,12 @@ export function exportTake(): number {
 export function takeNotes(): Pick<ClipMidi, "notes" | "bpm" | "instrument"> {
   const { notes, bpm, instrument } = useMidiStore.getState();
   return {
-    notes: notes.map(({ note, velocity, start_s, duration_s }) => ({
+    notes: notes.map(({ note, velocity, start_s, duration_s, lyric }) => ({
       note,
       velocity,
       start_s,
       duration_s,
+      ...(lyric ? { lyric } : {}),
     })),
     bpm,
     instrument,

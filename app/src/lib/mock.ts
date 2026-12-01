@@ -835,6 +835,30 @@ export interface SeedSound {
 }
 
 const plainSeedSounds: SeedSound[] = [
+  // SPIKE (text to vocals): the two halves of the seeded song in the studio,
+  // see `seedVocalSpike` below and docs/text-to-vocals-spike.md.
+  {
+    id: "snd-spike-backing",
+    name: "Harbour lights (backing)",
+    prompt: "late-night indie pop, soft electric piano, brushed kit, warm bass, 96 BPM, instrumental",
+    tags: ["pop", "instrumental"],
+    model: "audiocpp-ace-step",
+    duration_s: 20,
+    shape: "tonal",
+    favorite: false,
+    hours_ago: 0.5,
+  },
+  {
+    id: "snd-spike-vocal",
+    name: "Harbour lights (my voice)",
+    prompt: "sung take: ACE-Step melody, converted to My voice",
+    tags: ["vocal"],
+    model: "audiocpp-rvc",
+    duration_s: 10,
+    shape: "tonal",
+    favorite: false,
+    hours_ago: 0.4,
+  },
   {
     name: "Door slam 01",
     prompt: "heavy wooden door slam, dry room, close mic",
@@ -1075,6 +1099,112 @@ if (DEMO) {
   stories.push(...demoStories);
   segments.push(...demoSegments.map((s) => ({ ...s, sound: null })));
   tracks.push(...demoTracks);
+} else {
+  seedVocalSpike();
+}
+
+/**
+ * SPIKE (text to vocals): one song in the studio with a sung take on it, so
+ * "Edit words and notes" has something to open. The words are what ACE-Step
+ * wrote and sang (path a), moved down an octave for the trained voice; one
+ * note lands above that voice's range and one is off the key, on purpose, so
+ * the roll's two warnings have something to show.
+ */
+function seedVocalSpike(): void {
+  const story = "story-spike-vocal";
+  const bpm = 96;
+  const beat = 60 / bpm;
+  // [syllable, start beat, length in beats, MIDI note as sung]
+  const sung: [string, number, number, number][] = [
+    ["Lights", 0, 1, 52], ["on", 1, 0.5, 50], ["the", 1.5, 0.5, 50], ["har", 2, 1, 52],
+    ["bour", 3, 1, 48], ["I'm", 4, 0.5, 45], ["walk", 4.5, 0.5, 48], ["ing", 5, 1, 50],
+    ["home", 6, 2, 52],
+    ["No", 8, 1, 62], ["one", 9, 0.5, 53], ["is", 9.5, 0.5, 52], ["wait", 10, 0.5, 50],
+    ["ing", 10.5, 0.5, 52], ["the", 11, 1, 52], ["night", 12, 0.5, 49], ["is", 12.5, 0.5, 50],
+    ["my", 13, 1, 48], ["own", 14, 2, 45],
+  ];
+  const stamp = new Date(Date.now() - 20 * 60_000).toISOString();
+  stories.push({
+    id: story,
+    title: "Harbour lights (vocal spike)",
+    created_at: stamp,
+    updated_at: stamp,
+    request_options: {},
+    segment_count: 2,
+    builder: "music",
+  });
+  const base = {
+    story_id: story,
+    voice_id: null,
+    text: "",
+    language: null,
+    kind: "line" as const,
+    trim_start_s: 0,
+    fade_in_s: 0,
+    fade_out_s: 0,
+    request_options: {},
+    muted: false,
+    gain_db: 0,
+    created_at: stamp,
+    updated_at: stamp,
+    sound: null,
+  };
+  segments.push(
+    {
+      ...base,
+      id: "seg-spike-backing",
+      position: 0,
+      track_index: 1,
+      speaker: "Harbour lights (backing)",
+      sound_id: "snd-spike-backing",
+      start_s: 0,
+      duration_s: 20,
+      midi: null,
+    },
+    {
+      ...base,
+      id: "seg-spike-vocal",
+      position: 1,
+      track_index: 0,
+      speaker: "Harbour lights (my voice)",
+      sound_id: "snd-spike-vocal",
+      start_s: 6 * beat,
+      duration_s: 16 * beat,
+      midi: {
+        notes: sung.map(([lyric, at, len, note]) => ({
+          note,
+          velocity: 0.8,
+          start_s: at * beat,
+          duration_s: len * beat,
+          lyric,
+        })),
+        bpm,
+        instrument: "reed",
+        cover: null,
+        role: "vocal",
+        take_id: "take-spike-vocal",
+        vocal: {
+          path: "song",
+          lyrics: "Lights on the harbour, I'm walking home\nNo one is waiting, the night is my own",
+          voice_name: "My voice",
+          low: 43,
+          high: 60,
+          semitone_shift: -12,
+          key: { root: 9, scale: 2 },
+        },
+      },
+    },
+  );
+  const lane = (track_index: number, name: string): StoryTrack => ({
+    story_id: story,
+    track_index,
+    name,
+    muted: false,
+    soloed: false,
+    gain_db: 0,
+    devices: [],
+  });
+  tracks.push(lane(0, "Vocal"), lane(1, "Backing"));
 }
 
 const jobs = new Map<string, Job>();

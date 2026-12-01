@@ -30,6 +30,7 @@ to follow [Semantic Versioning](https://semver.org/).
 ## [0.7.0] - 2026-12-01
 
 ### Added
+- **Two free tools on the website.** `/tools/vocal-remover` splits a song into vocals and instrumental and hands both back as MP3s, with no account. `/tools/bpm-key-finder` works out a song's tempo and key in the browser, from a file or the microphone, and nothing is uploaded.
 - **"You" on phones and tablets.** A profile button at the top right of a phone, and "You" at the foot of the tablet rail, open a sheet with your profile, Projects, Models, Agents, Activity, Settings, Theme and About.
 - **Phones get a bottom tab bar.** Below 600 px wide, Home, Library, Create, Studio and Voices sit in a bar along the bottom, with Create in the middle. The player sits just above it.
 - **Tablets get a rail.** From 600 to 839 px, the same places run down the left edge with their labels, and a menu button at the top opens the full sidebar.

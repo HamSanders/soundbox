@@ -11,6 +11,9 @@ to follow [Semantic Versioning](https://semver.org/).
 - **Phones get a bottom tab bar.** Below 600 px wide, Home, Library, Create, Studio and Voices sit in a bar along the bottom, with Create in the middle. The player sits just above it.
 - **Tablets get a rail.** From 600 to 839 px, the same places run down the left edge with their labels, and a menu button at the top opens the full sidebar.
 - **Touch-friendly controls.** On a touch screen every button has a tap area of at least 44 px, menu rows are 44 px tall, and controls that only appeared on hover are always shown. Timeline clips and tracks get a ⋯ button for the menu you'd normally right-click for; those menus open as a sheet from the bottom. The piano roll gets a Delete note button.
+- **A star button in the top bar.** From 1024 px wide, the right end of the app's top bar (the title bar in the desktop app) has **Star** with the project's GitHub star count. The count comes with the daily update check, so the app makes no extra request; with update checks off the button shows no number.
+- **Mirli Cloud in the sidebar.** A **Mirli Cloud** entry under About Mirli opens the waitlist. Phones and tablets have it, and Star on GitHub, at the foot of the "You" sheet.
+- **Two new tips while the desktop app starts:** one asking for a star on GitHub, one about Mirli Cloud. Their links open in your browser.
 - **Effects are in the export.** Exporting a story now runs each track through its device rack (compressor, EQ, reverb, delay, distortion, gate, limiter, autotune) before the track's volume, the same order the timeline plays them in. Bypassed devices are left out, and reverb and delay tails ring on past the last clip until they fade. Agents get the same mixdown from `soundbox.export_story`.
 - **Sort the Library.** A sort menu at the end of the filter row lists sounds newest first, oldest first, longest first, shortest first or by name. The API's `GET /api/sounds` takes the same orders as `sort=newest|oldest|longest|shortest|name`.
 
@@ -31,6 +34,7 @@ to follow [Semantic Versioning](https://semver.org/).
 - **Bigger Library rows.** Taller rows, larger cover tiles, names and filter controls, and a line under the title saying what you can do with a sound.
 - **The desktop app's sidebar has a Home entry.** The desktop window has no logo to click, so Home sits at the top of the sidebar and takes you back to the dashboard.
 - **The desktop title bar lines up with what is under it.** The sidebar button sits above the sidebar's icons, and with the sidebar folded the back button sits above the page's left edge.
+- **Links to websites open in your browser in the desktop app.** A link to GitHub, mirli.app or anywhere else off your computer used to open a bare window inside Mirli on Windows and do nothing on macOS and Linux. It now opens in your default browser, where you are signed in.
 - **The mirli.app home page opens with sounds you can play.** Six example renders sit around the headline as cards, each drawn as its own waveform; press one to hear it. On a narrow window they are one row that scrolls sideways. The app screenshot now follows below.
 
 ### Fixed

@@ -230,7 +230,7 @@ Studio's MIDI dry render can play. See `docs/STUDIO.md`.
 |---|---|---|
 | GET / PATCH | `/api/settings` | Read or change settings |
 | GET | `/api/capabilities` | What this server lets its user do (see [Capabilities](#capabilities)) |
-| GET | `/api/update` | What the daily update check last learned: `enabled`, `current`, `latest`, `available`, `url`, `checked_at` |
+| GET | `/api/update` | What the daily update check last learned: `enabled`, `current`, `latest`, `available`, `url`, `checked_at`, and `stars` (the GitHub star count from the same answer; null when the check is off) |
 | POST | `/api/update/check` | Ask now (the Settings button). Does nothing when the check is off |
 | GET | `/api/logs` | Tail of the server log (`?lines`) |
 | GET | `/api/fs/dirs` | List folders on the server's disk (`?path`) |

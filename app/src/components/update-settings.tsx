@@ -57,7 +57,8 @@ export function UpdateSettingsCard() {
             <span className="font-mono">{host}</span> with two values: the version you are running
             ({status?.current ?? "…"}) and your platform, for example{" "}
             <span className="font-mono">win32-x64</span>. No account, no install ID, no cookies and
-            nothing about your sounds, prompts or files.
+            nothing about your sounds, prompts or files. The answer names the newest version and
+            the project's GitHub star count, which the star button in the top bar shows.
           </p>
           <p>
             <span className="text-foreground font-medium">What the project keeps.</span> A count

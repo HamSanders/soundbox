@@ -15,6 +15,9 @@ export interface ExampleStill {
   src: string;
   /** What is in the frame, for anyone who cannot see it. */
   alt: string;
+  /** The corner word, when the render is more than one kind: the Carol scene
+   *  is a narrator over foley and a score. Otherwise the card names its kind. */
+  tag?: string;
 }
 
 export const EXAMPLE_STILLS: Partial<Record<ExampleId, ExampleStill>> = {
@@ -27,4 +30,7 @@ export const EXAMPLE_STILLS: Partial<Record<ExampleId, ExampleStill>> = {
   "song-own-machine": { src: "/art/stills/guitar-amp.webp", alt: "A guitar against an amplifier on an empty stage" },
   "inst-lofi": { src: "/art/stills/record-player.webp", alt: "A record player on a desk by a rainy window" },
   "voice-intro": { src: "/art/stills/booth-mic.webp", alt: "A microphone in a dark recording booth" },
+  "voice-narrator-carol": { src: "/art/stills/foggy-street.webp", alt: "A foggy cobbled street at night under one gas lamp",
+    tag: "Voice · SFX · Music",
+  },
 };

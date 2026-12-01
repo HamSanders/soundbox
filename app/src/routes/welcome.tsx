@@ -59,7 +59,7 @@ const HERO_SAMPLES: ExampleId[] = [
   "song-own-machine",
   "chip-ambience",
   "inst-lofi",
-  "voice-intro",
+  "voice-narrator-carol",
   "door-heavy-vault",
 ];
 
@@ -192,7 +192,7 @@ function Hero() {
     <>
       <section
         aria-labelledby="hero-heading"
-        className="border-border/60 relative overflow-hidden border-b"
+        className="relative overflow-x-clip"
       >
         {/* Decorative only: a soft wash behind the headline, drawn from the
             accent token. Hidden from assistive tech. */}
@@ -207,7 +207,7 @@ function Hero() {
           <div className="relative z-10 mx-auto max-w-[41rem] px-4 pt-16 pb-10 text-center xl:px-0 xl:pt-44 xl:pb-0">
             <p className="label-caps text-muted-foreground inline-flex items-center gap-2">
               <span aria-hidden="true" className="bg-signal size-1.5 rounded-full" />
-              Press play on any card
+              Hover or tap a card to hear it
             </p>
 
             <h1

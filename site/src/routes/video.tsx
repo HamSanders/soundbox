@@ -58,7 +58,7 @@ export function VideoPage() {
 
       <section
         aria-labelledby="video-h1"
-        className="border-border/60 relative overflow-hidden border-b"
+        className="relative overflow-x-clip"
       >
         <div
           aria-hidden="true"
@@ -68,7 +68,7 @@ export function VideoPage() {
           <div className="relative z-10 mx-auto max-w-[41rem] px-4 pt-16 pb-10 text-center xl:px-0 xl:pt-44 xl:pb-0">
             <p className="label-caps text-muted-foreground inline-flex items-center gap-2">
               <span aria-hidden="true" className="bg-signal size-1.5 rounded-full" />
-              Press play on any shot
+              Hover or tap a shot to hear it
             </p>
             <h1
               id="video-h1"

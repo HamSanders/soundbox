@@ -761,3 +761,13 @@ h1 {
   border-right-width: 2px !important;
   border-right-style: solid !important;
 }
+
+/* The hero cards' bob (components/hero-clips.tsx): a slow bob of a few
+   pixels, played while a card is sounding.
+   `translate`, not `transform`, so it stacks with the cursor lean on the
+   wrapper and the hover scale on the card. Stops under reduced motion like
+   everything else above. */
+@keyframes sb-hero-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}

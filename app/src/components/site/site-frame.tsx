@@ -19,7 +19,7 @@
  * (the homepage's scroll-driven product shots read the window's scroll).
  */
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronLeftIcon, ChevronRightIcon, CloudIcon } from "@/lib/icons";
 
@@ -62,10 +62,22 @@ function siteCrumbs(pathname: string): Crumb[] {
 export function SitePanelBar({ trail: given, sticky = false }: { trail?: Crumb[]; sticky?: boolean }) {
   const { pathname } = useLocation();
   const trail = given ?? siteCrumbs(pathname);
+  // Clear over the page until the page scrolls under it: a sticky bar only
+  // needs its frosted fill once there is content behind it. A bar that does
+  // not stick never has anything behind it, so it stays clear.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!sticky) return;
+    const update = () => setScrolled(window.scrollY > 4);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [sticky]);
   return (
     <div
       className={cn(
-        "bg-background/85 supports-[backdrop-filter]:bg-background/70 z-30 flex h-12 shrink-0 items-center gap-1 px-3 backdrop-blur-md md:rounded-t-xl",
+        "z-30 flex h-12 shrink-0 items-center gap-1 px-3 transition-[background-color,backdrop-filter] duration-300 md:rounded-t-xl",
+        scrolled && "bg-background/85 supports-[backdrop-filter]:bg-background/70 backdrop-blur-md",
         sticky && "md:sticky md:top-0",
       )}
     >

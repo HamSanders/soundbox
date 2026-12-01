@@ -48,15 +48,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -66,7 +57,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
+import { InlineEdit } from "@/components/ui/inline-edit";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -363,9 +354,11 @@ function SoundDetail() {
   const stemsRef = useRef<HTMLElement>(null);
   const [playing, setPlaying] = useState(false);
   const [audioFailed, setAudioFailed] = useState(false);
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  /** The name is being edited in place (click it, or Rename in the menu). */
   const [renaming, setRenaming] = useState(false);
-  const [draftName, setDraftName] = useState("");
+  /** Set by the Rename item: the name turns into a field once the menu has
+   *  closed and let go of focus (the same handoff as `sound-card.tsx`). */
+  const renameAfterMenu = useRef(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [work, setWork] = useState<Work | null>(null);
@@ -507,12 +500,6 @@ function SoundDetail() {
     }
   };
 
-  const commitName = () => {
-    const name = draftName.trim();
-    setRenaming(false);
-    if (name && name !== sound.name) update.mutate({ id: sound.id, patch: { name } });
-  };
-
   const hasLyrics = Boolean(sound.lyrics?.trim());
   // A split that ends in the studio shows its progress here too, unless the
   // stems are already on the page and only the hand-off is left.
@@ -598,9 +585,15 @@ function SoundDetail() {
               </>
             )}
           </p>
-          <h1 className="font-display mt-1 text-4xl leading-[0.95] font-extrabold tracking-[0.01em] break-words uppercase sm:text-5xl lg:text-6xl">
-            {sound.name}
-          </h1>
+          <InlineEdit
+            as="h1"
+            value={sound.name}
+            label="Sound name"
+            editing={renaming}
+            onEditingChange={setRenaming}
+            onCommit={(name) => update.mutateAsync({ id: sound.id, patch: { name } })}
+            className="font-display mt-1 text-4xl leading-[0.95] font-extrabold tracking-[0.01em] break-words uppercase sm:text-5xl lg:text-6xl"
+          />
           <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
             <span className="font-medium">{modelName}</span>
             <span aria-hidden="true" className="text-muted-foreground">
@@ -714,7 +707,16 @@ function SoundDetail() {
               <MoreHorizontalIcon className="size-5" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-56">
+          <DropdownMenuContent
+            align="start"
+            className="w-56"
+            onCloseAutoFocus={(e) => {
+              if (!renameAfterMenu.current) return;
+              renameAfterMenu.current = false;
+              e.preventDefault();
+              setRenaming(true);
+            }}
+          >
             <DropdownMenuItem onClick={reuse}>
               <RotateCcwIcon />
               Reuse prompt
@@ -730,12 +732,7 @@ function SoundDetail() {
               </DropdownMenuItem>
             )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => {
-                setDraftName(sound.name);
-                setRenaming(true);
-              }}
-            >
+            <DropdownMenuItem onClick={() => (renameAfterMenu.current = true)}>
               <PencilIcon />
               Rename
             </DropdownMenuItem>
@@ -777,7 +774,15 @@ function SoundDetail() {
               </DropdownMenuItem>
             )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onClick={() => setConfirmOpen(true)}>
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => {
+                // No "Are you sure?": it goes at once and the toast offers Undo.
+                const id = sound.id;
+                remove(sound, { onUndo: () => navigate(`/sounds/${encodeURIComponent(id)}`) });
+                navigate("/library");
+              }}
+            >
               <Trash2Icon />
               Delete
             </DropdownMenuItem>
@@ -896,56 +901,6 @@ function SoundDetail() {
           }}
         />
       )}
-
-      <Dialog open={renaming} onOpenChange={setRenaming}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Rename this sound</DialogTitle>
-          </DialogHeader>
-          <Input
-            autoFocus
-            value={draftName}
-            aria-label="Sound name"
-            onChange={(e) => setDraftName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") commitName();
-            }}
-          />
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline">Cancel</Button>
-            </DialogClose>
-            <Button onClick={commitName}>Save</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Delete this sound?</DialogTitle>
-            <DialogDescription>
-              &ldquo;{sound.name}&rdquo; and its audio file will be removed from disk. This cannot
-              be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline">Cancel</Button>
-            </DialogClose>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                remove.mutate(sound.id);
-                setConfirmOpen(false);
-                navigate("/library");
-              }}
-            >
-              Delete sound
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

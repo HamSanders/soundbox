@@ -60,9 +60,11 @@ The endpoints are grouped as `server/src/routes/` registers them:
 | [Voices](./API-VOICES.md) | Saved voices, their clips, export and import |
 | [Sounds](./API-SOUNDS.md) | The library, uploads, edits and audio files |
 | [Sessions and projects](./API-SESSIONS.md) | Grouping sounds |
+| [Trash](./API-TRASH.md) | Deleted sounds, sessions and audiobooks, restoring them, and emptying the trash |
 | [Stories](./API-STORIES.md) | Scripts and studio timelines |
 | [Story segments](./API-SEGMENTS.md) | Lines, pauses, clips, MIDI takes |
 | [Story tracks](./API-TRACKS.md) | Lanes and device chains |
+| [Audiobooks](./API-AUDIOBOOKS.md) | Books, chapters, paragraphs, import, cast, rendering, beds, export and listening |
 | [Models](./API-MODELS.md) | Model status, downloads and loading |
 | [audio.cpp runtime](./API-AUDIOCPP.md) | The model catalogue and the inference engine |
 | [Artwork](./API-ARTWORK.md) | Cover art, voice avatars and image models |
@@ -70,7 +72,7 @@ The endpoints are grouped as `server/src/routes/` registers them:
 | [Server](./API-SERVER.md) | Health, capabilities, sign-in, updates, logs |
 | [Settings and profiles](./API-SETTINGS.md) | Settings, folders and separate libraries |
 | [MCP activity](./API-AGENTS.md) | What agents have done over MCP |
-| [Prompt assistant](./API-ASSISTANT.md) | Prompt rewriting, lyrics, chat and studio commands |
+| [Prompt assistant](./API-ASSISTANT.md) | Prompt rewriting, lyrics, chat, studio commands and the audiobook assistant |
 | [Chat history](./API-CONVERSATIONS.md) | Saved assistant conversations |
 | [OpenAI-compatible](./API-OPENAI.md) | Speech and transcription in OpenAI's request shapes |
 

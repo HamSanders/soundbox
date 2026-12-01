@@ -23,7 +23,10 @@ import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 
 /** Pages where the sidebar hides completely instead of folding to a rail. */
 export function hidesSidebar(pathname: string): boolean {
-  return pathname.startsWith("/studio/");
+  return (
+    pathname.startsWith("/studio/") ||
+    pathname.startsWith("/audiobooks/") // [audiobooks:core] the book editor is a studio too
+  );
 }
 
 /** Is the sidebar fully out of sight right now? Only then is there anything

@@ -378,7 +378,9 @@ export function build(): McpServer {
     "soundbox.delete_sound",
     {
       title: "Delete a sound",
-      description: "Permanently delete a sound and its audio file.",
+      description:
+        "Move a sound to the trash. It leaves the library and is deleted for " +
+        "good after 30 days; soundbox.restore_from_trash brings it back.",
       inputSchema: { sound_id: z.string() },
     },
     async ({ sound_id }) =>

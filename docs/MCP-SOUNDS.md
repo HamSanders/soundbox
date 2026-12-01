@@ -1,6 +1,6 @@
 # Sound tools
 
-Tools that make, split, find and delete sounds in the library, plus `search_docs`. A sound in a result carries an
+Tools that make, split, find and delete sounds in the library, the two trash tools, and `search_docs`. A sound in a result carries an
 absolute `path` to a WAV on the server's machine, a `url` under `/files/`, and its `id`, `name`, `model`, `prompt`,
 `duration_s`, `sample_rate`, `channels`, `seed`, `tags` and `parent_id`.
 
@@ -12,7 +12,9 @@ absolute `path` to a WAV on the server's machine, a `url` under `/files/`, and i
 | [`soundbox.list_models`](#soundboxlist_models) | List models with licence and capabilities |
 | [`soundbox.list_sounds`](#soundboxlist_sounds) | Search the library |
 | [`soundbox.get_sound`](#soundboxget_sound) | Get one sound |
-| [`soundbox.delete_sound`](#soundboxdelete_sound) | Delete a sound and its file |
+| [`soundbox.delete_sound`](#soundboxdelete_sound) | Move a sound to the trash |
+| [`soundbox.list_trash`](#soundboxlist_trash) | List what is in the trash |
+| [`soundbox.restore_from_trash`](#soundboxrestore_from_trash) | Bring a sound, session or audiobook back |
 | [`soundbox.search_docs`](#soundboxsearch_docs) | Search Mirli's documentation |
 
 ## Sounds
@@ -147,15 +149,42 @@ Gets one sound by id.
 
 ### `soundbox.delete_sound`
 
-Permanently deletes a sound's row and its file on disk. Sounds derived from it are kept and lose the link.
+Moves a sound to the trash. It leaves the library and is deleted for good, file included, after 30 days.
+`restore_from_trash` brings it back. Nothing over MCP deletes from the trash for good; the app's **Trash** page and
+[`DELETE /api/trash`](./API-TRASH.md) do.
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
 | `sound_id` | string | Yes | The sound |
 
-**Result:** the text `Deleted <SOUND_ID>`.
+**Result:** `trashed` (the sound's id) and a `note` on how to restore it. Over the stdio bridge, the text
+`Deleted <SOUND_ID>`; the sound still goes to the trash.
 
-**Errors:** `No sound with id <SOUND_ID>`; the sound is on a story's timeline (the error names the story).
+**Errors:** `No sound with id <SOUND_ID>`, also when it is already in the trash.
+
+### `soundbox.list_trash`
+
+Lists the sounds, sessions and audiobooks in the trash, newest first. Takes no arguments.
+
+**Result:** `days` (how long the trash keeps things, 30) and `items`, each with `kind`, `id`, `name`, a `detail` line
+such as `12 sounds` or `Jane Austen · 4 chapters`, `deleted_at`, `purge_at` (when it will be deleted for good) and
+`size_bytes`. The same as [`GET /api/trash`](./API-TRASH.md#list-the-trash).
+
+**Errors:** none.
+
+### `soundbox.restore_from_trash`
+
+Brings one thing back from the trash as it was: a session with its sounds, a book with its chapters and voiced
+audio. Sessions are moved to the trash from the app or the HTTP API; no MCP tool deletes one.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `kind` | `sound`, `session`, `book` | Yes | What it is |
+| `id` | string | Yes | From `list_trash`, or the id that was deleted |
+
+**Result:** `restored` (the id) and `kind`.
+
+**Errors:** `No <KIND> <ID> in the trash.`
 
 ## Documentation
 

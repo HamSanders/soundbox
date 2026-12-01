@@ -2,8 +2,8 @@
 
 The prompt assistant is an optional language model. It rewrites a terse prompt
 ("scary sound") into a descriptive one, writes lyrics, answers questions about
-Mirli, and turns studio instructions into edits. These endpoints call it and
-manage the engine and models it runs on. Saved assistant conversations are on
+Mirli, and turns studio and audiobook instructions into edits. These
+endpoints call it and manage the engine and models it runs on. Saved assistant conversations are on
 [Chat history endpoints](./API-CONVERSATIONS.md).
 
 Each endpoint lists the errors it returns itself. Any endpoint can also return
@@ -261,6 +261,101 @@ A successful response is `200 OK` with the plan:
 | Status | Cause |
 |---|---|
 | `400` | The assistant is off, not set up, or did not answer: see [Assistant modes](#assistant-modes) |
+
+## Plan an edit to a book
+
+`POST /api/agent/plan`
+
+Turns an instruction about an open [audiobook](./API-AUDIOBOOKS.md) into MCP
+tool calls for the caller to propose. The server builds what the model sees
+from the book as it is now, given only the ids of what is open, and runs
+nothing.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `instruction` | string | Yes | 1 to 2,000 characters |
+| `messages` | object[] | No | Up to 60 earlier turns, each `{ role, content }` with `role` `user` or `assistant` |
+| `scope` | object | Yes | `book_id`, and optionally `chapter_id` (the open chapter) and `selected_ids` (up to 500 selected paragraph ids, so "these" resolves) |
+
+This request asks for the first paragraph to be locked:
+
+```bash
+curl -X POST "http://127.0.0.1:17494/api/agent/plan"   -H 'Content-Type: application/json'   -d '{
+    "instruction": "lock the first paragraph",
+    "scope": {
+      "book_id": "<BOOK_ID>",
+      "chapter_id": "<CHAPTER_ID>"
+    }
+  }'
+```
+
+A successful response is `200 OK` with the plan:
+
+```json
+{
+  "reply": "I'll lock the first paragraph of Chapter One.",
+  "calls": [
+    {
+      "tool": "soundbox.lock_paragraphs",
+      "arguments": {
+        "book_id": "<BOOK_ID>",
+        "paragraph_ids": ["<PARAGRAPH_ID>"],
+        "locked": true
+      },
+      "risk": "write"
+    }
+  ],
+  "dropped": [],
+  "groups": ["text"]
+}
+```
+
+| Field | Description |
+|---|---|
+| `reply` | A sentence about what the calls will do |
+| `calls` | [MCP tool](./MCP.md) calls, each with `risk`: `read` (lists and reads), `write`, `costly` (makes audio or reads a file, such as `render_audiobook` or `import_manuscript`) or `destructive` (deletes, such as `delete_chapter` or `remove_track`) |
+| `dropped` | Calls the model wrote that were thrown away, each `{ tool, reason }` |
+| `groups` | The kinds of tool the instruction was routed to |
+
+| Status | Cause |
+|---|---|
+| `400` | The assistant is off, not set up, or did not answer: see [Assistant modes](#assistant-modes) |
+| `404` | No book has this id |
+
+## Run a planned call
+
+`POST /api/agent/run`
+
+Runs one MCP tool call through Mirli's own MCP server, the same tool an outside
+agent would call. The call is logged under the client "Mirli assistant". This
+endpoint does not use the prompt assistant.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tool` | string | Yes | A `soundbox.*` tool name |
+| `arguments` | object | No | The tool's arguments. Default `{}` |
+
+This request runs the call planned above:
+
+```bash
+curl -X POST "http://127.0.0.1:17494/api/agent/run"   -H 'Content-Type: application/json'   -d '{
+    "tool": "soundbox.lock_paragraphs",
+    "arguments": {
+      "book_id": "<BOOK_ID>",
+      "paragraph_ids": ["<PARAGRAPH_ID>"],
+      "locked": true
+    }
+  }'
+```
+
+A successful response is `200 OK` with `result`, the tool's own result, and
+`undo`: the calls that reverse it, worked out from the state just before the
+call, or `null` when MCP cannot express the reverse.
+
+| Status | Cause |
+|---|---|
+| `403` | `import_manuscript` with a `path` on a server that may not read its own disk. Paste the text or give a web address instead |
+| `422` | `tool` is not a `soundbox.*` name, or the tool refused. `detail` is the tool's message |
 
 ## Get the assistant status
 

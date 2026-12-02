@@ -70,7 +70,7 @@ type Mode = "idle" | "running" | "review" | "saving";
 const RANGE_NOTES = Array.from({ length: 61 }, (_, j) => 28 + j);
 
 /** Where the booth puts its controls: the page's top bar and bottom dock. */
-export type BoothSlots = { top: HTMLElement | null; dock: HTMLElement | null };
+export type BoothSlots = { top: HTMLElement | null; dock: HTMLElement | null; nav: HTMLElement | null };
 
 export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: boolean; slots: BoothSlots }) {
   const qc = useQueryClient();
@@ -404,7 +404,7 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
       />
       {/* The key, written on the roll where you look while singing. */}
       {songKey && (
-        <span className="booth-bar pointer-events-none absolute top-3 left-14 rounded-full px-3 py-1 text-sm font-medium">
+        <span className="booth-panel pointer-events-none absolute top-3 left-14 rounded-full px-3 py-1 text-sm font-medium">
           {songKey.name}
         </span>
       )}
@@ -558,6 +558,17 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
     <>
       {slots.top && createPortal(meters, slots.top)}
       {slots.dock && createPortal(transport, slots.dock)}
+      {slots.nav &&
+        createPortal(
+          <ExerciseNav
+            index={idx}
+            total={steps.length}
+            locked={mode === "running" || mode === "saving"}
+            onPrev={() => select(idx - 1)}
+            onNext={() => select(idx + 1)}
+          />,
+          slots.nav,
+        )}
       <BoothLayout stage={stage} panels={panels} />
     </>
   );
@@ -622,9 +633,6 @@ function Transport(p: {
   }
   return (
     <div className="flex items-center gap-3">
-      <button type="button" className={cn(round, "text-muted-foreground hover:text-foreground")} aria-label="Previous exercise" title="Previous" onClick={p.onPrev} disabled={p.atStart}>
-        <ChevronLeftIcon className="size-5" />
-      </button>
       <button
         type="button"
         className={cn(round, "bg-foreground/8 hover:bg-foreground/14")}
@@ -645,9 +653,23 @@ function Transport(p: {
       >
         <span className="size-8 rounded-full bg-[#e5372a]" />
       </button>
-      <span className="size-10" aria-hidden="true" />
-      <button type="button" className={cn(round, "text-muted-foreground hover:text-foreground")} aria-label="Next exercise" title="Next" onClick={p.onNext} disabled={p.atEnd}>
-        <ChevronRightIcon className="size-5" />
+    </div>
+  );
+}
+
+/** Which exercise: back, where you are, next. Beside the transport, not in it. */
+function ExerciseNav(p: { index: number; total: number; locked: boolean; onPrev: () => void; onNext: () => void }) {
+  const btn = "text-muted-foreground hover:text-foreground flex size-8 items-center justify-center rounded-full disabled:opacity-35";
+  return (
+    <div className="flex items-center gap-1">
+      <button type="button" className={btn} aria-label="Previous exercise" onClick={p.onPrev} disabled={p.index === 0 || p.locked}>
+        <ChevronLeftIcon className="size-4" />
+      </button>
+      <span className="readout text-muted-foreground tabular-nums">
+        {p.index + 1} of {p.total}
+      </span>
+      <button type="button" className={btn} aria-label="Next exercise" onClick={p.onNext} disabled={p.index >= p.total - 1 || p.locked}>
+        <ChevronRightIcon className="size-4" />
       </button>
     </div>
   );

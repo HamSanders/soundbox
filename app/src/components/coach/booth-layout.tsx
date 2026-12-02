@@ -63,8 +63,8 @@ export function resetBoothLayout(): void {
   window.dispatchEvent(new Event(KEY));
 }
 
-/** The booth's surface: frosted, with a hairline rim and soft corners. */
-export const GLASS = "booth-glass squircle";
+/** The booth's surface: the app's solid panel, with soft corners. */
+export const GLASS = "booth-panel squircle";
 
 export function BoothLayout({ stage, panels }: { stage: ReactNode; panels: BoothPanel[] }) {
   const [arr, setArr] = useState<Arrangement>(load);
@@ -245,7 +245,7 @@ export function BoothLayout({ stage, panels }: { stage: ReactNode; panels: Booth
               )}
             >
               {moving.over === d && (
-                <span className="booth-glass squircle px-3 py-1.5 text-sm">
+                <span className="booth-panel squircle px-3 py-1.5 text-sm">
                   {moving.label} goes {d === "bottom" ? "along the bottom" : `on the ${d}`}
                 </span>
               )}

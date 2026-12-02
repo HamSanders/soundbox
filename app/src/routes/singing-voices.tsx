@@ -209,6 +209,7 @@ function Shell({
   const [steps, setSteps] = useState<HTMLElement | null>(null);
   const [dock, setDock] = useState<HTMLElement | null>(null);
   const [next, setNext] = useState<HTMLElement | null>(null);
+  const [nav, setNav] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     document.body.dataset.booth = "";
@@ -266,11 +267,11 @@ function Shell({
         )}
       </header>
 
-      <main className="@container min-h-0 flex-1 overflow-hidden">{children({ top, dock, steps, next })}</main>
+      <main className="@container min-h-0 flex-1 overflow-hidden">{children({ top, dock, steps, next, nav })}</main>
 
       {/* The transport gets a panel of its own, in line with the ones above. */}
-      <footer className="booth-glass squircle mx-2 mb-2 grid h-18 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 px-4">
-        <div />
+      <footer className="booth-panel squircle mx-2 mb-2 grid h-18 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 px-4">
+        <div ref={setNav} className="flex min-w-0 items-center" />
         <div ref={setDock} className="flex justify-center" />
         <div ref={setNext} className="flex min-w-0 justify-end" />
       </footer>

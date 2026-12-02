@@ -35,6 +35,7 @@ import {
 import { isDownloadable } from "@/components/model-shared";
 import { MOD } from "@/lib/platform";
 import { useSessionStore } from "@/lib/session-store";
+import { SING_ENABLED } from "@/lib/features";
 import type { CapabilityKey, Model, Profile } from "@/lib/api";
 
 const NO_PROFILES: Profile[] = [];
@@ -49,8 +50,12 @@ const PAGES: { label: string; to: string }[] = [
   { label: "Go to Text to Speech", to: "/library/speech" },
   { label: "Go to Studio", to: "/studio" },
   { label: "Go to Voice Lab", to: "/voice/lab" },
-  { label: "Go to Convert Vocals", to: "/voice/convert" },
-  { label: "Go to Singing Voices", to: "/voice/singing" },
+  ...(SING_ENABLED
+    ? [
+        { label: "Go to Convert Vocals", to: "/voice/convert" },
+        { label: "Go to Singing Voices", to: "/voice/singing" },
+      ]
+    : []),
   { label: "Go to Projects", to: "/projects" },
   { label: "Go to Models", to: "/models" },
   { label: "Go to Agents", to: "/agents" },

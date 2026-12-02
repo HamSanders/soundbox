@@ -78,6 +78,7 @@ let audiocppEngineInstalled = import.meta.env.VITE_MOCK_NO_AUDIOCPP !== "1";
 let audiocppEngineJob: Job | null = null;
 import { clampDeviceParams, createDevice } from "./devices";
 import {
+  catalogModel,
   demoCatalog,
   demoMcpCalls,
   demoMcpTools,
@@ -756,6 +757,13 @@ const models: Model[] = [
     params: [],
   },
 ];
+
+// The two singing converters, straight from the real catalogue so the
+// Convert vocals page previews with the same voices and knobs it ships with.
+models.push(
+  catalogModel("audiocpp-seed-vc-singing", "installed"),
+  catalogModel("audiocpp-rvc", "installed"),
+);
 
 if (DEMO) models.splice(0, models.length, ...demoModels);
 
@@ -2097,6 +2105,9 @@ async function runConvertJob(job: Job, req: ConvertRequest) {
   }
 
   const voice = voices.find((v) => v.id === req.voice_id);
+  const builtIn = req.model_voice ? req.model_voice.charAt(0).toUpperCase() + req.model_voice.slice(1) : null;
+  const who = voice?.name ?? builtIn ?? "converted";
+  const shift = req.semitones ? ` ${req.semitones > 0 ? "+" : ""}${req.semitones} st` : "";
   const seed = source._seed + 991;
   const peaks = synthPeaks(seed, source._shape);
   const id = nextId("snd");
@@ -2108,9 +2119,9 @@ async function runConvertJob(job: Job, req: ConvertRequest) {
     file: await renderBlobUrl(source.duration_s, peaks, source._shape, seed),
     peaks,
     favorite: false,
-    name: `${source.name} (${voice?.name ?? "converted"})`,
+    name: `${source.name} (${who}${shift})`,
     parent_id: source.id,
-    voice_id: req.voice_id,
+    voice_id: req.voice_id ?? null,
     _seed: seed,
   };
   sounds.unshift(converted);

@@ -155,6 +155,31 @@ export const editOptionsSchema = z.object({
 });
 export type EditOptions = z.infer<typeof editOptionsSchema>;
 
+/**
+ * What a voice-conversion family lets you steer, and which audio.cpp request
+ * option each knob is. Read out of the binary's own option table
+ * (`audiocpp_cli` embeds it as JSON) and checked against real runs — see
+ * docs/AUDIOCPP.md, "Voice conversion".
+ */
+export interface VcControls {
+  /** Takes a reference clip of the target voice (`--voice-ref`). False for
+   *  RVC, whose voice is a trained checkpoint: it ignores the clip. */
+  voice_reference: boolean;
+  /** Request option for a voice the package ships (RVC's `voice_id`). The
+   *  names are the model's `voice_ids`. */
+  voice_option: string | null;
+  /** Request options for a user-trained checkpoint and its retrieval index. */
+  voice_model_option: string | null;
+  voice_index_option: string | null;
+  /** Request option that shifts the sung pitch by whole semitones. */
+  semitones_option: string | null;
+  /** The knob behind "strength", mapped linearly from 0–1 onto [min, max]. */
+  strength: { option: string; min: number; max: number; default: number; note: string } | null;
+  /** Keeps a sung melody (its pitch track) through the conversion. The
+   *  Convert vocals page lists only these. */
+  singing: boolean;
+}
+
 export interface ModelInfo {
   id: string;
   name: string;
@@ -189,6 +214,9 @@ export interface ModelInfo {
    *  (e.g. Chatterbox) — the UI must not offer a "Model default" choice for
    *  one of these, since there is nothing behind it. */
   requires_voice_reference: boolean;
+  /** For a "vc" model: how a conversion is steered. Null for every other
+   *  task, and for a vc model nobody has mapped the knobs of. */
+  vc_controls?: VcControls | null;
   /** What kind of model this is, for the Generate composer's category tabs.
    *  "sfx"/"music"/"voice" are prompt-driven generation flavours, "utility"
    *  covers non-generative engines like stem separation. */
@@ -272,6 +300,9 @@ export interface Voice {
    *  `reference_file` is that clip; with several, it is all of them joined.
    *  Always empty for `builtin`. */
   samples?: VoiceSample[];
+  /** A trained RVC checkpoint sits beside this voice (`voice-<id>.pth` in the
+   *  sounds folder), so RVC can sing in it. Absent means no. */
+  trained?: boolean;
 }
 
 /** One clip a clone voice was made from. */
@@ -799,7 +830,23 @@ export const convertRequestSchema = z.object({
   /** Saved Voice to convert *to*. Must be a "clone" voice: voice conversion
    *  needs reference audio, and a builtin name gives the model nothing to
    *  match against. */
-  voice_id: z.string(),
+  voice_id: z.string().nullish(),
+  /** A voice the model's package ships (one of its `voice_ids`), instead of
+   *  a saved voice. RVC has no zero-shot mode, so this is how it is used
+   *  until a voice has been trained. */
+  model_voice: z.string().max(120).nullish(),
+  /** Shift the sung pitch by whole semitones. Needs a model with
+   *  `vc_controls.semitones_option`. */
+  semitones: z.number().int().min(-24).max(24).default(0),
+  /** 0–1 onto the model's own strength knob (`vc_controls.strength`); null
+   *  keeps the model's default. */
+  strength: z.number().min(0).max(1).nullish(),
+  /** Split the source first and convert only its vocal stem, so a full mix
+   *  can go in. The stems are working files and never reach the library. */
+  isolate_vocals: z.boolean().default(false),
+  /** Which separator to isolate with; the loaded or first installed one when
+   *  omitted. */
+  separator: z.string().nullish(),
   seed: z.number().int().min(0).max(2 ** 31 - 1).nullish(),
   session_id: z.string().nullish(),
   project_id: z.string().nullish(),

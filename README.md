@@ -5,7 +5,7 @@
 **Free, open-source, local alternative to ElevenLabs and Suno.**
 
 An AI sound effects generator, AI music and song generator, text-to-speech and
-voice cloning app that runs open-weight models on your own GPU. Arrange it all
+voice cloning app that runs open-weight models on your own computer. Arrange it all
 on a multi-track timeline, stream speech into a game or a chat agent, or let
 Claude Code, Cursor or any MCP agent drive it. No account, no credits, works
 offline. MIT licensed.

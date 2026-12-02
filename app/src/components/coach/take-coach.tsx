@@ -21,6 +21,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { LevelMeter } from "@/components/coach/coach-visuals";
+import { BoothLayout, type BoothPanel } from "@/components/coach/booth-layout";
 import { PitchRoll } from "@/components/coach/pitch-roll";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -33,14 +34,17 @@ import { useCoachStore, useVoiceCoach } from "@/lib/coach-store";
 import { formatDuration } from "@/lib/format";
 import { detectKey, keyName, type Mode as KeyMode, type SongKey } from "@/lib/key-detect";
 import {
+  ChartNoAxesGanttIcon,
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   HeadphonesIcon,
+  ListMusicIcon,
   MicIcon,
   PianoIcon,
   PlayIcon,
   RotateCcwIcon,
+  ScrollTextIcon,
   SkipForwardIcon,
   SquareIcon,
 } from "@/lib/icons";
@@ -377,144 +381,167 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
     </div>
   );
 
-  return (
-    <div className="@container flex h-full min-h-0 flex-col">
-      {slots.top && createPortal(meters, slots.top)}
-      {slots.dock && createPortal(transport, slots.dock)}
+  const stage = (
+    <>
+      <PitchRoll
+        engine={engine}
+        low={coach.low}
+        high={coach.high}
+        coverage={cov}
+        scale={songKey}
+        className="absolute inset-0"
+      />
+      {/* The key, written on the roll where you look while singing. */}
+      {songKey && (
+        <span className="booth-bar pointer-events-none absolute top-3 left-14 rounded-full px-3 py-1 text-sm font-medium">
+          {songKey.name}
+        </span>
+      )}
+      {!micOn && !disabled && (
+        <div className="bg-field/70 absolute inset-0 flex flex-col items-center justify-center gap-3 backdrop-blur-[2px]">
+          <Button size="lg" onClick={() => void turnOnMic()}>
+            <MicIcon />
+            Turn on the mic
+          </Button>
+          <p className="text-muted-foreground max-w-xs text-center text-xs">
+            Headphones help: the guide plays in your ears and never lands in the take.
+          </p>
+        </div>
+      )}
+    </>
+  );
 
-      <div className="flex min-h-0 flex-1 flex-col @5xl:flex-row">
-        {/* The booth: the roll takes whatever the window gives it. */}
-        <div className="relative min-h-[14rem] flex-1">
-          <PitchRoll
-            engine={engine}
-            low={coach.low}
-            high={coach.high}
-            coverage={cov}
-            scale={songKey}
-            className="absolute inset-0"
-          />
-          {!micOn && !disabled && (
-            <div className="bg-field/70 absolute inset-0 flex flex-col items-center justify-center gap-3 backdrop-blur-[2px]">
-              <Button size="lg" onClick={() => void turnOnMic()}>
-                <MicIcon />
-                Turn on the mic
-              </Button>
-              <p className="text-muted-foreground max-w-xs text-center text-xs">
-                Headphones help: the guide plays in your ears and never lands in the take.
+  const exercise = (
+    <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-4">
+      <p className="label-caps text-muted-foreground">
+        {step.sectionName} · {idx + 1} of {steps.length}
+        {kept && <span className="text-ok"> · kept {clock(kept.seconds)}</span>}
+      </p>
+      <h2 className="font-heading text-2xl leading-tight font-semibold tracking-tight">{step.title}</h2>
+      <p className="text-muted-foreground">{step.how}</p>
+      {step.along && (
+        <div className="space-y-1.5">
+          <Select value={backingId} onValueChange={setBackingId}>
+            <SelectTrigger className="w-full" aria-label="Track to sing along with">
+              <SelectValue placeholder={tracks.isLoading ? "Loading your library…" : "Pick a track from your library"} />
+            </SelectTrigger>
+            <SelectContent>
+              {singable.map((s) => (
+                <SelectItem key={s.id} value={s.id}>
+                  {s.name}
+                  <span className="text-muted-foreground ml-2 text-xs">{formatDuration(s.duration_s)}</span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {!phones && <p className="text-warn text-xs">Without headphones the track bleeds into the take.</p>}
+          {keyState === "listening" && <p className="readout text-muted-foreground">Listening for the key…</p>}
+          {keyState === "unknown" && !picked && (
+            <p className="text-muted-foreground text-xs">Couldn&apos;t tell this track&apos;s key. Pick it below, or sing by ear.</p>
+          )}
+          {backingFile && keyState !== "listening" && (
+            <div className="space-y-1 pt-1">
+              <div className="flex items-center gap-2">
+                <span className="label-caps text-muted-foreground">Key</span>
+                <Select
+                  value={songKey ? `${songKey.tonic}:${songKey.mode}` : ""}
+                  onValueChange={(v) => {
+                    const [t, m] = v.split(":");
+                    setKeyOverride((o) => ({ ...o, [backingFile]: { tonic: Number(t), mode: m as KeyMode } }));
+                  }}
+                >
+                  <SelectTrigger size="sm" className="w-40" aria-label="The track's key">
+                    <SelectValue placeholder="Pick the key" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(["major", "minor"] as const).flatMap((mode) =>
+                      Array.from({ length: 12 }, (_, t) => (
+                        <SelectItem key={`${t}:${mode}`} value={`${t}:${mode}`}>
+                          {keyName(t, mode)}
+                          {detected && detected.tonic === t && detected.mode === mode ? "  · heard" : ""}
+                        </SelectItem>
+                      )),
+                    )}
+                  </SelectContent>
+                </Select>
+                {!picked && detected && detected.margin < 0.05 && (
+                  <span className="readout text-muted-foreground">a close call</span>
+                )}
+              </div>
+              {songKey && (
+              <p className="text-muted-foreground text-xs">
+                Mirli listened for the key; if the lanes sound wrong against the track, pick another. The clear
+                lanes are the song&apos;s notes, the dark ones are outside its key.
+                {tonics.length > 0
+                  ? ` Home note in your range: ${tonics.map(noteName).join(", ")}, marked with a line.`
+                  : " Its home note falls outside your range; sing the scale notes nearest it."}
               </p>
+              )}
             </div>
           )}
         </div>
-
-        {/* The exercise: what to sing, and how the last take went. */}
-        <aside className="border-border flex max-h-[45%] min-h-0 shrink-0 flex-col gap-3 overflow-y-auto border-t p-5 @5xl:max-h-none @5xl:w-[24rem] @5xl:border-t-0 @5xl:border-l @5xl:p-6">
-          <p className="label-caps text-muted-foreground">
-            {step.sectionName} · {idx + 1} of {steps.length}
-            {kept && <span className="text-ok"> · kept {clock(kept.seconds)}</span>}
-          </p>
-          <h2 className="font-heading text-2xl leading-tight font-semibold tracking-tight @5xl:text-3xl">{step.title}</h2>
-          <p className="text-muted-foreground">{step.how}</p>
-          {step.along && (
-            <div className="space-y-1.5">
-              <Select value={backingId} onValueChange={setBackingId}>
-                <SelectTrigger className="w-full" aria-label="Track to sing along with">
-                  <SelectValue placeholder={tracks.isLoading ? "Loading your library…" : "Pick a track from your library"} />
-                </SelectTrigger>
-                <SelectContent>
-                  {singable.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.name}
-                      <span className="text-muted-foreground ml-2 text-xs">{formatDuration(s.duration_s)}</span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {!phones && <p className="text-warn text-xs">Without headphones the track bleeds into the take.</p>}
-              {keyState === "listening" && <p className="readout text-muted-foreground">Listening for the key…</p>}
-              {keyState === "unknown" && !picked && (
-                <p className="text-muted-foreground text-xs">Couldn&apos;t tell this track&apos;s key. Pick it below, or sing by ear.</p>
-              )}
-              {backingFile && keyState !== "listening" && (
-                <div className="space-y-1 pt-1">
-                  <div className="flex items-center gap-2">
-                    <span className="label-caps text-muted-foreground">Key</span>
-                    <Select
-                      value={songKey ? `${songKey.tonic}:${songKey.mode}` : ""}
-                      onValueChange={(v) => {
-                        const [t, m] = v.split(":");
-                        setKeyOverride((o) => ({ ...o, [backingFile]: { tonic: Number(t), mode: m as KeyMode } }));
-                      }}
-                    >
-                      <SelectTrigger size="sm" className="w-40" aria-label="The track's key">
-                        <SelectValue placeholder="Pick the key" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {(["major", "minor"] as const).flatMap((mode) =>
-                          Array.from({ length: 12 }, (_, t) => (
-                            <SelectItem key={`${t}:${mode}`} value={`${t}:${mode}`}>
-                              {keyName(t, mode)}
-                              {detected && detected.tonic === t && detected.mode === mode ? "  · heard" : ""}
-                            </SelectItem>
-                          )),
-                        )}
-                      </SelectContent>
-                    </Select>
-                    {!picked && detected && detected.margin < 0.05 && (
-                      <span className="readout text-muted-foreground">a close call</span>
-                    )}
-                  </div>
-                  {songKey && (
-                  <p className="text-muted-foreground text-xs">
-                    Mirli listened for the key; if the lanes sound wrong against the track, pick another. The clear
-                    lanes are the song&apos;s notes, the dark ones are outside its key.
-                    {tonics.length > 0
-                      ? ` Home note in your range: ${tonics.map(noteName).join(", ")}, marked with a line.`
-                      : " Its home note falls outside your range; sing the scale notes nearest it."}
-                  </p>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-          {lyrics && (
-            <p className="border-signal/60 border-l-2 py-1 pl-4 text-[15px] leading-relaxed whitespace-pre-line">{lyrics}</p>
-          )}
-          {flags.length > 0 && (
-            <ul className="flex flex-wrap gap-1.5">
-              {flags.map((f) => (
-                <li key={f.text} className="border-border flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs">
-                  <span
-                    className={cn(
-                      "size-1.5 rounded-full",
-                      f.kind === "ok" ? "bg-ok" : f.kind === "warn" ? "bg-warn" : "bg-danger",
-                    )}
-                  />
-                  {f.text}
-                </li>
-              ))}
-            </ul>
-          )}
-          <p
-            className={cn("mt-auto pt-2 text-xs", mode === "review" && !usable ? "text-danger" : "text-muted-foreground")}
-            aria-live="polite"
-          >
-            {hint}
-          </p>
-        </aside>
-      </div>
-
-      <div className="border-border flex items-center gap-6 border-t px-5 py-3">
-        <SessionLine steps={steps} current={idx} kept={coach.kept} skipped={coach.skipped} onSelect={select} />
-        <span
-          className="readout text-muted-foreground hidden shrink-0 text-right @3xl:block"
-          title={thin.length ? `Thin: ${thin.join(", ")}` : undefined}
-        >
-          <span className="text-foreground tabular-nums">{clock(voiced)}</span> of {clock(VOICED_GOAL_S)} sung
-          {voiced > 0 && thin.length > 0 && <span className="block">thin: {thin.join(", ")}</span>}
-        </span>
-      </div>
+      )}
+      {flags.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5">
+          {flags.map((f) => (
+            <li key={f.text} className="border-border flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs">
+              <span
+                className={cn(
+                  "size-1.5 rounded-full",
+                  f.kind === "ok" ? "bg-ok" : f.kind === "warn" ? "bg-warn" : "bg-danger",
+                )}
+              />
+              {f.text}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p
+        className={cn("mt-auto pt-2 text-xs", mode === "review" && !usable ? "text-danger" : "text-muted-foreground")}
+        aria-live="polite"
+      >
+        {hint}
+      </p>
     </div>
   );
+
+  const words = (
+    <div className="h-full overflow-y-auto px-5 py-4">
+      {lyrics ? (
+        <p className="text-lg leading-relaxed whitespace-pre-line">{lyrics}</p>
+      ) : (
+        <p className="text-muted-foreground text-sm">This exercise has no words: sing the vowel it names.</p>
+      )}
+    </div>
+  );
+
+  const session = (
+    <div className="flex h-full min-h-0 flex-col justify-center gap-3 px-4 py-3">
+      <SessionLine steps={steps} current={idx} kept={coach.kept} skipped={coach.skipped} onSelect={select} />
+      <p className="readout text-muted-foreground" title={thin.length ? `Thin: ${thin.join(", ")}` : undefined}>
+        <span className="text-foreground tabular-nums">{clock(voiced)}</span> of {clock(VOICED_GOAL_S)} sung
+        {voiced > 0 && thin.length > 0 && <> · thin: {thin.join(", ")}</>}
+      </p>
+    </div>
+  );
+
+  const panels: BoothPanel[] = [
+    { id: "exercise", label: "Exercise", icon: ListMusicIcon, title: <PanelTitle>Exercise</PanelTitle>, body: exercise, dock: "right", defaultWeight: 3 },
+    { id: "lyrics", label: "Lyrics", icon: ScrollTextIcon, title: <PanelTitle>Lyrics</PanelTitle>, body: words, dock: "right", defaultWeight: 2 },
+    { id: "session", label: "Session", icon: ChartNoAxesGanttIcon, title: <PanelTitle>Session</PanelTitle>, body: session, dock: "bottom" },
+  ];
+
+  return (
+    <>
+      {slots.top && createPortal(meters, slots.top)}
+      {slots.dock && createPortal(transport, slots.dock)}
+      <BoothLayout stage={stage} panels={panels} />
+    </>
+  );
+}
+
+function PanelTitle({ children }: { children: React.ReactNode }) {
+  return <span className="text-sm font-medium">{children}</span>;
 }
 
 /** The record button and what changes around it as a take goes. It sits in

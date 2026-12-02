@@ -28,6 +28,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 import { CoverageKeys, DatasetStrip, EpochGrid } from "@/components/coach/coach-visuals";
+import { AmbientBackground } from "@/components/ambient-background";
+import { GLASS, resetBoothLayout } from "@/components/coach/booth-layout";
 import { TakeCoach, type BoothSlots } from "@/components/coach/take-coach";
 import { FolderPickerDialog } from "@/components/folder-picker";
 import { PeakGlyph } from "@/components/peak-glyph";
@@ -65,6 +67,7 @@ import {
   ChevronDownIcon,
   DownloadIcon,
   FolderOpenIcon,
+  LayoutGridIcon,
   PlayIcon,
   PlusIcon,
   SquareIcon,
@@ -218,10 +221,15 @@ function Shell({
   // context, so nothing in it can cover the sidebar. Menus and dialogs portal
   // to <body> after this, so they still open above it.
   return createPortal(
-    <div className="bg-background text-foreground fixed inset-0 z-50 flex flex-col">
+    <div className="bg-background text-foreground fixed inset-0 z-50 flex flex-col gap-2">
+      {/* The app's moving ground, under glass bars and panels. */}
+      <AmbientBackground />
       <header
         onMouseDown={desktop ? startWindowDrag : undefined}
-        className="border-border flex h-14 shrink-0 items-center gap-3 border-b pr-0 pl-3 select-none"
+        className={cn(
+          "booth-bar squircle mx-2 mt-2 flex h-12 shrink-0 items-center gap-3 overflow-hidden pl-2 select-none",
+          desktop && !mac ? "pr-0" : "pr-2",
+        )}
         style={mac ? { paddingLeft: 84 } : undefined}
       >
         <Button
@@ -234,7 +242,20 @@ function Shell({
           <XIcon />
         </Button>
         <div className="min-w-0">{switcher}</div>
-        <div ref={setTop} className="ml-auto flex min-w-0 items-center justify-end pr-4" />
+        <div ref={setTop} className="ml-auto flex min-w-0 items-center justify-end pr-2" />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon-sm" aria-label="Panels" title="Panels">
+              <LayoutGridIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-64">
+            <DropdownMenuItem onSelect={resetBoothLayout}>Put the panels back</DropdownMenuItem>
+            <p className="text-muted-foreground px-2 py-1.5 text-xs">
+              Drag a panel by its header to the left, right or bottom. Drag the gaps between panels to resize them.
+            </p>
+          </DropdownMenuContent>
+        </DropdownMenu>
         {desktop && !mac && (
           <div className="flex h-full self-stretch">
             <WindowButtons />
@@ -244,7 +265,7 @@ function Shell({
 
       <main className="@container min-h-0 flex-1 overflow-hidden">{children({ top, dock, steps, next })}</main>
 
-      <footer className="border-border bg-background grid h-24 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 border-t px-5">
+      <footer className="booth-bar squircle mx-2 mb-2 grid h-22 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 px-4">
         <div ref={setSteps} className="min-w-0" />
         <div ref={setDock} className="flex justify-center" />
         <div ref={setNext} className="flex min-w-0 justify-end" />
@@ -386,10 +407,17 @@ function VoiceFlow({ voice, slots }: { voice: Voice; slots: ShellSlots }) {
           </InSlot>
         </>
       )}
-      {step === "train" && (
-        <TrainStep voice={voice} job={job} training={training} slots={slots} onStarted={setJobId} onRecord={() => setStep("record")} />
+      {step !== "record" && (
+        <div className="h-full px-2">
+          <div className={cn(GLASS, "h-full overflow-hidden")}>
+            {step === "train" ? (
+              <TrainStep voice={voice} job={job} training={training} slots={slots} onStarted={setJobId} onRecord={() => setStep("record")} />
+            ) : (
+              <SingStep voice={voice} ready={ready} slots={slots} onTrain={() => setStep("train")} />
+            )}
+          </div>
+        </div>
       )}
-      {step === "sing" && <SingStep voice={voice} ready={ready} slots={slots} onTrain={() => setStep("train")} />}
     </>
   );
 }

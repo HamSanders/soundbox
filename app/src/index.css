@@ -768,3 +768,34 @@ h1 {
 body[data-booth] [data-slot="window-title-bar"] {
   display: none;
 }
+
+/* The singing booth's surfaces (components/coach/booth-layout.tsx): frosted
+   panels over the moving ground, a hairline rim and a soft top light instead
+   of a shadow. Mostly opaque on purpose: lyrics are read while singing, so
+   the ground only shows through as colour, never as shapes behind text. */
+@layer components {
+  .booth-glass {
+    background: color-mix(in oklab, var(--card) 82%, transparent);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    border: 1px solid var(--nav-glass-edge);
+    background-image: linear-gradient(180deg, var(--nav-glass-rim), transparent 40%);
+  }
+  .booth-bar {
+    background: color-mix(in oklab, var(--card) 70%, transparent);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    border: 1px solid var(--nav-glass-edge);
+  }
+  /* Continuous corners where the engine draws them (Chromium 139+, so the
+     Windows app and Chrome); a plain round corner everywhere else. */
+  .squircle {
+    border-radius: 18px;
+  }
+  @supports (corner-shape: squircle) {
+    .squircle {
+      corner-shape: squircle;
+      border-radius: 28px;
+    }
+  }
+}

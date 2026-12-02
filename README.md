@@ -31,7 +31,7 @@ offline. MIT licensed.
 
 **Sound effects and ambience.** Type the material, the action and the space,
 and get foley, game SFX, UI sounds and seamless ambience loops as WAV files.
-[Hear 600 samples](https://mirli.app/sfx/) · [Prompting guide](docs/GENERATING.md)
+[Hear the samples](https://mirli.app/sfx/) · [Prompting guide](docs/GENERATING.md)
 
 **Music and songs.** Instrumentals and loops from a style prompt, or full songs
 with vocals from a lyric sheet. Extend a track, cover it in another style, or

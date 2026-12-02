@@ -669,13 +669,14 @@ export function DownloadPage() {
           </ul>
 
           <p className="text-muted-foreground mt-6 text-sm">
-            On Linux?{" "}
+            On Linux? The{" "}
             <a
               className="text-foreground underline underline-offset-4"
-              href={`${REPO_URL}#run-from-source`}
+              href={LATEST_URL}
             >
-              Run it from source
-            </a>
+              latest release
+            </a>{" "}
+            has an AppImage and a .deb
             . Older builds are on the{" "}
             <a
               className="text-foreground underline underline-offset-4"

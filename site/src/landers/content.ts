@@ -14,6 +14,7 @@
 
 import type { ExampleId } from "@/content/examples";
 import { COMMERCIAL, FREE, GPU, MAC, OFFLINE, type Faq } from "@/content/faq";
+import { MCP_TOOLS } from "@/content/mcp/tools";
 
 export interface Trick {
   title: string;
@@ -82,7 +83,7 @@ export const LANDERS: Lander[] = [
       },
       {
         title: "Your agent can drive it",
-        body: "An MCP server with 24 tools lets Claude Code, Cursor or any MCP client make and place the audio for you.",
+        body: `An MCP server with ${MCP_TOOLS.length} tools lets Claude Code, Cursor or any MCP client make and place the audio for you.`,
       },
     ],
     compare: "Mirli next to a hosted service",
@@ -265,7 +266,7 @@ export const LANDERS: Lander[] = [
       {
         question: "How does the agent connect?",
         answer:
-          "Start Mirli, then add it to your client with one command: claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp. Cursor and other MCP clients take the same URL. The agent gets 24 tools for sounds, speech and multi-track stories.",
+          `Start Mirli, then add it to your client with one command: claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp. Cursor and other MCP clients take the same URL. The agent gets ${MCP_TOOLS.length} tools for sounds, speech and multi-track stories.`,
       },
       {
         question: "Can I ship these sounds in a commercial game?",

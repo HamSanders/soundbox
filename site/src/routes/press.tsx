@@ -44,12 +44,12 @@ import { MCP_TOOLS } from "@/content/mcp/tools";
 const CONTACT_EMAIL = "{CONTACT_EMAIL}";
 const HAS_CONTACT_EMAIL = !CONTACT_EMAIL.startsWith("{");
 
-/* Counted from audiocpp_models_catalog.json: 4 under `models`, 61 under
+/* Counted from audiocpp_models_catalog.json: 4 under `models`, 63 under
    `catalog_extra`. Not imported, because the file is 119 KB and would ship in
    this page's bundle to print two integers. ONE_PARAGRAPH spells the 4 out as
    "Four", since it opens a sentence; change both together. */
 const VERIFIED_MODELS = 4;
-const OPT_IN_MODELS = 61;
+const OPT_IN_MODELS = 63;
 
 const RELEASES_URL = `${REPO_URL}/releases/latest`;
 
@@ -97,7 +97,7 @@ const FACTS: { term: string; detail: ReactNode }[] = [
   {
     term: "Install",
     detail:
-      "Installers for Windows 10 and 11 (x64) and macOS (Apple silicon and Intel). Docker for a headless server, and Linux from source.",
+      "Installers for Windows 10 and 11 (x64) and macOS (Apple silicon and Intel). Linux x64 as an AppImage or .deb, and Docker for a headless server.",
   },
   {
     term: "For agents",

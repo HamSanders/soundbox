@@ -33,9 +33,7 @@ import {
   Loader2Icon,
   MicIcon,
   MoreHorizontalIcon,
-  PauseIcon,
   PencilIcon,
-  PlayIcon,
   RotateCcwIcon,
   ScissorsIcon,
   SlidersHorizontalIcon,
@@ -102,6 +100,7 @@ import {
   useUpdateSound,
 } from "@/lib/queries";
 import { recipeText } from "@/lib/recipe";
+import { SQUIRCLE_BOX } from "@/lib/squircle";
 import { cn } from "@/lib/utils";
 import type { Model, Sound, StemSelection } from "@/lib/api";
 
@@ -128,16 +127,18 @@ function stemRank(name: string): number {
 
 /** The cover: generated art, or the voice's avatar for a read, or the sound's
  *  own envelope drawn large — never a blank square. */
-function Cover({ sound, className }: { sound: Sound; className?: string }) {
+function Cover({ sound, className, style }: { sound: Sound; className?: string; style?: React.CSSProperties }) {
   const [failed, setFailed] = useState(false);
   const voice = useVoice(sound.voice_id);
   const art = sound.artwork ?? voice?.artwork ?? null;
   return (
     <div
       className={cn(
-        "bg-muted ring-border text-foreground/55 flex aspect-square shrink-0 items-center justify-center overflow-hidden rounded-md ring-1 ring-inset",
+        "bg-muted ring-border text-foreground/55 flex aspect-square shrink-0 items-center justify-center overflow-hidden ring-1 ring-inset",
+        SQUIRCLE_BOX.cover,
         className,
       )}
+      style={style}
     >
       {art && !failed ? (
         <img src={art} alt="" onError={() => setFailed(true)} className="size-full object-cover" />
@@ -343,6 +344,20 @@ export function SoundDetailPage() {
 
 function SoundDetail() {
   const { id } = useParams();
+  // The cover matches the height of the words beside it (title, line,
+  // prompt, tags), however many lines the title wraps to.
+  const heroText = useRef<HTMLDivElement>(null);
+  const [heroH, setHeroH] = useState<number | null>(null);
+  useEffect(() => {
+    const el = heroText.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const wide = window.matchMedia("(min-width: 640px)").matches;
+      setHeroH(wide ? Math.max(112, Math.min(260, Math.round(el.getBoundingClientRect().height))) : null);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data: sound, isLoading, isError } = useSound(id ?? null);
@@ -361,8 +376,6 @@ function SoundDetail() {
 
   const editorRef = useRef<SoundEditorHandle>(null);
   const stemsRef = useRef<HTMLElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [audioFailed, setAudioFailed] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [draftName, setDraftName] = useState("");
@@ -586,9 +599,10 @@ function SoundDetail() {
     <div className="mx-auto max-w-5xl pb-8">
       {/* Hero: cover left, words right and bottom-aligned with it. On a
           phone the cover goes on top and the words run under it. */}
-      <header className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-6">
-        <Cover sound={sound} className="w-36 sm:w-48 lg:w-56" />
-        <div className="min-w-0 flex-1">
+      <header className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
+        {/* The cover is exactly as tall as the words beside it. */}
+        <Cover sound={sound} className="w-36 sm:w-auto" style={heroH ? { height: heroH } : undefined} />
+        <div ref={heroText} className="min-w-0 flex-1">
           <p className="label-caps text-muted-foreground">
             {kindLabel(sound, model, isStem)}
             {sound.parent_id && (
@@ -643,24 +657,9 @@ function SoundDetail() {
         </div>
       </header>
 
-      {/* Actions: Play first and filled; the rest named, in the order they
-          are reached for; everything occasional behind the ··· menu. */}
+      {/* Actions, in the order they are reached for; everything occasional
+          behind the ··· menu. Play is the waveform player's, below. */}
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        <Button
-          size="icon-lg"
-          className="size-12 rounded-full"
-          aria-label={playing ? "Pause" : `Play ${sound.name}`}
-          // The editor below says why: "Audio unavailable".
-          disabled={audioFailed}
-          onClick={() => editorRef.current?.toggle()}
-        >
-          {playing ? (
-            <PauseIcon className="size-5 fill-current" />
-          ) : (
-            <PlayIcon className="ml-0.5 size-5 fill-current" />
-          )}
-        </Button>
-
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -796,8 +795,6 @@ function SoundDetail() {
           key={sound.id}
           ref={editorRef}
           sound={sound}
-          onPlayingChange={setPlaying}
-          onFailedChange={setAudioFailed}
           waveHeight={144}
         />
       </section>

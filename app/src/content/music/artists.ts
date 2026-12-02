@@ -28,6 +28,8 @@ export const LABEL = {
   catalogPrefix: "SBX",
 } as const;
 
+import type { MusicModelId } from "./types";
+
 export interface MusicArtist {
   /** Stable key; also the basename of the cover AND the signature-track MP3
    *  under `site/public/music/artists/`. */
@@ -42,11 +44,14 @@ export interface MusicArtist {
   signaturePrompt: string;
   /** ACE-Step acts only: the lyrics block their signature track sings. */
   signatureLyrics?: string;
+  /** The model that rendered the signature track (see scripts/gen-artist-tracks.mjs). */
+  model: MusicModelId;
 }
 
 export const MUSIC_ARTISTS: MusicArtist[] = [
   {
     slug: "chrome-sunset-division",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "Chrome Sunset Division",
     genre: "Synthwave",
     sound:
@@ -57,6 +62,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "pixelheart-parade",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "Pixelheart Parade",
     genre: "Chiptune pop",
     sound:
@@ -67,6 +73,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "the-slow-cavern",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "The Slow Cavern",
     genre: "Ambient",
     sound:
@@ -77,6 +84,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "foundry-choir",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "Foundry Choir",
     genre: "Industrial",
     sound:
@@ -87,6 +95,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "battalion-of-strings",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "Battalion of Strings",
     genre: "Orchestral hybrid",
     sound:
@@ -97,6 +106,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "dust-and-circuit",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "Dust & Circuit",
     genre: "Lo-fi",
     sound:
@@ -107,6 +117,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "lanternwood",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "Lanternwood",
     genre: "Fantasy folk",
     sound:
@@ -117,6 +128,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "low-lamp-trio",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "Low Lamp Trio",
     genre: "Blues",
     sound:
@@ -127,6 +139,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "gravity-well-ensemble",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "Gravity Well Ensemble",
     genre: "Space ambient",
     sound:
@@ -137,6 +150,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "redline-prophets",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "Redline Prophets",
     genre: "Racing rock",
     sound:
@@ -147,6 +161,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "the-glass-arcade",
+    model: "audiocpp-ace-step",
     name: "The Glass Arcade",
     genre: "Dream pop",
     sound:
@@ -158,6 +173,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "copper-kettle-club",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "Copper Kettle Club",
     genre: "Ragtime jazz",
     sound:
@@ -168,6 +184,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "static-bloom",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "Static Bloom",
     genre: "Shoegaze",
     sound:
@@ -178,6 +195,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "moth-orchestra",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "Moth Orchestra",
     genre: "Chamber",
     sound:
@@ -188,6 +206,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "bitrate-bandits",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "Bitrate Bandits",
     genre: "Breakcore chiptune",
     sound:
@@ -198,6 +217,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "velvet-modem",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "Velvet Modem",
     genre: "Synth funk",
     sound:
@@ -208,6 +228,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "iron-lullaby",
+    model: "audiocpp-ace-step",
     name: "Iron Lullaby",
     genre: "Doom folk",
     sound:
@@ -219,6 +240,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "paper-satellites",
+    model: "audiocpp-ace-step",
     name: "Paper Satellites",
     genre: "Indie pop",
     sound:
@@ -230,6 +252,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "the-hologram-choir",
+    model: "audiocpp-ace-step",
     name: "The Hologram Choir",
     genre: "Synth choral",
     sound:
@@ -241,6 +264,7 @@ export const MUSIC_ARTISTS: MusicArtist[] = [
   },
   {
     slug: "ember-fields",
+    model: "audiocpp-stable-audio-3-small-music",
     name: "Ember Fields",
     genre: "Post-rock",
     sound:

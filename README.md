@@ -31,7 +31,7 @@ offline. MIT licensed.
 
 **Sound effects and ambience.** Type the material, the action and the space,
 and get foley, game SFX, UI sounds and seamless ambience loops as WAV files.
-[Hear 600 samples](https://mirli.app/sfx/) · [Prompting guide](docs/GENERATING.md)
+[Hear the samples](https://mirli.app/sfx/) · [Prompting guide](docs/GENERATING.md)
 
 **Music and songs.** Instrumentals and loops from a style prompt, or full songs
 with vocals from a lyric sheet. Extend a track, cover it in another style, or
@@ -108,7 +108,7 @@ model downloads when you pick it, with its licence shown first.
 |---|---|
 | NVIDIA GPU (Windows, Linux) | CUDA. A few GB of VRAM covers the verified models; MiniMax Music 3 wants about 10 GB. |
 | AMD or Intel GPU | Runs on the CPU unless you set `MIRLI_AUDIOCPP_BACKEND=vulkan` ([how](docs/AUDIOCPP-BINARY.md#choose-a-backend)). Vulkan is not yet confirmed on the verified models; reports welcome. |
-| Apple silicon | Metal. Installers exist; none of the verified models has been confirmed on a Mac yet. |
+| Apple silicon | Metal. |
 | No dedicated GPU | Works, slowly. A clip that takes seconds on a GPU takes minutes on the CPU. |
 
 Docker and running from source (Linux arm64 included) are under [Run from source](#run-from-source).
@@ -268,8 +268,7 @@ marked non-commercial. Each model's terms are on its card in the app.
 says what to expect.
 
 **Does it work on a Mac?** There are installers for Apple silicon and Intel,
-and audio.cpp runs on Metal. None of the verified models has been confirmed on
-a Mac yet, so reports are welcome.
+and audio.cpp runs on Metal.
 
 **How do I remove it?** Delete the app and `~/.mirli`. There is no account
 to close and nothing was uploaded.

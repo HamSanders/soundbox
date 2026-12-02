@@ -8,41 +8,11 @@
  * eye can find "me" on any of them.
  */
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 
 import type { CoachEngine } from "@/lib/coach-engine";
-import type { LucideIcon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { isBlackKey, noteName } from "@/lib/vocal-coach";
-
-/** The artifact-panel shell: a card with a header row and a body under a
- *  hairline, as the studio's panel stack draws them. */
-export function Panel({
-  icon: Icon,
-  title,
-  trailing,
-  children,
-  className,
-  bodyClassName,
-}: {
-  icon?: LucideIcon;
-  title: ReactNode;
-  trailing?: ReactNode;
-  children: ReactNode;
-  className?: string;
-  bodyClassName?: string;
-}) {
-  return (
-    <section className={cn("border-border bg-card flex min-w-0 flex-col overflow-hidden rounded-xl border", className)}>
-      <header className="flex min-h-9 shrink-0 items-center gap-2 px-3 py-1.5">
-        {Icon && <Icon className="text-muted-foreground size-3.5 shrink-0" aria-hidden="true" />}
-        <h2 className="label-caps text-muted-foreground min-w-0 flex-1 truncate">{title}</h2>
-        {trailing}
-      </header>
-      <div className={cn("border-border/60 min-h-0 flex-1 border-t", bodyClassName)}>{children}</div>
-    </section>
-  );
-}
 
 /** Input level, -60 to 0 dBFS, with a held peak that turns red at clipping. */
 export function LevelMeter({ engine, className }: { engine: CoachEngine; className?: string }) {
@@ -87,8 +57,9 @@ export function LevelMeter({ engine, className }: { engine: CoachEngine; classNa
 }
 
 /**
- * A keyboard across your range, each key lit by how many seconds you have
- * sung on it. Thin keys are the ones to sing more on.
+ * A piano keyboard across your range, each key lit from the bottom by how
+ * many seconds you have sung on it. Black keys sit over the white ones as
+ * on a real keyboard, so the layout reads at a glance.
  */
 export function CoverageKeys({
   coverage,
@@ -101,53 +72,88 @@ export function CoverageKeys({
   coverage: Record<number, number>;
   low: number;
   high: number;
-  /** A note to mark under the keys: the trained voice's centre. */
+  /** A note to mark on the keys: the trained voice's centre. */
   marker?: number | null;
   className?: string;
 }) {
-  const lo = Math.min(low, high) - 4;
-  const hi = Math.max(low, high) + 4;
+  // Start and end on white keys, so the board has clean edges.
+  let lo = Math.min(low, high) - 3;
+  let hi = Math.max(low, high) + 3;
+  while (isBlackKey(lo)) lo--;
+  while (isBlackKey(hi)) hi++;
   const keys = Array.from({ length: hi - lo + 1 }, (_, j) => lo + j);
+  const whites = keys.filter((m) => !isBlackKey(m));
+  const w = 100 / whites.length;
   const max = Math.max(4, ...Object.values(coverage));
+  const mark = marker === undefined || marker === null ? null : Math.round(marker);
+
+  const fill = (m: number) => {
+    const s = coverage[m] ?? 0;
+    return s
+      ? { height: `${Math.round(15 + 85 * Math.min(1, s / max))}%`, opacity: 0.45 + 0.55 * Math.min(1, s / max) }
+      : null;
+  };
+  const title = (m: number) => {
+    const s = coverage[m] ?? 0;
+    return `${noteName(m)}: ${s ? `${s.toFixed(1)} s sung` : "not sung yet"}`;
+  };
+
   return (
-    <div className={cn("space-y-1", className)}>
-      <div className="flex h-14 gap-px" role="img" aria-label={`Seconds sung per note from ${noteName(lo)} to ${noteName(hi)}`}>
-        {keys.map((m) => {
-          const s = coverage[m] ?? 0;
-          const inRange = m >= low && m <= high;
+    <div className={cn("space-y-1.5", className)}>
+      <div
+        className="relative h-20 select-none"
+        role="img"
+        aria-label={`Seconds sung per note from ${noteName(lo)} to ${noteName(hi)}`}
+      >
+        {whites.map((m, i) => {
+          const f = fill(m);
           return (
             <div
               key={m}
-              title={`${noteName(m)}: ${s ? `${s.toFixed(1)} s sung` : "not sung yet"}`}
+              title={title(m)}
               className={cn(
-                "relative flex-1 overflow-hidden rounded-b-sm",
-                isBlackKey(m) ? "bg-muted-foreground/35 mb-4" : "bg-muted",
-                !inRange && "opacity-40",
+                "bg-muted dark:bg-muted-foreground/25 border-background absolute inset-y-0 overflow-hidden rounded-b-md border-r",
+                (m < low || m > high) && "opacity-45",
               )}
+              style={{ left: `${i * w}%`, width: `${w}%` }}
             >
-              <div
-                className="bg-signal absolute inset-x-0 bottom-0"
-                style={{ height: `${Math.round((Math.min(s, max) / max) * 100)}%`, opacity: s ? 0.35 + 0.65 * (s / max) : 0 }}
-              />
-              {marker !== undefined && marker !== null && Math.round(marker) === m && (
-                <div className="bg-foreground absolute inset-x-0 bottom-0 h-1" />
+              {f && <div className="bg-signal absolute inset-x-0 bottom-0" style={f} />}
+              {mark === m && <div className="bg-foreground absolute inset-x-1 bottom-1 h-1 rounded-full" />}
+            </div>
+          );
+        })}
+        {keys.map((m) => {
+          if (!isBlackKey(m)) return null;
+          const before = whites.filter((x) => x < m).length;
+          const f = fill(m);
+          return (
+            <div
+              key={m}
+              title={title(m)}
+              className={cn(
+                "bg-foreground dark:bg-background ring-background absolute top-0 h-[60%] overflow-hidden rounded-b-sm ring-1",
+                (m < low || m > high) && "opacity-60",
               )}
+              style={{ left: `${(before - 0.32) * w}%`, width: `${w * 0.64}%` }}
+            >
+              {f && <div className="bg-signal absolute inset-x-0 bottom-0" style={f} />}
+              {mark === m && <div className="bg-background dark:bg-foreground absolute inset-x-0.5 bottom-0.5 h-1 rounded-full" />}
             </div>
           );
         })}
       </div>
       <div className="readout text-muted-foreground relative h-4">
-        {keys
-          .filter((m) => m % 12 === 0 || m === low || m === high)
-          .map((m) => (
+        {whites.map((m, i) =>
+          m % 12 === 0 || m === low || m === high ? (
             <span
               key={m}
               className={cn("absolute -translate-x-1/2", (m === low || m === high) && "text-foreground")}
-              style={{ left: `${((m - lo + 0.5) / keys.length) * 100}%` }}
+              style={{ left: `${(i + 0.5) * w}%` }}
             >
               {noteName(m)}
             </span>
-          ))}
+          ) : null,
+        )}
       </div>
     </div>
   );

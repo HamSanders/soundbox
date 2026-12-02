@@ -1,25 +1,30 @@
 /**
- * The recording coach, inside a trained voice: a guided session that gets
- * the takes a good singing voice needs, one exercise at a time.
+ * The recording booth: a guided session that gets the takes a good singing
+ * voice needs, one exercise at a time.
  *
- * You see the line to sing on the roll, sing it, and get a report on the
- * take before you keep it: its level, the notes you hit, and how much of it
- * was actual singing. Kept takes go straight into the voice's training
- * clips. Beside it, the keyboard of what you have sung so far shows where the
- * range is thin. That per-note coverage is the thing the first real training
- * run lacked (mirli-voice-training/NOTES.md): 5.5 minutes of files, 142 s of
- * singing, almost none of it words up high.
+ * One surface carries the session: the pitch roll, with the line to sing,
+ * your voice through it, and a keyboard edge lit by what you have sung so
+ * far. The mic and your range are small controls on that surface rather
+ * than panels beside it. Under it, the exercise in plain type, one round
+ * record button, and the whole session as a thin timeline.
+ *
+ * Every take gets a report before you keep it (level, notes, how much was
+ * singing), and kept takes go straight into the voice's training clips. The
+ * per-note coverage is what the first real training run lacked
+ * (mirli-voice-training/NOTES.md): 5.5 minutes of files, 142 s of singing,
+ * almost none of it words up high.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { CoverageKeys, LevelMeter, Panel } from "@/components/coach/coach-visuals";
+import { LevelMeter } from "@/components/coach/coach-visuals";
 import { PitchRoll } from "@/components/coach/pitch-roll";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { api, errorMessage, type Voice } from "@/lib/api";
@@ -27,7 +32,6 @@ import { CoachEngine, clock, type RecordedTake } from "@/lib/coach-engine";
 import { useCoachStore, useVoiceCoach } from "@/lib/coach-store";
 import { formatDuration } from "@/lib/format";
 import {
-  AudioWaveformIcon,
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -52,25 +56,16 @@ import {
   reviewTake,
   takeIsUsable,
   thinBands,
+  type CoachStep,
   type TakeFlag,
 } from "@/lib/vocal-coach";
 
 type Mode = "idle" | "running" | "review" | "saving";
 
-/** A note from E1 to C7, for the range pickers. */
+/** E1 to C7, for the range pickers. */
 const RANGE_NOTES = Array.from({ length: 61 }, (_, j) => 28 + j);
 
-export function TakeCoach({
-  voice,
-  disabled,
-  side,
-}: {
-  voice: Voice;
-  /** Training is running: no recording until it is done. */
-  disabled: boolean;
-  /** More panels for the side column, under the coach's own. */
-  side?: React.ReactNode;
-}) {
+export function TakeCoach({ voice, disabled }: { voice: Voice; disabled: boolean }) {
   const qc = useQueryClient();
   const engine = useMemo(() => new CoachEngine(), []);
   useEffect(() => () => engine.close(), [engine]);
@@ -116,21 +111,13 @@ export function TakeCoach({
   const cov = useMemo(() => sumCoverage(Object.values(coach.kept)), [coach.kept]);
   const voiced = Object.values(coach.kept).reduce((n, t) => n + t.voiced, 0);
   const thin = thinBands(cov, coach.low, coach.high);
-  const sections = useMemo(() => {
-    const by = new Map<number, { name: string; items: { i: number; id: string; title: string }[] }>();
-    steps.forEach((s, i) => {
-      if (!by.has(s.section)) by.set(s.section, { name: s.sectionName, items: [] });
-      by.get(s.section)!.items.push({ i, id: s.id, title: s.title });
-    });
-    return [...by.entries()];
-  }, [steps]);
 
   const turnOnMic = async (deviceId?: string) => {
     try {
       await engine.startMic(deviceId);
       const all = await navigator.mediaDevices.enumerateDevices();
       setDevices(all.filter((d) => d.kind === "audioinput"));
-      setStatus("Ready. Press Start, or Space.");
+      setStatus(null);
     } catch (err) {
       setStatus(`Couldn't open the mic: ${errorMessage(err)}`);
     }
@@ -152,7 +139,11 @@ export function TakeCoach({
   };
 
   const start = async () => {
-    if (!micOn || disabled || mode === "running" || mode === "saving") return;
+    if (disabled || mode === "running" || mode === "saving") return;
+    if (!micOn) {
+      await turnOnMic();
+      return;
+    }
     if (step.along && !backing) {
       setStatus("Pick a track to sing along with first.");
       return;
@@ -160,7 +151,7 @@ export function TakeCoach({
     engine.stopListening();
     setMode("running");
     setFlags([]);
-    setStatus(step.path ? "Follow the line." : "Recording. Press Stop, or Space, when you're done.");
+    setStatus(null);
     const rec = await engine.record(step, { phones, backingUrl: backing?.file ?? null });
     if (!rec) {
       setMode("idle");
@@ -169,7 +160,6 @@ export function TakeCoach({
     setTake(rec);
     setFlags(reviewTake(rec.stats, step));
     setMode("review");
-    setStatus("Listen back if you like, then keep it or redo it.");
   };
 
   const keep = async () => {
@@ -185,7 +175,6 @@ export function TakeCoach({
       if (added) keepTake(voice.id, step.id, { ...take.stats, sampleId: added.id, peaks: foldSamples(take.data) });
       void qc.invalidateQueries({ queryKey: qk.trainedVoices });
       setTake(null);
-      setStatus(`Kept: ${step.title}.`);
       setMode("idle");
       advance();
     } catch (err) {
@@ -209,7 +198,7 @@ export function TakeCoach({
     if (!micOn || finding.current || mode === "running") return;
     finding.current = true;
     const m = await engine.find((n) =>
-      setStatus(`Sing your ${which === "low" ? "lowest" : "highest"} comfortable note and hold it… ${n}`),
+      setStatus(`Hold your ${which === "low" ? "lowest" : "highest"} comfortable note… ${n}`),
     );
     finding.current = false;
     if (m === null) {
@@ -229,7 +218,7 @@ export function TakeCoach({
   });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement | null)?.closest("input, textarea, select, [role=combobox], [role=listbox]")) return;
+      if ((e.target as HTMLElement | null)?.closest("input, textarea, select, button, [role=combobox], [role=listbox]")) return;
       const k = keys.current;
       if (e.code === "Space") {
         e.preventDefault();
@@ -248,41 +237,102 @@ export function TakeCoach({
 
   const kept = coach.kept[step.id];
   const usable = takeIsUsable(flags);
-  const keptCount = steps.filter((s) => coach.kept[s.id]).length;
+  const lyrics = backing?.lyrics ?? step.lyrics;
 
   return (
-    <div className="grid min-w-0 gap-3 @4xl:grid-cols-[minmax(0,1fr)_19rem]">
-      <Panel
-        icon={AudioWaveformIcon}
-        title={`${step.section}. ${step.sectionName} · ${idx + 1} of ${steps.length}`}
-        trailing={
-          <div className="flex items-center gap-1">
-            <span className="readout text-muted-foreground mr-1">{keptCount} kept</span>
-            <Button variant="ghost" size="icon-sm" aria-label="Previous exercise" onClick={() => select(idx - 1)} disabled={idx === 0}>
-              <ChevronLeftIcon />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Next exercise"
-              onClick={() => select(idx + 1)}
-              disabled={idx >= steps.length - 1}
-            >
-              <ChevronRightIcon />
-            </Button>
-          </div>
-        }
-      >
-        <PitchRoll engine={engine} low={coach.low} high={coach.high} className="h-60 @4xl:h-72" />
+    <div className="space-y-6">
+      {/* The booth: the one surface. */}
+      <div className="border-border bg-field relative overflow-hidden rounded-2xl border">
+        <PitchRoll engine={engine} low={coach.low} high={coach.high} coverage={cov} className="h-[clamp(16rem,44vh,30rem)]" />
 
-        <div className="grid gap-4 p-4 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
-          <div className="min-w-0 space-y-2">
-            <h3 className="font-heading flex items-center gap-2 text-xl font-semibold tracking-tight">
-              {step.title}
-              {kept && <CheckIcon className="text-ok size-5" aria-label="Kept" />}
-            </h3>
-            <p className="text-muted-foreground text-sm">{step.how}</p>
-            {step.along && (
+        {!micOn && !disabled && (
+          <div className="bg-field/70 absolute inset-0 flex flex-col items-center justify-center gap-3 backdrop-blur-[2px]">
+            <Button size="lg" onClick={() => void turnOnMic()}>
+              <MicIcon />
+              Turn on the mic
+            </Button>
+            <p className="text-muted-foreground max-w-xs text-center text-xs">
+              Headphones help: the guide plays in your ears and never lands in the take.
+            </p>
+          </div>
+        )}
+
+        <div className="from-field via-field/80 absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-x-4 gap-y-2 bg-gradient-to-t to-transparent px-4 pt-8 pb-3 pl-14">
+          <MicControl
+            engine={engine}
+            micOn={micOn}
+            devices={devices}
+            phones={phones}
+            onPhones={setPhones}
+            onDevice={(id) => void turnOnMic(id)}
+          />
+          <Popover>
+            <PopoverTrigger asChild>
+              <button type="button" className="readout text-muted-foreground hover:text-foreground flex items-center gap-1.5">
+                <PianoIcon className="size-3.5" />
+                {noteName(coach.low)}–{noteName(coach.high)}
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-72 space-y-3 p-3">
+              <p className="text-sm font-medium">Your comfortable range</p>
+              <div className="grid grid-cols-2 gap-2">
+                {(["low", "high"] as const).map((which) => (
+                  <div key={which} className="space-y-1">
+                    <Label className="text-xs">{which === "low" ? "Lowest" : "Highest"}</Label>
+                    <Select
+                      value={String(coach[which])}
+                      onValueChange={(v) => {
+                        const m = Number(v);
+                        if (which === "low") setRange(voice.id, m, Math.max(coach.high, m + MIN_RANGE));
+                        else setRange(voice.id, Math.min(coach.low, m - MIN_RANGE), m);
+                      }}
+                    >
+                      <SelectTrigger size="sm" className="w-full" aria-label={which === "low" ? "Lowest note" : "Highest note"}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {RANGE_NOTES.map((m) => (
+                          <SelectItem key={m} value={String(m)}>
+                            {noteName(m)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="w-full"
+                      disabled={!micOn || mode === "running"}
+                      onClick={() => void find(which)}
+                    >
+                      Sing to find it
+                    </Button>
+                  </div>
+                ))}
+              </div>
+              <p className="text-muted-foreground text-xs">
+                Hold your lowest or highest comfortable note for 3 seconds. Every exercise is built from this range.
+              </p>
+            </PopoverContent>
+          </Popover>
+          <span className="readout text-muted-foreground ml-auto text-right">
+            <span className="text-foreground tabular-nums">{clock(voiced)}</span> of {clock(VOICED_GOAL_S)} sung
+            {voiced > 0 && thin.length > 0 && <span className="hidden @3xl:inline"> · thin: {thin.join(", ")}</span>}
+          </span>
+        </div>
+      </div>
+
+      {/* The exercise, and what to do about it. */}
+      <div className="grid items-start gap-x-10 gap-y-5 @3xl:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="min-w-0 space-y-3">
+          <p className="label-caps text-muted-foreground">
+            {step.sectionName} · {idx + 1} of {steps.length}
+            {kept && <span className="text-ok"> · kept {clock(kept.seconds)}</span>}
+          </p>
+          <h2 className="font-heading text-3xl leading-tight font-semibold tracking-tight">{step.title}</h2>
+          <p className="text-muted-foreground max-w-prose">{step.how}</p>
+          {step.along && (
+            <div className="max-w-md space-y-1.5">
               <Select value={backingId} onValueChange={setBackingId}>
                 <SelectTrigger className="w-full" aria-label="Track to sing along with">
                   <SelectValue placeholder={tracks.isLoading ? "Loading your library…" : "Pick a track from your library"} />
@@ -296,229 +346,275 @@ export function TakeCoach({
                   ))}
                 </SelectContent>
               </Select>
-            )}
-            {step.along && !phones && (
-              <p className="text-warn text-xs">
-                Without headphones the track bleeds into the take. Put them on, or separate the vocal out
-                afterwards.
-              </p>
-            )}
-          </div>
-          {(step.lyrics || backing?.lyrics) && (
-            <div className="bg-muted/50 max-h-40 overflow-y-auto rounded-lg p-3 text-sm leading-relaxed whitespace-pre-line">
-              {backing?.lyrics ?? step.lyrics}
+              {!phones && <p className="text-warn text-xs">Without headphones the track bleeds into the take.</p>}
             </div>
           )}
-        </div>
-
-        <div className="border-border/60 flex flex-wrap items-center gap-2 border-t px-4 py-3">
-          {mode === "running" ? (
-            <Button onClick={() => engine.stop()}>
-              <SquareIcon />
-              {step.path ? "Stop" : "Stop recording"}
-            </Button>
-          ) : mode === "review" || mode === "saving" ? (
-            <>
-              <Button onClick={() => void keep()} disabled={!usable || mode === "saving"}>
-                <CheckIcon />
-                {mode === "saving" ? "Keeping…" : "Keep"}
-                <Kbd className="ml-1">Enter</Kbd>
-              </Button>
-              <Button variant="outline" onClick={redo} disabled={mode === "saving"}>
-                <RotateCcwIcon />
-                Redo
-                <Kbd className="ml-1">R</Kbd>
-              </Button>
-              <Button variant="outline" onClick={() => take && engine.listen(take)} disabled={mode === "saving"}>
-                <PlayIcon />
-                Listen
-              </Button>
-            </>
-          ) : (
-            !micOn ? (
-              <Button onClick={() => void turnOnMic()} disabled={disabled}>
-                <MicIcon />
-                Turn on the mic
-              </Button>
-            ) : (
-              <Button onClick={() => void start()} disabled={disabled}>
-                <MicIcon />
-                {kept ? "Record again" : "Start"}
-                <Kbd className="ml-1">Space</Kbd>
-              </Button>
-            )
+          {lyrics && (
+            <p className="border-signal/60 max-h-44 max-w-prose overflow-y-auto border-l-2 py-1 pl-4 text-[15px] leading-relaxed whitespace-pre-line">
+              {lyrics}
+            </p>
           )}
-          <Button variant="ghost" onClick={skip} disabled={mode === "running" || mode === "saving"}>
-            <SkipForwardIcon />
-            Skip
-          </Button>
-          <p className="text-muted-foreground ml-auto min-w-0 text-xs" aria-live="polite">
-            {disabled
-              ? "Recording is paused while the voice trains."
-              : !micOn
-                ? "Headphones help: the guide never lands in the take."
-                : (status ?? (kept ? `Kept ${clock(kept.seconds)}. Recording again replaces it.` : ""))}
-          </p>
-        </div>
-
-        {flags.length > 0 && (
-          <ul className="border-border/60 grid gap-1.5 border-t px-4 py-3 text-sm">
-            {flags.map((f) => (
-              <li key={f.text} className="flex items-start gap-2">
-                <span
+          {flags.length > 0 && (
+            <ul className="flex flex-wrap gap-1.5 pt-1">
+              {flags.map((f) => (
+                <li
+                  key={f.text}
                   className={cn(
-                    "mt-1.5 size-2 shrink-0 rounded-full",
-                    f.kind === "ok" ? "bg-ok" : f.kind === "warn" ? "bg-warn" : "bg-danger",
+                    "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs",
+                    f.kind === "ok" ? "bg-ok/10" : f.kind === "warn" ? "bg-warn/15" : "bg-danger/15",
                   )}
-                />
-                {f.text}
-              </li>
-            ))}
-            {!usable && <li className="text-danger text-xs">Redo this one: a clipped or empty take would teach the model the wrong thing.</li>}
-          </ul>
-        )}
-
-        {/* The whole session, so you can see where you are and jump around. */}
-        <div className="border-border/60 space-y-2 border-t px-4 py-3">
-          {sections.map(([n, sec]) => {
-            const done = sec.items.filter((s) => coach.kept[s.id]).length;
-            return (
-              <div key={n} className="flex min-w-0 items-start gap-3">
-                <span className="label-caps text-muted-foreground w-24 shrink-0 pt-1">
-                  {sec.name} <span className="tabular-nums">{done}/{sec.items.length}</span>
-                </span>
-                <div className="flex min-w-0 flex-wrap gap-1">
-                  {sec.items.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => select(s.i)}
-                      title={s.title}
-                      aria-current={s.i === idx}
-                      className={cn(
-                        "border-border hover:border-border-strong flex h-6 min-w-6 items-center justify-center rounded-md border px-1.5 text-[11px] tabular-nums transition-colors",
-                        coach.kept[s.id] && "bg-signal/25 border-signal/50",
-                        coach.skipped.includes(s.id) && !coach.kept[s.id] && "opacity-50",
-                        s.i === idx && "ring-foreground ring-2 ring-offset-1 ring-offset-card",
-                      )}
-                    >
-                      {coach.kept[s.id] ? <CheckIcon className="size-3" /> : s.i + 1}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </Panel>
-
-      <div className="flex min-w-0 flex-col gap-3">
-        {disabled && side}
-        <Panel
-          icon={MicIcon}
-          title="Mic"
-          trailing={
-            !micOn ? (
-              <Button size="sm" onClick={() => void turnOnMic()}>
-                Turn on
-              </Button>
-            ) : null
-          }
-          bodyClassName="space-y-3 p-3"
-        >
-          <LevelMeter engine={engine} />
-          {micOn && devices.length > 1 && (
-            <Select value={engine.deviceId ?? undefined} onValueChange={(id) => void turnOnMic(id)}>
-              <SelectTrigger className="w-full" size="sm" aria-label="Microphone">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {devices.map((d, i) => (
-                  <SelectItem key={d.deviceId} value={d.deviceId}>
-                    {d.label || `Microphone ${i + 1}`}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                >
+                  <span
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      f.kind === "ok" ? "bg-ok" : f.kind === "warn" ? "bg-warn" : "bg-danger",
+                    )}
+                  />
+                  {f.text}
+                </li>
+              ))}
+            </ul>
           )}
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <Label htmlFor="coach-phones" className="flex items-center gap-1.5">
-                <HeadphonesIcon className="size-3.5" />
-                Headphones on
-              </Label>
-              <p className="text-muted-foreground mt-0.5 text-xs">
-                {phones
-                  ? "The guide plays quietly while you sing along."
-                  : "The guide plays first, then you sing it back, so it never lands in the take."}
-              </p>
-            </div>
-            <Switch id="coach-phones" checked={phones} onCheckedChange={setPhones} />
-          </div>
-          <p className="text-muted-foreground text-xs">
-            Dry room, 15–20 cm from the mic. Peaks around −12 dB; never in the red.
-          </p>
-        </Panel>
+          {!usable && flags.length > 0 && (
+            <p className="text-danger text-xs">Redo this one: a clipped or empty take would teach the model the wrong thing.</p>
+          )}
+        </div>
 
-        <Panel
-          icon={AudioWaveformIcon}
-          title="What you've sung"
-          trailing={<span className="readout text-muted-foreground tabular-nums">{clock(voiced)} / {clock(VOICED_GOAL_S)}</span>}
-          bodyClassName="space-y-2 p-3"
+        <Transport
+          mode={mode}
+          kept={Boolean(kept)}
+          free={!step.path}
+          disabled={disabled}
+          usable={usable}
+          status={disabled ? "Paused while the voice trains." : status}
+          onStart={() => void start()}
+          onStop={() => engine.stop()}
+          onKeep={() => void keep()}
+          onRedo={redo}
+          onListen={() => take && engine.listen(take)}
+          onSkip={skip}
+          onPrev={() => select(idx - 1)}
+          onNext={() => select(idx + 1)}
+          atStart={idx === 0}
+          atEnd={idx >= steps.length - 1}
+        />
+      </div>
+
+      <SessionLine steps={steps} current={idx} kept={coach.kept} skipped={coach.skipped} onSelect={select} />
+    </div>
+  );
+}
+
+/** The record button, and what changes around it as a take goes. */
+function Transport(p: {
+  mode: Mode;
+  kept: boolean;
+  free: boolean;
+  disabled: boolean;
+  usable: boolean;
+  status: string | null;
+  onStart: () => void;
+  onStop: () => void;
+  onKeep: () => void;
+  onRedo: () => void;
+  onListen: () => void;
+  onSkip: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  atStart: boolean;
+  atEnd: boolean;
+}) {
+  const reviewing = p.mode === "review" || p.mode === "saving";
+  return (
+    <div className="flex flex-col items-center gap-3 @3xl:min-w-64">
+      <div className="flex items-center gap-3">
+        <Button variant="ghost" size="icon" aria-label="Previous exercise" onClick={p.onPrev} disabled={p.atStart || p.mode === "running"}>
+          <ChevronLeftIcon />
+        </Button>
+        {reviewing ? (
+          <Button size="icon" className="size-11 rounded-full" variant="outline" aria-label="Redo" onClick={p.onRedo} disabled={p.mode === "saving"}>
+            <RotateCcwIcon />
+          </Button>
+        ) : null}
+        <button
+          type="button"
+          onClick={p.mode === "running" ? p.onStop : reviewing ? p.onKeep : p.onStart}
+          disabled={p.disabled || (reviewing && (!p.usable || p.mode === "saving"))}
+          aria-label={p.mode === "running" ? "Stop" : reviewing ? "Keep this take" : p.kept ? "Record again" : "Record"}
+          className={cn(
+            "focus-visible:ring-ring flex size-20 items-center justify-center rounded-full shadow-sm transition-[transform,background-color] outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-95 disabled:opacity-40",
+            p.mode === "running" ? "bg-foreground text-background" : reviewing ? "bg-ok text-background" : "bg-signal text-black",
+          )}
         >
-          <CoverageKeys coverage={cov} low={coach.low} high={coach.high} marker={null} />
-          <div className="bg-muted h-1.5 overflow-hidden rounded-full" aria-hidden="true">
-            <div className="bg-signal h-full rounded-full" style={{ width: `${Math.min(100, (voiced / VOICED_GOAL_S) * 100)}%` }} />
-          </div>
-          <p className="text-muted-foreground text-xs">
-            {voiced === 0
-              ? "Seconds of actual singing per note, as the coach hears them. About 5 minutes of singing makes a voice that holds up."
-              : thin.length
-                ? `Thin so far: ${thin.join(", ")}. Sing more there, with words, at full voice.`
-                : "Every part of your range has some singing. More words up high is never wasted."}
-          </p>
-        </Panel>
-
-        <Panel icon={PianoIcon} title="Your range" bodyClassName="space-y-2 p-3">
-          <div className="grid grid-cols-2 gap-2">
-            {(["low", "high"] as const).map((which) => (
-              <div key={which} className="space-y-1">
-                <Label className="text-xs">{which === "low" ? "Lowest" : "Highest"}</Label>
-                <div className="flex gap-1">
-                  <Select
-                    value={String(coach[which])}
-                    onValueChange={(v) => {
-                      const m = Number(v);
-                      if (which === "low") setRange(voice.id, m, Math.max(coach.high, m + MIN_RANGE));
-                      else setRange(voice.id, Math.min(coach.low, m - MIN_RANGE), m);
-                    }}
-                  >
-                    <SelectTrigger size="sm" className="w-full" aria-label={`${which === "low" ? "Lowest" : "Highest"} note`}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {RANGE_NOTES.map((m) => (
-                        <SelectItem key={m} value={String(m)}>
-                          {noteName(m)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Button size="sm" variant="outline" disabled={!micOn || mode === "running"} onClick={() => void find(which)}>
-                    Find
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-          <p className="text-muted-foreground text-xs">
-            Find: hold your {"lowest or highest"} comfortable note for 3 seconds. The exercises are built from this range.
-          </p>
-        </Panel>
-
-
-        {!disabled && side}
+          {p.mode === "running" ? (
+            <SquareIcon className="size-7" />
+          ) : reviewing ? (
+            <CheckIcon className="size-8" />
+          ) : (
+            <span className="size-7 rounded-full bg-current" />
+          )}
+        </button>
+        {reviewing ? (
+          <Button size="icon" className="size-11 rounded-full" variant="outline" aria-label="Listen back" onClick={p.onListen} disabled={p.mode === "saving"}>
+            <PlayIcon />
+          </Button>
+        ) : null}
+        <Button variant="ghost" size="icon" aria-label="Next exercise" onClick={p.onNext} disabled={p.atEnd || p.mode === "running"}>
+          <ChevronRightIcon />
+        </Button>
+      </div>
+      <p className="text-muted-foreground min-h-5 text-center text-xs" aria-live="polite">
+        {p.status ??
+          (p.mode === "running"
+            ? p.free
+              ? "Recording. Space to stop."
+              : "Follow the line."
+            : reviewing
+              ? p.mode === "saving"
+                ? "Keeping…"
+                : "Keep it, redo it, or listen back."
+              : p.kept
+                ? "Kept. Record again to replace it."
+                : "Ready when you are.")}
+      </p>
+      <div className="text-muted-foreground flex items-center gap-3 text-xs">
+        {reviewing ? (
+          <>
+            <span className="flex items-center gap-1">
+              <Kbd>Enter</Kbd> keep
+            </span>
+            <span className="flex items-center gap-1">
+              <Kbd>R</Kbd> redo
+            </span>
+          </>
+        ) : (
+          <span className="flex items-center gap-1">
+            <Kbd>Space</Kbd> {p.mode === "running" ? "stop" : "record"}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={p.onSkip}
+          disabled={p.mode === "running" || p.mode === "saving"}
+          className="hover:text-foreground flex items-center gap-1 disabled:opacity-40"
+        >
+          <SkipForwardIcon className="size-3.5" />
+          Skip
+        </button>
       </div>
     </div>
+  );
+}
+
+/** The mic as one line on the booth: its level, and a menu for the rest. */
+function MicControl({
+  engine,
+  micOn,
+  devices,
+  phones,
+  onPhones,
+  onDevice,
+}: {
+  engine: CoachEngine;
+  micOn: boolean;
+  devices: MediaDeviceInfo[];
+  phones: boolean;
+  onPhones: (on: boolean) => void;
+  onDevice: (id: string) => void;
+}) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button type="button" className="text-muted-foreground hover:text-foreground flex w-56 items-center gap-2" aria-label="Microphone settings">
+          {phones ? <HeadphonesIcon className="size-3.5 shrink-0" /> : <MicIcon className="size-3.5 shrink-0" />}
+          <LevelMeter engine={engine} className="flex-1" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-80 space-y-3 p-3">
+        {micOn && devices.length > 1 && (
+          <Select value={engine.deviceId ?? undefined} onValueChange={onDevice}>
+            <SelectTrigger className="w-full" size="sm" aria-label="Microphone">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {devices.map((d, i) => (
+                <SelectItem key={d.deviceId} value={d.deviceId}>
+                  {d.label || `Microphone ${i + 1}`}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <Label htmlFor="coach-phones">Headphones on</Label>
+            <p className="text-muted-foreground mt-0.5 text-xs">
+              {phones
+                ? "The guide plays quietly while you sing along."
+                : "The guide plays first, then you sing it back, so it never lands in the take."}
+            </p>
+          </div>
+          <Switch id="coach-phones" checked={phones} onCheckedChange={onPhones} />
+        </div>
+        <p className="text-muted-foreground text-xs">
+          A dry room, 15–20 cm from the mic. Peaks around −12 dB, never in the red. Echo cancelling, noise
+          suppression and auto gain are off: the model would learn them as your voice.
+        </p>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** The whole session as one thin line: a tick per exercise, grouped by
+ *  section, lit when kept. Click to jump. */
+function SessionLine({
+  steps,
+  current,
+  kept,
+  skipped,
+  onSelect,
+}: {
+  steps: CoachStep[];
+  current: number;
+  kept: Record<string, unknown>;
+  skipped: string[];
+  onSelect: (i: number) => void;
+}) {
+  const groups: { name: string; items: { s: CoachStep; i: number }[] }[] = [];
+  steps.forEach((s, i) => {
+    const last = groups[groups.length - 1];
+    if (last && last.name === s.sectionName) last.items.push({ s, i });
+    else groups.push({ name: s.sectionName, items: [{ s, i }] });
+  });
+  return (
+    <nav aria-label="Session" className="flex gap-3 overflow-x-auto pb-1">
+      {groups.map((g) => {
+        const done = g.items.filter(({ s }) => kept[s.id]).length;
+        return (
+          <div key={g.name} className="min-w-20 space-y-1.5" style={{ flex: `${g.items.length} 1 0` }}>
+            <div className="flex h-5 items-end gap-0.5">
+              {g.items.map(({ s, i }) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  title={s.title}
+                  aria-label={s.title}
+                  aria-current={i === current ? "step" : undefined}
+                  onClick={() => onSelect(i)}
+                  className={cn(
+                    "h-2 min-w-1.5 flex-1 rounded-full transition-all hover:h-3",
+                    kept[s.id] ? "bg-signal" : skipped.includes(s.id) ? "bg-muted/50" : "bg-muted-foreground/30",
+                    i === current && (kept[s.id] ? "h-4" : "bg-foreground h-4"),
+                  )}
+                />
+              ))}
+            </div>
+            <p className="label-caps text-muted-foreground truncate">
+              {g.name} <span className="tabular-nums">{done}/{g.items.length}</span>
+            </p>
+          </div>
+        );
+      })}
+    </nav>
   );
 }

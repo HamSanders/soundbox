@@ -600,6 +600,14 @@ function Footer() {
               </Link>
             </li>
             <li>
+              <a
+                href="mailto:investors@mirli.app"
+                className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
+              >
+                Investors
+              </a>
+            </li>
+            <li>
               <Link
                 to="/docs/privacy"
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"

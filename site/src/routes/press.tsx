@@ -37,11 +37,12 @@ import { REPO_URL } from "@/lib/marketing-links";
 import { MCP_TOOLS } from "@/content/mcp/tools";
 
 /**
- * The address press enquiries go to. Not chosen yet: while it is still the
- * placeholder, the contact section points at GitHub instead of printing a
- * `mailto:` to nowhere. Set it here and nowhere else.
+ * The address press enquiries go to, and the one for investors. If
+ * CONTACT_EMAIL is ever set back to a `{placeholder}`, the contact section
+ * points at GitHub instead of printing a `mailto:` to nowhere.
  */
-const CONTACT_EMAIL = "{CONTACT_EMAIL}";
+const CONTACT_EMAIL = "anthony@mirli.app";
+const INVESTOR_EMAIL = "investors@mirli.app";
 const HAS_CONTACT_EMAIL = !CONTACT_EMAIL.startsWith("{");
 
 /* Counted from audiocpp_models_catalog.json: 4 under `models`, 63 under
@@ -671,12 +672,20 @@ export function PressPage() {
             <p className="text-muted-foreground mt-3 max-w-2xl leading-relaxed">
               {HAS_CONTACT_EMAIL ? (
                 <>
-                  For interviews, review questions or a file in another format, email{" "}
+                  Mirli is made by Anthony Saviano. For interviews, review
+                  questions or a file in another format, email{" "}
                   <a
                     href={`mailto:${CONTACT_EMAIL}`}
                     className="text-primary underline underline-offset-4"
                   >
                     {CONTACT_EMAIL}
+                  </a>
+                  . Investors and partners can write to{" "}
+                  <a
+                    href={`mailto:${INVESTOR_EMAIL}`}
+                    className="text-primary underline underline-offset-4"
+                  >
+                    {INVESTOR_EMAIL}
                   </a>
                   .
                 </>

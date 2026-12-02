@@ -114,7 +114,8 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
   const finding = useRef(false);
 
   const tracks = useSounds({ limit: 100, offset: 0 }, step.along === true);
-  const singable = (tracks.data?.items ?? []).filter((s) => s.duration_s >= 20);
+  // Songs only: a separated stem (a child with no edit, e.g. "… (vocals)") is not a track to sing along with.
+  const singable = (tracks.data?.items ?? []).filter((s) => s.duration_s >= 20 && !(s.parent_id && !s.edit));
   const backing = singable.find((s) => s.id === backingId) ?? null;
 
   // The track's key, so the roll can show which notes belong to the song.

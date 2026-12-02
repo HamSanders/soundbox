@@ -24,7 +24,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
 import { CoverageKeys, DatasetStrip, EpochGrid } from "@/components/coach/coach-visuals";
@@ -89,7 +89,8 @@ import {
   useTrainVoice,
 } from "@/lib/queries";
 import { cn } from "@/lib/utils";
-import { buildSteps, coverage as sumCoverage, noteName } from "@/lib/vocal-coach";
+import { readTake, type TakeReading } from "@/lib/take-analysis";
+import { buildSteps, coverage as sumCoverage, noteName, thinBands } from "@/lib/vocal-coach";
 
 /** The model a trained voice converts through. */
 const RVC_MODEL = "audiocpp-rvc";
@@ -148,10 +149,16 @@ function InSlot({ to, children }: { to: HTMLElement | null; children: React.Reac
 
 export function SingingVoicesPage() {
   const voices = useTrainedVoices();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const { voiceId } = useParams<{ voiceId: string }>();
   const [creating, setCreating] = useState(false);
   const list = voices.data ?? [];
-  const selected = list.find((v) => v.id === selectedId) ?? list[0] ?? null;
+  const selected = list.find((v) => v.id === voiceId) ?? null;
+  const setSelectedId = (id: string) => void navigate(`/voice/singing/${id}`);
+  // An address for a voice that is gone: back to the index.
+  useEffect(() => {
+    if (voices.data && !selected) void navigate("/voice/singing", { replace: true });
+  }, [voices.data, selected, navigate]);
 
   return (
     <Shell
@@ -187,7 +194,7 @@ export function SingingVoicesPage() {
   );
 }
 
-type ShellSlots = BoothSlots & { steps: HTMLElement | null; next: HTMLElement | null };
+type ShellSlots = BoothSlots & { steps: HTMLElement | null; next: HTMLElement | null; mode: HTMLElement | null };
 
 /**
  * The full-screen frame: a bar on top, the step in between, a dock below.
@@ -210,6 +217,7 @@ function Shell({
   const [dock, setDock] = useState<HTMLElement | null>(null);
   const [next, setNext] = useState<HTMLElement | null>(null);
   const [nav, setNav] = useState<HTMLElement | null>(null);
+  const [mode, setMode] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     document.body.dataset.booth = "";
@@ -238,13 +246,14 @@ function Shell({
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Leave singing voices"
-          title="Leave (Esc)"
-          onClick={() => void navigate("/voice/lab")}
+          aria-label="Back to your singing voices"
+          title="All voices (Esc)"
+          onClick={() => void navigate("/voice/singing")}
         >
           <XIcon />
         </Button>
         <div className="min-w-0">{switcher}</div>
+        <div ref={setMode} className="flex items-center" />
         <div ref={setSteps} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
         <div ref={setTop} className="ml-auto flex min-w-0 items-center justify-end pr-2" />
         <DropdownMenu>
@@ -267,7 +276,7 @@ function Shell({
         )}
       </header>
 
-      <main className="@container min-h-0 flex-1 overflow-hidden">{children({ top, dock, steps, next, nav })}</main>
+      <main className="@container min-h-0 flex-1 overflow-hidden">{children({ top, dock, steps, next, nav, mode })}</main>
 
       {/* The transport gets a panel of its own, in line with the ones above. */}
       <footer className="booth-panel squircle mx-2 mb-2 grid h-18 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 px-4">
@@ -342,6 +351,12 @@ function VoiceFlow({ voice, slots }: { voice: Voice; slots: ShellSlots }) {
   const total = clipSeconds(voice);
   const voiced = Object.values(coach.kept).reduce((n, t) => n + t.voiced, 0);
   const enough = total >= MIN_S;
+  // Step 1 is where the singing comes from: sung here, or brought in. A voice
+  // that already has takes from elsewhere (and none from the coach) opens on
+  // Import.
+  const [source, setSource] = useState<"record" | "import">(
+    (voice.samples ?? []).length > 0 && Object.keys(coach.kept).length === 0 ? "import" : "record",
+  );
 
   const finishedAs = job && ["done", "error", "cancelled"].includes(job.status) ? job.status : null;
   useEffect(() => {
@@ -360,7 +375,7 @@ function VoiceFlow({ voice, slots }: { voice: Voice; slots: ShellSlots }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
       if (document.querySelector("[role=dialog], [role=menu], [role=listbox]")) return;
-      void navigate("/voice/lab");
+      void navigate("/voice/singing");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -370,13 +385,13 @@ function VoiceFlow({ voice, slots }: { voice: Voice; slots: ShellSlots }) {
   const items: StepperItem[] = [
     {
       id: "record",
-      title: "Record",
+      title: "Record or import",
       note: voiced > 0 ? `${formatClock(Math.round(voiced))} sung` : `${minutes(total)} of takes`,
       state: enough ? "done" : "open",
     },
     {
       id: "train",
-      title: "Train",
+      title: "Check & train",
       note: training ? `${Math.round(progress * 100)}%` : ready ? `${info?.epochs ?? ""} epochs` : enough ? "Ready to start" : "Or upload takes",
       state: training ? "running" : ready ? "done" : "open",
       progress,
@@ -391,6 +406,41 @@ function VoiceFlow({ voice, slots }: { voice: Voice; slots: ShellSlots }) {
       </InSlot>
 
       {step === "record" && (
+        <InSlot to={slots.mode}>
+          <div className="bg-foreground/8 ml-2 flex rounded-full p-0.5 text-xs font-medium" role="radiogroup" aria-label="Where the singing comes from">
+            {(["record", "import"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={source === m}
+                onClick={() => setSource(m)}
+                className={cn(
+                  "rounded-full px-3 py-1 transition-colors",
+                  source === m ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {m === "record" ? "Record" : "Import"}
+              </button>
+            ))}
+          </div>
+        </InSlot>
+      )}
+      {step === "record" && source === "import" && (
+        <div className="h-full px-2 pb-2">
+          <div className={cn(GLASS, "h-full overflow-hidden")}>
+            <ImportStep
+              voice={voice}
+              training={training}
+              slots={slots}
+              onCheck={() => setStep("train")}
+              onImported={() => setStep("sing")}
+              onRecord={() => setSource("record")}
+            />
+          </div>
+        </div>
+      )}
+      {step === "record" && source === "record" && (
         <>
           <TakeCoach voice={voice} disabled={training} slots={slots} />
           <InSlot to={slots.next}>
@@ -485,6 +535,144 @@ function Stepper({ items, current, onSelect }: { items: StepperItem[]; current: 
   );
 }
 
+/* -------------------------------------------------------------- import */
+
+/**
+ * Step 1 when the singing already exists: takes recorded somewhere else
+ * (files, or a folder of them), or a voice model already trained elsewhere.
+ * Takes go on to step 2 to be checked and trained like coached ones; a model
+ * is ready to sing at once.
+ */
+function ImportStep({
+  voice,
+  training,
+  slots,
+  onCheck,
+  onImported,
+  onRecord,
+}: {
+  voice: Voice;
+  training: boolean;
+  slots: ShellSlots;
+  onCheck: () => void;
+  onImported: () => void;
+  onRecord: () => void;
+}) {
+  const qc = useQueryClient();
+  const caps = useCapabilities();
+  const [over, setOver] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [modelFolder, setModelFolder] = useState(false);
+  const takes = (voice.samples ?? []).length;
+
+  const addFiles = async (files: File[]) => {
+    setBusy(`Adding ${files.length} take${files.length === 1 ? "" : "s"}…`);
+    try {
+      for (const file of files) await api.addTrainingClip(voice.id, { file: await toWav(file, file.name) });
+    } catch (err) {
+      toast.error("Couldn't add the takes", { description: errorMessage(err) });
+    } finally {
+      setBusy(null);
+      void qc.invalidateQueries({ queryKey: qk.trainedVoices });
+    }
+  };
+
+  const importModel = async (folder: string) => {
+    setBusy("Bringing the model in…");
+    try {
+      const res = await fetch(`/api/voices/${voice.id}/import-model`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folder_path: folder }),
+      });
+      if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { detail?: string }).detail ?? res.statusText);
+      await qc.invalidateQueries({ queryKey: qk.trainedVoices });
+      toast.success(`${voice.name} is ready to sing`);
+      onImported();
+    } catch (err) {
+      toast.error("Couldn't import the model", { description: errorMessage(err) });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div
+      className="h-full overflow-y-auto"
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        const files = Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith("audio/") || /\.(wav|mp3|flac|ogg|m4a)$/i.test(f.name));
+        if (files.length) void addFiles(files);
+      }}
+    >
+      <div className="mx-auto grid max-w-6xl items-start gap-10 p-6 @4xl:grid-cols-[minmax(0,1fr)_22rem] @4xl:p-10">
+        <section className="min-w-0 space-y-5">
+          <div className="space-y-1">
+            <h2 className="font-heading text-2xl font-semibold tracking-tight">Takes you already have</h2>
+            <p className="text-muted-foreground text-sm">
+              Drop recordings of you singing anywhere here, or add a file or a whole folder. Dry and solo works best: no
+              backing track, reverb or harmonies. Step 2 checks how much of it is singing and which notes it covers.
+            </p>
+          </div>
+          <div
+            className={cn(
+              "squircle flex min-h-32 flex-col items-center justify-center gap-1 border border-dashed p-6 text-center transition-colors",
+              over ? "border-signal bg-signal/5" : "border-border",
+            )}
+          >
+            <UploadIcon className="text-muted-foreground size-5" />
+            <p className="text-sm">{busy ?? "Drop audio files here"}</p>
+            <p className="text-muted-foreground text-xs">WAV, MP3, FLAC, OGG or M4A</p>
+          </div>
+          <TakesList voice={voice} training={training} onRecord={onRecord} />
+        </section>
+
+        <section className="space-y-3">
+          <p className="label-caps text-muted-foreground">Already trained it?</p>
+          <h3 className="font-heading text-lg font-semibold">Bring in a voice model</h3>
+          <p className="text-muted-foreground text-sm">
+            A model trained in Applio or RVC: the folder with its .pth file (and its .index, if it has one). It is ready
+            to sing straight away, with nothing to train.
+          </p>
+          <Button
+            variant="outline"
+            disabled={training || busy !== null || caps.data?.filesystem === false}
+            onClick={() => setModelFolder(true)}
+          >
+            <FolderOpenIcon />
+            Choose the model's folder
+          </Button>
+        </section>
+      </div>
+
+      <FolderPickerDialog
+        open={modelFolder}
+        onOpenChange={setModelFolder}
+        initialPath=""
+        title="The voice model's folder"
+        description="The folder that holds the model's .pth file, and its .index if it has one."
+        onSelect={(path) => {
+          setModelFolder(false);
+          void importModel(path);
+        }}
+      />
+
+      <InSlot to={slots.dock}>
+        <Button size="lg" onClick={onCheck} disabled={takes === 0}>
+          Check {takes > 0 ? `these ${takes} take${takes === 1 ? "" : "s"}` : "the takes"}
+          <ArrowRightIcon />
+        </Button>
+      </InSlot>
+    </div>
+  );
+}
+
 /* --------------------------------------------------------------- train */
 
 /** Which of the trainer's four stages a progress message is in. */
@@ -514,13 +702,37 @@ function TrainStep({
 }) {
   const coach = useVoiceCoach(voice.id);
   const byClip = new Map(Object.values(coach.kept).map((t) => [t.sampleId, t]));
+  // Takes the coach did not record are read here (lib/take-analysis.ts), so
+  // every take, sung or imported, is judged the same way.
+  const [readings, setReadings] = useState<Record<string, TakeReading>>({});
+  const sampleKey = (voice.samples ?? []).map((s) => s.id).join(",");
+  useEffect(() => {
+    let live = true;
+    for (const s of voice.samples ?? []) {
+      if (byClip.has(s.id) || !s.file) continue;
+      void readTake(s.file).then((r) => live && setReadings((prev) => ({ ...prev, [s.id]: r })));
+    }
+    return () => {
+      live = false;
+    };
+    // The takes, not the map rebuilt each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sampleKey]);
   const strip = (voice.samples ?? []).map((s) => ({
     id: s.id,
     seconds: s.duration_s ?? 0,
-    voiced: byClip.get(s.id)?.voiced ?? null,
+    voiced: byClip.get(s.id)?.voiced ?? readings[s.id]?.voiced ?? null,
   }));
   const total = clipSeconds(voice);
-  const voiced = Object.values(coach.kept).reduce((n, t) => n + t.voiced, 0);
+  const stats = [...Object.values(coach.kept), ...Object.values(readings)];
+  const voiced = stats.reduce((n, t) => n + t.voiced, 0);
+  const cov = sumCoverage(stats.map((t) => ({ seconds: t.seconds, voiced: t.voiced, notes: t.notes, peak: 0 })));
+  const sungNotes = Object.entries(cov).filter(([, v]) => v > 0.2).map(([m]) => Number(m));
+  const low = Math.min(coach.low, ...sungNotes);
+  const high = Math.max(coach.high, ...sungNotes);
+  const thin = voiced > 0 ? thinBands(cov, coach.low, coach.high) : [];
+  const pending = (voice.samples ?? []).filter((s) => !byClip.has(s.id) && !readings[s.id]).length;
+  const clipped = (voice.samples ?? []).filter((s) => (readings[s.id]?.clipped ?? 0) > 0.001).length;
 
   return (
     <div className="h-full overflow-y-auto">
@@ -529,13 +741,26 @@ function TrainStep({
           <div className="space-y-1">
             <h2 className="font-heading text-2xl font-semibold tracking-tight">What it learns from</h2>
             <p className="text-muted-foreground text-sm">
-              {(voice.samples ?? []).length} takes, {minutes(total)}
-              {voiced > 0 ? `, ${minutes(voiced)} of it singing the coach heard` : ""}. Five minutes of actual
-              singing across your range is a good voice; one minute is the least that trains.
+              {(voice.samples ?? []).length} takes, {minutes(total)} of audio
+              {voiced > 0 ? `, ${minutes(voiced)} of it actual singing` : ""}
+              {pending > 0 ? ` (checking ${pending} more…)` : ""}. Five minutes of singing across your range makes a good
+              voice; one minute is the least that trains.
             </p>
           </div>
           <DatasetStrip takes={strip} goalS={GOOD_S} minS={MIN_S} />
-          <TakesList voice={voice} training={training} onRecord={onRecord} />
+          {voiced > 0 && (
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="label-caps text-muted-foreground">Where the singing is</h3>
+                <p className="text-muted-foreground text-xs">
+                  {thin.length ? `Thin: ${thin.join(", ")}. A few minutes there would help most.` : "Your range is covered."}
+                  {clipped > 0 ? ` ${clipped} take${clipped === 1 ? " is" : "s are"} clipped: re-record ${clipped === 1 ? "it" : "them"} quieter.` : ""}
+                </p>
+              </div>
+              <CoverageKeys coverage={cov} low={low} high={high} className="[&>div:first-child]:h-20" />
+            </div>
+          )}
+          <TakesList voice={voice} training={training} onRecord={onRecord} readings={readings} />
         </section>
         <TrainPanel voice={voice} job={job} training={training} slots={slots} onStarted={onStarted} />
       </div>
@@ -739,7 +964,17 @@ function Checklist({ total }: { total: number }) {
 
 /** Every clip the voice trains on: coached takes with their envelope and
  *  exercise, uploads and folders as they came. A list, not a box of boxes. */
-function TakesList({ voice, training, onRecord }: { voice: Voice; training: boolean; onRecord: () => void }) {
+function TakesList({
+  voice,
+  training,
+  onRecord,
+  readings = {},
+}: {
+  voice: Voice;
+  training: boolean;
+  onRecord: () => void;
+  readings?: Record<string, TakeReading>;
+}) {
   const qc = useQueryClient();
   const caps = useCapabilities();
   const coach = useVoiceCoach(voice.id);
@@ -809,7 +1044,12 @@ function TakesList({ voice, training, onRecord }: { voice: Voice; training: bool
           {samples.map((clip, i) => {
             const coached = byClip.get(clip.id);
             const step = coached ? steps.find((s) => s.id === coached.stepId) : null;
-            const pct = coached ? Math.round((coached.voiced / Math.max(0.1, coached.seconds)) * 100) : null;
+            const read = readings[clip.id];
+            const pct = coached
+              ? Math.round((coached.voiced / Math.max(0.1, coached.seconds)) * 100)
+              : read
+                ? Math.round((read.voiced / Math.max(0.1, read.seconds)) * 100)
+                : null;
             return (
               <li key={clip.id} className="group hover:bg-muted/40 -mx-2 flex min-w-0 items-center gap-3 rounded-lg px-2 py-1.5">
                 <Button
@@ -922,6 +1162,7 @@ function SingStep({ voice, ready, slots, onTrain }: { voice: Voice; ready: boole
             track: Convert vocals strips the instrumental, moves the melody into this voice&apos;s range, and sings it
             as you.
           </p>
+          <DemoSong voiceId={voice.id} name={voice.name} />
         </div>
       </section>
       <section className="mx-auto w-full max-w-5xl space-y-3">
@@ -946,6 +1187,25 @@ function SingStep({ voice, ready, slots, onTrain }: { voice: Voice; ready: boole
           Retrain
         </Button>
       </InSlot>
+    </div>
+  );
+}
+
+/** The voice's demo song, when it came with one (imported voices do). */
+function DemoSong({ voiceId, name }: { voiceId: string; name: string }) {
+  const [has, setHas] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void fetch(`/api/voices/${voiceId}/demo`, { method: "HEAD" }).then((r) => live && setHas(r.ok));
+    return () => {
+      live = false;
+    };
+  }, [voiceId]);
+  if (!has) return null;
+  return (
+    <div className="space-y-1.5 pt-2">
+      <p className="label-caps text-muted-foreground">Hear {name}</p>
+      <audio controls preload="none" src={`/api/voices/${voiceId}/demo`} className="h-9 w-full max-w-md" />
     </div>
   );
 }
@@ -985,7 +1245,7 @@ function Intro({ onStart }: { onStart: () => void }) {
   );
 }
 
-function NewVoiceDialog({
+export function NewVoiceDialog({
   open,
   onOpenChange,
   onCreated,

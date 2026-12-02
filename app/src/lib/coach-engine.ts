@@ -535,3 +535,8 @@ export function clock(sec: number): string {
   const s = Math.max(0, Math.round(sec));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
+
+// A booth holds one engine for its whole life, so a hot update would leave it
+// running the old class (new methods missing, old behaviour kept). Reload the
+// page instead when this file changes in development.
+if (import.meta.hot) import.meta.hot.accept(() => window.location.reload());

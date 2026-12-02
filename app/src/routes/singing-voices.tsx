@@ -268,7 +268,8 @@ function Shell({
 
       <main className="@container min-h-0 flex-1 overflow-hidden">{children({ top, dock, steps, next })}</main>
 
-      <footer className="grid h-18 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 pb-1">
+      {/* The transport gets a panel of its own, in line with the ones above. */}
+      <footer className="booth-glass squircle mx-2 mb-2 grid h-18 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 px-4">
         <div />
         <div ref={setDock} className="flex justify-center" />
         <div ref={setNext} className="flex min-w-0 justify-end" />

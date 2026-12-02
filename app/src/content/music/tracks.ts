@@ -17,9 +17,8 @@
  * with real guidance, one pass per song, three to three and a half minutes for
  * the songs and two and a half for the instrumentals. Passes that long need
  * more graphics memory than the 16 GB desktop card had free, so they ran on a
- * rented RTX 4090 (RunPod serverless) from the same open GGUF weights; `host`
- * says so on each entry and the track page shows it. All sixty takes cost
- * about a dollar of GPU time.
+ * rented 24 GB GPU from the same open GGUF weights; `host` says so on each
+ * entry and the track page shows it.
  *
  * Every track was rendered three times and one take kept. The keep is scored,
  * not guessed: `scripts/gen-music-catalog.ts` transcribes each sung take with

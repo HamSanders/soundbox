@@ -7,7 +7,7 @@ const tracks: Messages["tracks"] = {
     play: "{title} を再生",
     pause: "{title} を一時停止",
     nowPlaying: "再生中",
-    closePlayer: "Close player",
+    closePlayer: "プレーヤーを閉じる",
     previous: "前へ",
     next: "次へ",
   },

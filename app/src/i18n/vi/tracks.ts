@@ -7,7 +7,7 @@ const tracks: Messages["tracks"] = {
     play: "Phát {title}",
     pause: "Tạm dừng {title}",
     nowPlaying: "Đang phát",
-    closePlayer: "Close player",
+    closePlayer: "Đóng trình phát",
     previous: "Bài trước",
     next: "Bài tiếp",
   },

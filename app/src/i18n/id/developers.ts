@@ -181,7 +181,7 @@ const developers: Messages["developers"] = {
     reference: "Semua route, dengan body dan respons: <link>referensi HTTP API</link>.",
   },
   env: {
-    intro: "Dibaca dari tabel di <link>panduan instalasi</link> saat build.",
+    intro: "Dibaca dari tabel di <link>halaman variabel lingkungan</link> saat build.",
   },
   limits: [
     { label: "GPU NVIDIA", value: "CUDA. VRAM beberapa GB sudah cukup untuk model yang terverifikasi; MiniMax Music 3 butuh sekitar 10 GB." },

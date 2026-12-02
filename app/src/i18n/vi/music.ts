@@ -4,15 +4,15 @@ const music: Messages["music"] = {
   seo: {
     title: "Trình tạo nhạc AI miễn phí: bài hát và nhạc không lời | Mirli",
     description:
-      "Make instrumentals and songs with lyrics from a text prompt. Mirli is a free, open-source AI music generator. Hear {count} full-length tracks, from country and reggaeton to K-pop and drift phonk, with the exact prompt behind each one.",
+      "Tạo nhạc không lời và bài hát có lời từ một prompt văn bản. Mirli là trình tạo nhạc AI miễn phí, mã nguồn mở. Nghe {count} bản nhạc trọn vẹn, từ country, reggaeton đến K-pop và drift phonk, kèm đúng prompt đã tạo ra từng bản.",
     breadcrumb: "Âm nhạc",
   },
   rail: {
     music: "Âm nhạc",
-    genres: "Genres",
+    genres: "Thể loại",
     links: {
-      overview: "Overview",
-      library: "Library",
+      overview: "Tổng quan",
+      library: "Thư viện",
       craft: "Cách viết prompt",
     },
     cta: {
@@ -27,36 +27,36 @@ const music: Messages["music"] = {
     copyCurrent: "Chép prompt của bản nhạc này",
   },
   hero: {
-    eyebrow: "Free · Open source · Runs on your machine",
+    eyebrow: "Miễn phí · Mã nguồn mở · Chạy trên máy của bạn",
     title: "Trình tạo nhạc AI miễn phí",
     lede:
-      "Describe a track and get an instrumental, or a full song that sings your lyrics. Every example comes with the prompt that made it.",
+      "Mô tả một bản nhạc và nhận về bản không lời, hoặc một bài hát trọn vẹn cất lên lời bạn viết. Mỗi ví dụ đều kèm prompt đã tạo ra nó.",
     generate: "Tự tạo nhạc",
-    browse: "Browse the library",
+    browse: "Xem thư viện",
   },
   listen: {
-    title: "Nghe",
-    all: { one: "All {count} track", other: "All {count} tracks" },
-    madeWith: "Made with {models}.",
+    title: "Nghe thử",
+    all: { other: "Tất cả {count} bản nhạc" },
+    madeWith: "Tạo bằng {models}.",
   },
   genres: {
-    title: "Browse by genre",
+    title: "Duyệt theo thể loại",
   },
   how: {
-    title: "How it works",
+    title: "Cách hoạt động",
     more: "Cách viết prompt",
     steps: {
       describe: {
-        label: "Describe it",
-        body: "Genre, instruments, tempo and mood, in plain words.",
+        label: "Mô tả",
+        body: "Thể loại, nhạc cụ, nhịp độ và cảm xúc, bằng lời thường.",
       },
       lyrics: {
-        label: "Add lyrics",
-        body: "Optional. Tag the verse and chorus and the model sings them.",
+        label: "Thêm lời",
+        body: "Không bắt buộc. Đánh dấu phiên khúc và điệp khúc, mô hình sẽ hát chúng.",
       },
       render: {
-        label: "Render it",
-        body: "On your own machine, free, with no account and no per-track bill.",
+        label: "Tạo nhạc",
+        body: "Ngay trên máy của bạn, miễn phí, không cần tài khoản và không tính phí theo từng bản.",
       },
     },
   },
@@ -64,30 +64,30 @@ const music: Messages["music"] = {
     title: "Câu hỏi",
     items: {
       free: {
-        question: "Is it really free?",
+        question: "Có thật sự miễn phí không?",
         answer:
-          "Yes. Mirli is MIT-licensed and the music models run on your own machine, so there is no account, subscription or credit system.",
+          "Có. Mirli dùng giấy phép MIT và các mô hình nhạc chạy ngay trên máy của bạn, nên không có tài khoản, gói thuê bao hay hệ thống tín dụng.",
       },
       commercial: {
-        question: "Can I use the music commercially?",
+        question: "Tôi có được dùng nhạc này cho mục đích thương mại không?",
         answer:
-          "That depends on the model that rendered it, and every track names its model. ACE-Step 1.5 is MIT, with no revenue threshold. Stable Audio 3.0 Small Music is free for commercial use below USD $1M in annual revenue.",
+          "Điều đó tùy vào mô hình đã tạo ra bản nhạc, và mỗi bản đều ghi rõ mô hình. ACE-Step 1.5 dùng giấy phép MIT, không có ngưỡng doanh thu. Stable Audio 3.0 Small Music miễn phí cho mục đích thương mại nếu doanh thu hằng năm dưới USD $1M.",
       },
       vocals: {
-        question: "Can it sing my lyrics?",
+        question: "Nó có hát được lời của tôi không?",
         answer:
-          "Yes. ACE-Step 1.5 and MiniMax-Music3 take a lyric sheet and sing it. The songs here are sung in English, Spanish, Portuguese and Korean.",
+          "Có. ACE-Step 1.5 và MiniMax-Music3 nhận một bản lời rồi hát lên. Các bài hát ở đây được hát bằng tiếng Anh, Tây Ban Nha, Bồ Đào Nha và Hàn.",
       },
       hardware: {
-        question: "What hardware do I need?",
+        question: "Tôi cần phần cứng gì?",
         answer:
-          "Stable Audio 3.0 Small Music needs about 2.4 GB of video memory and ACE-Step 1.5 Turbo about 3.9 GB. The XL models need about 14 GB. Every model also runs on the processor, more slowly.",
+          "Stable Audio 3.0 Small Music cần khoảng 2.4 GB bộ nhớ video, còn ACE-Step 1.5 Turbo khoảng 3.9 GB. Các mô hình XL cần khoảng 14 GB. Mô hình nào cũng chạy được trên bộ xử lý, chỉ là chậm hơn.",
       },
     },
   },
   closing: {
-    body: "Make the next one yourself.",
-    download: "Download Mirli",
+    body: "Hãy tự tạo bản tiếp theo.",
+    download: "Tải Mirli",
   },
 };
 

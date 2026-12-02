@@ -7,13 +7,13 @@ const sfx: Messages["sfx"] = {
       "Ücretsiz ve açık kaynaklı bir yapay zekâ ses efekti üreticisi olan Mirli ile bir metin isteminden ses efektleri yapın. {collections} koleksiyonda {samples} örneği, her birini üreten istemin tam hâliyle dinleyin ve MP3'ünü indirin.",
   },
   rail: {
-    browse: "Browse",
-    learn: "Learn",
-    howToPrompt: "How to prompt",
+    browse: "Göz at",
+    learn: "Öğren",
+    howToPrompt: "İstem nasıl yazılır",
     cta: {
-      title: "Make your own",
-      body: "Every prompt here is yours to copy, edit and generate again.",
-      action: "Open the generator",
+      title: "Kendinizinkini yapın",
+      body: "Buradaki her istemi kopyalayabilir, düzenleyebilir ve yeniden üretebilirsiniz.",
+      action: "Üreticiyi açın",
     },
   },
   hero: {
@@ -102,10 +102,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "Yaratıklar ve canavarlar" },
   },
   prompting: {
-    tip: "Name the material, the action and the space.",
+    tip: "Malzemeyi, hareketi ve mekânı belirtin.",
     title: "Bir ses efekti için istem nasıl yazılır",
   },
-  download: "Download Mirli",
+  download: "Mirli'yi indirin",
 };
 
 export default sfx;

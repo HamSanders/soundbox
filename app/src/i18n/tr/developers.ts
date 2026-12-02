@@ -181,7 +181,7 @@ const developers: Messages["developers"] = {
     reference: "Gövdeleri ve yanıtlarıyla tüm rotalar: <link>HTTP API başvurusu</link>.",
   },
   env: {
-    intro: "Derleme sırasında <link>kurulum rehberindeki</link> tablodan okunur.",
+    intro: "Derleme sırasında <link>ortam değişkenleri sayfasındaki</link> tablodan okunur.",
   },
   limits: [
     { label: "NVIDIA GPU", value: "CUDA. Doğrulanmış modeller için birkaç GB VRAM yeterli; MiniMax Music 3 yaklaşık 10 GB ister." },

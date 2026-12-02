@@ -7,13 +7,13 @@ const sfx: Messages["sfx"] = {
       "اصنع مؤثرات صوتية من وصف نصي مع Mirli، مولّد المؤثرات الصوتية المجاني ومفتوح المصدر بالذكاء الاصطناعي. استمع إلى {samples} من العينات في {collections} من المجموعات، لكل منها الوصف الدقيق الذي صنعها، ونزّلها بصيغة MP3.",
   },
   rail: {
-    browse: "Browse",
-    learn: "Learn",
-    howToPrompt: "How to prompt",
+    browse: "تصفّح",
+    learn: "تعلّم",
+    howToPrompt: "كيف تكتب الوصف",
     cta: {
-      title: "Make your own",
-      body: "Every prompt here is yours to copy, edit and generate again.",
-      action: "Open the generator",
+      title: "اصنع صوتك",
+      body: "كل وصف هنا متاح لك لتنسخه وتعدّله وتولّده من جديد.",
+      action: "افتح المولّد",
     },
   },
   hero: {
@@ -116,10 +116,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "المخلوقات والوحوش" },
   },
   prompting: {
-    tip: "Name the material, the action and the space.",
+    tip: "سمِّ المادة والحركة والمكان.",
     title: "كيف تكتب وصفًا لمؤثر صوتي",
   },
-  download: "Download Mirli",
+  download: "نزّل Mirli",
 };
 
 export default sfx;

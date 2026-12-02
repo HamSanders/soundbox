@@ -7,13 +7,13 @@ const sfx: Messages["sfx"] = {
       "用 Mirli 通过文本提示词生成音效，这是一款免费开源的 AI 音效生成器。试听 {collections} 个合集中的 {samples} 个示例，每个都附有生成它的确切提示词，还能下载 MP3。",
   },
   rail: {
-    browse: "Browse",
-    learn: "Learn",
-    howToPrompt: "How to prompt",
+    browse: "浏览",
+    learn: "学习",
+    howToPrompt: "如何写提示词",
     cta: {
-      title: "Make your own",
-      body: "Every prompt here is yours to copy, edit and generate again.",
-      action: "Open the generator",
+      title: "自己做一个",
+      body: "这里的每条提示词都可以复制、修改，再重新生成。",
+      action: "打开生成器",
     },
   },
   hero: {
@@ -102,10 +102,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "生物与怪兽" },
   },
   prompting: {
-    tip: "Name the material, the action and the space.",
+    tip: "写清材质、动作和空间。",
     title: "如何为音效写提示词",
   },
-  download: "Download Mirli",
+  download: "下载 Mirli",
 };
 
 export default sfx;

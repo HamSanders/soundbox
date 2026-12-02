@@ -7,13 +7,13 @@ const sfx: Messages["sfx"] = {
       "Erstelle Soundeffekte aus einem Text-Prompt mit Mirli, einem kostenlosen Open-Source-Generator für KI-Soundeffekte. Hör dir {samples} Samples in {collections} Sammlungen an, jedes mit dem genauen Prompt, aus dem es entstand, und lade die MP3 herunter.",
   },
   rail: {
-    browse: "Browse",
-    learn: "Learn",
-    howToPrompt: "How to prompt",
+    browse: "Stöbern",
+    learn: "Anleitung",
+    howToPrompt: "Richtig prompten",
     cta: {
-      title: "Make your own",
-      body: "Every prompt here is yours to copy, edit and generate again.",
-      action: "Open the generator",
+      title: "Mach deinen eigenen",
+      body: "Jeden Prompt hier darfst du kopieren, bearbeiten und neu generieren.",
+      action: "Generator öffnen",
     },
   },
   hero: {
@@ -102,10 +102,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "Kreaturen & Monster" },
   },
   prompting: {
-    tip: "Name the material, the action and the space.",
+    tip: "Nenn das Material, die Aktion und den Raum.",
     title: "So promptest du einen Soundeffekt",
   },
-  download: "Download Mirli",
+  download: "Mirli herunterladen",
 };
 
 export default sfx;

@@ -4,15 +4,15 @@ const music: Messages["music"] = {
   seo: {
     title: "Ücretsiz yapay zekâ müzik üretici: şarkılar ve enstrümantaller | Mirli",
     description:
-      "Make instrumentals and songs with lyrics from a text prompt. Mirli is a free, open-source AI music generator. Hear {count} full-length tracks, from country and reggaeton to K-pop and drift phonk, with the exact prompt behind each one.",
+      "Bir metin isteminden enstrümantal parçalar ve sözlü şarkılar yapın. Mirli ücretsiz, açık kaynaklı bir yapay zekâ müzik üreticisidir. Country ve reggaetondan K-pop ve drift phonk'a kadar {count} tam uzunlukta parçayı, her birinin arkasındaki istemin tam hâliyle dinleyin.",
     breadcrumb: "Müzik",
   },
   rail: {
     music: "Müzik",
-    genres: "Genres",
+    genres: "Türler",
     links: {
-      overview: "Overview",
-      library: "Library",
+      overview: "Genel bakış",
+      library: "Kitaplık",
       craft: "İstem nasıl yazılır",
     },
     cta: {
@@ -27,36 +27,36 @@ const music: Messages["music"] = {
     copyCurrent: "Bu parçanın istemini kopyala",
   },
   hero: {
-    eyebrow: "Free · Open source · Runs on your machine",
+    eyebrow: "Ücretsiz · Açık kaynak · Kendi bilgisayarınızda çalışır",
     title: "Ücretsiz yapay zekâ müzik üretici",
     lede:
-      "Describe a track and get an instrumental, or a full song that sings your lyrics. Every example comes with the prompt that made it.",
+      "Bir parçayı anlatın; enstrümantal bir parça ya da sözlerinizi söyleyen tam bir şarkı alın. Her örnek, onu üreten istemle birlikte gelir.",
     generate: "Kendiniz üretin",
-    browse: "Browse the library",
+    browse: "Kitaplığa göz atın",
   },
   listen: {
-    title: "Dinle",
-    all: { one: "All {count} track", other: "All {count} tracks" },
-    madeWith: "Made with {models}.",
+    title: "Dinleyin",
+    all: { one: "Tüm {count} parça", other: "Tüm {count} parça" },
+    madeWith: "{models} ile yapıldı.",
   },
   genres: {
-    title: "Browse by genre",
+    title: "Türe göre göz atın",
   },
   how: {
-    title: "How it works",
+    title: "Nasıl çalışır",
     more: "İstem nasıl yazılır",
     steps: {
       describe: {
-        label: "Describe it",
-        body: "Genre, instruments, tempo and mood, in plain words.",
+        label: "Anlatın",
+        body: "Tür, enstrümanlar, tempo ve ruh hâli; sade bir dille.",
       },
       lyrics: {
-        label: "Add lyrics",
-        body: "Optional. Tag the verse and chorus and the model sings them.",
+        label: "Söz ekleyin",
+        body: "İsteğe bağlı. Kıtayı ve nakaratı etiketleyin, model onları söylesin.",
       },
       render: {
-        label: "Render it",
-        body: "On your own machine, free, with no account and no per-track bill.",
+        label: "Üretin",
+        body: "Kendi bilgisayarınızda, ücretsiz; hesap yok, parça başına fatura yok.",
       },
     },
   },
@@ -64,30 +64,30 @@ const music: Messages["music"] = {
     title: "Sorular",
     items: {
       free: {
-        question: "Is it really free?",
+        question: "Gerçekten ücretsiz mi?",
         answer:
-          "Yes. Mirli is MIT-licensed and the music models run on your own machine, so there is no account, subscription or credit system.",
+          "Evet. Mirli MIT lisanslıdır ve müzik modelleri kendi bilgisayarınızda çalışır; bu yüzden hesap, abonelik ya da kredi sistemi yoktur.",
       },
       commercial: {
-        question: "Can I use the music commercially?",
+        question: "Müziği ticari olarak kullanabilir miyim?",
         answer:
-          "That depends on the model that rendered it, and every track names its model. ACE-Step 1.5 is MIT, with no revenue threshold. Stable Audio 3.0 Small Music is free for commercial use below USD $1M in annual revenue.",
+          "Bu, parçayı üreten modele bağlıdır ve her parça kendi modelini belirtir. ACE-Step 1.5 MIT lisanslıdır, gelir sınırı yoktur. Stable Audio 3.0 Small Music, yıllık geliriniz 1 milyon $'ın altındaysa ticari kullanım için ücretsizdir.",
       },
       vocals: {
-        question: "Can it sing my lyrics?",
+        question: "Sözlerimi söyleyebilir mi?",
         answer:
-          "Yes. ACE-Step 1.5 and MiniMax-Music3 take a lyric sheet and sing it. The songs here are sung in English, Spanish, Portuguese and Korean.",
+          "Evet. ACE-Step 1.5 ve MiniMax-Music3 bir söz metni alır ve onu söyler. Buradaki şarkılar İngilizce, İspanyolca, Portekizce ve Korece söyleniyor.",
       },
       hardware: {
-        question: "What hardware do I need?",
+        question: "Hangi donanıma ihtiyacım var?",
         answer:
-          "Stable Audio 3.0 Small Music needs about 2.4 GB of video memory and ACE-Step 1.5 Turbo about 3.9 GB. The XL models need about 14 GB. Every model also runs on the processor, more slowly.",
+          "Stable Audio 3.0 Small Music yaklaşık 2,4 GB, ACE-Step 1.5 Turbo ise yaklaşık 3,9 GB video belleği ister. XL modeller yaklaşık 14 GB ister. Her model işlemcide de çalışır, yalnızca daha yavaş.",
       },
     },
   },
   closing: {
-    body: "Make the next one yourself.",
-    download: "Download Mirli",
+    body: "Bir sonrakini kendiniz yapın.",
+    download: "Mirli'yi indirin",
   },
 };
 

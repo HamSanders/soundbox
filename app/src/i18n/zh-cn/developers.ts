@@ -181,7 +181,7 @@ const developers: Messages["developers"] = {
     reference: "每个路由及其请求体和响应：<link>HTTP API 参考</link>。",
   },
   env: {
-    intro: "在构建时从<link>安装指南</link>中的表格读取。",
+    intro: "在构建时从<link>环境变量页面</link>中的表格读取。",
   },
   limits: [
     { label: "NVIDIA GPU", value: "CUDA。几 GB 显存就能运行已验证的模型；MiniMax Music 3 需要约 10 GB。" },

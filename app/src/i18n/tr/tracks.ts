@@ -7,7 +7,7 @@ const tracks: Messages["tracks"] = {
     play: "Oynat: {title}",
     pause: "Duraklat: {title}",
     nowPlaying: "Şimdi çalıyor",
-    closePlayer: "Close player",
+    closePlayer: "Oynatıcıyı kapat",
     previous: "Önceki",
     next: "Sonraki",
   },

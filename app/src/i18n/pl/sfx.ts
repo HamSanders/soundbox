@@ -7,13 +7,13 @@ const sfx: Messages["sfx"] = {
       "Twórz efekty dźwiękowe z opisu tekstowego w Mirli, darmowym generatorze efektów dźwiękowych AI open source. Posłuchaj próbek ({samples}) z kolekcji ({collections}): przy każdej próbce jest dokładny prompt, który ją stworzył, a plik MP3 możesz pobrać.",
   },
   rail: {
-    browse: "Browse",
-    learn: "Learn",
-    howToPrompt: "How to prompt",
+    browse: "Przeglądaj",
+    learn: "Poradnik",
+    howToPrompt: "Jak pisać prompty",
     cta: {
-      title: "Make your own",
-      body: "Every prompt here is yours to copy, edit and generate again.",
-      action: "Open the generator",
+      title: "Zrób własny",
+      body: "Każdy prompt stąd możesz skopiować, zmienić i wygenerować od nowa.",
+      action: "Otwórz generator",
     },
   },
   hero: {
@@ -112,10 +112,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "Stwory i potwory" },
   },
   prompting: {
-    tip: "Name the material, the action and the space.",
+    tip: "Nazwij materiał, akcję i przestrzeń.",
     title: "Jak pisać prompt do efektu dźwiękowego",
   },
-  download: "Download Mirli",
+  download: "Pobierz Mirli",
 };
 
 export default sfx;

@@ -7,7 +7,7 @@ const tracks: Messages["tracks"] = {
     play: "Reproducir {title}",
     pause: "Pausar {title}",
     nowPlaying: "Reproduciendo",
-    closePlayer: "Close player",
+    closePlayer: "Cerrar el reproductor",
     previous: "Anterior",
     next: "Siguiente",
   },

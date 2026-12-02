@@ -7,13 +7,13 @@ const sfx: Messages["sfx"] = {
       "Buat efek suara dari prompt teks dengan Mirli, generator efek suara AI yang gratis dan open source. Dengarkan {samples} sampel dalam {collections} koleksi, masing-masing dengan prompt persis yang membuatnya, dan unduh MP3-nya.",
   },
   rail: {
-    browse: "Browse",
-    learn: "Learn",
-    howToPrompt: "How to prompt",
+    browse: "Jelajahi",
+    learn: "Pelajari",
+    howToPrompt: "Cara menulis prompt",
     cta: {
-      title: "Make your own",
-      body: "Every prompt here is yours to copy, edit and generate again.",
-      action: "Open the generator",
+      title: "Buat sendiri",
+      body: "Setiap prompt di sini bebas Anda salin, ubah, dan buat ulang.",
+      action: "Buka generator",
     },
   },
   hero: {
@@ -102,10 +102,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "Makhluk & monster" },
   },
   prompting: {
-    tip: "Name the material, the action and the space.",
+    tip: "Sebutkan bahannya, aksinya, dan ruangnya.",
     title: "Cara menulis prompt untuk efek suara",
   },
-  download: "Download Mirli",
+  download: "Unduh Mirli",
 };
 
 export default sfx;

@@ -7,13 +7,13 @@ const sfx: Messages["sfx"] = {
       "무료 오픈소스 AI 효과음 생성기 Mirli로 텍스트 프롬프트에서 효과음을 만드세요. 컬렉션 {collections}개에 걸친 샘플 {samples}개를 들어 보고, 각 소리를 만든 정확한 프롬프트를 확인하고, MP3로 다운로드할 수 있습니다.",
   },
   rail: {
-    browse: "Browse",
-    learn: "Learn",
-    howToPrompt: "How to prompt",
+    browse: "둘러보기",
+    learn: "알아보기",
+    howToPrompt: "프롬프트 쓰는 법",
     cta: {
-      title: "Make your own",
-      body: "Every prompt here is yours to copy, edit and generate again.",
-      action: "Open the generator",
+      title: "직접 만들어 보세요",
+      body: "여기 있는 모든 프롬프트는 자유롭게 복사하고 고쳐서 다시 생성할 수 있습니다.",
+      action: "생성기 열기",
     },
   },
   hero: {
@@ -102,10 +102,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "크리처·괴물" },
   },
   prompting: {
-    tip: "Name the material, the action and the space.",
+    tip: "재질, 동작, 공간을 적어 보세요.",
     title: "효과음 프롬프트 쓰는 법",
   },
-  download: "Download Mirli",
+  download: "Mirli 다운로드",
 };
 
 export default sfx;

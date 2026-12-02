@@ -7,13 +7,13 @@ const sfx: Messages["sfx"] = {
       "無料のオープンソース AI 効果音ジェネレーター Mirli で、テキストのプロンプトから効果音を作れます。{collections} のコレクションにまたがる {samples} 本のサンプルを、それぞれを生んだプロンプトと一緒に試聴し、MP3 でダウンロードできます。",
   },
   rail: {
-    browse: "Browse",
-    learn: "Learn",
-    howToPrompt: "How to prompt",
+    browse: "探す",
+    learn: "学ぶ",
+    howToPrompt: "プロンプトの書き方",
     cta: {
-      title: "Make your own",
-      body: "Every prompt here is yours to copy, edit and generate again.",
-      action: "Open the generator",
+      title: "自分で作る",
+      body: "ここにあるプロンプトはどれも、コピーして書き換え、生成し直せます。",
+      action: "ジェネレーターを開く",
     },
   },
   hero: {
@@ -102,10 +102,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "クリーチャー・モンスター" },
   },
   prompting: {
-    tip: "Name the material, the action and the space.",
+    tip: "素材、動作、空間を言葉にしましょう。",
     title: "効果音のプロンプトの書き方",
   },
-  download: "Download Mirli",
+  download: "Mirli をダウンロード",
 };
 
 export default sfx;

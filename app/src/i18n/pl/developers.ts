@@ -181,7 +181,7 @@ const developers: Messages["developers"] = {
     reference: "Wszystkie trasy, z treściami zapytań i odpowiedzi: <link>dokumentacja HTTP API</link>.",
   },
   env: {
-    intro: "Odczytane podczas budowania z tabeli w <link>instrukcji instalacji</link>.",
+    intro: "Odczytane podczas budowania z tabeli na <link>stronie o zmiennych środowiskowych</link>.",
   },
   limits: [
     { label: "GPU NVIDIA", value: "CUDA. Kilka GB VRAM wystarcza na zweryfikowane modele; MiniMax Music 3 potrzebuje około 10 GB." },

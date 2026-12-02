@@ -4,15 +4,15 @@ const music: Messages["music"] = {
   seo: {
     title: "مولّد موسيقى مجاني بالذكاء الاصطناعي: أغانٍ ومقطوعات آلية | Mirli",
     description:
-      "Make instrumentals and songs with lyrics from a text prompt. Mirli is a free, open-source AI music generator. Hear {count} full-length tracks, from country and reggaeton to K-pop and drift phonk, with the exact prompt behind each one.",
+      "اصنع مقطوعات آلية وأغاني بكلمات من وصف نصي. Mirli مولّد موسيقى مجاني ومفتوح المصدر بالذكاء الاصطناعي. استمع إلى {count} من المقطوعات الكاملة، من الكانتري والريغيتون إلى K-pop والدريفت فونك، مع الوصف الدقيق وراء كل منها.",
     breadcrumb: "الموسيقى",
   },
   rail: {
     music: "الموسيقى",
-    genres: "Genres",
+    genres: "الأنواع",
     links: {
-      overview: "Overview",
-      library: "Library",
+      overview: "نظرة عامة",
+      library: "المكتبة",
       craft: "كيف تكتب الوصف",
     },
     cta: {
@@ -27,36 +27,43 @@ const music: Messages["music"] = {
     copyCurrent: "انسخ وصف هذه المقطوعة",
   },
   hero: {
-    eyebrow: "Free · Open source · Runs on your machine",
+    eyebrow: "مجاني · مفتوح المصدر · يعمل على جهازك",
     title: "مولّد موسيقى مجاني بالذكاء الاصطناعي",
     lede:
-      "Describe a track and get an instrumental, or a full song that sings your lyrics. Every example comes with the prompt that made it.",
+      "صِف مقطوعة واحصل على موسيقى آلية، أو على أغنية كاملة تغنّي كلماتك. يأتي كل مثال مع الوصف الذي صنعه.",
     generate: "ولّد مقطوعتك",
-    browse: "Browse the library",
+    browse: "تصفّح المكتبة",
   },
   listen: {
     title: "استمع",
-    all: { one: "All {count} track", other: "All {count} tracks" },
-    madeWith: "Made with {models}.",
+    all: {
+      zero: "لا مقطوعات",
+      one: "المقطوعة الوحيدة",
+      two: "المقطوعتان",
+      few: "جميع المقطوعات الـ{count}",
+      many: "جميع المقطوعات الـ{count}",
+      other: "جميع المقطوعات الـ{count}",
+    },
+    madeWith: "صُنعت باستخدام {models}.",
   },
   genres: {
-    title: "Browse by genre",
+    title: "تصفّح حسب النوع",
   },
   how: {
-    title: "How it works",
+    title: "كيف يعمل",
     more: "كيف تكتب الوصف",
     steps: {
       describe: {
-        label: "Describe it",
-        body: "Genre, instruments, tempo and mood, in plain words.",
+        label: "صِفها",
+        body: "النوع والآلات والإيقاع والمزاج، بكلمات بسيطة.",
       },
       lyrics: {
-        label: "Add lyrics",
-        body: "Optional. Tag the verse and chorus and the model sings them.",
+        label: "أضف الكلمات",
+        body: "اختياري. ضع وسمًا على المقطع واللازمة، وسيغنّيهما النموذج.",
       },
       render: {
-        label: "Render it",
-        body: "On your own machine, free, with no account and no per-track bill.",
+        label: "ولّدها",
+        body: "على جهازك، مجانًا، بلا حساب ولا فاتورة لكل مقطوعة.",
       },
     },
   },
@@ -64,30 +71,30 @@ const music: Messages["music"] = {
     title: "أسئلة",
     items: {
       free: {
-        question: "Is it really free?",
+        question: "هل هو مجاني حقًا؟",
         answer:
-          "Yes. Mirli is MIT-licensed and the music models run on your own machine, so there is no account, subscription or credit system.",
+          "نعم. Mirli مرخّص بموجب MIT، ونماذج الموسيقى تعمل على جهازك، فلا حساب ولا اشتراك ولا نظام رصيد.",
       },
       commercial: {
-        question: "Can I use the music commercially?",
+        question: "هل يمكنني استخدام الموسيقى تجاريًا؟",
         answer:
-          "That depends on the model that rendered it, and every track names its model. ACE-Step 1.5 is MIT, with no revenue threshold. Stable Audio 3.0 Small Music is free for commercial use below USD $1M in annual revenue.",
+          "يعتمد ذلك على النموذج الذي ولّدها، وكل مقطوعة تذكر نموذجها. ترخيص ACE-Step 1.5 هو MIT، بلا حدّ للإيرادات. أما Stable Audio 3.0 Small Music فمجاني للاستخدام التجاري ما دامت الإيرادات السنوية أقل من USD $1M.",
       },
       vocals: {
-        question: "Can it sing my lyrics?",
+        question: "هل يستطيع أن يغنّي كلماتي؟",
         answer:
-          "Yes. ACE-Step 1.5 and MiniMax-Music3 take a lyric sheet and sing it. The songs here are sung in English, Spanish, Portuguese and Korean.",
+          "نعم. يأخذ ACE-Step 1.5 و MiniMax-Music3 ورقة كلمات ويغنّيانها. والأغاني هنا مغنّاة بالإنجليزية والإسبانية والبرتغالية والكورية.",
       },
       hardware: {
-        question: "What hardware do I need?",
+        question: "ما العتاد الذي أحتاجه؟",
         answer:
-          "Stable Audio 3.0 Small Music needs about 2.4 GB of video memory and ACE-Step 1.5 Turbo about 3.9 GB. The XL models need about 14 GB. Every model also runs on the processor, more slowly.",
+          "يحتاج Stable Audio 3.0 Small Music إلى نحو 2.4 GB من ذاكرة الفيديو، و ACE-Step 1.5 Turbo إلى نحو 3.9 GB. أما نماذج XL فتحتاج إلى نحو 14 GB. ويعمل كل نموذج أيضًا على المعالج، لكن ببطء أكبر.",
       },
     },
   },
   closing: {
-    body: "Make the next one yourself.",
-    download: "Download Mirli",
+    body: "اصنع التالية بنفسك.",
+    download: "نزّل Mirli",
   },
 };
 

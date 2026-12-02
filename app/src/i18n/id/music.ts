@@ -4,15 +4,15 @@ const music: Messages["music"] = {
   seo: {
     title: "Generator musik AI gratis: lagu dan instrumental | Mirli",
     description:
-      "Make instrumentals and songs with lyrics from a text prompt. Mirli is a free, open-source AI music generator. Hear {count} full-length tracks, from country and reggaeton to K-pop and drift phonk, with the exact prompt behind each one.",
+      "Buat instrumental dan lagu berlirik dari prompt teks. Mirli adalah generator musik AI gratis dan open source. Dengarkan {count} trek utuh, dari country dan reggaeton hingga K-pop dan drift phonk, lengkap dengan prompt persis di balik masing-masing.",
     breadcrumb: "Musik",
   },
   rail: {
     music: "Musik",
-    genres: "Genres",
+    genres: "Genre",
     links: {
-      overview: "Overview",
-      library: "Library",
+      overview: "Ikhtisar",
+      library: "Pustaka",
       craft: "Cara menulis prompt",
     },
     cta: {
@@ -27,36 +27,36 @@ const music: Messages["music"] = {
     copyCurrent: "Salin prompt trek ini",
   },
   hero: {
-    eyebrow: "Free · Open source · Runs on your machine",
+    eyebrow: "Gratis · Open source · Berjalan di komputer Anda",
     title: "Generator musik AI gratis",
     lede:
-      "Describe a track and get an instrumental, or a full song that sings your lyrics. Every example comes with the prompt that made it.",
+      "Deskripsikan sebuah trek dan dapatkan instrumental, atau lagu utuh yang menyanyikan lirik Anda. Setiap contoh disertai prompt yang membuatnya.",
     generate: "Buat sendiri",
-    browse: "Browse the library",
+    browse: "Jelajahi pustaka",
   },
   listen: {
     title: "Dengarkan",
-    all: { one: "All {count} track", other: "All {count} tracks" },
-    madeWith: "Made with {models}.",
+    all: { other: "Semua {count} trek" },
+    madeWith: "Dibuat dengan {models}.",
   },
   genres: {
-    title: "Browse by genre",
+    title: "Jelajahi menurut genre",
   },
   how: {
-    title: "How it works",
+    title: "Cara kerjanya",
     more: "Cara menulis prompt",
     steps: {
       describe: {
-        label: "Describe it",
-        body: "Genre, instruments, tempo and mood, in plain words.",
+        label: "Deskripsikan",
+        body: "Genre, instrumen, tempo, dan suasana, dengan kata-kata biasa.",
       },
       lyrics: {
-        label: "Add lyrics",
-        body: "Optional. Tag the verse and chorus and the model sings them.",
+        label: "Tambahkan lirik",
+        body: "Opsional. Tandai verse dan chorus, lalu model akan menyanyikannya.",
       },
       render: {
-        label: "Render it",
-        body: "On your own machine, free, with no account and no per-track bill.",
+        label: "Render",
+        body: "Di komputer Anda sendiri, gratis, tanpa akun dan tanpa tagihan per trek.",
       },
     },
   },
@@ -64,30 +64,30 @@ const music: Messages["music"] = {
     title: "Pertanyaan",
     items: {
       free: {
-        question: "Is it really free?",
+        question: "Benarkah gratis?",
         answer:
-          "Yes. Mirli is MIT-licensed and the music models run on your own machine, so there is no account, subscription or credit system.",
+          "Ya. Mirli berlisensi MIT dan model musiknya berjalan di komputer Anda sendiri, jadi tidak ada akun, langganan, atau sistem kredit.",
       },
       commercial: {
-        question: "Can I use the music commercially?",
+        question: "Bisakah musiknya saya pakai secara komersial?",
         answer:
-          "That depends on the model that rendered it, and every track names its model. ACE-Step 1.5 is MIT, with no revenue threshold. Stable Audio 3.0 Small Music is free for commercial use below USD $1M in annual revenue.",
+          "Tergantung model yang me-render-nya, dan setiap trek mencantumkan modelnya. ACE-Step 1.5 berlisensi MIT, tanpa batas pendapatan. Stable Audio 3.0 Small Music gratis untuk penggunaan komersial selama pendapatan tahunan di bawah USD $1M.",
       },
       vocals: {
-        question: "Can it sing my lyrics?",
+        question: "Bisakah lirik saya dinyanyikan?",
         answer:
-          "Yes. ACE-Step 1.5 and MiniMax-Music3 take a lyric sheet and sing it. The songs here are sung in English, Spanish, Portuguese and Korean.",
+          "Bisa. ACE-Step 1.5 dan MiniMax-Music3 menerima lembar lirik lalu menyanyikannya. Lagu-lagu di sini dinyanyikan dalam bahasa Inggris, Spanyol, Portugis, dan Korea.",
       },
       hardware: {
-        question: "What hardware do I need?",
+        question: "Perangkat keras apa yang saya butuhkan?",
         answer:
-          "Stable Audio 3.0 Small Music needs about 2.4 GB of video memory and ACE-Step 1.5 Turbo about 3.9 GB. The XL models need about 14 GB. Every model also runs on the processor, more slowly.",
+          "Stable Audio 3.0 Small Music butuh sekitar 2.4 GB memori video dan ACE-Step 1.5 Turbo sekitar 3.9 GB. Model XL butuh sekitar 14 GB. Setiap model juga bisa berjalan di prosesor, tetapi lebih lambat.",
       },
     },
   },
   closing: {
-    body: "Make the next one yourself.",
-    download: "Download Mirli",
+    body: "Buat yang berikutnya sendiri.",
+    download: "Unduh Mirli",
   },
 };
 

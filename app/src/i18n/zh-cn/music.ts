@@ -4,15 +4,15 @@ const music: Messages["music"] = {
   seo: {
     title: "免费 AI 音乐生成器：歌曲和纯音乐 | Mirli",
     description:
-      "Make instrumentals and songs with lyrics from a text prompt. Mirli is a free, open-source AI music generator. Hear {count} full-length tracks, from country and reggaeton to K-pop and drift phonk, with the exact prompt behind each one.",
+      "用文本提示词生成纯音乐和带歌词的歌曲。Mirli 是一款免费开源的 AI 音乐生成器。试听 {count} 首完整曲目，从乡村、雷鬼动到 K-pop 和漂移 phonk，每首都附有生成它的确切提示词。",
     breadcrumb: "音乐",
   },
   rail: {
     music: "音乐",
-    genres: "Genres",
+    genres: "曲风",
     links: {
-      overview: "Overview",
-      library: "Library",
+      overview: "概览",
+      library: "曲库",
       craft: "如何写提示词",
     },
     cta: {
@@ -27,36 +27,36 @@ const music: Messages["music"] = {
     copyCurrent: "复制这首曲目的提示词",
   },
   hero: {
-    eyebrow: "Free · Open source · Runs on your machine",
+    eyebrow: "免费 · 开源 · 在你的电脑上运行",
     title: "免费 AI 音乐生成器",
     lede:
-      "Describe a track and get an instrumental, or a full song that sings your lyrics. Every example comes with the prompt that made it.",
+      "描述一首曲子，就能得到一段纯音乐，或者一首唱出你歌词的完整歌曲。每个示例都附有生成它的提示词。",
     generate: "自己生成",
-    browse: "Browse the library",
+    browse: "浏览曲库",
   },
   listen: {
     title: "试听",
-    all: { one: "All {count} track", other: "All {count} tracks" },
-    madeWith: "Made with {models}.",
+    all: { other: "全部 {count} 首" },
+    madeWith: "使用 {models} 制作。",
   },
   genres: {
-    title: "Browse by genre",
+    title: "按曲风浏览",
   },
   how: {
-    title: "How it works",
+    title: "如何使用",
     more: "如何写提示词",
     steps: {
       describe: {
-        label: "Describe it",
-        body: "Genre, instruments, tempo and mood, in plain words.",
+        label: "描述曲子",
+        body: "用平实的话写出曲风、乐器、速度和情绪。",
       },
       lyrics: {
-        label: "Add lyrics",
-        body: "Optional. Tag the verse and chorus and the model sings them.",
+        label: "添加歌词",
+        body: "可选。标出主歌和副歌，模型就会唱出来。",
       },
       render: {
-        label: "Render it",
-        body: "On your own machine, free, with no account and no per-track bill.",
+        label: "开始生成",
+        body: "在你自己的电脑上免费生成，无需账号，也不按首收费。",
       },
     },
   },
@@ -64,30 +64,30 @@ const music: Messages["music"] = {
     title: "常见问题",
     items: {
       free: {
-        question: "Is it really free?",
+        question: "真的免费吗？",
         answer:
-          "Yes. Mirli is MIT-licensed and the music models run on your own machine, so there is no account, subscription or credit system.",
+          "是的。Mirli 采用 MIT 许可证，音乐模型在你自己的电脑上运行，所以没有账号、订阅，也没有点数制度。",
       },
       commercial: {
-        question: "Can I use the music commercially?",
+        question: "生成的音乐可以商用吗？",
         answer:
-          "That depends on the model that rendered it, and every track names its model. ACE-Step 1.5 is MIT, with no revenue threshold. Stable Audio 3.0 Small Music is free for commercial use below USD $1M in annual revenue.",
+          "这取决于生成它的模型，每首曲目都注明了所用模型。ACE-Step 1.5 采用 MIT 许可证，没有收入门槛。Stable Audio 3.0 Small Music 在年收入低于 100 万美元时可免费商用。",
       },
       vocals: {
-        question: "Can it sing my lyrics?",
+        question: "能唱我写的歌词吗？",
         answer:
-          "Yes. ACE-Step 1.5 and MiniMax-Music3 take a lyric sheet and sing it. The songs here are sung in English, Spanish, Portuguese and Korean.",
+          "可以。ACE-Step 1.5 和 MiniMax-Music3 能读取歌词并唱出来。这里的歌曲用英语、西班牙语、葡萄牙语和韩语演唱。",
       },
       hardware: {
-        question: "What hardware do I need?",
+        question: "需要什么硬件？",
         answer:
-          "Stable Audio 3.0 Small Music needs about 2.4 GB of video memory and ACE-Step 1.5 Turbo about 3.9 GB. The XL models need about 14 GB. Every model also runs on the processor, more slowly.",
+          "Stable Audio 3.0 Small Music 需要约 2.4 GB 显存，ACE-Step 1.5 Turbo 约 3.9 GB，XL 模型约 14 GB。所有模型也都能在 CPU 上运行，只是更慢。",
       },
     },
   },
   closing: {
-    body: "Make the next one yourself.",
-    download: "Download Mirli",
+    body: "下一首，自己来做吧。",
+    download: "下载 Mirli",
   },
 };
 

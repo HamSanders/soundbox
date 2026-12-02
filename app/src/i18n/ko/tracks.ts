@@ -7,7 +7,7 @@ const tracks: Messages["tracks"] = {
     play: "{title} 재생",
     pause: "{title} 일시정지",
     nowPlaying: "지금 재생 중",
-    closePlayer: "Close player",
+    closePlayer: "플레이어 닫기",
     previous: "이전",
     next: "다음",
   },

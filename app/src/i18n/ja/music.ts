@@ -4,15 +4,15 @@ const music: Messages["music"] = {
   seo: {
     title: "無料の AI 作曲ツール: 歌もインストも | Mirli",
     description:
-      "Make instrumentals and songs with lyrics from a text prompt. Mirli is a free, open-source AI music generator. Hear {count} full-length tracks, from country and reggaeton to K-pop and drift phonk, with the exact prompt behind each one.",
+      "テキストのプロンプトから、インスト曲や歌詞付きの曲を作れます。Mirli は無料のオープンソース AI 作曲ツールです。カントリーやレゲトンから K-POP、ドリフトフォンクまで、フルサイズの {count} 曲を、それぞれを生んだプロンプトと一緒に試聴できます。",
     breadcrumb: "音楽",
   },
   rail: {
     music: "音楽",
-    genres: "Genres",
+    genres: "ジャンル",
     links: {
-      overview: "Overview",
-      library: "Library",
+      overview: "概要",
+      library: "ライブラリ",
       craft: "プロンプトの書き方",
     },
     cta: {
@@ -27,36 +27,36 @@ const music: Messages["music"] = {
     copyCurrent: "この曲のプロンプトをコピー",
   },
   hero: {
-    eyebrow: "Free · Open source · Runs on your machine",
+    eyebrow: "無料 · オープンソース · 手元のマシンで動作",
     title: "無料の AI 作曲ツール",
     lede:
-      "Describe a track and get an instrumental, or a full song that sings your lyrics. Every example comes with the prompt that made it.",
+      "曲のイメージを言葉にすると、インスト曲か、あなたの歌詞を歌うフルコーラスの曲ができあがります。どの例にも、それを作ったプロンプトが付いています。",
     generate: "自分で生成する",
-    browse: "Browse the library",
+    browse: "ライブラリを見る",
   },
   listen: {
-    title: "聴く",
-    all: { one: "All {count} track", other: "All {count} tracks" },
-    madeWith: "Made with {models}.",
+    title: "試聴",
+    all: { other: "全 {count} 曲" },
+    madeWith: "{models} で制作しました。",
   },
   genres: {
-    title: "Browse by genre",
+    title: "ジャンルから探す",
   },
   how: {
-    title: "How it works",
+    title: "使い方",
     more: "プロンプトの書き方",
     steps: {
       describe: {
-        label: "Describe it",
-        body: "Genre, instruments, tempo and mood, in plain words.",
+        label: "言葉で説明する",
+        body: "ジャンル、楽器、テンポ、ムードをふだんの言葉で書きます。",
       },
       lyrics: {
-        label: "Add lyrics",
-        body: "Optional. Tag the verse and chorus and the model sings them.",
+        label: "歌詞を加える",
+        body: "任意です。ヴァースとコーラスにタグを付けると、モデルが歌います。",
       },
       render: {
-        label: "Render it",
-        body: "On your own machine, free, with no account and no per-track bill.",
+        label: "生成する",
+        body: "自分のマシンで、無料で。アカウントも 1 曲ごとの料金もいりません。",
       },
     },
   },
@@ -64,30 +64,30 @@ const music: Messages["music"] = {
     title: "よくある質問",
     items: {
       free: {
-        question: "Is it really free?",
+        question: "本当に無料ですか?",
         answer:
-          "Yes. Mirli is MIT-licensed and the music models run on your own machine, so there is no account, subscription or credit system.",
+          "はい。Mirli は MIT ライセンスで、音楽モデルは自分のマシンで動くため、アカウントもサブスクリプションもクレジット制もありません。",
       },
       commercial: {
-        question: "Can I use the music commercially?",
+        question: "音楽を商用利用できますか?",
         answer:
-          "That depends on the model that rendered it, and every track names its model. ACE-Step 1.5 is MIT, with no revenue threshold. Stable Audio 3.0 Small Music is free for commercial use below USD $1M in annual revenue.",
+          "生成したモデルによって異なります。どの曲にもモデル名を記載しています。ACE-Step 1.5 は MIT ライセンスで、売上の上限はありません。Stable Audio 3.0 Small Music は年間売上 100 万ドル未満なら無料で商用利用できます。",
       },
       vocals: {
-        question: "Can it sing my lyrics?",
+        question: "自分の歌詞を歌わせられますか?",
         answer:
-          "Yes. ACE-Step 1.5 and MiniMax-Music3 take a lyric sheet and sing it. The songs here are sung in English, Spanish, Portuguese and Korean.",
+          "はい。ACE-Step 1.5 と MiniMax-Music3 は歌詞を受け取って歌います。ここにある曲は英語、スペイン語、ポルトガル語、韓国語で歌われています。",
       },
       hardware: {
-        question: "What hardware do I need?",
+        question: "どんなハードウェアが必要ですか?",
         answer:
-          "Stable Audio 3.0 Small Music needs about 2.4 GB of video memory and ACE-Step 1.5 Turbo about 3.9 GB. The XL models need about 14 GB. Every model also runs on the processor, more slowly.",
+          "Stable Audio 3.0 Small Music はビデオメモリが約 2.4 GB、ACE-Step 1.5 Turbo は約 3.9 GB 必要です。XL モデルには約 14 GB 必要です。どのモデルも CPU で動かせますが、そのぶん遅くなります。",
       },
     },
   },
   closing: {
-    body: "Make the next one yourself.",
-    download: "Download Mirli",
+    body: "次の 1 曲は、ご自身で作ってみてください。",
+    download: "Mirli をダウンロード",
   },
 };
 

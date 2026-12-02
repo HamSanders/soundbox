@@ -7,7 +7,7 @@ const tracks: Messages["tracks"] = {
     play: "播放 {title}",
     pause: "暂停 {title}",
     nowPlaying: "正在播放",
-    closePlayer: "Close player",
+    closePlayer: "关闭播放器",
     previous: "上一首",
     next: "下一首",
   },

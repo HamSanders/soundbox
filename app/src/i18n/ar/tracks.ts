@@ -7,7 +7,7 @@ const tracks: Messages["tracks"] = {
     play: "تشغيل {title}",
     pause: "إيقاف {title} مؤقتًا",
     nowPlaying: "قيد التشغيل",
-    closePlayer: "Close player",
+    closePlayer: "أغلق المشغّل",
     previous: "السابق",
     next: "التالي",
   },

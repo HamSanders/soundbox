@@ -181,7 +181,7 @@ const developers: Messages["developers"] = {
     reference: "全ルートの本文と応答: <link>HTTP API リファレンス</link>。",
   },
   env: {
-    intro: "ビルド時に<link>インストールガイド</link>の表から読み込んでいます。",
+    intro: "ビルド時に<link>環境変数のページ</link>の表から読み込んでいます。",
   },
   limits: [
     { label: "NVIDIA GPU", value: "CUDA。検証済みのモデルなら数 GB の VRAM で足ります。MiniMax Music 3 は約 10 GB 必要です。" },

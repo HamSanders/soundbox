@@ -7,13 +7,13 @@ const sfx: Messages["sfx"] = {
       "Tạo hiệu ứng âm thanh từ prompt văn bản với Mirli, trình tạo hiệu ứng âm thanh AI miễn phí, mã nguồn mở. Nghe {samples} mẫu trong {collections} bộ sưu tập, mỗi mẫu kèm đúng prompt đã tạo ra nó, và tải file MP3.",
   },
   rail: {
-    browse: "Browse",
-    learn: "Learn",
-    howToPrompt: "How to prompt",
+    browse: "Duyệt",
+    learn: "Tìm hiểu",
+    howToPrompt: "Cách viết prompt",
     cta: {
-      title: "Make your own",
-      body: "Every prompt here is yours to copy, edit and generate again.",
-      action: "Open the generator",
+      title: "Tự tạo âm thanh",
+      body: "Mọi prompt ở đây đều có thể chép, sửa và tạo lại.",
+      action: "Mở trình tạo âm thanh",
     },
   },
   hero: {
@@ -102,10 +102,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "Sinh vật và quái vật" },
   },
   prompting: {
-    tip: "Name the material, the action and the space.",
+    tip: "Hãy nêu chất liệu, hành động và không gian.",
     title: "Cách viết prompt cho hiệu ứng âm thanh",
   },
-  download: "Download Mirli",
+  download: "Tải Mirli",
 };
 
 export default sfx;

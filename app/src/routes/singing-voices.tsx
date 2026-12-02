@@ -221,13 +221,15 @@ function Shell({
   // context, so nothing in it can cover the sidebar. Menus and dialogs portal
   // to <body> after this, so they still open above it.
   return createPortal(
-    <div className="bg-background text-foreground fixed inset-0 z-50 flex flex-col gap-2">
+    <div className="bg-background text-foreground fixed inset-0 z-50 flex flex-col">
       {/* The app's moving ground, under glass bars and panels. */}
       <AmbientBackground />
       <header
         onMouseDown={desktop ? startWindowDrag : undefined}
         className={cn(
-          "booth-bar squircle mx-2 mt-2 flex h-12 shrink-0 items-center gap-3 overflow-hidden pl-2 select-none",
+          // On the ground itself, like the app's player: no bar, no frame,
+          // just the controls in the space above the panels.
+          "relative flex h-12 shrink-0 items-center gap-3 pl-3 select-none",
           desktop && !mac ? "pr-0" : "pr-2",
         )}
         style={mac ? { paddingLeft: 84 } : undefined}
@@ -242,6 +244,7 @@ function Shell({
           <XIcon />
         </Button>
         <div className="min-w-0">{switcher}</div>
+        <div ref={setSteps} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
         <div ref={setTop} className="ml-auto flex min-w-0 items-center justify-end pr-2" />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -265,8 +268,8 @@ function Shell({
 
       <main className="@container min-h-0 flex-1 overflow-hidden">{children({ top, dock, steps, next })}</main>
 
-      <footer className="booth-bar squircle mx-2 mb-2 grid h-22 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 px-4">
-        <div ref={setSteps} className="min-w-0" />
+      <footer className="grid h-18 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 pb-1">
+        <div />
         <div ref={setDock} className="flex justify-center" />
         <div ref={setNext} className="flex min-w-0 justify-end" />
       </footer>
@@ -430,69 +433,47 @@ type StepperItem = {
   progress?: number;
 };
 
-/** Three numbered steps on one line, joined by a rule that fills as they
- *  are done. Training shows its progress as a ring round its number. */
+/** Record, Train, Sing: small, in the middle of the top bar. Training shows
+ *  its progress as a ring round its number. */
 function Stepper({ items, current, onSelect }: { items: StepperItem[]; current: Step; onSelect: (s: Step) => void }) {
   return (
     <nav aria-label="Steps">
-      <ol className="flex items-center">
+      <ol className="flex items-center gap-1">
         {items.map((s, i) => {
           const on = s.id === current;
-          const R = 13;
+          const R = 9;
           const C = 2 * Math.PI * R;
           return (
-            <li key={s.id} className="flex min-w-0 items-center">
-              {i > 0 && (
-                <span
-                  aria-hidden="true"
-                  className={cn("mx-2 h-px w-5 shrink-0 lg:w-10", items[i - 1]!.state === "done" ? "bg-foreground/60" : "bg-border")}
-                />
-              )}
+            <li key={s.id} className="flex items-center gap-1">
+              {i > 0 && <span aria-hidden="true" className="bg-foreground/15 h-px w-4" />}
               <button
                 type="button"
                 onClick={() => onSelect(s.id)}
                 disabled={s.state === "locked" && !on}
                 aria-current={on ? "step" : undefined}
+                title={s.note}
                 className={cn(
-                  "group flex min-w-0 items-center gap-2.5 rounded-md py-1.5 pr-2 pl-1 text-left transition-colors disabled:opacity-45",
-                  on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                  "flex items-center gap-1.5 rounded-full py-1 pr-2.5 pl-1 text-xs font-medium transition-colors disabled:opacity-40",
+                  on ? "bg-foreground/10 text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <span className="relative flex size-8 shrink-0 items-center justify-center">
+                <span className="relative flex size-5 items-center justify-center">
                   {s.state === "running" ? (
-                    <svg viewBox="0 0 32 32" className="absolute inset-0 -rotate-90" aria-hidden="true">
-                      <circle cx="16" cy="16" r={R} fill="none" strokeWidth="2" className="stroke-border" />
-                      <circle
-                        cx="16"
-                        cy="16"
-                        r={R}
-                        fill="none"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        className="stroke-signal transition-[stroke-dashoffset]"
-                        strokeDasharray={C}
-                        strokeDashoffset={C * (1 - (s.progress ?? 0))}
-                      />
+                    <svg viewBox="0 0 22 22" className="absolute inset-0 -rotate-90" aria-hidden="true">
+                      <circle cx="11" cy="11" r={R} fill="none" strokeWidth="2" className="stroke-foreground/15" />
+                      <circle cx="11" cy="11" r={R} fill="none" strokeWidth="2" strokeLinecap="round" className="stroke-signal" strokeDasharray={C} strokeDashoffset={C * (1 - (s.progress ?? 0))} />
                     </svg>
                   ) : (
                     <span
                       aria-hidden="true"
-                      className={cn(
-                        "absolute inset-0 rounded-full border",
-                        on ? "border-foreground bg-foreground" : s.state === "done" ? "border-foreground/60" : "border-border",
-                      )}
+                      className={cn("absolute inset-0 rounded-full", on ? "bg-foreground" : "border-foreground/25 border")}
                     />
                   )}
-                  <span className={cn("readout relative", on && s.state !== "running" && "text-background")}>
-                    {s.state === "done" && !on ? <CheckIcon className="size-3.5" /> : i + 1}
+                  <span className={cn("readout relative text-[10px]", on && s.state !== "running" && "text-background")}>
+                    {s.state === "done" && !on ? <CheckIcon className="size-3" /> : i + 1}
                   </span>
                 </span>
-                <span className="hidden min-w-0 lg:block">
-                  <span className="font-heading block text-sm leading-tight font-semibold">{s.title}</span>
-                  <span className={cn("readout hidden truncate xl:block", s.state === "running" ? "text-signal" : "text-muted-foreground")}>
-                    {s.note}
-                  </span>
-                </span>
+                <span className="hidden sm:inline">{s.title}</span>
               </button>
             </li>
           );

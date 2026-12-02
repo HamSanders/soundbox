@@ -83,6 +83,61 @@ export class CoachEngine {
     return this.running;
   }
 
+  /** Playing the exercise or the track to you, before you record. */
+  get auditioning(): boolean {
+    return this.auditionEnd !== null;
+  }
+
+  private auditionEnd: (() => void) | null = null;
+  private auditionTimer = 0;
+
+  /**
+   * Hear what you are about to sing, without recording: the guide line on
+   * the roll with its tone, or the sing-along track. Works before the mic is
+   * on, so you can get ready first.
+   */
+  async audition(step: CoachStep, backingUrl: string | null): Promise<void> {
+    if (this.running) return;
+    this.stopAudition();
+    if (!this.ctx) {
+      this.ctx = new AudioContext({ latencyHint: "interactive" });
+      await this.ctx.audioWorklet.addModule(captureWorklet);
+    }
+    const ctx = this.ctx;
+    await ctx.resume();
+    const done = () => {
+      window.clearTimeout(this.auditionTimer);
+      if (!this.auditionEnd) return;
+      this.auditionEnd = null;
+      this.live.banner = null;
+      this.emit();
+    };
+    this.auditionEnd = done;
+    if (step.path) {
+      const t0 = ctx.currentTime + 0.4;
+      this.playPath(step.path, t0, 0.22);
+      this.live.targets = segmentsFor(step.path, t0, "guide");
+      this.live.banner = (now) => (now < t0 + step.path!.d ? { label: "Listen" } : null);
+      this.auditionTimer = window.setTimeout(done, (step.path.d + 0.8) * 1000);
+    } else if (backingUrl) {
+      this.media = new Audio(backingUrl);
+      this.media.volume = 0.8;
+      this.media.onended = done;
+      void this.media.play().catch(done);
+    } else {
+      done();
+      return;
+    }
+    this.emit();
+  }
+
+  stopAudition(): void {
+    if (!this.auditionEnd) return;
+    const end = this.auditionEnd;
+    this.stopAll();
+    end();
+  }
+
   subscribe(fn: () => void): () => void {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
@@ -292,6 +347,7 @@ export class CoachEngine {
   async record(step: CoachStep, opts: { phones: boolean; backingUrl?: string | null }): Promise<RecordedTake | null> {
     const ctx = this.ctx;
     if (!ctx || this.running) return null;
+    this.stopAudition();
     this.running = true;
     this.chunks = [];
     this.stats = { voiced: 0, notes: {} };

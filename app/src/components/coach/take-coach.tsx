@@ -45,7 +45,6 @@ import {
   PlayIcon,
   RotateCcwIcon,
   ScrollTextIcon,
-  SkipForwardIcon,
   SquareIcon,
 } from "@/lib/icons";
 import { qk, useSounds } from "@/lib/queries";
@@ -80,6 +79,10 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
   const micOn = useSyncExternalStore(
     useCallback((fn) => engine.subscribe(fn), [engine]),
     () => engine.micOn,
+  );
+  const auditioning = useSyncExternalStore(
+    useCallback((fn) => engine.subscribe(fn), [engine]),
+    () => engine.auditioning,
   );
 
   const coach = useVoiceCoach(voice.id);
@@ -168,6 +171,7 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
   const select = (i: number) => {
     if (mode === "running" || mode === "saving") return;
     engine.stopListening();
+    engine.stopAudition();
     setIdx(Math.max(0, Math.min(steps.length - 1, i)));
     setTake(null);
     setFlags([]);
@@ -254,9 +258,10 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
 
   // Space starts or stops, Enter keeps, R redoes: hands stay off the mouse
   // while you sing.
-  const keys = useRef({ start, keep, redo, mode, stop: () => engine.stop() });
+  const audition = () => (engine.auditioning ? engine.stopAudition() : void engine.audition(step, backingFile));
+  const keys = useRef({ start, keep, redo, audition, mode, stop: () => engine.stop() });
   useEffect(() => {
-    keys.current = { start, keep, redo, mode, stop: () => engine.stop() };
+    keys.current = { start, keep, redo, audition, mode, stop: () => engine.stop() };
   });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -271,6 +276,8 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
         void k.keep();
       } else if ((e.key === "r" || e.key === "R") && k.mode === "review") {
         k.redo();
+      } else if ((e.key === "l" || e.key === "L") && k.mode === "idle") {
+        k.audition();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -287,12 +294,14 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
       kept={Boolean(kept)}
       disabled={disabled}
       usable={usable}
+      auditioning={auditioning}
+      canAudition={Boolean(step.path) || Boolean(backingFile)}
+      onAudition={audition}
       onStart={() => void start()}
       onStop={() => engine.stop()}
       onKeep={() => void keep()}
       onRedo={redo}
       onListen={() => take && engine.listen(take)}
-      onSkip={skip}
       onPrev={() => select(idx - 1)}
       onNext={() => select(idx + 1)}
       atStart={idx === 0}
@@ -313,7 +322,9 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
             : "Redo this one: a clipped or empty take would teach the model the wrong thing."
           : kept
             ? "Kept. Record again to replace it."
-            : "Space to record.");
+            : step.path || backingFile
+              ? "Listen first (L), then record (Space)."
+              : "Space to record.");
 
   const meters = (
     <div className="flex items-center gap-5">
@@ -496,12 +507,22 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
           ))}
         </ul>
       )}
-      <p
-        className={cn("mt-auto pt-2 text-xs", mode === "review" && !usable ? "text-danger" : "text-muted-foreground")}
-        aria-live="polite"
-      >
-        {hint}
-      </p>
+      <div className="mt-auto flex items-end justify-between gap-3 pt-2">
+        <p
+          className={cn("text-xs", mode === "review" && !usable ? "text-danger" : "text-muted-foreground")}
+          aria-live="polite"
+        >
+          {hint}
+        </p>
+        <button
+          type="button"
+          onClick={skip}
+          disabled={mode === "running" || mode === "saving"}
+          className="text-muted-foreground hover:text-foreground shrink-0 text-xs disabled:opacity-40"
+        >
+          Skip this one
+        </button>
+      </div>
     </div>
   );
 
@@ -544,71 +565,88 @@ function PanelTitle({ children }: { children: React.ReactNode }) {
   return <span className="text-sm font-medium">{children}</span>;
 }
 
-/** The record button and what changes around it as a take goes. It sits in
- *  the page's bottom dock, so it stays in one place at every window size. */
+/** The transport, in the dock: listen first, then a plain red record.
+ *  While a take runs it is one stop button; after it, redo, listen, keep. */
 function Transport(p: {
   mode: Mode;
   kept: boolean;
   disabled: boolean;
   usable: boolean;
+  auditioning: boolean;
+  canAudition: boolean;
+  onAudition: () => void;
   onStart: () => void;
   onStop: () => void;
   onKeep: () => void;
   onRedo: () => void;
   onListen: () => void;
-  onSkip: () => void;
   onPrev: () => void;
   onNext: () => void;
   atStart: boolean;
   atEnd: boolean;
 }) {
-  const reviewing = p.mode === "review" || p.mode === "saving";
-  const busy = p.mode === "running" || p.mode === "saving";
-  return (
-    <div className="flex items-center gap-1.5">
-      <Button variant="ghost" size="icon" aria-label="Previous exercise" title="Previous" onClick={p.onPrev} disabled={p.atStart || busy}>
-        <ChevronLeftIcon />
-      </Button>
-      <div className="flex w-12 justify-center">
-        {reviewing ? (
-          <Button size="icon" className="size-10 rounded-full" variant="outline" aria-label="Redo" title="Redo (R)" onClick={p.onRedo} disabled={p.mode === "saving"}>
-            <RotateCcwIcon />
-          </Button>
-        ) : (
-          <Button size="icon" variant="ghost" className="size-10 rounded-full" aria-label="Skip this exercise" title="Skip" onClick={p.onSkip} disabled={busy}>
-            <SkipForwardIcon />
-          </Button>
-        )}
-      </div>
+  const round = "flex size-10 items-center justify-center rounded-full transition-colors disabled:opacity-35";
+  if (p.mode === "running") {
+    return (
       <button
         type="button"
-        onClick={p.mode === "running" ? p.onStop : reviewing ? p.onKeep : p.onStart}
-        disabled={p.disabled || (reviewing && (!p.usable || p.mode === "saving"))}
-        aria-label={p.mode === "running" ? "Stop" : reviewing ? "Keep this take" : p.kept ? "Record again" : "Record"}
-        title={p.mode === "running" ? "Stop (Space)" : reviewing ? "Keep (Enter)" : "Record (Space)"}
-        className={cn(
-          "focus-visible:ring-ring flex size-16 items-center justify-center rounded-full transition-[transform,background-color] outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-95 disabled:opacity-40",
-          p.mode === "running" ? "bg-foreground text-background" : reviewing ? "bg-ok text-background" : "bg-signal text-black",
-        )}
+        onClick={p.onStop}
+        aria-label="Stop"
+        title="Stop (Space)"
+        className="border-foreground/25 flex size-12 items-center justify-center rounded-full border-2 active:scale-95"
       >
-        {p.mode === "running" ? (
-          <SquareIcon className="size-6" />
-        ) : reviewing ? (
-          <CheckIcon className="size-7" />
-        ) : (
-          <span className="size-6 rounded-full bg-current" />
-        )}
+        <span className="size-4 rounded-[3px] bg-[#e5372a]" />
       </button>
-      <div className="flex w-12 justify-center">
-        {reviewing && (
-          <Button size="icon" className="size-10 rounded-full" variant="outline" aria-label="Listen back" title="Listen back" onClick={p.onListen} disabled={p.mode === "saving"}>
-            <PlayIcon />
-          </Button>
-        )}
+    );
+  }
+  if (p.mode === "review" || p.mode === "saving") {
+    const saving = p.mode === "saving";
+    return (
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" onClick={p.onRedo} disabled={saving} title="Redo (R)">
+          <RotateCcwIcon />
+          Redo
+        </Button>
+        <Button variant="ghost" onClick={p.onListen} disabled={saving} title="Listen back">
+          <PlayIcon />
+          Listen
+        </Button>
+        <Button onClick={p.onKeep} disabled={saving || !p.usable} title="Keep (Enter)">
+          <CheckIcon />
+          {saving ? "Keeping…" : "Keep"}
+        </Button>
       </div>
-      <Button variant="ghost" size="icon" aria-label="Next exercise" title="Next" onClick={p.onNext} disabled={p.atEnd || busy}>
-        <ChevronRightIcon />
-      </Button>
+    );
+  }
+  return (
+    <div className="flex items-center gap-3">
+      <button type="button" className={cn(round, "text-muted-foreground hover:text-foreground")} aria-label="Previous exercise" title="Previous" onClick={p.onPrev} disabled={p.atStart}>
+        <ChevronLeftIcon className="size-5" />
+      </button>
+      <button
+        type="button"
+        className={cn(round, "bg-foreground/8 hover:bg-foreground/14")}
+        aria-label={p.auditioning ? "Stop listening" : "Listen first"}
+        title={p.auditioning ? "Stop (L)" : "Listen first (L)"}
+        onClick={p.onAudition}
+        disabled={!p.canAudition}
+      >
+        {p.auditioning ? <SquareIcon className="size-4" /> : <PlayIcon className="size-4" />}
+      </button>
+      <button
+        type="button"
+        onClick={p.onStart}
+        disabled={p.disabled}
+        aria-label={p.kept ? "Record again" : "Record"}
+        title="Record (Space)"
+        className="border-foreground/25 flex size-12 items-center justify-center rounded-full border-2 transition-transform active:scale-95 disabled:opacity-35"
+      >
+        <span className="size-8 rounded-full bg-[#e5372a]" />
+      </button>
+      <span className="size-10" aria-hidden="true" />
+      <button type="button" className={cn(round, "text-muted-foreground hover:text-foreground")} aria-label="Next exercise" title="Next" onClick={p.onNext} disabled={p.atEnd}>
+        <ChevronRightIcon className="size-5" />
+      </button>
     </div>
   );
 }

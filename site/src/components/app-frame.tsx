@@ -43,6 +43,11 @@ function drawsOwnPanel(pathname: string): boolean {
   return /^\/(sfx|music)(\/|$)/.test(pathname);
 }
 
+/** /music and its track pages: the dock is open (a track loaded) on arrival. */
+function opensWithDock(pathname: string): boolean {
+  return /^\/music(\/|$)/.test(pathname);
+}
+
 // The top-level pages' names, as the nav names them.
 const PAGE_NAMES: Record<string, string> = {
   ...Object.fromEntries(GROUPS.flatMap((g) => g.items.map((i) => [i.to.slice(1), i.label]))),
@@ -214,9 +219,10 @@ export function AppFrame({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   // The docked player's height, which the rail and the panels stop above.
   // The dock sets `--site-dock-live` itself: 72px while it is open, 0px once
-  // closed. Before it mounts, /sfx and /music (which open with a track in the
-  // dock) assume it is there; other pages (where the hero cards open it) do not.
-  const dock = drawsOwnPanel(pathname.replace(/\/+$/, ""))
+  // closed. Before it mounts, /music (which opens with a track in the dock)
+  // assumes it is there. Everywhere else, /sfx included, the dock starts
+  // closed (the /sfx hub and sample pages never mount it), so no room is held.
+  const dock = opensWithDock(pathname.replace(/\/+$/, ""))
     ? "var(--site-dock-live, 72px)"
     : "var(--site-dock-live, 0px)";
   return (

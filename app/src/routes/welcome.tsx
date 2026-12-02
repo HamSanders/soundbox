@@ -362,6 +362,15 @@ function ForAgents() {
           <div className="mt-6 max-w-3xl">
             <Code label="Claude Code">{MCP_ADD}</Code>
           </div>
+          <p className="text-muted-foreground mt-6 max-w-2xl leading-relaxed">
+            Or hand it the whole job. Mirli ships three agent skills for Claude Code, so one
+            sentence like &ldquo;add sound to my game&rdquo; gets you a list of the sounds it
+            needs, each one generated and wired in. You review what it did.{" "}
+            <Link to="/blog/bring-your-games-to-life" className="text-foreground underline underline-offset-4">
+              Watch Claude Code do it in a Godot game
+            </Link>
+            .
+          </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <Link to="/mcp">Connect an agent</Link>

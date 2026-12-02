@@ -3,7 +3,7 @@ title: What audio.cpp replaced
 description: Adding a model used to mean a research repo, a CUDA wheel and a torch pin that clashed with the last one. Now it's an id, a repo and a few defaults.
 date: 2026-08-25
 updated: 2026-11-04
-author: Anthony Saviano
+author: Mirli
 tags: [engineering, audio.cpp]
 image: /blog/what-audio-cpp-replaced.jpg
 draft: false

@@ -1,6 +1,6 @@
 [package]
 name = "soundbox-desktop"
-version = "0.6.4"
+version = "0.7.3"
 description = "Local sound effects, music and speech from open-weight models"
 authors = ["Soundbox contributors"]
 license = "MIT"
@@ -25,6 +25,11 @@ tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
+# One Mirli at a time: a second launch brings the open window forward instead
+# of opening another window on the same server.
+[target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+tauri-plugin-single-instance = "2"
+
 # Job objects, so the backend cannot outlive this process even if we are
 # force-killed or crash — a graceful-shutdown handler alone cannot cover that,
 # and an orphaned backend silently keeps the GPU and the port.
@@ -34,6 +39,7 @@ windows = { version = "0.62", features = [
   "Win32_Security",
   "Win32_System_JobObjects",
   "Win32_System_Threading",
+  "Win32_UI_WindowsAndMessaging",
 ] }
 
 [profile.release]

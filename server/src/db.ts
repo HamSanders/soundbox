@@ -17,6 +17,7 @@ import BetterSqlite3 from "better-sqlite3";
 import type { Database as Sqlite, Statement } from "better-sqlite3";
 
 import type { DeviceSpec } from "./devices.js";
+import { SoundInUse, type StoryRef } from "./errors.js";
 import { catalogById } from "./models/audiocpp.js";
 import { HistoryStore } from "./history.js";
 import { clipMidiSchema } from "./schemas.js";
@@ -764,12 +765,28 @@ export class Database {
 
   /** Delete a session and the sounds in it. Returns their filenames so the
    *  caller can unlink the audio — the rows going away does not free the disk,
-   *  and a library of orphaned WAVs is the classic version of this bug. */
+   *  and a library of orphaned WAVs is the classic version of this bug.
+   *
+   *  The same two foreign keys as `deleteSound`: a sound derived from one of
+   *  these (in this session or another) keeps its audio and loses the link,
+   *  and a sound on a story timeline refuses the whole delete with
+   *  `SoundInUse`, before anything is removed. */
   deleteSession(sessionId: string): string[] {
     const del = this.conn.transaction((id: string) => {
+      const stories = this.prep(
+        `SELECT st.id AS id, st.title AS title FROM stories st
+          WHERE EXISTS (SELECT 1 FROM story_segments seg
+                          JOIN sounds s ON s.id = seg.sound_id
+                         WHERE seg.story_id = st.id AND s.session_id = ?)
+          ORDER BY st.updated_at DESC, st.title`,
+      ).all(id) as StoryRef[];
+      if (stories.length > 0) throw new SoundInUse(stories, "session");
       const rows = this.prep("SELECT filename FROM sounds WHERE session_id=?").all(id) as {
         filename: string;
       }[];
+      this.prep(
+        "UPDATE sounds SET parent_id=NULL WHERE parent_id IN (SELECT id FROM sounds WHERE session_id=?)",
+      ).run(id);
       this.prep("DELETE FROM sounds WHERE session_id=?").run(id);
       this.prep("DELETE FROM sessions WHERE id=?").run(id);
       return rows.map((r) => r.filename);
@@ -1711,13 +1728,33 @@ export class Database {
     return this.getSound(soundId);
   }
 
-  /** Returns the filename of the deleted row so the caller can unlink it. */
+  /**
+   * Returns the filename of the deleted row so the caller can unlink it.
+   *
+   * Two kinds of row can point at a sound, and a plain DELETE with either
+   * present is a foreign-key error:
+   *
+   *  - Sounds derived from it (an edit, a stem, a split half). They have their
+   *    own audio, so they stay and only lose the link back — what
+   *    `deleteStory` does for the same reason.
+   *  - Clips on a story timeline. Those play this sound's audio, so the delete
+   *    is refused with `SoundInUse` naming the stories; taking clips off a
+   *    timeline is the user's call, not a side effect of tidying the library.
+   */
   deleteSound(soundId: string): string | null {
     const del = this.conn.transaction((id: string) => {
       const row = this.prep("SELECT filename FROM sounds WHERE id=?").get(id) as
         | { filename: string }
         | undefined;
       if (row === undefined) return null;
+      const stories = this.prep(
+        `SELECT st.id AS id, st.title AS title FROM stories st
+          WHERE EXISTS (SELECT 1 FROM story_segments seg
+                         WHERE seg.story_id = st.id AND seg.sound_id = ?)
+          ORDER BY st.updated_at DESC, st.title`,
+      ).all(id) as StoryRef[];
+      if (stories.length > 0) throw new SoundInUse(stories);
+      this.prep("UPDATE sounds SET parent_id=NULL WHERE parent_id=?").run(id);
       this.prep("DELETE FROM sound_tags WHERE sound_id=?").run(id);
       this.prep("DELETE FROM sounds WHERE id=?").run(id);
       return row.filename;

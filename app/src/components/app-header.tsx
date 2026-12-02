@@ -10,6 +10,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 
+import { CommunityLinks } from "@/components/community-links";
 import { HeaderSlot } from "@/components/header-slot";
 import { QueueIndicator } from "@/components/queue-indicator";
 import { SidebarButton } from "@/components/sidebar-peek";
@@ -28,6 +29,7 @@ const TITLES: Record<string, string> = {
   "/library/speech": "Text to Speech",
   "/studio": "Studio",
   "/voice/lab": "Voice Lab",
+  "/voice/convert": "Convert Vocals",
   "/voice/new": "Voice Creation",
   "/voice/new/clone": "Clone a Voice",
   "/voice/new/builtin": "Built-in Voice",
@@ -125,6 +127,9 @@ export function AppHeader() {
           beside a composer because a job outlives the page it was submitted
           from — see `queue-indicator.tsx`. */}
       <QueueIndicator />
+
+      {/* A star on GitHub, as on mirli.app's bar. */}
+      <CommunityLinks />
 
       {/* Phones: the way to Projects, Models, Agents, Activity and Settings. */}
       <YouButton />

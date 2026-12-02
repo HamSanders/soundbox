@@ -15,6 +15,7 @@ import { join } from "node:path";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { handleStars } from "../../api/stars.js";
 import { handle, resetCache, type Deps } from "../../api/update.js";
 import { buildApp } from "../src/app.js";
 import { Config } from "../src/config.js";
@@ -39,8 +40,12 @@ function hostOf(url: string): string {
   return new URL(url).host;
 }
 
-function answer(latest: string | null, url = "https://github.com/HamSanders/soundbox/releases/tag/v9.9.9") {
-  return vi.fn(async () => new Response(JSON.stringify({ latest, url }), { status: 200 }));
+function answer(
+  latest: string | null,
+  url = "https://github.com/HamSanders/soundbox/releases/tag/v9.9.9",
+  stars: unknown = undefined,
+) {
+  return vi.fn(async () => new Response(JSON.stringify({ latest, url, stars }), { status: 200 }));
 }
 
 describe("isNewer", () => {
@@ -137,6 +142,74 @@ describe("UpdateChecker", () => {
     expect((await checker.check()).url).toBeNull();
   });
 
+  it("keeps the star count from the answer, and hides it once the check is off", async () => {
+    const config = new Config(dataDir);
+    const checker = new UpdateChecker(config, {
+      fetch: answer("9.9.9", undefined, 1284) as unknown as typeof fetch,
+    });
+    expect((await checker.check()).stars).toBe(1284);
+    // Saved with the answer, so a restart still has it.
+    expect(new UpdateChecker(config).status().stars).toBe(1284);
+    config.updateSettings({ update_check: false });
+    expect(checker.status().stars).toBeNull();
+  });
+
+  it("drops a star count that is not a whole number, and keeps the last good one", async () => {
+    const config = new Config(dataDir);
+    const good = new UpdateChecker(config, { fetch: answer("9.9.9", undefined, 40) as unknown as typeof fetch });
+    await good.check();
+    for (const bad of [-1, 1.5, "many", null]) {
+      const checker = new UpdateChecker(config, {
+        fetch: answer("9.9.9", undefined, bad) as unknown as typeof fetch,
+      });
+      expect((await checker.check()).stars).toBe(40);
+    }
+    const fresh = new UpdateChecker(new Config(await mkdtemp(join(dataDir, "fresh-"))), {
+      fetch: answer("9.9.9", undefined, "many") as unknown as typeof fetch,
+    });
+    expect((await fresh.check()).stars).toBeNull();
+  });
+
+  it("refreshes stars from /api/stars, which counts nothing, and keeps them over the daily answer", async () => {
+    const config = new Config(dataDir);
+    const daily = new UpdateChecker(config, { fetch: answer("9.9.9", undefined, 254) as unknown as typeof fetch });
+    await daily.check();
+    const urls: string[] = [];
+    const checker = new UpdateChecker(config, {
+      fetch: (async (input: RequestInfo | URL) => {
+        urls.push(String(input));
+        return new Response(JSON.stringify({ stars: 279 }), { status: 200 });
+      }) as typeof fetch,
+    });
+    expect(await checker.refreshStars()).toBe(279);
+    expect(urls).toEqual(["https://mirli.app/api/stars"]);
+    expect(checker.status().stars).toBe(279);
+    // Saved, so a restart starts from the fresh count.
+    expect(new UpdateChecker(config).status().stars).toBe(279);
+  });
+
+  it("keeps the last count when /api/stars fails, and asks nothing when the check is off", async () => {
+    const config = new Config(dataDir);
+    await new UpdateChecker(config, { fetch: answer("9.9.9", undefined, 254) as unknown as typeof fetch }).check();
+    const down = vi.fn(async () => new Response("nope", { status: 500 }));
+    const checker = new UpdateChecker(config, { fetch: down as unknown as typeof fetch });
+    await checker.refreshStars();
+    expect(checker.status().stars).toBe(254);
+    config.updateSettings({ update_check: false });
+    down.mockClear();
+    expect(await checker.refreshStars()).toBeNull();
+    expect(down).not.toHaveBeenCalled();
+  });
+
+  it("has no stars endpoint for an update URL not shaped like /api/update", () => {
+    process.env.MIRLI_UPDATE_URL = "https://fork.example/check";
+    try {
+      expect(new UpdateChecker(new Config(dataDir)).starsEndpoint()).toBeNull();
+    } finally {
+      delete process.env.MIRLI_UPDATE_URL;
+    }
+  });
+
   it("counts a double click once", async () => {
     const fetchFn = answer("9.9.9");
     const checker = new UpdateChecker(new Config(dataDir), { fetch: fetchFn as unknown as typeof fetch });
@@ -188,6 +261,9 @@ describe("the endpoint", () => {
           headers: { location: "https://github.com/HamSanders/soundbox/releases/tag/v0.5.1" },
         });
       }
+      if (hostOf(url) === "api.github.com") {
+        return new Response(JSON.stringify({ stargazers_count: 1284 }), { status: 200 });
+      }
       return new Response("[]", { status: 200 });
     }) as typeof fetch;
     return {
@@ -209,6 +285,7 @@ describe("the endpoint", () => {
     expect(await res.json()).toEqual({
       latest: "0.5.1",
       url: "https://github.com/HamSanders/soundbox/releases/tag/v0.5.1",
+      stars: 1284,
     });
     expect(res.headers.get("cache-control")).toBe("no-store");
     const store = calls.find((c) => hostOf(c.url) === "redis.example")!;
@@ -234,6 +311,38 @@ describe("the endpoint", () => {
       expect(res.status).toBe(400);
       expect(calls).toHaveLength(0);
     }
+  });
+
+  it("asks GitHub for stars at most once every ten minutes, and still answers when it cannot", async () => {
+    let t = NOW;
+    const { deps: d, calls } = deps({ now: () => t });
+    const ask = () => handle(new Request("https://mirli.app/api/update?v=0.4.1&p=linux-x64"), d);
+    await ask();
+    t += 5 * 60 * 1000;
+    expect((await (await ask()).json()).stars).toBe(1284);
+    expect(calls.filter((c) => hostOf(c.url) === "api.github.com")).toHaveLength(1);
+    t += 6 * 60 * 1000;
+    await ask();
+    expect(calls.filter((c) => hostOf(c.url) === "api.github.com")).toHaveLength(2);
+
+    resetCache();
+    const limited = deps();
+    const base = limited.deps.fetch;
+    limited.deps.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (hostOf(String(input)) === "api.github.com") return new Response("{}", { status: 403 });
+      return base(input, init);
+    }) as typeof fetch;
+    const res = await handle(new Request("https://mirli.app/api/update?v=0.4.1&p=linux-x64"), limited.deps);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ latest: "0.5.1", stars: null });
+  });
+
+  it("answers /api/stars with the count alone, counting nothing, cacheable for a minute", async () => {
+    const { deps: d, calls } = deps();
+    const res = await handleStars(d);
+    expect(await res.json()).toEqual({ stars: 1284 });
+    expect(res.headers.get("cache-control")).toContain("s-maxage=60");
+    expect(calls.some((c) => hostOf(c.url) === "redis.example")).toBe(false);
   });
 
   it("still answers when no counter is configured or the counter is down", async () => {

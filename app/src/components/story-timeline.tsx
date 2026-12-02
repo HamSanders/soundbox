@@ -372,8 +372,8 @@ export interface StoryTimelineProps {
   onAddTrack: (trackIndex: number) => void;
   /** Remove a lane and the clips on it. */
   onRemoveTrack: (trackIndex: number, clips: number) => void;
-  /** Insert chains per lane, from the rack below. Applied to playback only —
-   *  the export mixdown on the server knows nothing about them. */
+  /** Insert chains per lane, from the rack below. Playback runs them here; the
+   *  server renders the same chains into the export mixdown. */
   devices: TrackDevices;
   /**
    * A take from the microphone, on its way to its own track.

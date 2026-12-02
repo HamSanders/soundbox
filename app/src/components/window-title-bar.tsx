@@ -9,7 +9,7 @@
  *
  * Left to right: the sidebar button, back and forward, then
  * where you are (the breadcrumb) and whatever the open page puts in the bar,
- * then the queue, search, and the window buttons. Everything that is not a
+ * then the star link, the queue, search, and the window buttons. Everything that is not a
  * control is drag space. There is no logo: whoever is looking at this window
  * already installed the app. The way home is the sidebar's Home entry.
  *
@@ -23,6 +23,7 @@ import { CopyIcon, MinusIcon, SearchIcon, SquareIcon, XIcon } from "@/lib/icons"
 
 import { Breadcrumb, HistoryButtons } from "@/components/app-header";
 import { OPEN_COMMAND_PALETTE_EVENT } from "@/components/app-command-palette";
+import { CommunityLinks } from "@/components/community-links";
 import { HeaderSlot } from "@/components/header-slot";
 import { QueueIndicator } from "@/components/queue-indicator";
 import { SidebarButton } from "@/components/sidebar-peek";
@@ -90,6 +91,10 @@ export function WindowTitleBar() {
       {/* What the open page wants up here. Its empty space is drag space too:
           the press lands on the slot's own div, which is not a control. */}
       <HeaderSlot />
+
+      {/* A star on GitHub, as on mirli.app's bar. A link, so a press on it
+          is never a drag (INTERACTIVE). */}
+      <CommunityLinks className="mr-1" />
 
       <div className="flex shrink-0 items-center gap-1">
         <QueueIndicator />

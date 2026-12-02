@@ -62,8 +62,8 @@ export function navGroups(m: Messages): NavGroup[] {
       id: "create",
       label: nav.create,
       items: [
-        { to: "/sfx", label: nav.sfx.label, blurb: nav.sfx.blurb, icon: AudioLinesIcon },
         { to: "/music", label: nav.music.label, blurb: nav.music.blurb, icon: MusicIcon },
+        { to: "/sfx", label: nav.sfx.label, blurb: nav.sfx.blurb, icon: AudioLinesIcon },
         { to: "/voices", label: nav.voices.label, blurb: nav.voices.blurb, icon: MicVocalIcon },
       ],
     },

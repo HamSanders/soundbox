@@ -196,5 +196,23 @@
    "lufs": -18.0,
    "true_peak_dbtp": -2.0
   }
+ },
+ "voice-narrator-carol": {
+  "model": "audiocpp-voxcpm2",
+  "prompt": null,
+  "lyrics": null,
+  "text": "He had so heated himself with rapid walking in the fog and frost, this nephew of Scrooge’s, that he was all in a glow; his face was ruddy and handsome; his eyes sparkled, and his breath smoked again.",
+  "voice": "The narrator of the A Christmas Carol audiobook sample (audiobook-carol on feat/audiobooks): VoxCPM2, designed as \"A middle-aged American man with a deep, rich, warm baritone voice, smooth, resonant and measured, a commanding storyteller\" (seed 1), cloned with \"Warm, measured storytelling, rich and resonant, unhurried\". Cut from that scene's mix at 19.95 to 32.75 s (the narrator's paragraph 3 cue, 20.17 to 32.33 s), so the scene's quiet fire, quill, street and cello score sit under it. 0.15 s fade in, 0.4 s fade out.",
+  "seed": null,
+  "duration_s": 12.8,
+  "chosen_take": "as in the scene: per line, 1 of 6 to 8",
+  "source": {
+   "lufs": -15.4,
+   "peak_db": -2.4
+  },
+  "served": {
+   "lufs": -18.2,
+   "true_peak_dbtp": -5.3
+  }
  }
 }

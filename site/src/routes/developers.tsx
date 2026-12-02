@@ -16,7 +16,7 @@
  * the Markdown stays English; the commands and configs still come from
  * content.ts. The tool list and the environment variables are not written
  * anywhere: they come from `virtual:developer-facts`, which reads
- * `server/src/mcp/server.ts` and `docs/INSTALL.md` at build time.
+ * `server/src/mcp/server.ts` and `docs/INSTALL-ENV.md` at build time.
  */
 
 import type { ReactNode } from "react";
@@ -447,7 +447,7 @@ export function DevelopersPage() {
           title={sectionTitle("env")}
           intro={rich(t.env.intro, {
             link: (text) => (
-              <Link to="/docs/install" className={LINK}>
+              <Link to="/docs/install-env" className={LINK}>
                 {text}
               </Link>
             ),

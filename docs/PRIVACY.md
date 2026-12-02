@@ -30,6 +30,15 @@ Once a day, at most, a running Mirli asks whether a newer version exists.
 - **A fork or your own host.** `MIRLI_UPDATE_URL` points the check somewhere
   else.
 
+## The star count
+
+While update checks are on, Mirli also asks `https://mirli.app/api/stars`
+every 15 minutes for the project's GitHub star count, which the **Star**
+button shows. That request carries nothing: no query, no body, no cookie, not
+even your version. It is not counted, and the endpoint's code
+([`api/stars.ts`](../api/stars.ts)) stores nothing. Turning update checks off
+stops it too.
+
 The desktop app also has its own installer prompt. It reads the newest GitHub
 release directly (GitHub sees that request, as for any download) and is skipped
 when the check above is turned off.
@@ -44,6 +53,10 @@ when the check above is turned off.
   you do.
 - **OpenTelemetry export** sends MCP call traces to the collector you name. Off
   until you set one.
+- **The Mirli Cloud waitlist** gets the email address you type into the Mirli
+  Cloud dialog when you press Join. Your Mirli server passes it to
+  cloud.mirli.app; nothing about your install goes with it. The email you get
+  back has a link that takes you off the list.
 
 Nothing else is sent. If you see a request that is not on this page, please
 open an issue.

@@ -3,7 +3,7 @@ title: One model at a time
 description: Mirli keeps one model in VRAM at a time. In one run from the server log, a job took 15.1s with a model load and 1.7s without one.
 date: 2026-08-25
 updated: 2026-11-04
-author: Anthony Saviano
+author: Mirli
 tags: [models, performance]
 image: /blog/one-model-at-a-time.jpg
 draft: false

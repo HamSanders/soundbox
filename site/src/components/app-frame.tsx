@@ -15,12 +15,13 @@
  * panels run edge to edge, as the app does on a phone.
  */
 
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { useTheme } from "next-themes";
 import { CloudIcon, DownloadIcon, LanguagesIcon, MoonIcon, NewspaperIcon, ChartNoAxesGanttIcon, SunIcon, type LucideIcon } from "@/lib/icons";
 
 import { AmbientBackground } from "@/components/ambient-background";
+import { ThemeDialog } from "@/components/theme-dialog";
+import { preferBackground } from "@/lib/ui-prefs";
 import { BrandMark } from "@/components/brand-mark";
 import { SitePanel, type Crumb } from "@/components/site/site-frame";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -44,6 +45,10 @@ import { docBySlug } from "../docs/pages";
 import { getLander } from "../landers/content";
 import { navGroups, SiteHeader } from "./site-header";
 
+// The site starts on the Liquid background for anyone who has not picked one
+// (the app starts on Pixel). Browser only: the prerender draws no background.
+if (typeof window !== "undefined") preferBackground("liquid");
+
 /** /sfx and /music: pages that draw their own panels and dock a player. */
 function drawsOwnPanel(pathname: string): boolean {
   return /^\/(sfx|music)(\/|$)/.test(pathname);
@@ -54,6 +59,11 @@ export function useBarePath(): string {
   return splitLocale(useLocation().pathname).path;
 }
 
+/** /music and its track pages: the dock is open (a track loaded) on arrival. */
+function opensWithDock(pathname: string): boolean {
+  return /^\/music(\/|$)/.test(pathname);
+}
+
 // The top-level pages' names, as the nav names them.
 function pageNames(m: Messages): Record<string, string> {
   return {
@@ -62,6 +72,8 @@ function pageNames(m: Messages): Record<string, string> {
     blog: m.common.nav.blog,
     press: m.common.nav.press,
     download: m.common.nav.download,
+    // /video is English-only, so its crumb is too.
+    video: "Video",
   };
 }
 
@@ -95,10 +107,11 @@ export function FramedPage() {
   const m = useMessages();
   const pathname = useBarePath().replace(/\/+$/, "") || "/";
   if (drawsOwnPanel(pathname)) return <Outlet />;
-  // Clipped so a page's full-bleed band keeps to the panel's rounded corners;
-  // `clip` makes no scroll box, so the bar and the docs' sidebars still stick.
+  // One screen tall, as /music and /sfx are: the page scrolls inside the
+  // panel, the bar stays along its top, and the panel stops above the docked
+  // player (`--site-dock`) instead of running on under it.
   return (
-    <SitePanel trail={pageCrumbs(pathname, m)} className="md:overflow-clip">
+    <SitePanel trail={pageCrumbs(pathname, m)}>
       <Outlet />
     </SitePanel>
   );
@@ -158,19 +171,24 @@ function RailButton({
   );
 }
 
+/** Theme: the app's own dialog (light or dark, and the moving background
+ *  behind the panels), opened from the rail as the app's sidebar opens it.
+ *  The icon shows the mode you are in. */
 function ThemeButton() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const m = useMessages().common.rail;
-  const dark = resolvedTheme !== "light";
+  const [open, setOpen] = useState(false);
+  const label = useMessages().common.rail.theme;
   return (
-    <RailButton label={dark ? m.lightTheme : m.darkTheme}>
-      <button type="button" aria-label={dark ? m.toLight : m.toDark} onClick={() => setTheme(dark ? "light" : "dark")}>
-        {/* Both drawn and one hidden by the theme class, so the prerendered
-            HTML is right before next-themes knows the theme. */}
-        <SunIcon className="hidden dark:block" aria-hidden="true" />
-        <MoonIcon className="dark:hidden" aria-hidden="true" />
-      </button>
-    </RailButton>
+    <>
+      <RailButton label={label}>
+        <button type="button" aria-label={label} onClick={() => setOpen(true)}>
+          {/* Both drawn and one hidden by the theme class, so the prerendered
+              HTML is right before next-themes knows the theme. */}
+          <MoonIcon className="hidden dark:block" aria-hidden="true" />
+          <SunIcon className="dark:hidden" aria-hidden="true" />
+        </button>
+      </RailButton>
+      <ThemeDialog open={open} onOpenChange={setOpen} />
+    </>
   );
 }
 
@@ -272,7 +290,13 @@ function IconRail() {
 export function AppFrame({ children }: { children: ReactNode }) {
   const pathname = useBarePath();
   // The docked player's height, which the rail and the panels stop above.
-  const dock = drawsOwnPanel(pathname.replace(/\/+$/, "")) ? "72px" : "0px";
+  // The dock sets `--site-dock-live` itself: 72px while it is open, 0px once
+  // closed. Before it mounts, /music (which opens with a track in the dock)
+  // assumes it is there. Everywhere else, /sfx included, the dock starts
+  // closed (the /sfx hub and sample pages never mount it), so no room is held.
+  const dock = opensWithDock(pathname.replace(/\/+$/, ""))
+    ? "var(--site-dock-live, 72px)"
+    : "var(--site-dock-live, 0px)";
   return (
     <TooltipProvider delayDuration={200}>
       <div style={{ "--site-dock": dock } as CSSProperties} className="contents">

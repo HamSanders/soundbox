@@ -44,6 +44,12 @@ const FIRST_CHECK_DELAY_MS = 30_000;
 /** How often to look at the clock while running. */
 const TICK_MS = 60 * 60 * 1000;
 const TIMEOUT_MS = 8_000;
+/** How often the star count is refreshed while running, apart from the daily
+ *  check. It goes to /api/stars, which counts nothing, so it can be frequent. */
+export const STARS_INTERVAL_MS = 15 * 60 * 1000;
+/** The first star refresh comes soon after startup, so a fresh launch shows
+ *  today's count rather than yesterday's. */
+const FIRST_STARS_DELAY_MS = 5_000;
 const THROTTLE_FILE = "update-check.json";
 
 export interface UpdateStatus {
@@ -62,12 +68,21 @@ export interface UpdateStatus {
   /** The endpoint asked, so the Settings page can say where the request goes. */
   endpoint: string;
   error: string | null;
+  /** The repository's GitHub star count, from the same answer. Null when the
+   *  check is off or has not answered, so the app never asks GitHub itself. */
+  stars: number | null;
 }
 
 interface Saved {
   checked_at: string;
   latest: string | null;
   url: string | null;
+  stars: number | null;
+}
+
+/** A star count is a non-negative whole number; anything else is dropped. */
+function starsOf(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null;
 }
 
 /** `1.10.0` > `1.9.2`. Prereleases compare by their numeric core only; the
@@ -107,6 +122,10 @@ export class UpdateChecker {
   private saved: Saved | null = null;
   private error: string | null = null;
   private timer: NodeJS.Timeout | null = null;
+  private starsTimer: NodeJS.Timeout | null = null;
+  private firstStarsTimer: NodeJS.Timeout | null = null;
+  /** The latest count from /api/stars, newer than the daily check's. */
+  private liveStars: number | null = null;
   private inFlight: Promise<UpdateStatus> | null = null;
 
   constructor(config: Config, opts: UpdateCheckerOptions = {}) {
@@ -133,6 +152,7 @@ export class UpdateChecker {
         checked_at: raw.checked_at,
         latest: typeof raw.latest === "string" ? raw.latest : null,
         url: typeof raw.url === "string" ? raw.url : null,
+        stars: starsOf(raw.stars),
       };
     } catch {
       return null;
@@ -175,6 +195,7 @@ export class UpdateChecker {
       checked_at: this.saved?.checked_at ?? null,
       endpoint: this.endpoint(),
       error: this.error,
+      stars: disabledBy === null ? (this.liveStars ?? this.saved?.stars ?? null) : null,
     };
   }
 
@@ -187,6 +208,10 @@ export class UpdateChecker {
     this.timer = setInterval(() => void this.tick(), TICK_MS);
     this.timer.unref();
     this.firstTimer = first;
+    this.firstStarsTimer = setTimeout(() => void this.refreshStars(), FIRST_STARS_DELAY_MS);
+    this.firstStarsTimer.unref();
+    this.starsTimer = setInterval(() => void this.refreshStars(), STARS_INTERVAL_MS);
+    this.starsTimer.unref();
   }
 
   private firstTimer: NodeJS.Timeout | null = null;
@@ -194,8 +219,12 @@ export class UpdateChecker {
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     if (this.firstTimer) clearTimeout(this.firstTimer);
+    if (this.starsTimer) clearInterval(this.starsTimer);
+    if (this.firstStarsTimer) clearTimeout(this.firstStarsTimer);
     this.timer = null;
     this.firstTimer = null;
+    this.starsTimer = null;
+    this.firstStarsTimer = null;
   }
 
   private async tick(): Promise<void> {
@@ -205,6 +234,51 @@ export class UpdateChecker {
       if (Number.isFinite(age) && age >= 0 && age < MIN_INTERVAL_MS) return;
     }
     await this.check();
+  }
+
+  /** Where the star count alone is asked: the update endpoint's sibling,
+   *  `/api/update` → `/api/stars`. Null for an endpoint not shaped like that
+   *  (a fork's own host), which then keeps the daily check's count. */
+  starsEndpoint(): string | null {
+    try {
+      const url = new URL(this.endpoint());
+      if (!/\/update\/?$/.test(url.pathname)) return null;
+      url.pathname = url.pathname.replace(/\/update\/?$/, "/stars");
+      url.search = "";
+      return url.toString();
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Refresh the star count, without the update check or its counter. Only
+   * while update checks are on: off means no request at all. A failure keeps
+   * the last count and is never reported: stars are decoration.
+   */
+  async refreshStars(): Promise<number | null> {
+    if (this.disabledBy() !== null) return null;
+    const url = this.starsEndpoint();
+    if (!url) return null;
+    try {
+      const res = await this.fetchFn(url, {
+        method: "GET",
+        headers: { accept: "application/json", "user-agent": `Soundbox/${this.version}` },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      if (!res.ok) return this.liveStars;
+      const stars = starsOf(((await res.json()) as { stars?: unknown }).stars);
+      if (stars !== null) {
+        this.liveStars = stars;
+        if (this.saved && this.saved.stars !== stars) {
+          this.saved = { ...this.saved, stars };
+          this.persist();
+        }
+      }
+    } catch {
+      // Offline or slow: keep the last count.
+    }
+    return this.liveStars;
   }
 
   /**
@@ -232,11 +306,19 @@ export class UpdateChecker {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (!res.ok) throw new Error(`the update endpoint answered ${res.status}`);
-      const body = (await res.json()) as { latest?: unknown; url?: unknown };
+      const body = (await res.json()) as { latest?: unknown; url?: unknown; stars?: unknown };
       const latest = typeof body.latest === "string" && /^\d+(\.\d+){1,3}$/.test(body.latest) ? body.latest : null;
       const page =
         typeof body.url === "string" && body.url.startsWith("https://github.com/") ? body.url : null;
-      this.saved = { checked_at: new Date(this.now()).toISOString(), latest, url: page };
+      this.saved = {
+        checked_at: new Date(this.now()).toISOString(),
+        latest,
+        url: page,
+        // An endpoint that does not know (an older deploy, a fork's own host)
+        // keeps the last count rather than blanking the button.
+        stars: starsOf(body.stars) ?? this.liveStars ?? this.saved?.stars ?? null,
+      };
+      if (this.saved.stars !== null) this.liveStars = this.saved.stars;
       this.error = null;
       this.persist();
       log.info(

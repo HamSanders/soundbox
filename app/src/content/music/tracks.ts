@@ -1,626 +1,1064 @@
 /**
- * The `/music` track list — thirty-six real renders, twenty instrumental and
- * sixteen sung, with the prompt that produced each one.
+ * The `/music` track list: twenty full-length songs and instrumentals aimed at
+ * the genres that top the charts in 2026, each with the exact prompt (and, for
+ * the sung ones, the exact lyrics) that produced it.
  *
- * The list is in two halves. The first twelve are game and film cues, which is
- * what the page opened with. The twenty-four below them carry `trending: true`
- * and cover contemporary chart and club genres — amapiano, drill, corridos
- * tumbados, jersey club, hyperpop and so on. Both halves are the same two
- * models at the same twenty seconds; the second half exists because "can a
- * local model hold a genre a listener already knows?" is a sharper question
- * than "can it score a boss fight?", and the answer is legible to more people.
+ * This replaces the first catalogue, thirty-six twenty-second clips from the
+ * two smallest music models. Those answered "can a local model hold a genre
+ * for a loop's length?"; this one asks what a listener actually cares about:
+ * does it hold up as a song, verse to chorus to bridge to outro?
  *
- * Every prompt here is the exact string sent to the model, not a tidied-up
- * version of it. `scripts/gen-music-tracks.mjs` holds the same list (plain JS,
- * because this file is TypeScript and the render script is not) and is the
- * thing that actually produced `site/public/music/*.mp3`. **The slugs and prompts
- * in the two files must stay in sync** — the script prints a mismatch warning
- * if a slug here has no audio file, which is the cheap version of a test.
+ * Genre picks follow where listening is: pop, hip-hop, country, R&B and soul,
+ * the fastest-growing scenes in Spotify's 2026 Loud & Clear royalties report
+ * (Brazilian funk, K-pop, Latin trap, reggaeton), plus Afrobeats, dance and
+ * the instrumental scenes people stream to study, drive and train to.
  *
- * Model split is not arbitrary. Stable Audio 3.0 Small Music has no vocal path
- * at all, so every instrumental below is its work; ACE-Step is the
- * lyrics-conditioned model, so the four sung tracks are its. That division is
- * the page's actual teaching point, and it's why both models appear rather
- * than picking whichever sounded better once.
+ * Every track is ACE-Step 1.5 XL SFT, the non-distilled XL: 50 sampling steps
+ * with real guidance, one pass per song, three to three and a half minutes for
+ * the songs and two and a half for the instrumentals. Passes that long need
+ * more graphics memory than the 16 GB desktop card had free, so they ran on a
+ * rented RTX 4090 (RunPod serverless) from the same open GGUF weights; `host`
+ * says so on each entry and the track page shows it. All sixty takes cost
+ * about a dollar of GPU time.
  *
- * Cover art lives in `site/public/music/covers/`. The first twelve were generated
- * with Google's Nano Banana image model via the Antigravity CLI; the trending
- * twenty-four come from Stable Diffusion 3.5 Medium running locally through
- * `scripts/gen_sd35.py`, the same pipeline that made the `/sfx` covers, from
- * the prompt list in `scripts/gen-music-covers.tsv`.
+ * Every track was rendered three times and one take kept. The keep is scored,
+ * not guessed: `scripts/gen-music-catalog.ts` transcribes each sung take with
+ * the local Qwen3-ASR model and compares it word for word with the lyrics
+ * below, checks every take for dropouts, and masters the winner to a streaming
+ * level (about -11 LUFS integrated, -1 dBTP). The kept take's seed is on its
+ * entry, so any track can be rendered again exactly. That script imports this
+ * file directly, so there is no second prompt list to drift out of sync.
  *
- * Local is the right default here and the cloud call was the anomaly: a page
- * arguing that you do not need an account or a quota to make audio should not
- * depend on someone's image quota to show it. It is also simply reproducible —
- * the TSV and the script are both in the repo, where an API key is not.
- *
- * Either way it is decoration around the audio, and the page says so — no
- * cover implies a release that exists.
+ * Covers live in `site/public/music/covers/`, generated (Google's Nano Banana
+ * via the Antigravity CLI or Meshy, prompts in `scripts/gen-music-covers.json`)
+ * in the site's dusk style: one quiet subject, charcoal and slate, one amber
+ * light.
  */
 
 import type { MusicTrack } from "./types";
 
-const MUSIC = "audiocpp-stable-audio-3-small-music" as const;
-const ACE = "audiocpp-ace-step" as const;
+const XL_SFT = "audiocpp-ace-step-xl-sft" as const;
 
 export const MUSIC_TRACKS: MusicTrack[] = [
   /* ---------------------------------------------------------------- */
-  /* Instrumental — Stable Audio 3.0 Small Music.                      */
+  /* Sung.                                                              */
   /* ---------------------------------------------------------------- */
   {
-    slug: "neon-arcade-nights",
-    title: "Neon Arcade Nights",
-    genre: "Synthwave",
-    model: MUSIC,
-    collection: "instrumental",
-    durationS: 20,
-    cover: "/music/covers/neon-arcade-nights.webp",
+    slug: "sunday-coat",
+    title: "Sunday Coat",
+    genre: "Retro soul",
+    scene: "Soul pop",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "vocal",
+    trending: true,
+    durationS: 210,
+    seed: 370366477,
+    cover: "/music/covers/sunday-coat.webp",
     prompt:
-      "1980s synthwave arcade title theme, wide analog saw lead synth melody, gated reverb drum machine, pulsing sidechained bass synth, bright neon major key, 110 BPM, seamless loop",
-    why: "Name the drum treatment (gated reverb); it says more about the 1980s than 'retro'. It is a specific production technique the model has heard thousands of examples of.",
-  },
-  {
-    slug: "crystal-caverns",
-    title: "Crystal Caverns",
-    genre: "Ambient",
-    model: MUSIC,
-    collection: "instrumental",
-    durationS: 20,
-    cover: "/music/covers/crystal-caverns.webp",
-    prompt:
-      "ambient underground exploration theme, glassy bell synth arpeggio, deep sustained pad underneath, sparse hand percussion, long dripping-water reverb tail, slow minor key, seamless loop",
-    why: "'Sparse' matters most here. Left to itself the model fills every bar, and an exploration bed has to leave room for footsteps and dialogue on top.",
-  },
-  {
-    slug: "final-gate",
-    title: "Final Gate",
-    genre: "Orchestral hybrid",
-    model: MUSIC,
-    collection: "instrumental",
-    durationS: 20,
-    cover: "/music/covers/final-gate.webp",
-    prompt:
-      "orchestral hybrid final boss theme, staccato low string ostinato, brass ensemble stabs, taiko drum hits on the downbeat, choir pad sustained underneath, dark minor key, 150 BPM",
-    why: "Four named sections, each with a named articulation (staccato strings, brass stabs, taiko downbeats, sustained choir), turn a mood request into an arrangement the model can voice.",
-  },
-  {
-    slug: "pixel-sunrise",
-    title: "Pixel Sunrise",
-    genre: "Lo-fi chiptune",
-    model: MUSIC,
-    collection: "instrumental",
-    durationS: 20,
-    cover: "/music/covers/pixel-sunrise.webp",
-    prompt:
-      "lo-fi hip hop chiptune beat, dusty vinyl crackle, mellow square wave lead synth melody, warm sub bass, laid-back swung drum machine, 82 BPM, seamless loop",
-    why: "Two genres crossed on purpose: the vinyl crackle and swung drums come from lo-fi, the square wave lead from chiptune. The model blends them cleanly because both halves are named as concrete timbres.",
-  },
-  {
-    slug: "iron-foundry",
-    title: "Iron Foundry",
-    genre: "Industrial",
-    model: MUSIC,
-    collection: "instrumental",
-    durationS: 20,
-    cover: "/music/covers/iron-foundry.webp",
-    prompt:
-      "industrial factory level theme, metallic percussion struck on scrap steel, distorted bass synth ostinato, mechanical clanking locked to the grid, driving minor key, 128 BPM, seamless loop",
-    why: "'Locked to the grid' keeps the clanking in time. Without it the clanking drifts and the loop sounds like factory ambience instead of a track.",
-  },
-  {
-    slug: "starlight-drift",
-    title: "Starlight Drift",
-    genre: "Space ambient",
-    model: MUSIC,
-    collection: "instrumental",
-    durationS: 20,
-    cover: "/music/covers/starlight-drift.webp",
-    prompt:
-      "slow space ambient theme, evolving analog pad, distant reverb-drenched piano notes, soft granular texture, weightless and spacious, no percussion",
-    why: "'No percussion' is a negative instruction worth including: the model's default for anything called a 'theme' is to put a beat under it.",
-  },
-  {
-    slug: "street-circuit",
-    title: "Street Circuit",
-    genre: "Rock / electronic",
-    model: MUSIC,
-    collection: "instrumental",
-    durationS: 20,
-    cover: "/music/covers/street-circuit.webp",
-    prompt:
-      "high energy racing game theme, distorted electric guitar riff, driving four-on-the-floor drum kit, aggressive bass synth, rising tension across the loop, 165 BPM, seamless loop",
-    why: "Tempo is the strongest instruction in a racing prompt. 165 BPM gets more urgency from the model than 'fast' or 'intense'.",
-  },
-  {
-    slug: "market-of-lanterns",
-    title: "Market of Lanterns",
-    genre: "Fantasy folk",
-    model: MUSIC,
-    collection: "instrumental",
-    durationS: 20,
-    cover: "/music/covers/market-of-lanterns.webp",
-    prompt:
-      "cheerful fantasy town market theme, plucked lute melody, hand drum and tambourine groove, wooden flute counter-melody, warm major key, seamless loop",
-    why: "'Counter-melody' tells the model the flute has its own line to play against the lute, which keeps the two from collapsing into unison.",
-  },
+      "retro soul pop, live band, warm upright piano, tight drums with brushed snare, walking bass, muted trumpet and saxophone horn section, rich expressive female lead vocal, feel-good major key, 104 BPM",
+    lyrics: `[intro]
 
-  /* ---------------------------------------------------------------- */
-  /* Sung — ACE-Step 1.5 Turbo. `prompt` sets the arrangement, the     */
-  /* `lyrics` block is what the model actually sings.                  */
-  /* ---------------------------------------------------------------- */
-  {
-    slug: "victory-lap",
-    title: "Victory Lap",
-    genre: "Power pop",
-    model: ACE,
-    collection: "vocal",
-    durationS: 20,
-    cover: "/music/covers/victory-lap.webp",
-    prompt:
-      "triumphant power pop victory anthem, bright electric guitars, punchy live drums, gang vocal chorus, major key, 140 BPM",
-    lyrics: "[chorus]\nWe took the long way home\nWe took the crown\nVictory lap, victory lap\nWe are not coming down",
-    why: "Short repeated lines fit a 20-second render. Give ACE-Step a dense verse and it rushes the syllables or drops half of them.",
-  },
-  {
-    slug: "game-over-blues",
-    title: "Game Over Blues",
-    genre: "Blues",
-    model: ACE,
-    collection: "vocal",
-    durationS: 20,
-    cover: "/music/covers/game-over-blues.webp",
-    prompt:
-      "slow electric blues, weeping guitar bends, brushed drums, warm upright bass, smoky male lead vocal, minor key, 68 BPM",
-    lyrics:
-      "[verse]\nOne more life, one more try\nThe screen goes dark, so do I\n[chorus]\nGame over blues again",
-    why: "Put the vocal timbre in the prompt. 'Smoky male lead vocal' is arrangement, and ACE-Step reads the lyrics block only as words to sing.",
-  },
-  {
-    slug: "co-op-forever",
-    title: "Co-op Forever",
-    genre: "Indie pop",
-    model: ACE,
-    collection: "vocal",
-    durationS: 20,
-    cover: "/music/covers/co-op-forever.webp",
-    prompt:
-      "upbeat indie pop duet, jangly electric guitars, handclaps, warm synth pads, cheerful male and female vocals trading lines, major key, 124 BPM",
-    lyrics:
-      "[verse]\nYou take the left, I take the right\n[chorus]\nCo-op forever, player one and two",
-    why: "'Trading lines' asks for two voices that alternate. It is the only reliable way to get call-and-response from a model with no per-voice controls.",
-  },
-  {
-    slug: "loading-screen-lullaby",
-    title: "Loading Screen Lullaby",
-    genre: "Lullaby",
-    model: ACE,
-    collection: "vocal",
-    durationS: 20,
-    cover: "/music/covers/loading-screen-lullaby.webp",
-    prompt:
-      "gentle lullaby, soft nylon-string guitar arpeggio, airy female vocal, quiet sustained strings, slow and tender, major key, 70 BPM",
-    lyrics:
-      "[verse]\nClose your eyes, the world will wait\n[chorus]\nSleep now little one, the stars are loading",
-    why: "Every element in this prompt points the same way: nylon strings, airy, quiet, slow, tender. If any one element turns assertive, the lullaby stops working.",
-  },
+[verse]
+I put on my Sunday coat on a Wednesday afternoon
+Walked down to the corner humming some old tune
+Didn't need a reason, didn't need a plan
+Just the sun on my shoulder and the beat of a band
 
-  /* ---------------------------------------------------------------- */
-  /* Popular now — contemporary chart and club genres.                 */
-  /*                                                                   */
-  /* These carry `trending: true` on top of a normal collection, so    */
-  /* each one appears twice: in its model's section, where it argues   */
-  /* the Stable-Audio-vs-ACE-Step split alongside the game cues, and   */
-  /* in the "Popular now" section, where the argument is that a local  */
-  /* 20-second render can hold a recognisable genre. A track that only */
-  /* worked in the second framing would not be worth shipping.         */
-  /*                                                                   */
-  /* Genre choice is a snapshot, not a ranking. Nothing here is        */
-  /* modelled on a specific artist or record — the prompts name        */
-  /* instruments, rhythms and production techniques, which is both the */
-  /* honest way to ask and the way that actually works.                */
-  /* ---------------------------------------------------------------- */
+[pre-chorus]
+And oh, the world can wait
+Oh, I'm feeling great
 
-  /* --- Instrumental, Stable Audio 3.0 Small Music --- */
-  {
-    slug: "log-drum-sunset",
-    title: "Log Drum Sunset",
-    genre: "Amapiano",
-    scene: "Amapiano",
-    model: MUSIC,
-    collection: "instrumental",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/log-drum-sunset.webp",
-    prompt:
-      "amapiano instrumental, deep detuned log drum bassline, airy shaker and rim-click percussion, soft Rhodes chord stabs, wide reverb, laid-back groove, 112 BPM",
-    why: "The log drum defines amapiano, so the prompt names it as an instrument. Ask for 'amapiano bass' and the model reaches for an ordinary sub, and the track no longer sounds like amapiano.",
-  },
-  {
-    slug: "drift-tape",
-    title: "Drift Tape",
-    genre: "Phonk",
-    scene: "Phonk",
-    model: MUSIC,
-    collection: "instrumental",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/drift-tape.webp",
-    prompt:
-      "phonk instrumental, distorted cowbell melody, heavily saturated 808 bass, lo-fi tape hiss and vinyl noise, halftime trap drums, dark minor key, 140 BPM, seamless loop",
-    why: "Phonk depends on degraded sound, and the model defaults to a clean mix. 'Heavily saturated', 'tape hiss' and 'vinyl noise' are three separate requests for degradation because one is not enough to override that default.",
-  },
-  {
-    slug: "club-bounce-140",
-    title: "Club Bounce 140",
-    genre: "Club",
-    scene: "Jersey club",
-    model: MUSIC,
-    collection: "instrumental",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/club-bounce-140.webp",
-    prompt:
-      "jersey club instrumental, triplet kick pattern in groups of three, chopped vocal stab hook, punchy layered claps, sparse bright percussion, 140 BPM, seamless loop",
-    why: "Spell out the rhythm: 'triplet kick pattern in groups of three' is what separates jersey club from any other track at 140 BPM. The genre name alone does not do it.",
-  },
-  {
-    slug: "two-step-rain",
-    title: "Two Step Rain",
-    genre: "UK garage",
-    scene: "UK garage",
-    model: MUSIC,
-    collection: "instrumental",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/two-step-rain.webp",
-    prompt:
-      "UK garage two-step instrumental, shuffled syncopated drum groove, warm sub bass, filtered organ chord stabs, crisp offbeat hi-hats, night-time city mood, 134 BPM, seamless loop",
-    why: "'Shuffled syncopated' is the swing that makes it two-step. Without those two words the same instrument list renders as straight four-to-the-floor house.",
-  },
-  {
-    slug: "basement-rollers",
-    title: "Basement Rollers",
-    genre: "Tech house",
-    scene: "Tech house",
-    model: MUSIC,
-    collection: "instrumental",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/basement-rollers.webp",
-    prompt:
-      "rolling tech house instrumental, dry four-on-the-floor kick, tight rubbery bassline on the offbeat, filtered percussion loop, minimal dub chord stab, 126 BPM, seamless loop",
-    why: "'Dry' and 'minimal' are subtractive instructions, and tech house needs both. Left alone the model adds the reverb and pads that turn a rolling groove into progressive house.",
-  },
-  {
-    slug: "baile-heat",
-    title: "Baile Heat",
-    genre: "Baile funk",
-    scene: "Brazilian funk",
-    model: MUSIC,
-    collection: "instrumental",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/baile-heat.webp",
-    prompt:
-      "brazilian baile funk instrumental, punchy tamborzao drum pattern, distorted bass drop, chopped vocal shout sample, whistle hook, raw and loud, 130 BPM, seamless loop",
-    why: "Naming the tamborzão gets a specific pattern that 'brazilian percussion' does not, because the term appears in training data attached to the rhythm itself.",
-  },
-  {
-    slug: "velvet-rhodes",
-    title: "Velvet Rhodes",
-    genre: "Neo-soul",
-    scene: "Neo-soul",
-    model: MUSIC,
-    collection: "instrumental",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/velvet-rhodes.webp",
-    prompt:
-      "neo-soul instrumental, lush Rhodes electric piano chords with extended jazz voicings, loose pocket drums slightly behind the beat, warm fretless bass, muted trumpet fills, 88 BPM",
-    why: "'Slightly behind the beat' asks for a feel. It is the instruction that separates neo-soul from ordinary Rhodes-and-bass jazz at the same tempo.",
-  },
-  {
-    slug: "kick-cathedral",
-    title: "Kick Cathedral",
-    genre: "Hardstyle",
-    scene: "Hardstyle",
-    model: MUSIC,
-    collection: "instrumental",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/kick-cathedral.webp",
-    prompt:
-      "hardstyle instrumental, distorted pitched-down kick drum, screeching reverse lead synth, euphoric supersaw chord progression, festival main stage energy, 155 BPM",
-    why: "In hardstyle the kick carries the pitch, so it is named first. Prompt order matters: the start of the list gets the most of the model's attention.",
-  },
-  {
-    slug: "slow-lean",
-    title: "Slow Lean",
-    genre: "Trap soul",
-    scene: "Trap soul",
-    model: MUSIC,
-    collection: "instrumental",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/slow-lean.webp",
-    prompt:
-      "trap soul instrumental, sparse muted electric guitar loop, deep sliding 808 bass, skittering triplet hi-hat rolls, wide reverb tail, melancholy minor key, 72 BPM, seamless loop",
-    why: "Trap has two tempos at once: '72 BPM' sets the halftime pulse while 'triplet hi-hat rolls' keeps the top end busy. Ask for a fast tempo instead and you get fast drums with no space under them.",
-  },
-  {
-    slug: "liquid-mile",
-    title: "Liquid Mile",
-    genre: "Drum and bass",
-    scene: "Liquid DnB",
-    model: MUSIC,
-    collection: "instrumental",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/liquid-mile.webp",
-    prompt:
-      "liquid drum and bass instrumental, fast broken breakbeat, smooth rolling sub bass, warm major-seventh pad chords, sparse piano flourishes, 174 BPM, seamless loop",
-    why: "'Major-seventh pad chords' make this liquid drum and bass. Neurofunk uses the same 174 BPM breakbeat; the chord quality decides which one you get.",
-  },
-  {
-    slug: "wall-of-blue",
-    title: "Wall of Blue",
-    genre: "Shoegaze",
-    scene: "Shoegaze revival",
-    model: MUSIC,
-    collection: "instrumental",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/wall-of-blue.webp",
-    prompt:
-      "shoegaze instrumental, thick layered guitar wall drenched in reverb and chorus, bent tremolo lead buried in the mix, steady live drum kit, hazy major key, 108 BPM",
-    why: "'Buried in the mix' is a mixing instruction. Shoegaze is one of the few genres where telling the model to hide the lead is correct.",
-  },
-  {
-    slug: "desert-drum",
-    title: "Desert Drum",
-    genre: "Afro house",
-    scene: "Afro house",
-    model: MUSIC,
-    collection: "instrumental",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/desert-drum.webp",
-    prompt:
-      "afro house instrumental, tribal hand drum polyrhythm, deep round sub bass, hypnotic marimba melody, breathy vocal chop texture, 122 BPM, seamless loop",
-    why: "'Hypnotic' tells the model to repeat a figure instead of developing it, which keeps a groove track from turning into a composition over twenty seconds.",
-  },
+[chorus]
+'Cause I don't need nobody's say-so
+To dance down the avenue
+Life's too short to wait for Sunday
+So I wear my Sunday coat for you
 
-  /* --- Sung, ACE-Step 1.5 Turbo --- */
-  {
-    slug: "lagos-midnight",
-    title: "Lagos Midnight",
-    genre: "Afrobeats",
-    scene: "Afrobeats",
-    model: ACE,
-    collection: "vocal",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/lagos-midnight.webp",
-    prompt:
-      "afrobeats, syncopated log drum and shaker groove, bright plucked guitar riff, warm sub bass, smooth melodic male vocal, major key, 104 BPM",
-    lyrics: "[chorus]\nLagos midnight, hold me slow\nDance until the morning show\nSay you never let me go",
-    why: "Three short lines, all hook. Twenty seconds has room for a chorus and nothing else; a verse written at the density of a real single gets swallowed or rushed.",
+[verse]
+A saxophone is playing from a window up above
+Every passing stranger looks like someone I could love
+Grandma always told me that the good days don't arrive
+You gotta dress up for them, keep the joy alive
+
+[pre-chorus]
+And oh, the world can wait
+Oh, I'm feeling great
+
+[chorus]
+'Cause I don't need nobody's say-so
+To dance down the avenue
+Life's too short to wait for Sunday
+So I wear my Sunday coat for you
+
+[bridge]
+So spin me round, the music's playing loud
+I'm the brightest thing in this whole crowd
+
+[chorus]
+'Cause I don't need nobody's say-so
+To dance down the avenue
+Life's too short to wait for Sunday
+So I wear my Sunday coat for you
+
+[outro]
+My Sunday coat, my Sunday coat`,
+    why: "'Live band' does more than any list of instruments: it pulls the whole render toward room sound and human timing, the thing that makes retro soul feel retro.",
   },
   {
-    slug: "cold-corner",
-    title: "Cold Corner",
-    genre: "Drill",
-    scene: "Melodic drill",
-    model: ACE,
+    slug: "no-ceiling",
+    title: "No Ceiling",
+    genre: "Melodic trap",
+    scene: "Hip-hop",
+    model: XL_SFT,
+    host: "cloud",
     collection: "vocal",
     trending: true,
-    durationS: 20,
-    cover: "/music/covers/cold-corner.webp",
+    durationS: 210,
+    seed: 1016257942,
+    cover: "/music/covers/no-ceiling.webp",
     prompt:
-      "melodic drill, sliding 808 bass, skippy drill hi-hat pattern, dark piano loop, half-sung half-rapped male vocal, minor key, 142 BPM",
-    lyrics: "[chorus]\nCold corner, same old street\nNothing changes but the beat\nI been running on repeat",
-    why: "'Half-sung half-rapped' describes melodic-drill delivery in four words. Put it in the prompt: ACE-Step reads that field as performance direction and the lyrics field as words to sing.",
+      "melodic trap, dark atmospheric piano loop, hard-hitting 808 bass slides, rapid hi-hat rolls, crisp snare, autotuned male rap vocal with a melodic sung hook, moody minor key, 142 BPM half-time",
+    lyrics: `[intro]
+
+[intro]
+Yeah, yeah
+
+[chorus]
+No ceiling, I'm floating, I'm gone
+Late nights turned to diamonds by the dawn
+They said I'd never make it, now they calling on my phone
+No ceiling, no ceiling, I'm gone
+
+[verse]
+Came up with the cold wind, pockets on empty
+Now the city lights look like they finally meant me
+Mama used to pray when the rent was overdue
+Now I pay it forward every time the sky turns blue
+Every scar a lesson, every loss a stepping stone
+I was building castles when they left me on my own
+
+[chorus]
+No ceiling, I'm floating, I'm gone
+Late nights turned to diamonds by the dawn
+They said I'd never make it, now they calling on my phone
+No ceiling, no ceiling, I'm gone
+
+[verse]
+Pull up quiet, let the numbers do the talking
+Every road I'm on, I paved it while I was walking
+Never trusted luck, I put the work in through the night
+Now the moon is jealous of the way I shine so bright
+
+[chorus]
+No ceiling, I'm floating, I'm gone
+Late nights turned to diamonds by the dawn
+They said I'd never make it, now they calling on my phone
+No ceiling, no ceiling, I'm gone
+
+[bridge]
+Look up, look up, there's nothing in the way
+Every night I prayed for is a brand new day
+
+[chorus]
+No ceiling, I'm floating, I'm gone
+Late nights turned to diamonds by the dawn
+They said I'd never make it, now they calling on my phone
+No ceiling, no ceiling, I'm gone
+
+[outro]
+No ceiling, no ceiling, I'm gone`,
+    why: "'142 BPM half-time' is how trap is actually counted: the hi-hats run at the fast tempo while the snare sits on the slow one, and naming both gets the bounce right.",
   },
   {
-    slug: "corrido-de-la-frontera",
-    title: "Corrido de la Frontera",
-    genre: "Regional Mexican",
-    scene: "Corridos tumbados",
-    model: ACE,
-    collection: "vocal",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/corrido-de-la-frontera.webp",
-    prompt:
-      "corridos tumbados, requinto guitar lead melody, tuba bassline, twelve-string bajo sexto strumming, earnest male vocal, no drums, moderate tempo",
-    lyrics: "[verse]\nCruzando la frontera al amanecer\nCon el corazon pesado y nada que perder",
-    why: "'No drums' is the exclusion that matters. Sierreño uses only requinto, tuba and bajo sexto, and left to itself the model puts a kit under everything.",
-  },
-  {
-    slug: "sugar-crash",
-    title: "Sugar Crash",
-    genre: "Hyperpop",
-    scene: "Hyperpop",
-    model: ACE,
-    collection: "vocal",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/sugar-crash.webp",
-    prompt:
-      "hyperpop, pitched-up processed vocals, glitchy chopped drums, brittle saw synth chords, extreme sidechain pumping, sugary major key, 160 BPM",
-    lyrics: "[chorus]\nSugar crash, love it when it hurts\nTurn it up until it breaks\nEverything at once or nothing",
-    why: "Every phrase here is a production verb: pitched-up, chopped, sidechained. Hyperpop is defined by its production, and an instrument list alone renders as ordinary pop.",
-  },
-  {
-    slug: "two-lane-heart",
-    title: "Two-Lane Heart",
-    genre: "Country pop",
-    scene: "Country crossover",
-    model: ACE,
-    collection: "vocal",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/two-lane-heart.webp",
-    prompt:
-      "modern country pop, acoustic guitar strum, slide guitar fills, stomp-clap drums, warm bass, earnest male vocal with a slight drawl, major key, 96 BPM",
-    lyrics: "[chorus]\nTwo-lane heart, one-way town\nI keep driving, you keep pulling me down",
-    why: "'With a slight drawl' shapes the accent without naming a singer to imitate, which also keeps the prompt working after a model update.",
-  },
-  {
-    slug: "neon-signal",
-    title: "Neon Signal",
-    genre: "K-pop",
-    scene: "K-pop",
-    model: ACE,
-    collection: "vocal",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/neon-signal.webp",
-    prompt:
-      "K-pop, glossy synth-pop production, punchy electronic drums, staccato synth bass, layered female group vocals with harmony stacks, bright major key, 128 BPM",
-    lyrics: "[chorus]\nNeon signal, catch the light\nWe go up, we go up tonight",
-    why: "'Harmony stacks' gets the layered group vocal the genre is built on; 'female vocals' on its own gets one tracked voice and a much smaller chorus.",
-  },
-  {
-    slug: "bedroom-ceiling",
-    title: "Bedroom Ceiling",
-    genre: "Bedroom pop",
-    scene: "Bedroom pop",
-    model: ACE,
-    collection: "vocal",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/bedroom-ceiling.webp",
-    prompt:
-      "bedroom pop, softly clipped lo-fi drums, warm detuned synth pad, simple clean electric guitar, intimate close-mic breathy female vocal, hazy major key, 92 BPM",
-    lyrics: "[verse]\nStaring at the bedroom ceiling\nCounting all the ways of healing",
-    why: "'Close-mic' and 'softly clipped' describe the recording. Bedroom pop is a production style, and prompted by genre name alone it comes back as clean studio pop.",
-  },
-  {
-    slug: "silk-hours",
-    title: "Silk Hours",
-    genre: "R&B",
-    scene: "Contemporary R&B",
-    model: ACE,
-    collection: "vocal",
-    trending: true,
-    durationS: 20,
-    cover: "/music/covers/silk-hours.webp",
-    prompt:
-      "contemporary R&B slow jam, sparse finger-snap percussion, deep warm bass, muted Rhodes chords, breathy layered female vocal with runs, minor key, 74 BPM",
-    lyrics: "[chorus]\nSilk hours, don't turn on the light\nStay a little longer, make it last all night",
-    why: "'With runs' is the phrase that gets melisma from the model. Without it ACE-Step sings the line straight and the take sounds like pop.",
-  },
-  {
-    slug: "perreo-nocturno",
-    title: "Perreo Nocturno",
+    slug: "hasta-que-salga-el-sol",
+    title: "Hasta Que Salga el Sol",
     genre: "Reggaeton",
     scene: "Reggaeton",
-    model: ACE,
+    model: XL_SFT,
+    host: "cloud",
     collection: "vocal",
     trending: true,
-    durationS: 20,
-    cover: "/music/covers/perreo-nocturno.webp",
+    durationS: 180,
+    seed: 1249806385,
+    cover: "/music/covers/hasta-que-salga-el-sol.webp",
     prompt:
-      "reggaeton, classic dembow drum pattern, deep boomy kick, minor key synth plucks, confident male vocal, club atmosphere, 96 BPM",
-    lyrics: "[chorus]\nPerreo nocturno, baja la luz\nMuevete conmigo, no pares tu",
-    why: "Naming 'dembow' pins one exact rhythm. Writing the lyric in Spanish keeps the vowel shapes the genre's phrasing is built around.",
+      "reggaeton, classic dembow drum pattern, deep 808 bass, dark plucked synth melody, smooth male lead vocal in Spanish, sensual nightclub energy, minor key, 94 BPM",
+    lyrics: `[intro]
+
+[verse]
+Tú llegaste a la disco con ese vestido rojo
+Todo el mundo te mira, pero yo no quito el ojo
+La noche está caliente y el DJ no para
+Dime si te quedas, que nadie nos separa
+
+[pre-chorus]
+Acércate, acércate
+Que esta noche es pa' los dos
+
+[chorus]
+Y bailamos hasta que salga el sol
+Pegadito, sintiendo el calor
+Que la luna sea testigo de este amor
+Bailamos hasta que salga el sol
+
+[verse]
+Tu cintura se mueve como olas en el mar
+Me tienes hipnotizado, no me puedo controlar
+Un trago más, una canción, que esto apenas empieza
+Contigo yo me pierdo, se me sube a la cabeza
+
+[pre-chorus]
+Acércate, acércate
+Que esta noche es pa' los dos
+
+[chorus]
+Y bailamos hasta que salga el sol
+Pegadito, sintiendo el calor
+Que la luna sea testigo de este amor
+Bailamos hasta que salga el sol
+
+[bridge]
+Y si mañana no te vuelvo a ver
+Que esta noche nunca deje de arder
+
+[chorus]
+Y bailamos hasta que salga el sol
+Pegadito, sintiendo el calor
+Que la luna sea testigo de este amor
+Bailamos hasta que salga el sol
+
+[outro]
+Hasta que salga el sol`,
+    why: "'Dembow' is the rhythm, not a mood: the boom-ch-boom-chick pattern is the genre, and naming it is what makes this reggaeton rather than Latin-flavoured pop.",
   },
   {
-    slug: "suburb-static",
-    title: "Suburb Static",
-    genre: "Pop punk",
-    scene: "Pop punk revival",
-    model: ACE,
+    slug: "glow-in-the-dark",
+    title: "Glow in the Dark",
+    genre: "Dance-pop",
+    scene: "Dance-pop",
+    model: XL_SFT,
+    host: "cloud",
     collection: "vocal",
     trending: true,
-    durationS: 20,
-    cover: "/music/covers/suburb-static.webp",
+    durationS: 210,
+    seed: 488723118,
+    cover: "/music/covers/glow-in-the-dark.webp",
     prompt:
-      "pop punk revival, palm-muted distorted power chords, fast driving punk drums, melodic bass, urgent young male vocal, gang vocal backing, major key, 168 BPM",
-    lyrics: "[chorus]\nSuburb static, same four walls\nScreaming down an empty hall",
-    why: "'Gang vocal backing' adds three words and gives a chorus that sounds like a room full of people. That is most of what makes the genre feel live.",
+      "modern dance-pop, glossy radio production, punchy four-on-the-floor kick, plucky synth chords, deep sidechained bass, bright female lead vocal, stacked harmonies in the chorus, euphoric major key, 118 BPM",
+    lyrics: `[intro]
+
+[verse]
+City lights are falling like rain on my skin
+Every door is open, baby, let me in
+I've been holding back for way too long
+Now the night is moving and it's moving strong
+
+[pre-chorus]
+Turn it up, turn it up
+Feel it coming on
+
+[chorus]
+We're glowing in the dark tonight
+Hands up, we're burning so bright
+Don't let the music stop
+We're glowing, glowing in the dark
+
+[verse]
+Neon on your lips and gold dust in the air
+Every song's a secret only we can share
+Strangers in the corner turning into friends
+Tell me that this feeling never has to end
+
+[pre-chorus]
+Turn it up, turn it up
+Feel it coming on
+
+[chorus]
+We're glowing in the dark tonight
+Hands up, we're burning so bright
+Don't let the music stop
+We're glowing, glowing in the dark
+
+[bridge]
+If the morning comes, let it find us here
+Every heartbeat loud and every sky so clear
+Hold me closer, we don't need the light
+We're the fire in the dark tonight
+
+[chorus]
+We're glowing in the dark tonight
+Hands up, we're burning so bright
+Don't let the music stop
+We're glowing, glowing in the dark
+
+[outro]
+Glowing, glowing in the dark`,
+    why: "A pre-chorus of four words is the cheapest lift in pop: it tells the model a change is coming, so the chorus lands as an arrival instead of a continuation.",
   },
   {
-    slug: "lift-me-higher",
-    title: "Lift Me Higher",
-    genre: "Gospel house",
-    scene: "Soulful house",
-    model: ACE,
+    slug: "tailgate-prayer",
+    title: "Tailgate Prayer",
+    genre: "Country",
+    scene: "Modern country",
+    model: XL_SFT,
+    host: "cloud",
     collection: "vocal",
     trending: true,
-    durationS: 20,
-    cover: "/music/covers/lift-me-higher.webp",
+    durationS: 210,
+    seed: 443473,
+    cover: "/music/covers/tailgate-prayer.webp",
     prompt:
-      "soulful gospel house, four-on-the-floor kick, organ chord stabs, rolling piano riff, powerful belting female lead vocal with choir backing, uplifting major key, 124 BPM",
-    lyrics: "[chorus]\nLift me higher, higher than before\nI can feel it, I can feel it in my soul",
-    why: "'Belting' sets the vocal effort level, and effort level is what separates gospel house from house with a singer on it.",
+      "modern country, gritty female lead vocal with a Southern twang, driving acoustic guitar strum, twangy electric guitar, pedal steel swells, banjo roll, big stomping drums and handclaps, anthemic chorus, major key, 96 BPM",
+    lyrics: `[intro]
+
+[verse]
+Mama said that dirt roads lead to trouble
+Daddy said that trouble leads to love
+I found both down by the county line
+Under a sky I couldn't get enough of
+
+[pre-chorus]
+Radio low and the crickets high
+Your hand in mine and the fireflies
+
+[chorus]
+So I'm saying a tailgate prayer tonight
+Let this summer never say goodbye
+Keep the headlights burning till the morning
+Lord, just let me hold him one more time
+
+[verse]
+Tin roof rattling with a thunderstorm
+Boots kicked off and your jacket keeping warm
+We don't need a church or a steeple bell
+This old Ford's got stories it won't ever tell
+
+[pre-chorus]
+Radio low and the crickets high
+Your hand in mine and the fireflies
+
+[chorus]
+So I'm saying a tailgate prayer tonight
+Let this summer never say goodbye
+Keep the headlights burning till the morning
+Lord, just let me hold him one more time
+
+[bridge]
+And if the years roll on and the town moves on
+I'll still hear the crickets and our summer song
+Lord, I'm not asking for the moon above
+Just one more night of this small-town love
+
+[chorus]
+So I'm saying a tailgate prayer tonight
+Let this summer never say goodbye
+Keep the headlights burning till the morning
+Lord, just let me hold him one more time
+
+[outro]
+Just a tailgate prayer tonight`,
+    why: "Country lives in its specifics, and so does the prompt: pedal steel, banjo roll and a stomp-and-clap kit are the three sounds that separate the 2026 country chart from generic acoustic pop.",
   },
   {
-    slug: "paper-thin",
-    title: "Paper Thin",
+    slug: "slow-burn",
+    title: "Slow Burn",
+    genre: "R&B",
+    scene: "R&B",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "vocal",
+    trending: true,
+    durationS: 210,
+    seed: 1274552017,
+    cover: "/music/covers/slow-burn.webp",
+    prompt:
+      "contemporary R&B slow jam, warm Rhodes electric piano chords, deep round bass, crisp laid-back drum groove with finger snaps, silky male falsetto lead vocal, lush layered background harmonies, sensual minor key, 88 BPM",
+    lyrics: `[intro]
+
+[verse]
+Candle on the table and the rain against the glass
+You don't have to hurry, baby, let the moment last
+Every word you whisper got me floating off the floor
+Tell me what you want and I'll be giving you some more
+
+[pre-chorus]
+Ooh, take your time
+Ooh, you're on my mind
+
+[chorus]
+It's a slow burn, baby, nice and slow
+Let the fire rise and never let it go
+Every touch is sweeter than the last
+It's a slow burn, we don't need to rush
+
+[verse]
+Midnight in the kitchen and you're dancing in my shirt
+Every little secret only makes me want you worse
+Love you like a record playing over in my head
+Every single lyric is a promise that you said
+
+[pre-chorus]
+Ooh, take your time
+Ooh, you're on my mind
+
+[chorus]
+It's a slow burn, baby, nice and slow
+Let the fire rise and never let it go
+Every touch is sweeter than the last
+It's a slow burn, we don't need to rush
+
+[bridge]
+No clock on the wall, no place we gotta be
+Just the rain and the record, just you and me
+
+[chorus]
+It's a slow burn, baby, nice and slow
+Let the fire rise and never let it go
+Every touch is sweeter than the last
+It's a slow burn, we don't need to rush
+
+[outro]
+Slow burn, slow burn`,
+    why: "'Falsetto' and 'layered background harmonies' are two separate asks on purpose: one sets the lead's register, the other gives the chorus the stacked-vocal width the genre is built on.",
+  },
+  {
+    slug: "hold-the-light",
+    title: "Hold the Light",
+    genre: "Pop ballad",
+    scene: "Pop ballad",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "vocal",
+    trending: true,
+    durationS: 210,
+    seed: 425534714,
+    cover: "/music/covers/hold-the-light.webp",
+    prompt:
+      "anthemic pop ballad, intimate solo piano opening, emotional raspy male lead vocal, building to big drums, swelling strings and a gospel choir in the final chorus, heartfelt major key, 76 BPM",
+    lyrics: `[intro]
+
+[verse]
+I've been running from the quiet in my head
+Leaving all the words I should have said
+You found me on the floor at 3 a.m.
+And you pulled me back to life again
+
+[pre-chorus]
+And when the dark comes crashing in
+You don't let me break
+
+[chorus]
+You hold the light when I can't see
+You carry every part of me
+When the whole world turns to night
+You hold the light, you hold the light
+
+[verse]
+I don't need the stars or the sun above
+I just need the shelter of your love
+Every broken road was leading here
+To your arms, where I lose all my fear
+
+[pre-chorus]
+And when the dark comes crashing in
+You don't let me break
+
+[chorus]
+You hold the light when I can't see
+You carry every part of me
+When the whole world turns to night
+You hold the light, you hold the light
+
+[bridge]
+And if I fall again, I know you'll be there
+Like a candle burning in the cold night air
+
+[chorus]
+You hold the light when I can't see
+You carry every part of me
+When the whole world turns to night
+You hold the light, you hold the light
+
+[outro]
+You hold the light`,
+    why: "The prompt describes an arc, not a sound: solo piano at the start and a choir at the end. A ballad that stays at one level for three minutes is the most common way generated ballads fail.",
+  },
+  {
+    slug: "kitchen-floor",
+    title: "Kitchen Floor",
     genre: "Indie folk",
     scene: "Indie folk",
-    model: ACE,
+    model: XL_SFT,
+    host: "cloud",
+    collection: "vocal",
+    durationS: 210,
+    seed: 488615164,
+    cover: "/music/covers/kitchen-floor.webp",
+    prompt:
+      "indie folk, fingerpicked acoustic guitar, soft brushed drums, warm upright bass, gentle banjo and violin, intimate breathy female lead vocal with a close male harmony, nostalgic bittersweet major key, 92 BPM",
+    lyrics: `[intro]
+
+[verse]
+We used to dance on the kitchen floor
+Barefoot on the tiles by the open door
+Coffee going cold, we were young and poor
+And I'd give it all to go back once more
+
+[chorus]
+Oh, the kitchen floor
+Where we learned what love was for
+All the years go rolling on
+But I still hear that song
+
+[verse]
+Now there's boxes stacked where the table stood
+And I tell myself that the change is good
+But the light still falls in the same old way
+Like you're right here at the end of the day
+
+[chorus]
+Oh, the kitchen floor
+Where we learned what love was for
+All the years go rolling on
+But I still hear that song
+
+[bridge]
+Hold me like we're twenty-two
+Spin me round the way you used to do
+
+[chorus]
+Oh, the kitchen floor
+Where we learned what love was for
+All the years go rolling on
+But I still hear that song
+
+[outro]
+On the kitchen floor`,
+    why: "'Close male harmony' under a breathy lead is the indie-folk signature, and naming it is the only way to get two voices from a model with no per-voice controls.",
+  },
+  {
+    slug: "midnight-telephone",
+    title: "Midnight Telephone",
+    genre: "Synth-pop",
+    scene: "80s revival",
+    model: XL_SFT,
+    host: "cloud",
     collection: "vocal",
     trending: true,
-    durationS: 20,
-    cover: "/music/covers/paper-thin.webp",
+    durationS: 210,
+    seed: 237839772,
+    cover: "/music/covers/midnight-telephone.webp",
     prompt:
-      "indie folk, fingerpicked acoustic guitar, brushed snare, quiet swelling strings, close intimate female vocal with a second harmony voice, minor key, 76 BPM",
-    lyrics: "[verse]\nEverything I built was paper thin\nThe wind came through and found its way in",
-    why: "'A second harmony voice' gets two-part harmony from a model with no per-voice controls by describing the arrangement. Co-op Forever does the same with 'trading lines' for alternation.",
+      "1980s synth-pop revival, driving drum machine with a gated reverb snare, pulsing arpeggiated bass synth, shimmering analog pads, catchy synth lead hook, emotional male lead vocal, nostalgic night-drive mood, 116 BPM",
+    lyrics: `[intro]
+
+[verse]
+Static on the line at a quarter to two
+Every ring is ringing like I'm missing you
+Streetlights in the window paint the room in blue
+I keep dialing numbers that I never knew
+
+[pre-chorus]
+Pick up, pick up
+Tell me that you're there
+
+[chorus]
+Midnight telephone, calling out your name
+Midnight telephone, burning like a flame
+All across the city, I'm still on the line
+Midnight telephone, will you still be mine
+
+[verse]
+Neon on the highway and the radio's low
+Every song reminds me of the way you'd go
+I would cross the ocean just to hear you say
+That you never really wanted to get away
+
+[pre-chorus]
+Pick up, pick up
+Tell me that you're there
+
+[chorus]
+Midnight telephone, calling out your name
+Midnight telephone, burning like a flame
+All across the city, I'm still on the line
+Midnight telephone, will you still be mine
+
+[bridge]
+Ring, ring, in the middle of the night
+Every number fades into the neon light
+
+[chorus]
+Midnight telephone, calling out your name
+Midnight telephone, burning like a flame
+All across the city, I'm still on the line
+Midnight telephone, will you still be mine
+
+[outro]
+Midnight telephone`,
+    why: "The gated reverb snare is the single production choice that dates a record to 1984. Name it and the rest of the decade follows.",
+  },
+  {
+    slug: "night-bus-home",
+    title: "Night Bus Home",
+    genre: "UK garage",
+    scene: "UK garage",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "vocal",
+    trending: true,
+    durationS: 210,
+    seed: 1194644638,
+    cover: "/music/covers/night-bus-home.webp",
+    prompt:
+      "UK garage, shuffling 2-step drum groove with swung hi-hats, warm sub bass wobbles, chopped vocal stabs, lush organ chords, soulful female lead vocal, late-night London mood, 132 BPM",
+    lyrics: `[intro]
+
+[verse]
+Lights go up at the end of the night
+Shoes in my hand and the city's still bright
+You said you'd text me, I'm checking my phone
+Riding the top deck, the night bus home
+
+[pre-chorus]
+Every streetlight flickers your name
+I'd do it all again
+
+[chorus]
+On the night bus home, on the night bus home
+Thinking about you, never alone
+Window fogged up, I'm writing your name
+On the night bus home, it's never the same
+
+[verse]
+Chips on the corner and rain on the glass
+Every good moment goes by too fast
+Head on the window, the bass in my bones
+I'm dancing in silence the whole way home
+
+[pre-chorus]
+Every streetlight flickers your name
+I'd do it all again
+
+[chorus]
+On the night bus home, on the night bus home
+Thinking about you, never alone
+Window fogged up, I'm writing your name
+On the night bus home, it's never the same
+
+[bridge]
+Rain on the window, music in my head
+Replaying every word you said
+
+[chorus]
+On the night bus home, on the night bus home
+Thinking about you, never alone
+Window fogged up, I'm writing your name
+On the night bus home, it's never the same
+
+[outro]
+Night bus home`,
+    why: "'2-step' with 'swung hi-hats' is the whole genre in two words: the kick skips the second and fourth beats, and without naming it the model plays straight house.",
+  },
+  {
+    slug: "burn-the-yearbook",
+    title: "Burn the Yearbook",
+    genre: "Pop-punk",
+    scene: "Pop-punk",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "vocal",
+    durationS: 210,
+    seed: 262804702,
+    cover: "/music/covers/burn-the-yearbook.webp",
+    prompt:
+      "pop-punk anthem, fast palm-muted power chord guitars, driving punk drum beat with crashing cymbals, melodic bass, energetic snotty male lead vocal with gang vocal shouts in the chorus, rebellious major key, 168 BPM",
+    lyrics: `[intro]
+
+[verse]
+Seventeen and stuck in the back of the class
+Teacher said I'd never amount to much
+Spent every summer in a parking lot
+Dreaming of a stage that I never got
+
+[pre-chorus]
+So hey, hey
+This one's for the kids who never fit in
+
+[chorus]
+Burn the yearbook, light it up tonight
+We were never gonna fit inside the lines
+Turn it louder, scream it to the sky
+We're the misfits and we're still alive
+
+[verse]
+Now the cool kids work at their daddy's firm
+And the losers took the stage, and the tables turned
+We got scars and stories and a broken van
+And a thousand voices singing where we stand
+
+[pre-chorus]
+So hey, hey
+This one's for the kids who never fit in
+
+[chorus]
+Burn the yearbook, light it up tonight
+We were never gonna fit inside the lines
+Turn it louder, scream it to the sky
+We're the misfits and we're still alive
+
+[bridge]
+Whoa-oh, whoa-oh
+They never knew our names
+Whoa-oh, whoa-oh
+Now they're singing them the same
+
+[chorus]
+Burn the yearbook, light it up tonight
+We were never gonna fit inside the lines
+Turn it louder, scream it to the sky
+We're the misfits and we're still alive
+
+[outro]
+We're still alive`,
+    why: "'Palm-muted' verses against open chorus chords are the genre's quiet-loud engine, and 'gang vocal shouts' gets the crowd-on-the-chorus sound without a second singer.",
+  },
+  {
+    slug: "starfire",
+    title: "Starfire",
+    genre: "K-pop",
+    scene: "K-pop",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "vocal",
+    trending: true,
+    durationS: 180,
+    seed: 793293960,
+    cover: "/music/covers/starfire.webp",
+    prompt:
+      "K-pop girl group anthem, explosive EDM-pop production, punchy trap drums switching to a four-on-the-floor drop, bright synth brass hits, confident powerful female group vocals in Korean and English, soaring high-note chorus, major key, 128 BPM",
+    lyrics: `[intro]
+
+[verse]
+Look at me now, 눈부신 이 밤
+멈출 수 없어, we never back down
+세상이 다 우릴 보고 있어
+Turn the lights on, 이제 시작이야
+
+[pre-chorus]
+Higher, higher, 더 높이
+불꽃처럼 타올라
+
+[chorus]
+Starfire, 하늘 위로
+We burn so bright, we own the night
+Starfire, 빛나는 우리
+Oh-oh-oh, starfire
+
+[verse]
+하나 둘 셋, we coming through
+꿈꾸던 무대 위, now it's true
+누가 뭐래도 we do what we do
+Gold on the crown, 빛나는 너와 나
+
+[pre-chorus]
+Higher, higher, 더 높이
+불꽃처럼 타올라
+
+[chorus]
+Starfire, 하늘 위로
+We burn so bright, we own the night
+Starfire, 빛나는 우리
+Oh-oh-oh, starfire
+
+[bridge]
+눈을 감아 봐
+우린 하나야
+Never gonna fade away
+
+[chorus]
+Starfire, 하늘 위로
+We burn so bright, we own the night
+Starfire, 빛나는 우리
+Oh-oh-oh, starfire
+
+[outro]
+Starfire, starfire`,
+    why: "K-pop switches language inside a line, and the lyrics do too; saying 'in Korean and English' in the prompt stops the model from flattening the English into Korean phonetics.",
+  },
+  {
+    slug: "desde-abajo",
+    title: "Desde Abajo",
+    genre: "Corridos tumbados",
+    scene: "Música mexicana",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "vocal",
+    trending: true,
+    durationS: 180,
+    seed: 1643623816,
+    cover: "/music/covers/desde-abajo.webp",
+    prompt:
+      "corridos tumbados, Mexican regional music, fast fingerpicked requinto guitar lead, strummed twelve-string acoustic guitar, deep tuba bass line, raspy young male lead vocal in Spanish, melancholic swagger, minor key, 75 BPM",
+    lyrics: `[intro]
+
+[verse]
+Vengo desde abajo, nadie me regaló nada
+Con una guitarra vieja y la bolsa bien quebrada
+Mi madre rezaba siempre que saliera adelante
+Hoy le compré una casa, ya no hay nada que le falte
+
+[chorus]
+Desde abajo, compa, desde abajo
+Lo que tengo me costó sudor y trabajo
+No se me olvida el barrio ni la gente que me quiere
+El que viene desde abajo nunca se rinde ni muere
+
+[verse]
+Las noches eran largas y los sueños muy pesados
+Me dijeron que no, que yo estaba equivocado
+Hoy suena mi corrido en la troca y en los bares
+Y los que se reían me saludan por los lugares
+
+[chorus]
+Desde abajo, compa, desde abajo
+Lo que tengo me costó sudor y trabajo
+No se me olvida el barrio ni la gente que me quiere
+El que viene desde abajo nunca se rinde ni muere
+
+[outro]
+Desde abajo, pa' arriba, compa`,
+    why: "Requinto, twelve-string and tuba: the three-instrument line-up of corridos tumbados, named exactly, so the model reaches for the regional sound instead of a flamenco or folk guitar.",
+  },
+  {
+    slug: "baile-ate-de-manha",
+    title: "Baile Até de Manhã",
+    genre: "Brazilian funk",
+    scene: "Funk brasileiro",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "vocal",
+    trending: true,
+    durationS: 180,
+    seed: 1552354374,
+    cover: "/music/covers/baile-ate-de-manha.webp",
+    prompt:
+      "Brazilian funk, baile funk, booming tamborzão drum pattern, heavy distorted 808 bass, chopped vocal samples, energetic male MC vocal in Portuguese with a chanted party hook, 130 BPM",
+    lyrics: `[intro]
+
+[verse]
+Sexta-feira à noite, a cidade tá acesa
+O grave tá batendo, alegria com certeza
+Vem pro meio da roda, deixa o corpo balançar
+Hoje ninguém dorme, ninguém vai parar
+
+[chorus]
+É baile até de manhã, até de manhã
+Joga a mão pro alto, vem dançar
+É baile até de manhã, até de manhã
+O sol vai nascer e a gente vai ficar
+
+[verse]
+DJ solta o tambor que o salão vai estremecer
+Do morro até a praia todo mundo quer descer
+Copo na mão, sorriso no rosto
+Esse é o som do Brasil, esse é o nosso gosto
+
+[chorus]
+É baile até de manhã, até de manhã
+Joga a mão pro alto, vem dançar
+É baile até de manhã, até de manhã
+O sol vai nascer e a gente vai ficar
+
+[outro]
+Até de manhã`,
+    why: "'Tamborzão' is the drum pattern every baile funk track is built on. The fastest-growing genre in Spotify's 2026 royalty report deserves its real name in the prompt.",
+  },
+  {
+    slug: "steady-wine",
+    title: "Steady Wine",
+    genre: "Afrobeats",
+    scene: "Afrobeats",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "vocal",
+    trending: true,
+    durationS: 210,
+    seed: 1229505870,
+    cover: "/music/covers/steady-wine.webp",
+    prompt:
+      "Afrobeats, bouncy syncopated percussion with shakers and talking drum, warm log drum bass, highlife guitar riff, smooth male lead vocal in English with Nigerian pidgin phrases, sunny romantic mood, 104 BPM",
+    lyrics: `[intro]
+
+[verse]
+Baby girl, you shine like the Lagos sun
+Anytime you whine, you know say you the one
+Money no be problem, I go give you all my time
+Come closer to me, make I hold you, make you mine
+
+[pre-chorus]
+Omo, you sweet like honey
+No be lie, no be lie
+
+[chorus]
+Steady wine, steady wine
+Move your body slow, take your time
+Steady wine, steady wine
+Under the moonlight, you go be mine
+
+[verse]
+Make we dance till the morning, till the DJ go home
+Anywhere you dey, baby, you no go dey alone
+Your love dey sweet pass sugarcane
+I go hold you through the sunshine and the rain
+
+[pre-chorus]
+Omo, you sweet like honey
+No be lie, no be lie
+
+[chorus]
+Steady wine, steady wine
+Move your body slow, take your time
+Steady wine, steady wine
+Under the moonlight, you go be mine
+
+[bridge]
+Gently, gently, baby, no rush
+Feel the rhythm, feel the touch
+
+[chorus]
+Steady wine, steady wine
+Move your body slow, take your time
+Steady wine, steady wine
+Under the moonlight, you go be mine
+
+[outro]
+Steady wine`,
+    why: "The highlife guitar riff is what ties modern Afrobeats to its Ghanaian and Nigerian roots; without it the same drums drift toward generic dancehall.",
+  },
+
+  /* ---------------------------------------------------------------- */
+  /* Instrumental.                                                     */
+  /* ---------------------------------------------------------------- */
+  {
+    slug: "midnight-drift",
+    title: "Midnight Drift",
+    genre: "Drift phonk",
+    scene: "Phonk",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "instrumental",
+    trending: true,
+    durationS: 150,
+    seed: 453219361,
+    cover: "/music/covers/midnight-drift.webp",
+    prompt:
+      "drift phonk instrumental, aggressive distorted cowbell melody, heavily saturated 808 bass, fast trap hi-hats, chopped Memphis-style vocal chops, dark menacing night-drive energy, minor key, 135 BPM",
+    why: "The cowbell is the lead instrument in drift phonk, not percussion, so the prompt gives it a melody. Called percussion, it gets buried under the 808.",
+  },
+  {
+    slug: "rain-on-glass",
+    title: "Rain on Glass",
+    genre: "Liquid drum & bass",
+    scene: "Drum & bass",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "instrumental",
+    trending: true,
+    durationS: 150,
+    seed: 1161913066,
+    cover: "/music/covers/rain-on-glass.webp",
+    prompt:
+      "liquid drum and bass instrumental, fast rolling breakbeat drums, deep warm reese sub bass, lush jazzy Rhodes chords, airy pads, soft wordless vocal atmospheres, uplifting and emotional, 174 BPM",
+    why: "174 BPM is the tempo drum and bass is built around, and 'liquid' with 'jazzy Rhodes' pulls it toward the soulful end of the scene instead of the aggressive one.",
+  },
+  {
+    slug: "study-window",
+    title: "Study Window",
+    genre: "Lo-fi hip hop",
+    scene: "Lo-fi",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "instrumental",
+    durationS: 150,
+    seed: 1174880683,
+    cover: "/music/covers/study-window.webp",
+    prompt:
+      "lo-fi hip hop instrumental beat, dusty vinyl crackle, mellow jazzy piano chords, warm muted bass, lazy swung boom bap drums, soft rain in the background, cozy late-night study mood, 80 BPM",
+    why: "'Lazy swung' is the feel that makes lo-fi relax rather than tick. Quantised boom bap at 80 BPM is just a slow hip-hop beat.",
+  },
+  {
+    slug: "titan-rising",
+    title: "Titan Rising",
+    genre: "Cinematic trailer",
+    scene: "Epic orchestral",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "instrumental",
+    durationS: 150,
+    seed: 409548691,
+    cover: "/music/covers/titan-rising.webp",
+    prompt:
+      "epic cinematic trailer music, huge orchestral hybrid, pounding taiko drums and deep brass braams, soaring string ostinato, heroic French horn melody, wordless choir, massive build to a climax, minor key, 120 BPM",
+    why: "A trailer cue is one long build, and 'massive build to a climax' gives the two and a half minutes a shape. The braams and taiko are what make it a trailer rather than a film score.",
+  },
+  {
+    slug: "soweto-sundown",
+    title: "Soweto Sundown",
+    genre: "Amapiano",
+    scene: "Amapiano",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "instrumental",
+    trending: true,
+    durationS: 150,
+    seed: 270046185,
+    cover: "/music/covers/soweto-sundown.webp",
+    prompt:
+      "amapiano instrumental, deep rolling log drum bass, shuffling shakers and soft kicks, jazzy piano chords, airy saxophone melody, warm sunset groove, 113 BPM",
+    why: "The log drum is amapiano's bass and its signature at once; put it first in the prompt and the model treats it as the lead, which is where the genre puts it.",
   },
 ];
 
 /** The track the hero plays. Kept as a slug lookup so reordering the array
  *  above cannot silently change what the top of the page is about. */
-export const FEATURED_SLUG = "neon-arcade-nights";
+export const FEATURED_SLUG = "sunday-coat";
 
 /** The tracks in the cover row, in display order. Hand-picked for genre spread
- *  rather than sliced off the top of the array, and deliberately mixed across
- *  the two halves of the list so the row does not read as "games only". */
+ *  rather than sliced off the top of the array. */
 export const RECOMMENDED_SLUGS = [
-  "neon-arcade-nights",
-  "log-drum-sunset",
-  "cold-corner",
-  "final-gate",
-  "silk-hours",
-  "drift-tape",
-  "victory-lap",
-  "two-lane-heart",
-  "crystal-caverns",
-  "sugar-crash",
+  "sunday-coat",
+  "no-ceiling",
+  "hasta-que-salga-el-sol",
+  "glow-in-the-dark",
+  "tailgate-prayer",
+  "starfire",
+  "midnight-drift",
+  "steady-wine",
+  "hold-the-light",
+  "rain-on-glass",
 ];
 
-/** The trending set, in the order the "Popular now" section shows them:
- *  alternating instrumental and sung so the two models trade places down the
- *  list instead of arriving in two blocks. */
+/** The "Popular now" section, in display order: the scenes listeners are
+ *  streaming most, with the two models trading places down the list. */
 export const TRENDING_SLUGS = [
-  "log-drum-sunset",
-  "lagos-midnight",
-  "drift-tape",
-  "cold-corner",
-  "club-bounce-140",
-  "corrido-de-la-frontera",
-  "two-step-rain",
-  "sugar-crash",
-  "basement-rollers",
-  "two-lane-heart",
-  "baile-heat",
-  "neon-signal",
-  "velvet-rhodes",
-  "bedroom-ceiling",
-  "kick-cathedral",
-  "silk-hours",
-  "slow-lean",
-  "perreo-nocturno",
-  "liquid-mile",
-  "suburb-static",
-  "wall-of-blue",
-  "lift-me-higher",
-  "desert-drum",
-  "paper-thin",
+  "sunday-coat",
+  "no-ceiling",
+  "hasta-que-salga-el-sol",
+  "glow-in-the-dark",
+  "tailgate-prayer",
+  "baile-ate-de-manha",
+  "starfire",
+  "slow-burn",
+  "desde-abajo",
+  "steady-wine",
+  "midnight-drift",
+  "soweto-sundown",
+  "night-bus-home",
+  "rain-on-glass",
+  "midnight-telephone",
+  "hold-the-light",
 ];
 
 export function trackBySlug(slug: string): MusicTrack | undefined {
@@ -632,10 +1070,10 @@ export function tracksIn(collection: MusicTrack["collection"]): MusicTrack[] {
 }
 
 /** The trending tracks in `TRENDING_SLUGS` order. Driven by the slug list
- *  rather than by array order so the section's alternation between the two
- *  models survives someone appending a track to `MUSIC_TRACKS`. A slug in the
- *  list with no matching track is dropped rather than thrown on: this is a
- *  landing page, and one stale slug should not blank the section. */
+ *  rather than by array order so the section's order survives someone
+ *  appending a track to `MUSIC_TRACKS`. A slug in the list with no matching
+ *  track is dropped rather than thrown on: this is a landing page, and one
+ *  stale slug should not blank the section. */
 export function trendingTracks(): MusicTrack[] {
   return TRENDING_SLUGS.map(trackBySlug).filter((t): t is MusicTrack => t !== undefined);
 }

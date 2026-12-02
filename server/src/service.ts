@@ -12,6 +12,8 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 
 import * as dsp from "./audio/dsp.js";
+import { extendWindowed as extendInPasses } from "./audio/extendWindowed.js";
+import * as rack from "./audio/rack.js";
 import * as reference from "./audio/reference.js";
 import {
   VERSION,
@@ -31,6 +33,7 @@ import {
 import { Database, type ListSoundsOptions, type UpdateSoundPatch } from "./db.js";
 import { normalizeChain } from "./devices.js";
 import {
+  AudioCppModel,
   CATALOG_EXTRA,
   MODELS,
   backend,
@@ -38,6 +41,7 @@ import {
   catalogById,
   userModelSpecs,
   type EditSpec,
+  type VcTarget,
 } from "./models/audiocpp.js";
 import { listGpus, pickGpu } from "./gpu.js";
 import { HistoryStore } from "./history.js";
@@ -75,6 +79,13 @@ export interface AudioCppRuntimeStatus {
   /** What a managed install would use, so the UI can label an override as one
    *  and offer to clear it. */
   models_dir_default: string;
+  /** The job installing the runtime right now, whichever started it (Install
+   *  runtime, or a model download that needed it first); null when none is.
+   *  The app follows it so every place showing the runtime shows progress. */
+  install_job_id: string | null;
+  /** MIRLI_AUDIOCPP_BIN when set. It outranks any install, so while it names
+   *  a missing file the app offers to fix the variable, not an install. */
+  env_override: string | null;
 }
 import { coverArtPrompt, voiceAvatarPrompt } from "./image/prompts.js";
 import { imageModelSpec } from "./image/catalog.js";
@@ -141,6 +152,13 @@ function trimTrailingSlashes(value: string): string {
 
 function now(): string {
   return new Date().toISOString();
+}
+
+/** Scale `audio` down so its sample peak is at most `db` dBFS. Never up. */
+function ceilingDb(audio: dsp.Audio, db: number): dsp.Audio {
+  let peak = 0;
+  for (const ch of audio) for (const v of ch) peak = Math.max(peak, Math.abs(v));
+  return peak > 10 ** (db / 20) ? dsp.peakNormalize(audio, db) : audio;
 }
 
 /**
@@ -236,6 +254,13 @@ export class MirliService {
   readonly models: ModelManager;
   /** Each model's last failed download, kept on disk — see downloadFailures.ts. */
   readonly downloadFailures: DownloadFailureStore;
+  /**
+   * The audio.cpp runtime install in flight, and the job running it. Several
+   * jobs can want the runtime at once (first-run setup queues one download per
+   * kind of sound), and two installs unpacking into the same version folder
+   * would trip over each other, so the later ones wait for this one.
+   */
+  private audiocppInstall: { done: Promise<unknown>; jobId: string } | null = null;
   /** What this server allows, from its environment at start; see capabilities.ts. */
   readonly serverCapabilities: Capabilities;
   readonly jobs: JobManager;
@@ -397,10 +422,20 @@ export class MirliService {
     const active = this.jobs.findActive("download", modelId);
     if (active !== null) return active;
 
-    // audio.cpp has no pip extras to install — it's a native binary, not a
-    // Python stack — so unlike the removed model-specific models there's
-    // nothing to auto-install before downloading weights.
     const runner = async (handle: JobHandle): Promise<Record<string, unknown>> => {
+      // An audio.cpp model's weights are fetched through the audio.cpp runtime,
+      // and the desktop build does not ship one, so a first download on a new
+      // machine installs it first, in this same job. Everything that reaches
+      // this method (Models, first-run setup, the API, agents) gets it, behind
+      // the same `downloads` capability as the download itself.
+      try {
+        await this.ensureAudiocppEngineFor(modelId, handle);
+      } catch (exc) {
+        if (!(exc instanceof CancelledJob)) {
+          this.downloadFailures.record(modelId, buildFailure(exc, { stage: "installing" }));
+        }
+        throw exc;
+      }
       handle.phase("downloading", `Downloading ${modelId}`);
       const report = reporter(handle, 0.0, 1.0, `Downloading ${modelId}`, "downloading");
       // The fetch loop reports once per chunk, so checking here is what makes
@@ -525,7 +560,9 @@ export class MirliService {
   submitGenerate(request: GenerateRequest): Job {
     const model = this.models.get(request.model); // throws ModelError on unknown id
     const info = model.describe();
-    if (request.duration_s > info.max_duration_s) {
+    // An extend past the maximum is not refused: runGenerate renders it as a
+    // series of windowed passes (see `extendWindowed`).
+    if (request.duration_s > info.max_duration_s && request.edit !== "extend") {
       throw new ModelError(
         `${info.name} generates at most ${g(info.max_duration_s)}s; ` +
           `${g(request.duration_s)}s was requested.`,
@@ -1245,28 +1282,13 @@ export class MirliService {
 
   /**
    * Extend a clip past the model's own maximum length, by feeding it its own
-   * tail.
+   * tail in windowed passes.
    *
    * "Extend" is a repaint whose window starts past the end of the source, so
    * the target length is what runs into `max_duration_s` — a 60-second clip on
    * a 60-second model has nowhere to go, and every model here caps somewhere.
-   *
-   * The way through is that the repaint returns the clip it was given
-   * **bit-for-bit** before the new material. So the model does not need the
-   * whole take: hand it only the last `window` seconds, ask for
-   * `window + stride` in total, and everything past `window` in the result is
-   * new audio that continues from exactly where the source ended. Append it
-   * and repeat until the caller's target length is reached.
-   *
-   * The cost is context, not continuity. Each pass sees only the previous
-   * tail, so the join is seamless but long-range structure can drift — a
-   * fourth pass has no memory of the opening. Feeding a longer window buys
-   * coherence and costs stride, since the two must fit inside one generation:
-   *
-   *     window + stride ≤ max_duration_s
-   *
-   * Half and half is the default. It is the one split that is not obviously
-   * wrong in either direction, and the caller can override it.
+   * How the passes are sized, and why each renders past what it keeps, is in
+   * ./audio/extendWindowed.ts.
    */
   private async extendWindowed(
     model: ReturnType<ModelManager["get"]>,
@@ -1277,7 +1299,6 @@ export class MirliService {
     handle: JobHandle,
   ): Promise<{ audio: dsp.Audio; sampleRate: number }> {
     const rate = info.sample_rate;
-    const cap = info.max_duration_s;
     // Everything below works at the model's rate; the caller resamples the
     // finished take back if the source was recorded at another.
     const sourceAtRate =
@@ -1285,74 +1306,48 @@ export class MirliService {
         ? source.audio
         : dsp.resampleAudio(source.audio, source.sampleRate, rate);
 
-    const requestedWindow = req.edit_options?.extend_window_s ?? cap / 2;
-    // Leave room for something to be generated, and never claim to feed more
-    // tail than exists.
-    const window = Math.min(
-      Math.max(requestedWindow, cap * 0.1),
-      cap * 0.9,
-      dsp.frameCount(sourceAtRate) / rate,
-    );
-    const stride = cap - window;
+    const audio = await extendInPasses(
+      sourceAtRate,
+      rate,
+      req.duration_s,
+      info.max_duration_s,
+      async ({ tail, wantS, pass, passes }) => {
+        handle.checkCancelled();
+        const label = `Extending — pass ${pass + 1} of ${passes}`;
+        handle.phase("generating", label);
+        handle.progress(0.3 + (pass / passes) * 0.6, label);
 
-    let take = sourceAtRate;
-    const target = req.duration_s;
-    const passes = Math.ceil((target - dsp.frameCount(take) / rate) / stride);
-
-    for (let pass = 0; pass < passes; pass += 1) {
-      handle.checkCancelled();
-      const haveS = dsp.frameCount(take) / rate;
-      if (haveS >= target - 0.01) break;
-
-      handle.phase("generating", `Extending — pass ${pass + 1} of ${passes}`);
-      handle.progress(0.3 + (pass / passes) * 0.6, `Extending — pass ${pass + 1} of ${passes}`);
-
-      // The tail, written where the CLI can read it. A fresh directory per
-      // pass rather than one file rewritten, so a crashed pass cannot leave a
-      // half-written clip for the next one to read.
-      const tmp = await mkdtemp(join(tmpdir(), "soundbox-extend-"));
-      try {
-        const tailPath = join(tmp, "tail.wav");
-        const tail = dsp.trimRange(take, rate, haveS - window, haveS);
-        dsp.writeWav(tailPath, tail, rate);
-
-        // Ask for exactly as much as is still wanted, never more than the cap.
-        const wantS = Math.min(cap, window + (target - haveS));
-        const result = await model.generate(req.prompt, wantS, {
-          negativePrompt: req.negative_prompt,
-          seed,
-          steps: req.steps,
-          cfg: req.cfg,
-          lyrics: req.lyrics,
-          trackName: req.track_name,
-          edit: {
-            kind: "extend",
-            sourceAudioPath: tailPath,
-            sourceDurationS: window,
-            options: req.edit_options ?? {},
-          },
-        });
-
-        const produced = dsp.frameCount(result.audio) / result.sampleRate - window;
-        if (produced <= 0.01) {
-          // The model returned the tail and nothing else. Continuing would
-          // spin, so stop with what there is rather than looping on empty.
-          break;
+        // The tail, written where the CLI can read it. A fresh directory per
+        // pass rather than one file rewritten, so a crashed pass cannot leave
+        // a half-written clip for the next one to read.
+        const tmp = await mkdtemp(join(tmpdir(), "soundbox-extend-"));
+        try {
+          const tailPath = join(tmp, "tail.wav");
+          dsp.writeWav(tailPath, tail, rate);
+          const result = await model.generate(req.prompt, wantS, {
+            negativePrompt: req.negative_prompt,
+            seed,
+            steps: req.steps,
+            cfg: req.cfg,
+            lyrics: req.lyrics,
+            trackName: req.track_name,
+            edit: {
+              kind: "extend",
+              sourceAudioPath: tailPath,
+              sourceDurationS: dsp.frameCount(tail) / rate,
+              options: req.edit_options ?? {},
+            },
+          });
+          return result.sampleRate === rate
+            ? result.audio
+            : dsp.resampleAudio(result.audio, result.sampleRate, rate);
+        } finally {
+          await rm(tmp, { recursive: true, force: true }).catch(() => {});
         }
-        take = dsp.concatAudio(
-          [take, dsp.trimRange(result.audio, result.sampleRate, window, Number.MAX_SAFE_INTEGER)],
-          rate,
-        );
-      } finally {
-        await rm(tmp, { recursive: true, force: true }).catch(() => {});
-      }
-    }
-
-    // The final pass usually overshoots, because the model renders whole
-    // seconds of its own choosing rather than stopping where asked.
-    const haveS = dsp.frameCount(take) / rate;
-    if (haveS > target + 0.01) take = dsp.trimRange(take, rate, 0, target);
-    return { audio: take, sampleRate: rate };
+      },
+      req.edit_options?.extend_window_s,
+    );
+    return { audio, sampleRate: rate };
   }
 
   /**
@@ -1361,8 +1356,9 @@ export class MirliService {
    * Unlike `runSpeak`'s concatenation, this honours where clips actually sit:
    * each one is written at its own `start_s`, gaps stay silent, and clips that
    * overlap — the reason tracks exist — sum together. Muted clips are skipped
-   * and per-clip gain is applied on the way in, so what you export is what the
-   * timeline was playing.
+   * and per-clip gain is applied on the way in. Each track's device rack then
+   * runs over that track's clips (see ./audio/rack.ts) before its fader, so
+   * what you export is what the timeline was playing, effects included.
    */
   exportStory(storyId: string, handle?: JobHandle): Sound | null {
     const story = this.db.getStory(storyId);
@@ -1425,7 +1421,12 @@ export class MirliService {
     }
 
     handle?.phase("encoding", "Reading clips");
-    const placed: { audio: dsp.Audio; startS: number }[] = [];
+    // Clips are gathered per lane, because each lane is a bus: its clips sum
+    // first, then its devices run over the sum, then its fader. That is the
+    // order the studio plays them in (see device-chain.ts), and the only one
+    // where a reverb rings across the gap between two lines and a
+    // compressor hears the take rather than the track's volume.
+    const lanes = new Map<number, { audio: dsp.Audio; startS: number }[]>();
     let sampleRate = 0;
     for (const segment of segments) {
       const filename = this.db.getFilename(segment.sound_id!);
@@ -1451,7 +1452,6 @@ export class MirliService {
         if (from > 0 || to < full) audio = dsp.trimRange(audio, sampleRate, from, to);
       }
 
-      const gainDb = segment.gain_db + (trackGain(segment.track_index) ?? 0);
       // Fades last, after the trim that decides where the clip's edges are.
       // The lengths are the clip's own plus whatever an overlap on this lane
       // asks for — see `crossfades`.
@@ -1460,17 +1460,44 @@ export class MirliService {
         fades && (fades.in > 0 || fades.out > 0)
           ? dsp.applyFades(audio, sampleRate, fades.in, fades.out)
           : audio;
-      placed.push({
-        audio: gainDb ? dsp.applyGainDb(faded, gainDb) : faded,
+      const lane = lanes.get(segment.track_index) ?? [];
+      lane.push({
+        audio: segment.gain_db ? dsp.applyGainDb(faded, segment.gain_db) : faded,
         startS: segment.start_s,
       });
+      lanes.set(segment.track_index, lane);
     }
-    if (placed.length === 0) {
+    if (lanes.size === 0) {
       throw new ModelError("Nothing to export: every line's audio is missing from disk.");
     }
 
+    const chains = new Map(
+      this.db.listTracks(storyId).map((t) => [t.track_index, t.devices.filter((d) => !d.bypassed)]),
+    );
+    const busses: { audio: dsp.Audio; startS: number }[] = [];
+    /** Where the last clip ends. Anything a device rings on past it is kept
+     *  until it falls silent, and trimmed from there. */
+    let dryFrames = 0;
+    let lane = 0;
+    for (const [index, clips] of lanes) {
+      lane += 1;
+      let bus = dsp.mixTimeline(clips, sampleRate, { clipOutput: false });
+      dryFrames = Math.max(dryFrames, dsp.frameCount(bus));
+      const chain = chains.get(index) ?? [];
+      if (chain.length > 0) {
+        handle?.progress(
+          0.4 + (0.3 * lane) / lanes.size,
+          `Running track ${index + 1}'s devices`,
+          "encoding",
+        );
+        bus = rack.renderChain(dsp.padEnd(bus, rack.chainTailS(chain), sampleRate), sampleRate, chain);
+      }
+      const gainDb = trackGain(index) ?? 0;
+      busses.push({ audio: gainDb ? dsp.applyGainDb(bus, gainDb) : bus, startS: 0 });
+    }
+
     handle?.progress(0.7, "Mixing timeline", "encoding");
-    const mixed = dsp.mixTimeline(placed, sampleRate);
+    const mixed = dsp.trimTail(dsp.mixTimeline(busses, sampleRate), dryFrames);
     return this.writeSound(mixed, sampleRate, {
       model: "story",
       prompt: segments.map((s) => (s.speaker ? `${s.speaker}: ${s.text}` : s.text)).join("\n").slice(0, 2000),
@@ -2232,11 +2259,17 @@ export class MirliService {
   /* ------------------------------------------------------------------ voices */
 
   listVoices(): Voice[] {
-    return this.db.listVoices();
+    return this.db.listVoices().map((v) => this.withTrained(v));
   }
 
   getVoice(voiceId: string): Voice | null {
-    return this.db.getVoice(voiceId);
+    const voice = this.db.getVoice(voiceId);
+    return voice === null ? null : this.withTrained(voice);
+  }
+
+  /** Mark a voice that has a trained checkpoint beside it. */
+  private withTrained(voice: Voice): Voice {
+    return this.trainedVoiceFiles(voice.id) ? { ...voice, trained: true } : voice;
   }
 
   /**
@@ -2904,81 +2937,180 @@ export class MirliService {
     if (source === null) {
       throw new ModelError(`Sound '${request.source_sound_id}' not found.`);
     }
-    const voice = this.db.getVoice(request.voice_id);
-    if (voice === null) throw new ModelError(`Voice '${request.voice_id}' not found.`);
+    const info = this.models.get(request.model).describe(); // throws on an unknown id
+    if (info.task !== "vc") throw new ModelError(`${info.name} is not a voice-conversion model.`);
+    // Resolved now, not in the job: a voice the model cannot use is the
+    // caller's mistake and should come back as a 400, not a failed job.
+    const target = this.vcTarget(request, info);
+    // Only for the mapped singing models, whose limit was measured; the older
+    // speech entries' 60 s is a guess nobody has enforced.
+    if (info.vc_controls && source.duration_s > info.max_duration_s) {
+      throw new ModelError(
+        `'${source.name}' is ${Math.round(source.duration_s)} s long; ${info.name} takes up to ` +
+          `${Math.round(info.max_duration_s)} s. Trim it first.`,
+      );
+    }
+    if (request.isolate_vocals && request.separator) {
+      const sep = this.models.get(request.separator).describe();
+      if (sep.task !== "sep") throw new ModelError(`${sep.name} does not separate stems.`);
+    }
+    const runner = async (handle: JobHandle): Promise<Record<string, unknown>> =>
+      this.runConvert(handle, request, source, target);
+    return this.jobs.submit("convert", { ...request }, runner);
+  }
+
+  /**
+   * Who a conversion should sound like, as files and names the model takes.
+   *
+   * Three sources, checked in this order:
+   *   - `model_voice`: a voice the package ships (RVC's four).
+   *   - a saved voice with a trained checkpoint beside it, for a family that
+   *     loads one: `voice-<id>.pth` (and optionally `voice-<id>.index`) in the
+   *     sounds folder, next to the voice's clip. This is the hook voice
+   *     training writes to; nothing else needs to change for a trained voice
+   *     to show up here.
+   *   - a saved clone's reference clip, for a zero-shot family (Seed-VC).
+   */
+  private vcTarget(req: ConvertRequest, info: ModelInfo): VcTarget & { label: string } {
+    if (req.model_voice) {
+      if (!info.voice_ids.includes(req.model_voice)) {
+        throw new ModelError(
+          info.voice_ids.length
+            ? `${info.name} has no voice '${req.model_voice}' (it has ${info.voice_ids.join(", ")}).`
+            : `${info.name} ships no voices; pick a saved voice instead.`,
+        );
+      }
+      const name = req.model_voice;
+      return { voiceId: name, label: name.charAt(0).toUpperCase() + name.slice(1) };
+    }
+    if (!req.voice_id) throw new ModelError("Pick a voice to convert to.");
+    const voice = this.db.getVoice(req.voice_id);
+    if (voice === null) throw new ModelError(`Voice '${req.voice_id}' not found.`);
+    const trained = this.trainedVoiceFiles(voice.id);
+    if (trained && info.vc_controls?.voice_model_option) return { ...trained, label: voice.name };
     if (voice.kind !== "clone") {
       throw new ModelError(
         `'${voice.name}' is a built-in voice. Voice conversion needs a cloned voice with a reference clip to match against.`,
       );
     }
-    const runner = async (handle: JobHandle): Promise<Record<string, unknown>> =>
-      this.runConvert(handle, request, source);
-    return this.jobs.submit("convert", { ...request }, runner);
+    if (info.vc_controls && !info.vc_controls.voice_reference) {
+      throw new ModelError(
+        `${info.name} cannot use a reference clip: its voices are trained models. ` +
+          `Train '${voice.name}' first, or pick one of its own voices.`,
+      );
+    }
+    const refPath = this.voiceRefPath(voice.id);
+    if (refPath === null) throw new ModelError(`Voice '${voice.name}' has no reference clip.`);
+    return { refPath, label: voice.name };
+  }
+
+  /** A trained RVC checkpoint for a saved voice, if one has been written. */
+  private trainedVoiceFiles(voiceId: string): { modelPath: string; indexPath: string | null } | null {
+    const base = join(this.config.paths.sounds, `voice-${voiceId}`);
+    if (!existsSync(`${base}.pth`)) return null;
+    return { modelPath: `${base}.pth`, indexPath: existsSync(`${base}.index`) ? `${base}.index` : null };
   }
 
   private async runConvert(
     handle: JobHandle,
     req: ConvertRequest,
     source: Sound,
+    target: VcTarget & { label: string },
   ): Promise<Record<string, unknown>> {
-    const model = this.models.get(req.model);
-    const info = model.describe();
-    if (info.task !== "vc") {
-      throw new ModelError(`${info.name} is not a voice-conversion model.`);
+    const sourcePath = this.absolutePath(source.id);
+    if (sourcePath === null) throw new ModelError(`Source sound '${source.id}' has no file on disk.`);
+    let { audio: input, sampleRate: inputRate } = dsp.readWav(sourcePath);
+
+    // A mix goes in, its vocal comes out: split first and keep only that
+    // stem. The stems are scratch, not library sounds — the user asked for a
+    // conversion, and a pile of drums and bass would be clutter.
+    if (req.isolate_vocals) {
+      const sepId = req.separator ?? (await this.pickSeparator());
+      const sep = this.models.get(sepId);
+      if (!sep.loaded) {
+        handle.phase("loading", `Loading ${sep.describe().name}`);
+        await this.models.load(sepId, (f, m) => handle.progress(f * 0.1, m, "loading"));
+      }
+      const sepRate = sep.describe().sample_rate;
+      const dir = await mkdtemp(join(tmpdir(), "soundbox-vc-isolate-"));
+      try {
+        const path = join(dir, "mix.wav");
+        dsp.writeWav(path, inputRate === sepRate ? input : dsp.resampleAudio(input, inputRate, sepRate), sepRate);
+        handle.checkCancelled();
+        handle.phase("generating", "Removing the instrumental");
+        const stems = await sep.separate(path, {
+          progress: reporter(handle, 0.1, 0.25, "Removing the instrumental"),
+        });
+        const vocals = selectStems(stems, { keep: ["vocals"], rest: "discard" }).kept[0];
+        if (!vocals) {
+          throw new ModelError(
+            `${sep.describe().name} produced ${stems.map((x) => x.stemName).join(", ") || "no stems"}, no vocals.`,
+          );
+        }
+        input = dsp.toChannelsFirst(vocals.audio.audio);
+        inputRate = vocals.audio.sampleRate;
+      } finally {
+        await rm(dir, { recursive: true, force: true }).catch(() => {});
+      }
     }
 
+    const model = this.models.get(req.model);
+    const info = model.describe();
     if (!model.loaded) {
       handle.phase("loading", `Loading ${info.name}`);
-      await this.models.load(req.model, (f, m) => handle.progress(f * 0.3, m, "loading"));
+      await this.models.load(req.model, (f, m) => handle.progress(0.25 + f * 0.1, m, "loading"));
     }
     this.models.touch();
 
-    const sourcePath = this.absolutePath(source.id);
-    if (sourcePath === null) throw new ModelError(`Source sound '${source.id}' has no file on disk.`);
-    const refPath = this.voiceRefPath(req.voice_id);
-    if (refPath === null) throw new ModelError(`Voice '${req.voice_id}' has no reference clip.`);
-
-    // Same rate-matching rule the separation path needs — these loaders are
-    // trained at one rate and reject anything else rather than resampling.
-    let inputPath = sourcePath;
-    let tmpDir: string | null = null;
-    const { audio: sourceAudio, sampleRate: sourceRate } = dsp.readWav(sourcePath);
-    if (sourceRate !== info.sample_rate) {
-      tmpDir = await mkdtemp(join(tmpdir(), "soundbox-vc-resample-"));
-      inputPath = join(tmpDir, "resampled.wav");
-      dsp.writeWav(
-        inputPath,
-        dsp.resampleAudio(sourceAudio, sourceRate, info.sample_rate),
-        info.sample_rate,
-      );
-    }
+    // Mono at the model's rate: these loaders are trained at one rate and
+    // reject anything else rather than resampling, and a vocal is one voice.
+    const mono = input.length > 1 ? [dsp.mixToMono(input)] : input;
+    const tmpDir = await mkdtemp(join(tmpdir(), "soundbox-vc-input-"));
+    const inputPath = join(tmpDir, "input.wav");
+    dsp.writeWav(
+      inputPath,
+      inputRate === info.sample_rate ? mono : dsp.resampleAudio(mono, inputRate, info.sample_rate),
+      info.sample_rate,
+    );
 
     handle.checkCancelled();
     handle.phase("generating", "Converting voice");
     let converted;
     try {
-      converted = await model.convert(inputPath, refPath, {
+      converted = await model.convert(inputPath, target, {
         seed: req.seed ?? null,
-        progress: reporter(handle, 0.3, 0.62, "Converting voice"),
+        semitones: req.semitones ?? 0,
+        strength: req.strength ?? null,
+        progress: reporter(handle, 0.35, 0.6, "Converting voice"),
       });
     } finally {
-      if (tmpDir) await rm(tmpDir, { recursive: true, force: true }).catch(() => {});
+      await rm(tmpDir, { recursive: true, force: true }).catch(() => {});
     }
 
     handle.checkCancelled();
     handle.progress(0.95, "Writing audio", "encoding");
 
-    const voice = this.db.getVoice(req.voice_id);
     const soundId = randomUUID();
     const path = join(this.config.paths.sounds, `${soundId}.wav`);
     const settings = this.config.settings;
+    // Re-levelled like any render: Seed-VC's singing route comes out hot
+    // (-11 LUFS, touching full scale), RVC's quiet (-21 LUFS). Then a -1 dBFS
+    // ceiling rather than the usual -0.1: RVC leaves isolated spikes well
+    // above the vocal, and levelled to -0.1 they overshoot between samples
+    // (+0.1 dBTP measured on a 4-minute conversion).
+    let leveled = dsp.toChannelsFirst(converted.audio);
+    if (settings.normalize_lufs !== null) {
+      leveled = dsp.normalizeLoudness(leveled, converted.sampleRate, settings.normalize_lufs);
+    }
+    leveled = ceilingDb(leveled, -1);
     const { sizeBytes, durationS, peaks, channels } = dsp.processAndWrite(
-      converted.audio,
+      leveled,
       converted.sampleRate,
       path,
-      { trim: false, normalizeLufs: settings.normalize_lufs },
+      { trim: false, normalizeLufs: null },
     );
 
+    const shift = req.semitones ? ` ${req.semitones > 0 ? "+" : ""}${req.semitones} st` : "";
     const origin = req.origin ?? null;
     const sound: Sound = {
       id: soundId,
@@ -2996,14 +3128,14 @@ export class MirliService {
       peaks,
       favorite: false,
       tags: source.tags,
-      name: `${source.name} (${voice?.name ?? "converted"})`,
+      name: `${source.name} (${target.label}${shift})`,
       size_bytes: sizeBytes,
       session_id: req.session_id ?? source.session_id,
       project_id: req.project_id ?? null,
       source: origin?.source ?? source.source,
       client: originLabel(origin) ?? source.client,
       parent_id: source.id,
-      voice_id: req.voice_id,
+      voice_id: req.voice_id ?? null,
     };
     this.db.insertSound(sound, `${soundId}.wav`);
 
@@ -3757,22 +3889,78 @@ export class MirliService {
       engine,
       models_dir: this.models.audiocppRoot,
       models_dir_default: join(this.config.paths.models, "audiocpp"),
+      install_job_id:
+        this.audiocppInstall?.jobId ?? this.jobs.findActive("download", "audiocpp-engine")?.id ?? null,
+      env_override: audiocppBinary.binaryOverride(),
     };
   }
 
+  /**
+   * Install the runtime on its own (Models, Settings, `soundbox model install
+   * audiocpp` over HTTP). With no version or backend asked for, an install
+   * already running (one a model download started, say) is the answer: the
+   * caller follows that job rather than queueing a second one.
+   */
   submitAudiocppEngineInstall(version?: string, backend?: string): Job {
     const active = this.jobs.findActive("download", "audiocpp-engine");
     if (active !== null) return active;
+    if (version === undefined && backend === undefined && this.audiocppInstall) {
+      const running = this.jobs.get(this.audiocppInstall.jobId);
+      if (running && (running.status === "queued" || running.status === "running")) return running;
+    }
     const runner = async (handle: JobHandle): Promise<Record<string, unknown>> => {
-      handle.phase("installing", "Installing the audio.cpp runtime");
-      await audiocppBinary.install(
-        version ?? audiocppBinary.DEFAULT_VERSION,
-        backend ?? null,
-        (fraction, message) => handle.progress(fraction, message, "installing"),
-      );
+      await this.installAudiocppEngine(handle, version, backend);
       return { model: "audiocpp-engine" };
     };
     return this.jobs.submit("download", { model: "audiocpp-engine" }, runner);
+  }
+
+  /**
+   * Before an audio.cpp model's download: install the runtime when none is
+   * found. Does nothing for other models, when a runtime resolves, or when
+   * MIRLI_AUDIOCPP_BIN is set. That variable outranks any install, so a copy
+   * would never be used, and the download goes on to `requireDeps`, which
+   * names the variable as what to fix.
+   */
+  private async ensureAudiocppEngineFor(modelId: string, handle: JobHandle): Promise<void> {
+    if (!(this.models.get(modelId) instanceof AudioCppModel)) return;
+    if (audiocppBinary.binaryOverride() !== null) return;
+    if ((await audiocppBinary.findBinary()) !== null) return;
+    await this.installAudiocppEngine(handle);
+  }
+
+  /**
+   * One audio.cpp install at a time. A job that finds another install running
+   * waits for it, then stops there if that left a runtime and it asked for no
+   * particular version or backend; otherwise it installs.
+   */
+  private async installAudiocppEngine(
+    handle: JobHandle,
+    version?: string,
+    backend?: string,
+  ): Promise<void> {
+    const specific = version !== undefined || backend !== undefined;
+    while (this.audiocppInstall) {
+      handle.phase("installing", "Waiting for the audio.cpp runtime install to finish");
+      await this.audiocppInstall.done.catch(() => undefined);
+      handle.checkCancelled();
+      // Checked again after the await: another waiter may have started the
+      // next install in the meantime, and the loop then waits for that one.
+      if (!this.audiocppInstall && !specific && (await audiocppBinary.findBinary()) !== null) return;
+    }
+    handle.phase("installing", "Installing the audio.cpp runtime");
+    const done = audiocppBinary.install(
+      version ?? audiocppBinary.DEFAULT_VERSION,
+      backend ?? null,
+      (fraction, message) => handle.progress(fraction, message, "installing"),
+    );
+    const entry = { done, jobId: handle.job.id };
+    this.audiocppInstall = entry;
+    try {
+      await done;
+    } finally {
+      if (this.audiocppInstall === entry) this.audiocppInstall = null;
+    }
   }
 
   /* ------------------------------------------------------------------- mcp */

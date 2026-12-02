@@ -5,6 +5,7 @@
 import type { FastifyInstance } from "fastify";
 
 import { ModelError } from "../errors.js";
+import * as audiocppBinary from "../models/audiocppBinary.js";
 import { engineInstallRequestSchema } from "../models/releaseInstall.js";
 import type { MirliService } from "../service.js";
 import { HttpError } from "./helpers.js";
@@ -29,6 +30,17 @@ export function registerModels(app: FastifyInstance, svc: MirliService): void {
     // Validated, not cast: `version` ends up in a GitHub API path and the
     // release it names ends up as a directory — see releaseInstall.ts.
     const body = engineInstallRequestSchema.parse(request.body ?? {});
+    // MIRLI_AUDIOCPP_BIN outranks any managed install, so one would download
+    // a gigabyte that is never used. The app hides the button; this covers
+    // API and agent callers.
+    const override = audiocppBinary.binaryOverride();
+    if (override !== null) {
+      throw new HttpError(
+        409,
+        `${audiocppBinary.BIN_ENV} is set to ${override}, so Mirli runs that binary and an ` +
+          `installed runtime would never be used. Unset it to let Mirli install and manage audio.cpp.`,
+      );
+    }
     const job = svc.submitAudiocppEngineInstall(body.version, body.backend);
     return reply.code(202).send({ job_id: job.id });
   });

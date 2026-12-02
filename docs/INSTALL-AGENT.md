@@ -1,4 +1,4 @@
-# Installing Mirli with a coding agent
+# Install Mirli with a coding agent
 
 This page is written for an agent such as Claude Code, Cursor or Codex that
 has been asked to install Mirli on the machine it is running on. Paste
@@ -49,9 +49,10 @@ HTTP API, which is documented in full in [API.md](API.md).
      (`Soundbox_<version>_x64-setup.exe`, or the `.dmg` for Apple silicon or
      Intel) and run it. The app carries its own Node and server. The builds are
      not signed yet, so the first launch asks the user to confirm; the exact
-     clicks are in [DESKTOP.md](DESKTOP.md#installing). Ask the user to do
+     clicks are in [DESKTOP.md](DESKTOP.md#installation). Ask the user to do
      that step.
-   - **Linux, or from source:** needs Node 22.12 or later and `git`.
+   - **Linux, or from source:** with Node 22.12 or later and `git`
+     installed, build and start the server:
 
      ```bash
      git clone https://github.com/HamSanders/soundbox
@@ -63,10 +64,10 @@ HTTP API, which is documented in full in [API.md](API.md).
      ```
 
      `npx soundbox` starts the server on port 17494 and serves the web app at
-     the same address. [INSTALL.md](INSTALL.md) covers the CLI and environment
-     variables.
+     the same address. [INSTALL.md](INSTALL.md) covers the CLI, and
+     [INSTALL-ENV.md](INSTALL-ENV.md) the environment variables.
 
-3. **Confirm the server answers.**
+3. **Confirm the server answers.** Ask it for its health report:
 
    ```bash
    curl http://127.0.0.1:17494/api/health
@@ -76,14 +77,15 @@ HTTP API, which is documented in full in [API.md](API.md).
    `device` is `cpu` on a machine with an NVIDIA GPU, the audio.cpp runtime was
    not matched to the driver; `npx soundbox model status audiocpp` says which
    binary and backend resolved, and
-   [AUDIOCPP.md](AUDIOCPP.md#choosing-a-backend) explains how to force one.
+   [AUDIOCPP-BINARY.md](AUDIOCPP-BINARY.md#choose-a-backend) explains how to
+   force one.
 
 4. **Choose a model with the user.** `GET /api/models` lists every enabled
    model. The four verified ones are `audiocpp-stable-audio-3-sfx` (sound
    effects), `audiocpp-stable-audio-3-small-music` (instrumentals),
    `audiocpp-ace-step` (ACE-Step 1.5 Turbo: songs with lyrics, MIT) and
-   `audiocpp-minimax-music3` (songs, about 10 GB of VRAM). For a first test on any GPU, propose the SFX
-   model. State its size and licence, then wait.
+   `audiocpp-minimax-music3` (songs, about 10 GB of VRAM). For a first test
+   on any GPU, propose the SFX model. State its size and licence, then wait.
 
 5. **Download it.** `POST /api/models/{id}/download` returns a job. Poll
    `GET /api/jobs/{id}` until `status` is `done` (or follow
@@ -91,12 +93,16 @@ HTTP API, which is documented in full in [API.md](API.md).
    need the header `X-Soundbox: 1` when they carry no JSON body; see the
    request rules in [API.md](API.md#request-rules).
 
-6. **Generate one sound.**
+6. **Generate one sound.** Send a prompt to the model you downloaded:
 
    ```bash
    curl -X POST http://127.0.0.1:17494/api/generate \
      -H 'Content-Type: application/json' \
-     -d '{"model":"audiocpp-stable-audio-3-sfx","prompt":"heavy wooden door slamming in a stone corridor","duration_s":3}'
+     -d '{
+       "model": "audiocpp-stable-audio-3-sfx",
+       "prompt": "heavy wooden door slamming in a stone corridor",
+       "duration_s": 3
+     }'
    ```
 
    Poll the job. When it is `done`, `result.sounds` holds one sound id;
@@ -129,4 +135,4 @@ HTTP API, which is documented in full in [API.md](API.md).
   Settings; do not ask them for the token in chat.
 - Generation is far slower than expected: it is running on the CPU. See step 3.
 
-Everything else is in [INSTALL.md](INSTALL.md#troubleshooting).
+Everything else is in [INSTALL-TROUBLESHOOTING.md](INSTALL-TROUBLESHOOTING.md).

@@ -103,14 +103,14 @@ The [download page](https://mirli.app/download/) picks the installer for your sy
 | **Linux** x64 (glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` or `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
 
 The installer carries its own runtime. The builds are not signed yet, so the
-first launch asks you to confirm ([where](docs/DESKTOP.md#installing)). Open
+first launch asks you to confirm ([where](docs/DESKTOP.md#installation)). Open
 SFX, describe the material, the action and the space, and generate: the first
 model downloads when you pick it, with its licence shown first.
 
 | Hardware | What to expect |
 |---|---|
 | NVIDIA GPU (Windows, Linux) | CUDA. A few GB of VRAM covers the verified models; MiniMax Music 3 wants about 10 GB. |
-| AMD or Intel GPU | Runs on the CPU unless you set `MIRLI_AUDIOCPP_BACKEND=vulkan` ([how](docs/AUDIOCPP.md#choosing-a-backend)). Vulkan is not yet confirmed on the verified models; reports welcome. |
+| AMD or Intel GPU | Runs on the CPU unless you set `MIRLI_AUDIOCPP_BACKEND=vulkan` ([how](docs/AUDIOCPP-BINARY.md#choose-a-backend)). Vulkan is not yet confirmed on the verified models; reports welcome. |
 | Apple silicon | Metal. Installers exist; none of the verified models has been confirmed on a Mac yet. |
 | No dedicated GPU | Works, slowly. A clip that takes seconds on a GPU takes minutes on the CPU. |
 
@@ -225,12 +225,12 @@ docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d
 
 To build from the checkout instead, add `-f docker-compose.build.yml`
 (and `-f docker-compose.build-cuda.yml` for CUDA) and `--build`; see
-[docs/INSTALL.md](docs/INSTALL.md#docker).
+[docs/INSTALL-DOCKER.md](docs/INSTALL-DOCKER.md).
 
 There is no authentication unless you set `MIRLI_API_TOKEN`, so keep the
 port on localhost, or set a token and serve it over HTTPS, and set
 `MIRLI_ALLOWED_HOSTS` to the name you reach it by. Details are in
-[docs/INSTALL.md](docs/INSTALL.md#access-token).
+[docs/INSTALL-ACCESS.md](docs/INSTALL-ACCESS.md#access-token).
 
 **HTTP API.** Everything the app does is available on port 17494:
 
@@ -246,7 +246,7 @@ Long jobs return an id with a server-sent event stream. Every route is in
 Anything with an OpenAI base URL setting can use Mirli for speech: point it at
 `http://127.0.0.1:17494/v1` for `/v1/audio/speech` and
 `/v1/audio/transcriptions`. See
-[OpenAI-compatible routes](docs/API.md#openai-compatible-routes).
+[OpenAI-compatible routes](docs/API-OPENAI.md).
 
 </details>
 
@@ -254,7 +254,7 @@ Anything with an OpenAI base URL setting can use Mirli for speech: point it at
 
 | If you want to | Read |
 |---|---|
-| Get it running, or fix a first run | [Install](docs/INSTALL.md) · [Desktop](docs/DESKTOP.md) |
+| Get it running, or fix a first run | [Run from source](docs/INSTALL.md) · [Desktop](docs/DESKTOP.md) · [Troubleshooting](docs/INSTALL-TROUBLESHOOTING.md) |
 | Write prompts these models answer | [Generating](docs/GENERATING.md) |
 | Arrange, mix and export | [Studio](docs/STUDIO.md) · [Library](docs/LIBRARY.md) |
 | Drive it from an agent or a script | [MCP](docs/MCP.md) · [HTTP API](docs/API.md) |

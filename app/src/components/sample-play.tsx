@@ -14,17 +14,10 @@ import { PauseIcon, PlayIcon } from "@/lib/icons";
 import { Link } from "react-router-dom";
 
 import { type ExampleId } from "@/content/examples";
-import { useExamplePlayer } from "@/lib/example-player";
+import { MODEL_NAMES, useExamplePlayer } from "@/lib/example-player";
 import { useMessages } from "@/i18n/context";
 import { fmt } from "@/i18n/format";
 import { cn } from "@/lib/utils";
-
-const MODEL_NAMES: Record<string, string> = {
-  "audiocpp-stable-audio-3-sfx": "Stable Audio 3.0 SFX",
-  "audiocpp-stable-audio-3-small-music": "Stable Audio 3.0 Small Music",
-  "audiocpp-ace-step": "ACE-Step 1.5 Turbo",
-  "audiocpp-chatterbox": "Chatterbox",
-};
 
 export function SamplePlay({
   id,

@@ -146,7 +146,9 @@ export function useUpdateStatus(): UseQueryResult<UpdateStatus> {
   return useQuery({
     queryKey: qk.update,
     queryFn: () => api.getUpdateStatus(),
-    refetchInterval: 30 * 60 * 1000,
+    // Every five minutes: cheap (a local request), and it is how the star
+    // button picks up the server's 15-minute star refresh.
+    refetchInterval: 5 * 60 * 1000,
     retry: false,
   });
 }
@@ -190,6 +192,18 @@ export function useAudioCppRuntime(): UseQueryResult<AudioCppRuntimeStatus> {
   return useQuery({
     queryKey: qk.audiocppRuntime,
     queryFn: () => api.getAudioCppRuntime(),
+  });
+}
+
+/** Starts the audio.cpp runtime install. The job id lands in the runtime
+ *  status (`install_job_id`), which is what every place showing the runtime
+ *  follows, so refetching it is how they all pick the job up. */
+export function useAudioCppEngineInstall() {
+  const qc = useQueryClient();
+  return useMutation<JobRef, Error, void>({
+    mutationFn: () => api.installAudioCppEngine(),
+    onError: fail("Could not start the install"),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: qk.audiocppRuntime }),
   });
 }
 

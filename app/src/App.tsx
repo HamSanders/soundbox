@@ -16,7 +16,7 @@ import { AccessGate } from "@/components/access-gate";
 import { AppCommandPalette } from "@/components/app-command-palette";
 import { AppHeader } from "@/components/app-header";
 import { WindowTitleBar, WINDOW_TITLE_BAR_HEIGHT_PX } from "@/components/window-title-bar";
-import { isDesktop } from "@/lib/desktop";
+import { isDesktop, routeExternalLinksToBrowser } from "@/lib/desktop";
 import { SidebarPeekEdge } from "@/components/sidebar-peek";
 import { HeaderSlotProvider } from "@/components/header-slot";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -55,6 +55,9 @@ const VoiceCreatePage = lazy(() => import("@/routes/voice-create").then((m) => (
 const VoiceCloneCreatePage = lazy(() => import("@/routes/voice-create").then((m) => ({ default: m.VoiceCloneCreatePage })));
 const VoiceBuiltinCreatePage = lazy(() => import("@/routes/voice-create").then((m) => ({ default: m.VoiceBuiltinCreatePage })));
 const VoiceLabPage = lazy(() => import("@/routes/voice-lab").then((m) => ({ default: m.VoiceLabPage })));
+const ConvertVocalsPage = lazy(() =>
+  import("@/routes/convert-vocals").then((m) => ({ default: m.ConvertVocalsPage })),
+);
 const ModelsPage = lazy(() => import("@/routes/models").then((m) => ({ default: m.ModelsPage })));
 const AgentsPage = lazy(() => import("@/routes/agents").then((m) => ({ default: m.AgentsPage })));
 const SettingsPage = lazy(() => import("@/routes/settings").then((m) => ({ default: m.SettingsPage })));
@@ -125,6 +128,8 @@ function AppShellReady() {
   // of the window, and every panel starts below it.
   const desktop = isDesktop();
   const topPx = desktop ? WINDOW_TITLE_BAR_HEIGHT_PX : 0;
+  // Outbound links (the star, Mirli Cloud, About) open in the default browser.
+  useEffect(() => (desktop ? routeExternalLinksToBrowser() : undefined), [desktop]);
   return (
     // Floating shell: the sidebar and the page are two panels on the
     // sidebar's ground (the `inset` variant), and the player runs full width
@@ -225,6 +230,9 @@ function AppShellReady() {
                 what comes out of it is an input to the Script Builder rather
                 than a piece of work in it. */}
             <Route path="/voice/lab" element={<VoiceLabPage />} />
+            {/* Beside the Lab rather than in it: the Lab makes voices, this
+                sings an existing vocal in one of them. */}
+            <Route path="/voice/convert" element={<ConvertVocalsPage />} />
             <Route path="/voice/new" element={<VoiceCreatePage />} />
             <Route path="/voice/new/clone" element={<VoiceCloneCreatePage />} />
             <Route path="/voice/new/builtin" element={<VoiceBuiltinCreatePage />} />

@@ -91,11 +91,13 @@ export function concatAudio(clips: Audio[], sampleRate: number, gapS = 0): Audio
  * The sum is clipped rather than normalised: normalising would quietly change
  * the level of a mix the user has already balanced by ear, whereas clipping
  * only touches material that was genuinely too hot. Callers match sample rates
- * first, same as `concatAudio`.
+ * first, same as `concatAudio`. `clipOutput: false` leaves the sum alone, for
+ * a track bus that still has devices to go through.
  */
 export function mixTimeline(
   clips: { audio: Audio; startS: number }[],
   sampleRate: number,
+  { clipOutput = true }: { clipOutput?: boolean } = {},
 ): Audio {
   const present = clips.filter((c) => c.audio.length > 0 && frameCount(c.audio) > 0);
   if (present.length === 0) return [new Float32Array(0)];
@@ -117,7 +119,43 @@ export function mixTimeline(
       for (let f = 0; f < frames; f++) dst[offset + f] += src[f];
     }
   }
-  return clip(out);
+  // A track's bus is summed unclipped: its devices (a compressor, a limiter)
+  // are what is supposed to tame a hot sum, and clipping first would hand
+  // them a squared-off wave instead.
+  return clipOutput ? clip(out) : out;
+}
+
+/** `audio` followed by `seconds` of silence: room for a device's tail. */
+export function padEnd(audio: Audio, seconds: number, sampleRate: number): Audio {
+  const extra = Math.max(0, Math.round(seconds * sampleRate));
+  if (extra === 0) return audio;
+  return audio.map((ch) => {
+    const out = new Float32Array(ch.length + extra);
+    out.set(ch);
+    return out;
+  });
+}
+
+/**
+ * Cut trailing near-silence, but never before `keepFrames`.
+ *
+ * For a mix whose busses were padded for reverb and delay tails: the padding
+ * is a worst case, and once the tail has decayed under −80 dBFS the rest is
+ * dead air at the end of the file. Everything up to `keepFrames` (where the
+ * last clip ends) stays, silent or not, because that silence was arranged.
+ */
+export function trimTail(audio: Audio, keepFrames: number, thresholdDb = -80): Audio {
+  const n = frameCount(audio);
+  if (n <= keepFrames) return audio;
+  const floor = Math.pow(10, thresholdDb / 20);
+  let end = keepFrames;
+  for (let i = n - 1; i >= keepFrames; i--) {
+    if (audio.some((ch) => Math.abs(ch[i]) > floor)) {
+      end = i + 1;
+      break;
+    }
+  }
+  return end === n ? audio : audio.map((ch) => ch.slice(0, end));
 }
 
 // --------------------------------------------------------------- shaping
@@ -205,6 +243,11 @@ function meanChannels(audio: Audio): Float32Array {
   for (const ch of audio) for (let i = 0; i < n; i++) out[i] += ch[i];
   for (let i = 0; i < n; i++) out[i] /= audio.length;
   return out;
+}
+
+/** Fold any channel count down to one, by the mean. */
+export function mixToMono(audio: Audio): Float32Array {
+  return meanChannels(audio);
 }
 
 function maxAbs(audio: Audio): number {
@@ -685,10 +728,11 @@ export function transcodeMp3(
 // ------------------------------------------------------------------ FFT
 
 /**
- * In-place iterative radix-2 Cooley-Tukey FFT. `n` must be a power of two,
- * which it always is here (n_fft is 2048).
+ * In-place iterative radix-2 Cooley-Tukey FFT. `n` must be a power of two:
+ * 2048 for the STFT here, and whatever `rack.ts` picks for a reverb's
+ * convolution. The inverse scales by 1/n.
  */
-function fft(re: Float64Array, im: Float64Array, inverse: boolean): void {
+export function fft(re: Float64Array, im: Float64Array, inverse: boolean): void {
   const n = re.length;
   for (let i = 1, j = 0; i < n; i++) {
     let bit = n >> 1;

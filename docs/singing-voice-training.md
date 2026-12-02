@@ -16,13 +16,13 @@ GGUF conversion, and no Python at inference time. A sung line converted into
 the trained voice kept its melody and moved clearly towards the trained
 timbre (numbers in [section 5](#5-end-to-end-result)).
 
-**Recommendation: build a local training sidecar first, then add a RunPod job
+**Recommendation: build a local training sidecar first, then add a hosted job
 behind the same interface.**
 
 - **Local** covers NVIDIA owners, who are most of the people already running
   Mirli's GPU models. It costs a one-time ~7 GB Python environment.
-- **RunPod** later covers Macs, AMD cards and laptops for about $0.15–0.35 a
-  voice. It needs the private gateway in `~/mirli-cloud` and is a separate PR.
+- **Hosted** training later covers Macs, AMD cards and laptops through Mirli
+  Cloud. It is a separate piece of work.
 
 Both paths produce the same two files: an RVC `.pth` and a FAISS `.index`.
 They become a voice of a new kind, `trained`, that the Convert vocals page can
@@ -119,21 +119,6 @@ audio):
   every sample rate. Each trained voice is a **55 MB** `.pth` plus a
   **72 MB** `.index`. The 0.9 GB of resumable `G_*/D_*` checkpoints can be
   deleted after training.
-
-**RunPod** (prices from [runpod.io/pricing](https://www.runpod.io/pricing),
-read 2026-12-01, per hour, community / secure):
-
-| GPU | VRAM | Community | Secure | Estimated cost per 7-minute voice |
-| --- | --- | --- | --- | --- |
-| RTX 4090 | 24 GB | $0.34 | $0.89 | ~$0.15 / ~$0.35 |
-| L4 | 24 GB | $0.44 | $0.69 | slower card; ~$0.30 / ~$0.45 |
-| A40 | 48 GB | $0.35 | $0.59 | ~$0.15 / ~$0.25 |
-
-The estimates are not measured. They assume the job takes about as long as
-on the 5080, plus a few minutes of image pull and model load. As an outside
-reference, Replicate's hosted
-[train-rvc-model](https://replicate.com/replicate/train-rvc-model) runs on an
-L40S in under 5 minutes for about $0.27 per run, at its default epoch count.
 
 ## 5. End-to-end result
 
@@ -245,12 +230,12 @@ the shared notes folder for whoever listens next.
 
 **Recommendation: both paths behind one interface, local first.**
 
-| | Local sidecar | RunPod job |
+| | Local sidecar | Hosted job |
 | --- | --- | --- |
 | Who it serves | NVIDIA, 8 GB or more | Everyone else (Mac, AMD, small laptops) |
-| Cost to the user | 7.3 GB one-time install, ~20 min of GPU per voice | ~$0.15–0.35 a voice; needs a Mirli Cloud account |
+| Cost to the user | 7.3 GB one-time install, ~20 min of GPU per voice | Needs a Mirli Cloud account |
 | Privacy | Recordings never leave the machine | Recordings are uploaded; needs its own consent line |
-| Work | Python env manager, job runner, UI | Container, gateway route in `~/mirli-cloud` (private, PR + CI deploy), upload/download, billing |
+| Work | Python env manager, job runner, UI | Separate, in Mirli Cloud |
 | Inference | audio.cpp `rvc`, the same for both | |
 
 **What was built (local).** Agreed on 2026-12-01 and built in the same PR.
@@ -309,11 +294,9 @@ the shared notes folder for whoever listens next.
   `useTrainedVoices()`) for trained voices. It sends `voice_id` and,
   optionally, `semitones` or `auto_octave: true`.
 
-**Later PR (cloud):** a RunPod serverless worker built from the same pinned
-Applio commit, and a gateway route in `~/mirli-cloud` that takes the sliced
-dataset and returns the `.pth` and `.index`. The local job runner gains a
-`where: "local" | "cloud"` switch. Nothing else changes, because the outputs
-are the same files.
+**Later (cloud):** a hosted job that takes the sliced dataset and returns the
+`.pth` and `.index`. The local job runner gains a `where: "local" | "cloud"`
+switch. Nothing else changes, because the outputs are the same files.
 
 **What would make this impractical.** Nothing found so far. The risks are the
 size of the Python environment (7 GB) and Applio being in maintenance mode.

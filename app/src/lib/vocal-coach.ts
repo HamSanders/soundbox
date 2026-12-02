@@ -84,7 +84,8 @@ export function buildSteps(low: number, high: number): CoachStep[] {
   // and every vowel, not exercises, and the first hand-trained voice
   // (mirli-voice-training/NOTES.md) showed why: 5.5 minutes of mostly
   // exercises held 142 s of singing, and the highs broke for want of words.
-  // So: two slides, three slow scales (low, middle, high), three held notes,
+  // So: two slides, a ladder up and down your whole range at two seconds a
+  // note, three held notes,
   // then the songs and sing-alongs that do the real work.
   const slides: [string, string, string][] = [
     ["ah", "as in father", "Soft this time."],
@@ -101,29 +102,35 @@ export function buildSteps(low: number, high: number): CoachStep[] {
     });
   }
 
-  // Up five notes and back, a second a note: slow enough to land each one.
-  const pattern = [0, 2, 4, 5, 7, 5, 4, 2, 0];
-  const NOTE_S = 1;
-  const starts: [string, number][] = [
-    ["low", low],
-    ["middle", Math.round(low + (span - 7) / 2)],
-    ["high", high - 7],
+  // Ladders: up a major scale from your lowest note to your highest, then
+  // down, two seconds a note. Every step of your range gets held, steady
+  // singing (what a model learns your timbre from), where short scales of a
+  // fifth left gaps and gave each note half a second. Up and down are
+  // separate takes so each stays under a minute.
+  const NOTE_S = 2;
+  const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+  const rungs: number[] = [];
+  for (let m = low; m <= high; m++) if (MAJOR.includes((((m - low) % 12) + 12) % 12)) rungs.push(m);
+  if (rungs[rungs.length - 1] !== high) rungs.push(high);
+  const ladders: [string, number[], number][] = [
+    ["up", rungs, 0],
+    ["down", [...rungs].reverse(), 3],
   ];
-  starts.forEach(([where, s], k) => {
-    const [v, hint] = VOWELS[[0, 3, 1][k]!]!;
+  for (const [dir, notes, vi] of ladders) {
+    const [v, hint] = VOWELS[vi]!;
     steps.push({
-      id: `scale-${where}`,
+      id: `ladder-${dir}`,
       section: 2,
       sectionName: SECTIONS[1],
-      title: `A ${where} scale on “${v}”`,
-      how: `Up five notes from ${noteName(s)} and back on “${v}” (${hint}), one note a second. Listen first if you want to hear it.`,
+      title: `Ladder ${dir} on “${v}”`,
+      how: `${dir === "up" ? "From your lowest note to your highest" : "From your highest note back down"} on “${v}” (${hint}), holding each note for two seconds. Steady and easy; skip a rung that strains rather than push it.`,
       path: {
         kind: "steps",
-        d: pattern.length * NOTE_S,
-        notes: pattern.map((o, i) => ({ t: i * NOTE_S, d: NOTE_S - 0.06, m: s + o })),
+        d: notes.length * NOTE_S,
+        notes: notes.map((m, i) => ({ t: i * NOTE_S, d: NOTE_S - 0.15, m })),
       },
     });
-  });
+  }
 
   const holds: [string, number][] = [
     ["low", low + 2],

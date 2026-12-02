@@ -41,16 +41,14 @@ describe("buildSteps", () => {
     }
   });
 
-  it("keeps the warm-ups short: three slow scales, low, middle and high, inside the range", () => {
-    const scales = steps.filter((s) => s.id.startsWith("scale-"));
-    expect(scales.map((s) => s.id)).toEqual(["scale-low", "scale-middle", "scale-high"]);
-    for (const s of scales) {
-      const notes = s.path!.kind === "steps" ? s.path!.notes : [];
-      expect(notes.every((n) => n.d >= 0.9)).toBe(true);
-      expect(Math.min(...notes.map((n) => n.m))).toBeGreaterThanOrEqual(45);
-      expect(Math.max(...notes.map((n) => n.m))).toBeLessThanOrEqual(69);
-    }
-    expect(steps.filter((s) => s.section <= 3).length).toBe(8);
+  it("ladders up and down the whole range, two seconds a note", () => {
+    const ladders = steps.filter((s) => s.id.startsWith("ladder-"));
+    expect(ladders.map((s) => s.id)).toEqual(["ladder-up", "ladder-down"]);
+    const up = ladders[0]!.path!.kind === "steps" ? ladders[0]!.path!.notes : [];
+    expect(up[0]!.m).toBe(45);
+    expect(up.at(-1)!.m).toBe(69);
+    expect(up.every((n) => n.d >= 1.8)).toBe(true);
+    expect(steps.filter((s) => s.section <= 3).length).toBe(7);
   });
 
   it("has unique ids, so kept takes map back to one exercise", () => {

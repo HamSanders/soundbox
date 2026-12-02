@@ -357,6 +357,45 @@ describe("trained singing voices", { timeout: 30_000 }, () => {
     expect(voice.trained).toMatchObject({ status: "draft", last_error: "Training was cancelled." });
   });
 
+  it("puts a voice back when its training is cancelled while still queued", async () => {
+    const busy = await create("Busy");
+    await addClip(busy, 61);
+    const waiting = await create("Waiting");
+    await addClip(waiting, 61);
+    fake.hangTraining = true;
+    try {
+      const first = await app.inject({ method: "POST", url: `/api/voices/${busy}/train`, payload: { epochs: 10 } });
+      const firstId = first.json().job_id as string;
+      for (let i = 0; i < 200 && app.soundbox.jobs.get(firstId)!.phase !== "generating"; i += 1) {
+        await new Promise((r) => setTimeout(r, 10));
+      }
+      // The second run queues behind the first and never starts.
+      const second = await app.inject({ method: "POST", url: `/api/voices/${waiting}/train`, payload: { epochs: 10 } });
+      const secondId = second.json().job_id as string;
+      expect(app.soundbox.jobs.get(secondId)!.status).toBe("queued");
+      expect((await app.inject({ url: `/api/voices/${waiting}` })).json().trained.status).toBe("training");
+
+      await app.inject({ method: "POST", url: `/api/jobs/${secondId}/cancel`, payload: {} });
+      expect((await waitForJob(app, secondId)).status).toBe("cancelled");
+      for (let i = 0; i < 50; i += 1) {
+        if ((await app.inject({ url: `/api/voices/${waiting}` })).json().trained.status !== "training") break;
+        await new Promise((r) => setTimeout(r, 10));
+      }
+      expect((await app.inject({ url: `/api/voices/${waiting}` })).json().trained).toMatchObject({
+        status: "draft",
+        last_error: null,
+      });
+      // Editable again: a voice stuck in "training" refuses to be deleted.
+      const del = await app.inject({ method: "DELETE", url: `/api/voices/${waiting}`, headers: { "x-soundbox": "1" } });
+      expect(del.statusCode).toBeLessThan(400);
+
+      await app.inject({ method: "POST", url: `/api/jobs/${firstId}/cancel`, payload: {} });
+      expect((await waitForJob(app, firstId)).status).toBe("cancelled");
+    } finally {
+      fake.hangTraining = false;
+    }
+  });
+
   it("converts through the rvc family with the trained model and a suggested shift", async () => {
     const id = await create("Converts");
     await addClip(id, 61);

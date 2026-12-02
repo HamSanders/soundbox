@@ -2910,12 +2910,32 @@ export class MirliService {
     const before = voice.trained;
     this.db.setTrainedInfo(voiceId, { ...before, status: "training", last_error: null });
     const id = voice.id; // the database's copy, not the request's
+    let started = false;
     const job = this.jobs.submit(
       "train_voice",
       { model: "rvc-trainer", voice_id: id, epochs: req.epochs, batch_size: req.batch_size },
-      (handle) => this.runTrainVoice(handle, id, req.epochs, req.batch_size, total, before, runtime),
+      (handle) => {
+        started = true;
+        return this.runTrainVoice(handle, id, req.epochs, req.batch_size, total, before, runtime);
+      },
     );
     this.trainJobs.set(voiceId, job.id);
+    // A job cancelled while still queued never reaches runTrainVoice, so its
+    // own cleanup never runs. Put the voice back here, or it stays "training"
+    // (and can't be edited or deleted) until the server restarts.
+    const updates = this.jobs.subscribe(job.id);
+    void (async () => {
+      try {
+        for await (const snap of updates) {
+          if (snap.status === "cancelled" && !started) {
+            this.db.setTrainedInfo(id, { ...before, status: before.trained_at ? "ready" : "draft", last_error: null });
+          }
+          if (["done", "error", "cancelled"].includes(snap.status)) break;
+        }
+      } finally {
+        this.jobs.unsubscribe(job.id, updates);
+      }
+    })();
     return job;
   }
 

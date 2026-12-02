@@ -31,6 +31,7 @@ import { CoverageKeys, DatasetStrip, EpochGrid } from "@/components/coach/coach-
 import { AmbientBackground } from "@/components/ambient-background";
 import { GLASS, resetBoothLayout } from "@/components/coach/booth-layout";
 import { TakeCoach, type BoothSlots } from "@/components/coach/take-coach";
+import { VoiceProfile } from "@/components/coach/voice-profile";
 import { FolderPickerDialog } from "@/components/folder-picker";
 import { PeakGlyph } from "@/components/peak-glyph";
 import { Button } from "@/components/ui/button";
@@ -398,6 +399,26 @@ function VoiceFlow({ voice, slots }: { voice: Voice; slots: ShellSlots }) {
     },
     { id: "sing", title: "Sing", note: ready ? "Ready" : "After training", state: ready ? "open" : "locked" },
   ];
+
+  // A trained voice is a profile, not a flow: no steps until you retrain.
+  const [retraining, setRetraining] = useState(false);
+  if (ready && !retraining) {
+    return (
+      <div className="h-full px-2 pb-2">
+        <div className={cn(GLASS, "h-full overflow-hidden")}>
+          <VoiceProfile
+            voice={voice}
+            dock={slots.dock}
+            next={slots.next}
+            onRetrain={() => {
+              setRetraining(true);
+              setStep("record");
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>

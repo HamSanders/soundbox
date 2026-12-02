@@ -50,6 +50,7 @@ import { registerProfiles } from "./routes/profiles.js";
 import { registerSettings } from "./routes/settings.js";
 import { registerCloud } from "./routes/cloud.js";
 import { registerSounds } from "./routes/sounds.js";
+import { registerSing } from "./routes/sing.js";
 import { registerTraining } from "./routes/training.js";
 import { registerVoices } from "./routes/voices.js";
 import { registerCalls } from "./routes/calls.js";
@@ -258,6 +259,9 @@ export function buildApp(config: Config, options: BuildAppOptions = {}): Fastify
   registerSounds(app, svc);
   registerVoices(app, svc);
   registerTraining(app, svc);
+  // Text to vocals: type words, a trained voice sings them (sing.ts). Off
+  // unless asked for, like the rest of singing (app: VITE_SING).
+  if (envVar("MIRLI_SING") === "1") registerSing(app, svc);
   // Live voice calls are pulled from releases until they are ready: the Call
   // API (and the call secret it writes) only exists with MIRLI_CALLS=1.
   if (envVar("MIRLI_CALLS") === "1") registerCalls(app, svc);

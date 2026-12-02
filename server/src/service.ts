@@ -1658,7 +1658,7 @@ export class MirliService {
   importSound(
     audio: dsp.Audio,
     sampleRate: number,
-    options: { name: string; source: string; projectId?: string | null },
+    options: { name: string; source: string; projectId?: string | null; normalize?: boolean },
   ): Sound {
     return this.writeSound(audio, sampleRate, {
       model: options.source,
@@ -1669,7 +1669,7 @@ export class MirliService {
       cfg: null,
       projectId: options.projectId ?? null,
       trim: false,
-      normalize: true,
+      normalize: options.normalize ?? true,
     });
   }
 
@@ -3064,6 +3064,15 @@ export class MirliService {
       last_error: null,
     });
     return this.db.getVoice(voiceId)!;
+  }
+
+  /** A ready trained voice, as the sing pipeline wants it (sing.ts). */
+  singVoice(voiceId: string): { id: string; name: string; slug: null; median_hz: number; pth: string; index: string | null } | null {
+    const voice = this.db.getVoice(voiceId);
+    if (!voice || voice.kind !== "trained" || voice.trained?.status !== "ready") return null;
+    const files = this.trainedModelFiles(voiceId);
+    if (!files) return null;
+    return { id: voiceId, name: voice.name, slug: null, median_hz: voice.trained.f0_median_hz ?? 0, pth: files.model, index: files.index };
   }
 
   /** A trained voice's portrait or demo song, if it has one. */

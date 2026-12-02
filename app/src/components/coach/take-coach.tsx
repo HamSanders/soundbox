@@ -409,7 +409,9 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
         </span>
       )}
       {!micOn && !disabled && (
-        <div className="bg-field/70 absolute inset-0 flex flex-col items-center justify-center gap-3 backdrop-blur-[2px]">
+        // Not a curtain over the roll: the song's key and the guide stay
+        // visible behind the button, so you can listen and look first.
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 [&>*]:pointer-events-auto">
           <Button size="lg" onClick={() => void turnOnMic()}>
             <MicIcon />
             Turn on the mic

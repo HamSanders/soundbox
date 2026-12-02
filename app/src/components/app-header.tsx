@@ -29,6 +29,7 @@ const TITLES: Record<string, string> = {
   "/library/speech": "Text to Speech",
   "/studio": "Studio",
   "/voice/lab": "Voice Lab",
+  "/voice/convert": "Convert Vocals",
   "/voice/new": "Voice Creation",
   "/voice/new/clone": "Clone a Voice",
   "/voice/new/builtin": "Built-in Voice",

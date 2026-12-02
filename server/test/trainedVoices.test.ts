@@ -26,6 +26,7 @@ import { buildApp } from "../src/app.js";
 import * as dsp from "../src/audio/dsp.js";
 import { Config } from "../src/config.js";
 import { TRAINED_VOICE_MODEL, medianPitch, suggestedShift } from "../src/service.js";
+import type { VcTarget } from "../src/models/audiocpp.js";
 import type { ChildLike, Spawner } from "../src/training/rvcTrainer.js";
 import type { Job } from "../src/schemas.js";
 
@@ -374,11 +375,11 @@ describe("trained singing voices", { timeout: 30_000 }, () => {
 
     const svc = app.soundbox;
     const real = svc.models.get(TRAINED_VOICE_MODEL);
-    const seen: { ref: string | null; options: Record<string, string | number> | undefined }[] = [];
+    const seen: { target: VcTarget; semitones: number | undefined }[] = [];
     const fakeModel = Object.create(real) as typeof real;
     Object.defineProperty(fakeModel, "loaded", { get: () => true });
-    fakeModel.convert = async (_path, ref, options) => {
-      seen.push({ ref, options: options?.requestOptions });
+    fakeModel.convert = async (_path, target, options) => {
+      seen.push({ target, semitones: options?.semitones });
       return { audio: [new Float32Array(40_000)], sampleRate: 40_000 };
     };
     const get = vi.spyOn(svc.models, "get").mockImplementation((mid) => (mid === TRAINED_VOICE_MODEL ? fakeModel : real));
@@ -395,13 +396,12 @@ describe("trained singing voices", { timeout: 30_000 }, () => {
       expect(job.request["model"]).toBe(TRAINED_VOICE_MODEL);
       expect(job.result).toMatchObject({ pitch_shift: -12 });
       expect(seen).toHaveLength(1);
-      expect(seen[0]!.ref).toBeNull();
-      expect(seen[0]!.options).toMatchObject({
-        voice_model_path: join(dataDir, "voice-models", id, "model.pth"),
-        retrieval_index_path: join(dataDir, "voice-models", id, "model.index"),
-        retrieval_blend: 0.5,
-        semitone_shift: -12,
+      expect(seen[0]!.target).toMatchObject({
+        modelPath: join(dataDir, "voice-models", id, "model.pth"),
+        indexPath: join(dataDir, "voice-models", id, "model.index"),
       });
+      expect(seen[0]!.target.refPath).toBeUndefined();
+      expect(seen[0]!.semitones).toBe(-12);
 
       // Without auto_octave, the caller's semitones are used as given.
       const chosen = await app.inject({
@@ -410,7 +410,7 @@ describe("trained singing voices", { timeout: 30_000 }, () => {
         payload: { model: TRAINED_VOICE_MODEL, source_sound_id: sourceId, voice_id: id, semitones: 0 },
       });
       await waitForJob(app, chosen.json().job_id);
-      expect(seen[1]!.options).toMatchObject({ semitone_shift: 0 });
+      expect(seen[1]!.semitones).toBe(0);
     } finally {
       get.mockRestore();
     }
@@ -429,12 +429,12 @@ describe("trained singing voices", { timeout: 30_000 }, () => {
     });
     const svc = app.soundbox;
     const real = svc.models.get(TRAINED_VOICE_MODEL);
-    const tried: (Record<string, string | number> | undefined)[] = [];
+    const tried: VcTarget[] = [];
     const fakeModel = Object.create(real) as typeof real;
     Object.defineProperty(fakeModel, "loaded", { get: () => true });
-    fakeModel.convert = async (_path, _ref, options) => {
-      tried.push(options?.requestOptions);
-      if (options?.requestOptions?.["retrieval_index_path"]) {
+    fakeModel.convert = async (_path, target) => {
+      tried.push(target);
+      if (target.indexPath) {
         throw new Error("audiocpp_cli failed: unknown RVC request option: retrieval_index_path");
       }
       return { audio: [new Float32Array(40_000)], sampleRate: 40_000 };
@@ -448,8 +448,9 @@ describe("trained singing voices", { timeout: 30_000 }, () => {
       });
       expect((await waitForJob(app, resp.json().job_id)).status).toBe("done");
       expect(tried).toHaveLength(2);
-      expect(tried[1]).not.toHaveProperty("retrieval_index_path");
-      expect(tried[1]).toHaveProperty("voice_model_path");
+      expect(tried[0]!.indexPath).toBeTruthy();
+      expect(tried[1]!.indexPath).toBeNull();
+      expect(tried[1]!.modelPath).toBeTruthy();
     } finally {
       get.mockRestore();
     }

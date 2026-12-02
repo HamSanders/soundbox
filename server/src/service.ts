@@ -41,6 +41,7 @@ import {
   catalogById,
   userModelSpecs,
   type EditSpec,
+  type VcTarget,
 } from "./models/audiocpp.js";
 import { listGpus, pickGpu } from "./gpu.js";
 import { HistoryStore } from "./history.js";
@@ -158,6 +159,17 @@ function trimTrailingSlashes(value: string): string {
 
 function now(): string {
   return new Date().toISOString();
+}
+
+/** Who a conversion sings as, plus the name it gets in the library. A
+ *  trained voice also carries its training record, for `auto_octave`. */
+type ConvertTarget = VcTarget & { label: string; trained?: TrainedVoiceInfo | null };
+
+/** Scale `audio` down so its sample peak is at most `db` dBFS. Never up. */
+function ceilingDb(audio: dsp.Audio, db: number): dsp.Audio {
+  let peak = 0;
+  for (const ch of audio) for (const v of ch) peak = Math.max(peak, Math.abs(v));
+  return peak > 10 ** (db / 20) ? dsp.peakNormalize(audio, db) : audio;
 }
 
 /**
@@ -3289,126 +3301,205 @@ export class MirliService {
     if (source === null) {
       throw new ModelError(`Sound '${request.source_sound_id}' not found.`);
     }
-    const voice = this.db.getVoice(request.voice_id);
-    if (voice === null) throw new ModelError(`Voice '${request.voice_id}' not found.`);
-    if (voice.kind === "trained") {
-      if (voice.trained?.status !== "ready" || this.trainedModelFiles(voice.id) === null) {
-        throw new ModelError(`'${voice.name}' has not finished training yet.`);
+    // A trained voice is an RVC model: it runs on that family whatever model
+    // the caller named, since no other family can read it.
+    if (request.voice_id && !request.model_voice) {
+      const voice = this.db.getVoice(request.voice_id);
+      if (voice?.kind === "trained") {
+        if (voice.trained?.status !== "ready" || this.trainedModelFiles(voice.id) === null) {
+          throw new ModelError(`'${voice.name}' has not finished training yet.`);
+        }
+        request = { ...request, model: TRAINED_VOICE_MODEL };
       }
-      // A trained voice is an RVC model: it runs on the rvc family whatever
-      // model the caller named, since no other family can read it.
-      const req = { ...request, model: TRAINED_VOICE_MODEL };
-      return this.jobs.submit("convert", { ...req }, (handle) => this.runConvert(handle, req, source));
+    }
+    const info = this.models.get(request.model).describe(); // throws on an unknown id
+    if (info.task !== "vc") throw new ModelError(`${info.name} is not a voice-conversion model.`);
+    // Resolved now, not in the job: a voice the model cannot use is the
+    // caller's mistake and should come back as a 400, not a failed job.
+    const target = this.vcTarget(request, info);
+    // Only for the mapped singing models, whose limit was measured; the older
+    // speech entries' 60 s is a guess nobody has enforced.
+    if (info.vc_controls && source.duration_s > info.max_duration_s) {
+      throw new ModelError(
+        `'${source.name}' is ${Math.round(source.duration_s)} s long; ${info.name} takes up to ` +
+          `${Math.round(info.max_duration_s)} s. Trim it first.`,
+      );
+    }
+    if (request.isolate_vocals && request.separator) {
+      const sep = this.models.get(request.separator).describe();
+      if (sep.task !== "sep") throw new ModelError(`${sep.name} does not separate stems.`);
+    }
+    const runner = async (handle: JobHandle): Promise<Record<string, unknown>> =>
+      this.runConvert(handle, request, source, target);
+    return this.jobs.submit("convert", { ...request }, runner);
+  }
+
+  /**
+   * Who a conversion should sound like, as files and names the model takes.
+   *
+   * Three sources, checked in this order:
+   *   - `model_voice`: a voice the package ships (RVC's four).
+   *   - a "trained" voice: its RVC model and retrieval index in
+   *     `voice-models/<id>/` (see runTrainVoice).
+   *   - a saved clone's reference clip, for a zero-shot family (Seed-VC).
+   */
+  private vcTarget(req: ConvertRequest, info: ModelInfo): ConvertTarget {
+    if (req.model_voice) {
+      if (!info.voice_ids.includes(req.model_voice)) {
+        throw new ModelError(
+          info.voice_ids.length
+            ? `${info.name} has no voice '${req.model_voice}' (it has ${info.voice_ids.join(", ")}).`
+            : `${info.name} ships no voices; pick a saved voice instead.`,
+        );
+      }
+      const name = req.model_voice;
+      return { voiceId: name, label: name.charAt(0).toUpperCase() + name.slice(1) };
+    }
+    if (!req.voice_id) throw new ModelError("Pick a voice to convert to.");
+    const voice = this.db.getVoice(req.voice_id);
+    if (voice === null) throw new ModelError(`Voice '${req.voice_id}' not found.`);
+    if (voice.kind === "trained") {
+      const files = this.trainedModelFiles(voice.id);
+      if (files === null) throw new ModelError(`'${voice.name}' has no trained model on disk. Train it again.`);
+      if (!info.vc_controls?.voice_model_option) {
+        throw new ModelError(`${info.name} cannot load a trained voice model.`);
+      }
+      return { modelPath: files.model, indexPath: files.index, label: voice.name, trained: voice.trained ?? null };
     }
     if (voice.kind !== "clone") {
       throw new ModelError(
         `'${voice.name}' is a built-in voice. Voice conversion needs a cloned voice with a reference clip to match against.`,
       );
     }
-    const runner = async (handle: JobHandle): Promise<Record<string, unknown>> =>
-      this.runConvert(handle, request, source);
-    return this.jobs.submit("convert", { ...request }, runner);
+    if (info.vc_controls && !info.vc_controls.voice_reference) {
+      throw new ModelError(
+        `${info.name} cannot use a reference clip: its voices are trained models. ` +
+          `Train '${voice.name}' first, or pick one of its own voices.`,
+      );
+    }
+    const refPath = this.voiceRefPath(voice.id);
+    if (refPath === null) throw new ModelError(`Voice '${voice.name}' has no reference clip.`);
+    return { refPath, label: voice.name };
   }
 
   private async runConvert(
     handle: JobHandle,
     req: ConvertRequest,
     source: Sound,
+    target: ConvertTarget,
   ): Promise<Record<string, unknown>> {
-    const model = this.models.get(req.model);
-    const info = model.describe();
-    if (info.task !== "vc") {
-      throw new ModelError(`${info.name} is not a voice-conversion model.`);
+    const sourcePath = this.absolutePath(source.id);
+    if (sourcePath === null) throw new ModelError(`Source sound '${source.id}' has no file on disk.`);
+    let { audio: input, sampleRate: inputRate } = dsp.readWav(sourcePath);
+
+    // A mix goes in, its vocal comes out: split first and keep only that
+    // stem. The stems are scratch, not library sounds — the user asked for a
+    // conversion, and a pile of drums and bass would be clutter.
+    if (req.isolate_vocals) {
+      const sepId = req.separator ?? (await this.pickSeparator());
+      const sep = this.models.get(sepId);
+      if (!sep.loaded) {
+        handle.phase("loading", `Loading ${sep.describe().name}`);
+        await this.models.load(sepId, (f, m) => handle.progress(f * 0.1, m, "loading"));
+      }
+      const sepRate = sep.describe().sample_rate;
+      const dir = await mkdtemp(join(tmpdir(), "soundbox-vc-isolate-"));
+      try {
+        const path = join(dir, "mix.wav");
+        dsp.writeWav(path, inputRate === sepRate ? input : dsp.resampleAudio(input, inputRate, sepRate), sepRate);
+        handle.checkCancelled();
+        handle.phase("generating", "Removing the instrumental");
+        const stems = await sep.separate(path, {
+          progress: reporter(handle, 0.1, 0.25, "Removing the instrumental"),
+        });
+        const vocals = selectStems(stems, { keep: ["vocals"], rest: "discard" }).kept[0];
+        if (!vocals) {
+          throw new ModelError(
+            `${sep.describe().name} produced ${stems.map((x) => x.stemName).join(", ") || "no stems"}, no vocals.`,
+          );
+        }
+        input = dsp.toChannelsFirst(vocals.audio.audio);
+        inputRate = vocals.audio.sampleRate;
+      } finally {
+        await rm(dir, { recursive: true, force: true }).catch(() => {});
+      }
     }
 
+    const model = this.models.get(req.model);
+    const info = model.describe();
     if (!model.loaded) {
       handle.phase("loading", `Loading ${info.name}`);
-      await this.models.load(req.model, (f, m) => handle.progress(f * 0.3, m, "loading"));
+      await this.models.load(req.model, (f, m) => handle.progress(0.25 + f * 0.1, m, "loading"));
     }
     this.models.touch();
 
-    const sourcePath = this.absolutePath(source.id);
-    if (sourcePath === null) throw new ModelError(`Source sound '${source.id}' has no file on disk.`);
-    const target = this.db.getVoice(req.voice_id);
-    const trainedFiles = target?.kind === "trained" ? this.trainedModelFiles(target.id) : null;
-    if (target?.kind === "trained" && trainedFiles === null) {
-      throw new ModelError(`'${target.name}' has no trained model on disk. Train it again.`);
-    }
-    const refPath = trainedFiles ? null : this.voiceRefPath(req.voice_id);
-    if (!trainedFiles && refPath === null) {
-      throw new ModelError(`Voice '${req.voice_id}' has no reference clip.`);
-    }
+    // Mono at the model's rate: these loaders are trained at one rate and
+    // reject anything else rather than resampling, and a vocal is one voice.
+    const mono = input.length > 1 ? [dsp.mixToMono(input)] : input;
+    const tmpDir = await mkdtemp(join(tmpdir(), "soundbox-vc-input-"));
+    const inputPath = join(tmpDir, "input.wav");
+    dsp.writeWav(
+      inputPath,
+      inputRate === info.sample_rate ? mono : dsp.resampleAudio(mono, inputRate, info.sample_rate),
+      info.sample_rate,
+    );
 
-    // Same rate-matching rule the separation path needs — these loaders are
-    // trained at one rate and reject anything else rather than resampling.
-    let inputPath = sourcePath;
-    let tmpDir: string | null = null;
-    const { audio: sourceAudio, sampleRate: sourceRate } = dsp.readWav(sourcePath);
-    if (sourceRate !== info.sample_rate) {
-      tmpDir = await mkdtemp(join(tmpdir(), "soundbox-vc-resample-"));
-      inputPath = join(tmpDir, "resampled.wav");
-      dsp.writeWav(
-        inputPath,
-        dsp.resampleAudio(sourceAudio, sourceRate, info.sample_rate),
-        info.sample_rate,
-      );
-    }
-
-    // A trained voice sings at its own pitch: move the melody by the octave
-    // that brings the source nearest it, unless the caller chose a shift.
-    let shift: number | null = null;
-    const requestOptions: Record<string, string | number> = {};
-    if (trainedFiles) {
-      shift = req.auto_octave
-        ? suggestedShift(medianPitch(sourceAudio, sourceRate), target?.trained?.f0_median_hz ?? null)
+    // A trained voice sings at its own pitch: with auto_octave, move the
+    // melody by the octave that brings the source (its vocal, once isolated)
+    // nearest it.
+    const semitones =
+      req.auto_octave && target.trained
+        ? suggestedShift(medianPitch(mono, inputRate), target.trained.f0_median_hz)
         : (req.semitones ?? 0);
-      requestOptions["voice_model_path"] = trainedFiles.model;
-      requestOptions["semitone_shift"] = shift;
-      if (trainedFiles.index) {
-        requestOptions["retrieval_index_path"] = trainedFiles.index;
-        requestOptions["retrieval_blend"] = 0.5;
-      }
-    }
 
     handle.checkCancelled();
     handle.phase("generating", "Converting voice");
     let converted;
-    const run = (options: Record<string, string | number>) =>
-      model.convert(inputPath, refPath, {
+    const run = (t: VcTarget) =>
+      model.convert(inputPath, t, {
         seed: req.seed ?? null,
-        progress: reporter(handle, 0.3, 0.62, "Converting voice"),
-        ...(trainedFiles ? { requestOptions: options } : {}),
+        semitones,
+        strength: req.strength ?? null,
+        progress: reporter(handle, 0.35, 0.6, "Converting voice"),
       });
     try {
       try {
-        converted = await run(requestOptions);
+        converted = await run(target);
       } catch (err) {
         // audio.cpp before 0.9.x lists the index option but refuses it
         // (docs/singing-voice-training.md). The model alone still converts.
-        if (!("retrieval_index_path" in requestOptions) || !/retrieval_index_path/.test(String(err))) throw err;
-        const rest = { ...requestOptions };
-        delete rest["retrieval_index_path"];
-        delete rest["retrieval_blend"];
-        converted = await run(rest);
+        if (!target.indexPath || !/retrieval_index_path/.test(String(err))) throw err;
+        log.warning(`${req.model}: this audio.cpp refuses retrieval_index_path; converting without the index`);
+        converted = await run({ ...target, indexPath: null });
       }
     } finally {
-      if (tmpDir) await rm(tmpDir, { recursive: true, force: true }).catch(() => {});
+      await rm(tmpDir, { recursive: true, force: true }).catch(() => {});
     }
 
     handle.checkCancelled();
     handle.progress(0.95, "Writing audio", "encoding");
 
-    const voice = this.db.getVoice(req.voice_id);
     const soundId = randomUUID();
     const path = join(this.config.paths.sounds, `${soundId}.wav`);
     const settings = this.config.settings;
+    // Re-levelled like any render: Seed-VC's singing route comes out hot
+    // (-11 LUFS, touching full scale), RVC's quiet (-21 LUFS). Then a -1 dBFS
+    // ceiling rather than the usual -0.1: RVC leaves isolated spikes well
+    // above the vocal, and levelled to -0.1 they overshoot between samples
+    // (+0.1 dBTP measured on a 4-minute conversion).
+    let leveled = dsp.toChannelsFirst(converted.audio);
+    if (settings.normalize_lufs !== null) {
+      leveled = dsp.normalizeLoudness(leveled, converted.sampleRate, settings.normalize_lufs);
+    }
+    leveled = ceilingDb(leveled, -1);
     const { sizeBytes, durationS, peaks, channels } = dsp.processAndWrite(
-      converted.audio,
+      leveled,
       converted.sampleRate,
       path,
-      { trim: false, normalizeLufs: settings.normalize_lufs },
+      { trim: false, normalizeLufs: null },
     );
 
+    const shift = semitones ? ` ${semitones > 0 ? "+" : ""}${semitones} st` : "";
     const origin = req.origin ?? null;
     const sound: Sound = {
       id: soundId,
@@ -3426,19 +3517,19 @@ export class MirliService {
       peaks,
       favorite: false,
       tags: source.tags,
-      name: `${source.name} (${voice?.name ?? "converted"})`,
+      name: `${source.name} (${target.label}${shift})`,
       size_bytes: sizeBytes,
       session_id: req.session_id ?? source.session_id,
       project_id: req.project_id ?? null,
       source: origin?.source ?? source.source,
       client: originLabel(origin) ?? source.client,
       parent_id: source.id,
-      voice_id: req.voice_id,
+      voice_id: req.voice_id ?? null,
     };
     this.db.insertSound(sound, `${soundId}.wav`);
 
     this.models.touch();
-    return shift === null ? { sounds: [soundId] } : { sounds: [soundId], pitch_shift: shift };
+    return target.trained ? { sounds: [soundId], pitch_shift: semitones } : { sounds: [soundId] };
   }
 
   /** Filesystem path — MCP clients need this, HTTP clients need `file`. */

@@ -24,7 +24,7 @@
 
 import type { Audio } from "../audio/dsp.js";
 import type { ModelInfo, ModelProvider } from "../schemas.js";
-import type { EditSpec, ProgressFn } from "./audiocpp.js";
+import type { EditSpec, ProgressFn, VcSettings, VcTarget } from "./audiocpp.js";
 
 /** What every task method returns: samples plus the rate they are at. */
 export interface RenderedAudio {
@@ -64,14 +64,6 @@ export type StreamChunk =
  *  module a model implementation already imports. */
 export type { ModelProvider } from "../schemas.js";
 
-export interface ConvertOptions {
-  seed?: number | null;
-  progress?: ProgressFn;
-  /** Per-request options for the family, on top of the catalogue's own,
-   *  e.g. RVC's voice_model_path and semitone_shift. */
-  requestOptions?: Record<string, string | number>;
-}
-
 export interface GenerationModel {
   readonly id: string;
   readonly provider: ModelProvider;
@@ -107,13 +99,12 @@ export interface GenerationModel {
     text: string,
     options: SpeakOptions & { signal: AbortSignal },
   ): AsyncGenerator<StreamChunk>;
-  /** Re-voice a recording. `voiceRefPath` is the clip to match, or null for a
-   *  family that takes its voice another way: RVC reads a trained model named
-   *  in `requestOptions` (`voice_model_path`). */
+  /** Re-voice a clip. `target` names the voice (a reference clip, a voice
+   *  the package ships, or a trained checkpoint); see audiocpp.ts VcTarget. */
   convert(
     sourceWavPath: string,
-    voiceRefPath: string | null,
-    options?: ConvertOptions,
+    target: VcTarget,
+    options?: VcSettings & { seed?: number | null; progress?: ProgressFn },
   ): Promise<RenderedAudio>;
   separate(
     sourceWavPath: string,

@@ -141,6 +141,23 @@ export interface ModelDefaults {
   cfg?: number | null;
 }
 
+/** How a voice-conversion model is steered; see server/src/schemas.ts. */
+export interface VcControls {
+  /** Takes a reference clip. False for RVC, whose voices are trained models. */
+  voice_reference: boolean;
+  /** Has voices of its own to pick (its `voice_ids`). */
+  voice_option: string | null;
+  /** Can load a voice trained from your recordings. */
+  voice_model_option: string | null;
+  voice_index_option: string | null;
+  /** Can shift the sung pitch by semitones. */
+  semitones_option: string | null;
+  /** The knob behind "strength", with its default on a 0-1 scale (min-max). */
+  strength: { option: string; min: number; max: number; default: number; note: string } | null;
+  /** Keeps a sung melody through the conversion. */
+  singing: boolean;
+}
+
 export interface Model {
   id: string;
   name: string;
@@ -173,6 +190,9 @@ export interface Model {
    *  (e.g. Chatterbox) — pickers must not offer a "Model default" choice for
    *  one of these. */
   requires_voice_reference?: boolean;
+  /** "vc" models: what a conversion can be steered with. Null or absent for
+   *  every other task, and on an older server. */
+  vc_controls?: VcControls | null;
   /** What kind of model this is, for the Generate composer's category tabs.
    *  "sfx"/"music"/"voice" are prompt-driven generation flavours, "utility"
    *  covers non-generative engines like stem separation. */
@@ -419,16 +439,24 @@ export interface SpeakRequest {
 export interface ConvertRequest {
   model: string;
   source_sound_id: string;
-  /** A "clone" voice (its reference clip is matched zero-shot) or a ready
-   *  "trained" voice (its own model; the server runs it on the rvc family
-   *  whatever `model` says). */
-  voice_id: string;
-  /** Semitones to move the melody first, -24 to 24 (default 0). */
+  /** A saved voice: a clone's reference clip, or a ready "trained" voice
+   *  (its own model; the server runs it on the rvc family whatever `model`
+   *  says). */
+  voice_id?: string | null;
+  /** Instead of a saved voice, one the model ships (RVC's own voices). */
+  model_voice?: string | null;
+  /** Shift the sung pitch, -24 to 24 semitones. */
   semitones?: number;
   /** trained voices: ignore `semitones` and use the server's suggestion, the
    *  octave nearest the voice's own register. `result.pitch_shift` reports
    *  what was used. */
   auto_octave?: boolean;
+  /** 0-1 onto the model's strength knob; null keeps its default. */
+  strength?: number | null;
+  /** Split the source first and convert only its vocal. */
+  isolate_vocals?: boolean;
+  /** Which separator to split with; the server picks when absent. */
+  separator?: string | null;
   seed?: number | null;
   session_id?: string | null;
   project_id?: string | null;

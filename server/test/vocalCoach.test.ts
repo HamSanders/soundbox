@@ -41,11 +41,16 @@ describe("buildSteps", () => {
     }
   });
 
-  it("starts each scale a whole step higher until the fifth would leave the range", () => {
-    const scales = steps.filter((s) => s.id.startsWith("scale-")).map((s) => Number(s.id.split("-")[1]));
-    expect(scales[0]).toBe(45);
-    expect(scales.every((n, i) => i === 0 || n - scales[i - 1]! === 2)).toBe(true);
-    expect(scales.at(-1)! + 7).toBeLessThanOrEqual(69);
+  it("keeps the warm-ups short: three slow scales, low, middle and high, inside the range", () => {
+    const scales = steps.filter((s) => s.id.startsWith("scale-"));
+    expect(scales.map((s) => s.id)).toEqual(["scale-low", "scale-middle", "scale-high"]);
+    for (const s of scales) {
+      const notes = s.path!.kind === "steps" ? s.path!.notes : [];
+      expect(notes.every((n) => n.d >= 0.9)).toBe(true);
+      expect(Math.min(...notes.map((n) => n.m))).toBeGreaterThanOrEqual(45);
+      expect(Math.max(...notes.map((n) => n.m))).toBeLessThanOrEqual(69);
+    }
+    expect(steps.filter((s) => s.section <= 3).length).toBe(8);
   });
 
   it("has unique ids, so kept takes map back to one exercise", () => {

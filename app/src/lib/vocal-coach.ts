@@ -79,31 +79,51 @@ export function buildSteps(low: number, high: number): CoachStep[] {
   const steps: CoachStep[] = [];
   const span = high - low;
 
-  const slides: [string, string][] = [...VOWELS.slice(0, 4), ["mm", "a hum, lips closed"]];
-  slides.forEach(([v, hint], i) =>
+  // Warm-ups map your range; they are not the training material. Applio and
+  // the RVC guides ask for clean singing covering your low and high notes
+  // and every vowel, not exercises, and the first hand-trained voice
+  // (mirli-voice-training/NOTES.md) showed why: 5.5 minutes of mostly
+  // exercises held 142 s of singing, and the highs broke for want of words.
+  // So: two slides, three slow scales (low, middle, high), three held notes,
+  // then the songs and sing-alongs that do the real work.
+  const slides: [string, string, string][] = [
+    ["ah", "as in father", "Soft this time."],
+    ["oo", "as in moon", "Full voice."],
+  ];
+  for (const [v, hint, how] of slides) {
     steps.push({
       id: `slide-${v}`,
       section: 1,
       sectionName: SECTIONS[0],
       title: `Slide on “${v}”`,
-      how: `Slide from your low note up to your high note and back down on “${v}” (${hint}). Follow the line. ${i % 2 ? "Full voice." : "Soft this time."}`,
-      path: { kind: "glide", d: 7, pts: [{ t: 0, m: low }, { t: 3.5, m: high }, { t: 7, m: low }] },
-    }),
-  );
-
-  // Five-note scales, a whole step higher each time, vowels rotating.
-  const pattern = [0, 2, 4, 5, 7, 5, 4, 2, 0];
-  for (let s = low, k = 0; s + 7 <= high; s += 2, k++) {
-    const [v, hint] = VOWELS[k % VOWELS.length];
-    steps.push({
-      id: `scale-${s}-${v}`,
-      section: 2,
-      sectionName: SECTIONS[1],
-      title: `Scale from ${noteName(s)} on “${v}”`,
-      how: `Up five notes and back on “${v}” (${hint}). Each scale starts a step higher; skip the ones that strain.`,
-      path: { kind: "steps", d: pattern.length * 0.55, notes: pattern.map((o, i) => ({ t: i * 0.55, d: 0.52, m: s + o })) },
+      how: `Slide from your low note up to your high note and back down on “${v}” (${hint}). Follow the line. ${how}`,
+      path: { kind: "glide", d: 8, pts: [{ t: 0, m: low }, { t: 4, m: high }, { t: 8, m: low }] },
     });
   }
+
+  // Up five notes and back, a second a note: slow enough to land each one.
+  const pattern = [0, 2, 4, 5, 7, 5, 4, 2, 0];
+  const NOTE_S = 1;
+  const starts: [string, number][] = [
+    ["low", low],
+    ["middle", Math.round(low + (span - 7) / 2)],
+    ["high", high - 7],
+  ];
+  starts.forEach(([where, s], k) => {
+    const [v, hint] = VOWELS[[0, 3, 1][k]!]!;
+    steps.push({
+      id: `scale-${where}`,
+      section: 2,
+      sectionName: SECTIONS[1],
+      title: `A ${where} scale on “${v}”`,
+      how: `Up five notes from ${noteName(s)} and back on “${v}” (${hint}), one note a second. Listen first if you want to hear it.`,
+      path: {
+        kind: "steps",
+        d: pattern.length * NOTE_S,
+        notes: pattern.map((o, i) => ({ t: i * NOTE_S, d: NOTE_S - 0.06, m: s + o })),
+      },
+    });
+  });
 
   const holds: [string, number][] = [
     ["low", low + 2],
@@ -111,17 +131,15 @@ export function buildSteps(low: number, high: number): CoachStep[] {
     ["high", high - 2],
   ];
   for (const [where, m] of holds) {
-    for (const how of ["soft", "loud"] as const) {
-      steps.push({
-        id: `hold-${where}-${how}`,
-        section: 3,
-        sectionName: SECTIONS[2],
-        title: `Hold a ${where} note, ${how}`,
-        how: `Hold ${noteName(m)} on “ah” for 5 seconds, ${how === "soft" ? "quietly but not breathy" : "full voice, without straining"}.`,
-        path: { kind: "steps", d: 5, notes: [{ t: 0, d: 5, m }] },
-        guide: { kind: "steps", d: 1.5, notes: [{ t: 0, d: 1.5, m }] },
-      });
-    }
+    steps.push({
+      id: `hold-${where}`,
+      section: 3,
+      sectionName: SECTIONS[2],
+      title: `Hold a ${where} note`,
+      how: `Hold ${noteName(m)} on “ah” for 5 seconds, full voice, without straining.`,
+      path: { kind: "steps", d: 5, notes: [{ t: 0, d: 5, m }] },
+      guide: { kind: "steps", d: 1.5, notes: [{ t: 0, d: 1.5, m }] },
+    });
   }
 
   const songs: ["A" | "B" | "C" | "D", string][] = [

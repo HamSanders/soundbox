@@ -83,6 +83,52 @@ export class CoachEngine {
     return this.running;
   }
 
+  /** The sing-along track's melody, as glides in track seconds. */
+  private along: { t: number; m: number }[][] | null = null;
+
+  /**
+   * Give the roll the sing-along track's melody (lib/along-guide.ts). From
+   * then on, whenever the track plays here, its line scrolls on the roll in
+   * time with it: grey while you listen, green while you record.
+   */
+  setAlong(guide: { contour: (number | null)[]; hop: number; shift: number } | null): void {
+    if (!guide) {
+      this.along = null;
+      return;
+    }
+    const runs: { t: number; m: number }[][] = [];
+    let run: { t: number; m: number }[] = [];
+    guide.contour.forEach((m, i) => {
+      const prev = run[run.length - 1];
+      if (m === null || (prev && Math.abs(m + guide.shift - prev.m) > 3)) {
+        if (run.length > 3) runs.push(run);
+        run = [];
+      }
+      if (m !== null) run.push({ t: i * guide.hop, m: m + guide.shift });
+    });
+    if (run.length > 3) runs.push(run);
+    this.along = runs;
+  }
+
+  private showAlong(offset: number, kind: "guide" | "sing"): void {
+    if (!this.along) return;
+    this.live.targets = this.along.map((pts) => ({ kind, glide: true as const, pts: pts.map((p) => ({ t: p.t + offset, m: p.m })) }));
+  }
+
+  /** Where the sing-along track is, in its own seconds, while it plays. */
+  get trackTime(): number | null {
+    return this.media && !this.media.paused ? this.media.currentTime : null;
+  }
+
+  /** Line the melody up with the track each time it (re)starts playing. */
+  private followTrack(media: HTMLAudioElement, kind: "guide" | "sing"): void {
+    const sync = () => {
+      if (this.ctx) this.showAlong(this.ctx.currentTime - media.currentTime, kind);
+    };
+    media.addEventListener("playing", sync);
+    media.addEventListener("seeked", sync);
+  }
+
   /** Playing the exercise or the track to you, before you record. */
   get auditioning(): boolean {
     return this.auditionEnd !== null;
@@ -123,6 +169,7 @@ export class CoachEngine {
       this.media = new Audio(backingUrl);
       this.media.volume = 0.8;
       this.media.onended = done;
+      this.followTrack(this.media, "guide");
       void this.media.play().catch(done);
     } else {
       done();
@@ -248,6 +295,7 @@ export class CoachEngine {
   preview(step: CoachStep | null): void {
     if (this.running) return;
     this.live.targets = step?.path ? segmentsFor(step.path, this.now() + 1.5, "guide") : [];
+    if (!step?.path && step?.along) this.showAlong(this.now() + 1.5, "guide");
   }
 
   /** Listen for a held note for three seconds; its median, or null. */
@@ -442,6 +490,7 @@ export class CoachEngine {
       // decoded is 100 MB of floats, and it only has to play.
       this.media = new Audio(backingUrl);
       this.media.volume = 0.7;
+      this.followTrack(this.media, "sing");
       this.media.onended = () => this.stopFree?.();
       void this.media.play().catch(() => {});
     }

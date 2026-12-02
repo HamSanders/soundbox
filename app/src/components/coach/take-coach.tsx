@@ -32,6 +32,8 @@ import { api, errorMessage, type Voice } from "@/lib/api";
 import { CoachEngine, clock, type RecordedTake } from "@/lib/coach-engine";
 import { useCoachStore, useVoiceCoach } from "@/lib/coach-store";
 import { formatDuration } from "@/lib/format";
+import { parseScript } from "@/lib/music-track";
+import { alongGuide, lineAtTime, type AlongGuide } from "@/lib/along-guide";
 import { detectKey, keyName, type Mode as KeyMode, type SongKey } from "@/lib/key-detect";
 import {
   ChartNoAxesGanttIcon,
@@ -149,9 +151,57 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
       )
     : [];
 
+  // The sing-along track's melody and lyric timing (lib/along-guide.ts).
+  const [guide, setGuide] = useState<AlongGuide | null>(null);
+  const [guideStatus, setGuideStatus] = useState<string | null>(null);
+  const alongLines = useMemo(() => (step.along && backing?.lyrics ? parseScript(backing.lyrics) : []), [step.along, backing?.lyrics]);
+  const sungLines = alongLines.filter((l) => !l.isTag).length;
+  useEffect(() => {
+    setGuide(null);
+    engine.setAlong(null);
+    if (!step.along || !backing) {
+      setGuideStatus(null);
+      return;
+    }
+    let live = true;
+    setGuideStatus("Getting the track ready…");
+    alongGuide(backing, sungLines, coach.low, coach.high, (msg) => live && setGuideStatus(msg))
+      .then((g) => {
+        if (!live) return;
+        engine.setAlong(g);
+        setGuide(g);
+        setGuideStatus(null);
+      })
+      .catch((err: unknown) => live && setGuideStatus(`No melody line: ${errorMessage(err)}`));
+    return () => {
+      live = false;
+    };
+  }, [engine, step.along, backing, sungLines, coach.low, coach.high]);
+
   useEffect(() => {
     if (mode === "idle") engine.preview(step);
-  }, [engine, step, mode, micOn]);
+  }, [engine, step, mode, micOn, guide]);
+
+  // The current lyric line, from the track's own clock while it plays.
+  const [line, setLine] = useState(-1);
+  useEffect(() => {
+    if (!guide) {
+      setLine(-1);
+      return;
+    }
+    const id = window.setInterval(() => {
+      const t = engine.trackTime;
+      setLine((prev) => {
+        const next = t === null ? prev : lineAtTime(guide.lineStarts, t);
+        return next === prev ? prev : next;
+      });
+    }, 120);
+    return () => window.clearInterval(id);
+  }, [engine, guide]);
+  const lineEls = useRef(new Map<number, HTMLElement>());
+  useEffect(() => {
+    lineEls.current.get(line)?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [line]);
 
   const cov = useMemo(() => sumCoverage(Object.values(coach.kept)), [coach.kept]);
   const voiced = Object.values(coach.kept).reduce((n, t) => n + t.voiced, 0);
@@ -530,7 +580,37 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
 
   const words = (
     <div className="h-full overflow-y-auto px-5 py-4">
-      {lyrics ? (
+      {alongLines.length > 0 ? (
+        <div className="space-y-1">
+          {guideStatus && <p className="readout text-muted-foreground pb-2">{guideStatus}</p>}
+          {alongLines.map((l, i) =>
+            l.isTag ? (
+              <p key={i} className="label-caps text-muted-foreground pt-3">
+                {l.text.replace(/[[\]]/g, "")}
+              </p>
+            ) : (
+              <p
+                key={i}
+                ref={(el) => {
+                  if (el) lineEls.current.set(l.sungIndex, el);
+                  else lineEls.current.delete(l.sungIndex);
+                }}
+                className={cn(
+                  "text-lg leading-snug transition-colors duration-200",
+                  !guide ? "text-foreground" : l.sungIndex === line ? "text-foreground font-semibold" : "text-muted-foreground/70",
+                )}
+              >
+                {l.text}
+              </p>
+            ),
+          )}
+          {guide && (
+            <p className="text-muted-foreground pt-4 text-xs">
+              Lines follow the track, timed to where its vocal sings. Close, not exact.
+            </p>
+          )}
+        </div>
+      ) : lyrics ? (
         <p className="text-lg leading-relaxed whitespace-pre-line">{lyrics}</p>
       ) : (
         <p className="text-muted-foreground text-sm">This exercise has no words: sing the vowel it names.</p>

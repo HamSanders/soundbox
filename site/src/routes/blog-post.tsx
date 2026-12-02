@@ -69,7 +69,7 @@ export function BlogPostPage() {
             description: post.description,
             datePublished: post.date,
             ...(post.updated ? { dateModified: post.updated } : {}),
-            author: { "@type": "Person", name: post.author },
+            author: { "@type": "Organization", name: post.author },
           },
         ]}
       />

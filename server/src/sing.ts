@@ -118,6 +118,8 @@ export function listSingVoices(dir: string | null = singVoicesDir()): SingVoice[
 }
 
 export interface SingRequest {
+  /** "A minor", "F# major": ACE-Step's keyscale. Null leaves the key to the model. */
+  key?: string | null;
   lyrics: string;
   style: string;
   voice_id: string;
@@ -136,6 +138,7 @@ export interface SingDeps {
     lyrics: string,
     seed: number | null,
     progress: (fraction: number, message?: string) => void,
+    requestOptions?: Record<string, string>,
   ) => Promise<{ audio: dsp.Audio; sampleRate: number }>;
   /** Free the GPU before the CLI steps. */
   unload: () => Promise<void>;
@@ -296,8 +299,13 @@ export async function runSing(
       const base = (n - 1) * span;
       const seed = req.seed !== null ? req.seed + n - 1 : null;
       handle.phase("generating", `Writing the song, take ${n} of ${req.takes}`);
-      const take = await deps.generate(req.style, req.duration_s, req.lyrics, seed, (f, m) =>
-        handle.progress(base + f * span * 0.75, m || `Writing the song, take ${n} of ${req.takes}`, "generating"),
+      const take = await deps.generate(
+        req.key ? `${req.style}, in ${req.key}` : req.style,
+        req.duration_s,
+        req.lyrics,
+        seed,
+        (f, m) => handle.progress(base + f * span * 0.75, m || `Writing the song, take ${n} of ${req.takes}`, "generating"),
+        req.key ? { keyscale: req.key } : {},
       );
       const raw = join(tmp, `take${n}.wav`);
       dsp.writeWav(raw, take.audio, take.sampleRate);
@@ -341,6 +349,13 @@ export async function runSing(
           ? ["--request-option", `retrieval_index_path=${voice.index}`, "--request-option", "retrieval_blend=0.5"]
           : []),
         "--request-option", `semitone_shift=${shift}`,
+        // Follow the input's loudness and leave consonants to the model. On a
+        // line of Hattie Lane's, the defaults (0.25 / 0.33) put 39.5% of the
+        // energy between sung notes into 4-10 kHz hiss against the stand-in's
+        // 9.6%; these settings cut it to 15.0% and scored closer to her
+        // (0.903 vs 0.887). mirli-voice-training/ab-hattie.
+        "--request-option", "rms_mix_rate=1.0",
+        "--request-option", "unvoiced_protection=0.5",
         ...extra,
         "--out", converted,
       );

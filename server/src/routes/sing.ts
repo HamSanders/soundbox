@@ -22,6 +22,10 @@ const singSchema = z.object({
   duration_s: z.number().min(10).max(120).default(30),
   takes: z.number().int().min(1).max(3).default(2),
   seed: z.number().int().min(0).nullish(),
+  /** "A minor": sing in this key (ACE-Step's keyscale). */
+  key: z.string().regex(/^[A-G][#b]? (major|minor)$/).nullish(),
+  /** A quick check of the voice: the fast model first, one take. */
+  quick: z.boolean().default(false),
 });
 
 /** XL SFT (what the site tracks were made with) when on disk, then XL Turbo, then the small one. */
@@ -38,23 +42,24 @@ export function registerSing(app: FastifyInstance, svc: MirliService): void {
     const trained = svc.singVoice(req.voice_id);
     if (!trained && !singVoicesDir()) throw new HttpError(404, "That voice isn't trained yet.");
     const downloaded = svc.models.downloadedCatalogIds;
-    const aceModelId = ACE_MODELS.find((id) => downloaded.has(id));
+    const order = req.quick ? ["audiocpp-ace-step-xl-turbo", ...ACE_MODELS] : ACE_MODELS;
+    const aceModelId = order.find((id) => downloaded.has(id));
     if (!aceModelId) throw new HttpError(409, "Download ACE-Step first.");
 
     const runner = (handle: JobHandle) =>
       runSing(
         handle,
-        { ...req, seed: req.seed ?? null },
+        { ...req, seed: req.seed ?? null, key: req.key ?? null },
         {
           aceModelId,
-          generate: async (prompt, durationS, lyrics, seed, progress) => {
+          generate: async (prompt, durationS, lyrics, seed, progress, requestOptions) => {
             if (svc.models.resident !== aceModelId) {
               handle.phase("loading", "Loading ACE-Step");
               await svc.models.load(aceModelId, (f, m) => progress(f * 0.2, m));
             }
             const model = svc.models.get(aceModelId);
             const fn = Object.assign((f: number, m: string) => progress(0.2 + f * 0.8, m), { handle });
-            return model.generate(prompt, durationS, { lyrics, seed, progress: fn });
+            return model.generate(prompt, durationS, { lyrics, seed, progress: fn, requestOptions });
           },
           unload: async () => {
             await svc.models.unload();

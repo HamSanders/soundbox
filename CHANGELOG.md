@@ -8,6 +8,7 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 - **Convert vocals.** A new page beside the Voice Lab sings a recorded vocal again in another voice, keeping the melody, timing and words. Upload, record or pick a vocal, optionally strip the instrumental first, pick a cloned voice (Seed-VC singing) or one of RVC's voices, shift the pitch by semitones, set the strength, and run several conversions at once. Every take lands in your library. Voices trained from your recordings appear there once training exists. `POST /api/convert` takes the same new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
+- **The website and README in 12 more languages.** The homepage, Music, Sound effects, Voices, Studio, Models, MCP, Developers, Press and Download pages are now in Spanish, German, Brazilian Portuguese, Simplified Chinese, French, Arabic, Japanese, Korean, Turkish, Indonesian, Vietnamese and Polish, at /es/, /de/ and so on, with a language menu in the rail, the phone menu and the homepage footer. Arabic reads right to left. The languages are the ones the site's visitors came from most. Docs, blog posts and individual sample, track and model pages stay in English for now. The README has a translation in each language in docs/readme/.
 
 ### Changed
 - **The sound effects page has a side rail, like the music page.** Jump straight to Games, Film & video, World & nature and the other families instead of scrolling one long page. The gap that sat under its panel is gone.

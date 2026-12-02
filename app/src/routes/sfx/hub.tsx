@@ -17,10 +17,8 @@
  */
 
 import { useMemo, useState } from "react";
-import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
-  BotIcon,
   Gamepad2Icon,
   GaugeIcon,
   PlayIcon,
@@ -29,7 +27,6 @@ import {
   SearchIcon,
   SunIcon,
   UserIcon,
-  WifiOffIcon,
   WrenchIcon,
   XIcon,
 } from "@/lib/icons";
@@ -39,7 +36,7 @@ import { SitePanel } from "@/components/site/site-frame";
 import { Input } from "@/components/ui/input";
 import { MarketingLink } from "@/components/marketing-link";
 import { SeoHead } from "@/components/seo-head";
-import { GENERATOR_HREF, MODELS_HUB_HREF } from "@/lib/marketing-links";
+import { GENERATOR_HREF } from "@/lib/marketing-links";
 import {
   GROUP_ORDER,
   SFX_CATEGORIES,
@@ -102,9 +99,12 @@ const GROUP_ICONS: Record<SfxGroup, SiteRailGroup["links"][number]["icon"]> = {
   "Interface & motion": SlidersHorizontalIcon,
 };
 
+/** The sound-effect half of the prompting guide. */
+const SFX_PROMPTING_HREF = "/docs/generating-prompts#describe-a-sound-effect";
+
 /**
  * The rail beside the hub, in the /music page's shape: one jump link per
- * collection family, then the reading sections. It turns the long run of
+ * collection family, then the prompting guide. It turns the long run of
  * shelves into something you can skip around in.
  */
 const RAIL: SiteRailGroup[] = [
@@ -115,9 +115,7 @@ const RAIL: SiteRailGroup[] = [
   {
     heading: "Learn",
     links: [
-      { href: "#prompting", label: "How to prompt", icon: SparklesIcon },
-      { href: "#agents", label: "For agents", icon: BotIcon },
-      { href: "#free", label: "Free and open", icon: WifiOffIcon },
+      { href: SFX_PROMPTING_HREF, label: "How to prompt", icon: SparklesIcon },
     ],
   },
 ];
@@ -152,17 +150,6 @@ function CategoryTile({ category }: { category: SfxCategory }) {
   );
 }
 
-/** A section of plain reading text under the shelves. */
-function Prose({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="scroll-mt-20 pt-14 md:scroll-mt-0">
-      <h2 id={id} className="font-display text-2xl leading-none font-extrabold text-balance uppercase sm:text-3xl">
-        {title}
-      </h2>
-      <div className="text-muted-foreground mt-5 max-w-2xl space-y-4 text-base leading-relaxed">{children}</div>
-    </section>
-  );
-}
 
 export function SfxHubPage() {
   const [query, setQuery] = useState("");
@@ -246,12 +233,6 @@ export function SfxHubPage() {
                 a stone corridor, rain on a window, a laser, a level-up
                 chime. It is a free, open-source alternative to ElevenLabs
                 sound effects, with no account and no per-sound cost.
-              </p>
-              <p className="text-muted-foreground mt-4 max-w-xl text-base leading-relaxed">
-                Browse {PUBLISHED.length} collections below. Each one plays
-                its samples, shows the exact prompt behind every sound and
-                says what tends to go wrong, so you can copy a prompt and
-                make your own.
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Button size="lg" asChild>
@@ -339,55 +320,17 @@ export function SfxHubPage() {
           );
         })}
 
-        <Prose id="prompting" title="How to prompt for a sound effect">
-          <p>
-            Name the material, the action and the space. &ldquo;Scary
-            sound&rdquo; gives a model nothing to work with. &ldquo;Heavy
-            wooden door slamming in a stone corridor&rdquo; tells it what is
-            hit, how hard, and what the room does to the sound afterwards.
-          </p>
-          <p>
-            Every collection on this page is built on that idea. Open one to
-            hear its samples next to the prompts that made them, then change
-            a word and listen to what moves.
-          </p>
-        </Prose>
-
-        <Prose id="agents" title="Let an agent do the sound pass">
-          <p>
-            Mirli runs an MCP server, so a coding agent can make sound
-            effects the same way you do. It calls{" "}
-            <code className="text-foreground font-mono text-sm">soundbox.generate</code>{" "}
-            with a prompt and gets back the path to a WAV it can drop straight
-            into a game, a video or an app.
-          </p>
-          <p className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm">
-            <Link to="/mcp" className="text-foreground underline underline-offset-4">
-              Connect an agent
-            </Link>
-            <Link to="/docs/reference" className="text-foreground underline underline-offset-4">
-              API and MCP reference
+        <section className="border-border/60 mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-8">
+          <p className="text-base">
+            Name the material, the action and the space.{" "}
+            <Link to={SFX_PROMPTING_HREF} className="text-muted-foreground hover:text-foreground underline underline-offset-4">
+              How to prompt for a sound effect
             </Link>
           </p>
-        </Prose>
-
-        <Prose id="free" title="Free, open source and yours to keep">
-          <p>
-            Mirli is MIT-licensed and free. There is no account, no API key
-            and no per-sound cost, and it puts no terms of its own on what
-            you generate.
-          </p>
-          <p>
-            The models are open-weight and run on your own machine, so your
-            prompts and your sounds stay with you. Each sample names the
-            model that made it, because the terms for commercial use come
-            from the model.{" "}
-            <Link to={MODELS_HUB_HREF} className="text-foreground underline underline-offset-4">
-              Read every model&rsquo;s terms
-            </Link>
-            .
-          </p>
-        </Prose>
+          <Button asChild>
+            <Link to="/download">Download Mirli</Link>
+          </Button>
+        </section>
       </main>
       </SitePanel>
       </SiteRailLayout>

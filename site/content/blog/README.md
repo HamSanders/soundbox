@@ -12,7 +12,7 @@ title: Only if the post does not open with its own `# Heading`
 description: The index card's line, and the page's meta description. Under ~155 characters.
 date: 2026-08-25
 updated: 2026-08-26
-author: Anthony Saviano
+author: Mirli
 tags: [engineering, audio.cpp]
 draft: true
 image: /blog/why-audio-cpp.jpg

@@ -9,7 +9,10 @@ to follow [Semantic Versioning](https://semver.org/).
 ### Changed
 - **The sound effects page has a side rail, like the music page.** Jump straight to Games, Film & video, World & nature and the other families instead of scrolling one long page. The gap that sat under its panel is gone.
 - **Sound effect covers match the rest of the site.** The 30 collection covers on /sfx were pink, teal and purple. They are now quiet dusk photographs in charcoal and slate with one small amber light, like the homepage pictures. The 26 collections that have no photo yet show the same dusk with one amber dot instead of a coloured gradient.
-- **Music comes first in the site nav,** then Sound effects. The music page now opens on Sunday Coat, No Ceiling and Hasta Que Salga el Sol.
+- **Music comes first in the site nav,** then Sound effects.
+
+### Fixed
+- **Long ACE-Step extends no longer go silent every 30 seconds.** Extending past the model's maximum runs in passes, and each pass wrote a song ending into its last few seconds, so the finished take had about 3 seconds of dead air at every seam. Each pass now renders a few seconds past what it keeps and drops that ending, and the next pass continues from the music before it. Lyrics are still given whole to every pass, so very long extends can repeat a chorus.
 
 ## [0.7.3] - 2026-12-01
 

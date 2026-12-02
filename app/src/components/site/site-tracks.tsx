@@ -403,7 +403,9 @@ export function SiteTrackRow({
   id?: string;
   tile: ReactNode;
   title: string;
-  href: string;
+  /** The piece's own page. A piece without one (a style sample) shows its
+   *  title as plain text. */
+  href?: string;
   log: string;
   /** A second readout line (a prompt), clamped. */
   detail?: ReactNode;
@@ -446,12 +448,16 @@ export function SiteTrackRow({
         </span>
       </button>
       <div className="flex min-w-0 flex-col gap-0.5">
-        <Link
-          to={href}
-          className="focus-visible:ring-ring/50 block max-w-full truncate rounded text-[15px] leading-snug font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3"
-        >
-          {title}
-        </Link>
+        {href ? (
+          <Link
+            to={href}
+            className="focus-visible:ring-ring/50 block max-w-full truncate rounded text-[15px] leading-snug font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+          >
+            {title}
+          </Link>
+        ) : (
+          <p className="block max-w-full truncate text-[15px] leading-snug font-semibold">{title}</p>
+        )}
         <p className="readout text-muted-foreground truncate" title={log}>
           {log}
         </p>

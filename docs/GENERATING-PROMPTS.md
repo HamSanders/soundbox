@@ -30,14 +30,18 @@ happening to it, and where the listener is.
 
 In the **Styles** box on the **Music** tab:
 
-- **Name specific instruments.** "Muted funk guitar" works better than
-  "guitar".
+- **Name specific instruments and how they are played.** "Muted funk guitar"
+  works better than "guitar", and "staccato low strings, brass stabs, taiko on
+  the downbeat" works better than "epic battle music".
 - **Give a tempo and a key**, such as "120 BPM" and "C minor".
 - **Add a production word or two**, such as "lo-fi", "wide stereo" or "tape
   saturation".
 - **Add a mood last**, after the instruments and tempo.
 - **Pick one genre.** A long list of genres pulls the model in several
   directions at once.
+
+- **Describe the voice here, not in the lyrics.** Anything in the lyrics gets
+  sung, so "raspy male lead vocal" belongs in **Styles**.
 
 For lyrics, see [Make music and write lyrics](./GENERATING-MUSIC.md#add-lyrics).
 

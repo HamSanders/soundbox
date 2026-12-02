@@ -2,7 +2,7 @@
 title: "Bring your games to life: Claude Code, Mirli and Godot"
 description: One sentence to Claude Code, six local sounds, one jingle that failed by ear and the retake that fixed it, with prompts, seeds and timings from the call log.
 date: 2026-10-26
-author: Anthony Saviano
+author: Mirli
 tags: [games, mcp, agents, godot]
 image: /blog/bring-your-games-to-life.jpg
 ---

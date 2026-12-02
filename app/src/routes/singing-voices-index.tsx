@@ -63,11 +63,7 @@ export function SingingVoicesIndexPage() {
     <div className="mx-auto w-full max-w-5xl px-4 pb-36">
       <section className="grid items-center gap-10 pt-8 md:grid-cols-[minmax(0,1fr)_16rem] lg:gap-16 lg:pt-12 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
-          <p className="label-caps text-muted-foreground">Trained on this computer</p>
           <h1 className="mt-3 max-w-xl text-4xl leading-none text-balance sm:text-6xl">Singing voices</h1>
-          <p className="text-muted-foreground mt-5 max-w-lg text-base leading-relaxed sm:text-lg">
-            Record a voice or bring one in, train it, then type words and hear it sing them.
-          </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Button size="lg" onClick={() => setCreating(true)}>
               <PlusIcon />

@@ -24,7 +24,7 @@ const singSchema = z.object({
   seed: z.number().int().min(0).nullish(),
   /** "A minor": sing in this key (ACE-Step's keyscale). */
   key: z.string().regex(/^[A-G][#b]? (major|minor)$/).nullish(),
-  /** A quick check of the voice: the fast model first, one take. */
+  /** A quick check of the voice (the caller sends takes: 1). Kept for callers. */
   quick: z.boolean().default(false),
 });
 
@@ -42,8 +42,10 @@ export function registerSing(app: FastifyInstance, svc: MirliService): void {
     const trained = svc.singVoice(req.voice_id);
     if (!trained && !singVoicesDir()) throw new HttpError(404, "That voice isn't trained yet.");
     const downloaded = svc.models.downloadedCatalogIds;
-    const order = req.quick ? ["audiocpp-ace-step-xl-turbo", ...ACE_MODELS] : ACE_MODELS;
-    const aceModelId = order.find((id) => downloaded.has(id));
+    // Quick is one take on the same model, not the Turbo one: on two lines
+    // for Hattie Lane, XL Turbo came back at 67% word error (two takes, 60 s)
+    // and XL SFT at 7% (one take, 54 s with the load).
+    const aceModelId = ACE_MODELS.find((id) => downloaded.has(id));
     if (!aceModelId) throw new HttpError(409, "Download ACE-Step first.");
 
     const runner = (handle: JobHandle) =>

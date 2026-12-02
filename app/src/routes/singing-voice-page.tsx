@@ -34,11 +34,13 @@ import { usePlayerStore } from "@/lib/player-store";
 import { useSounds, useTrainedVoices } from "@/lib/queries";
 import { SQUIRCLE_BOX } from "@/lib/squircle";
 import { cn } from "@/lib/utils";
-import { noteName } from "@/lib/vocal-coach";
+import { inScale, keyName, type Mode as KeyMode } from "@/lib/key-detect";
+import { isBlackKey, noteName } from "@/lib/vocal-coach";
 
 /**
- * How long a song the words need: about two bars a line (4.5 s near 100 BPM)
- * after an 8 s intro, to the nearest 5 s, between 15 s and the model's 60 s.
+ * How long a take the words need: about 5 s a line after a 6 s intro, to the
+ * nearest 5 s, between 20 s and the model's 60 s. Shorter than that and the
+ * intro eats the words (two lines at 15 s came back at 80% word error).
  * Section tags like [chorus] are not sung.
  */
 export function lengthFor(lyrics: string): { seconds: number; lines: number } {
@@ -46,7 +48,7 @@ export function lengthFor(lyrics: string): { seconds: number; lines: number } {
     .split("\n")
     .map((l) => l.trim())
     .filter((l) => l && !/^\[.*\]$/.test(l)).length;
-  return { lines, seconds: Math.min(60, Math.max(15, Math.round((8 + lines * 4.5) / 5) * 5)) };
+  return { lines, seconds: Math.min(60, Math.max(20, Math.round((6 + lines * 5) / 5) * 5)) };
 }
 
 /** "Dec 2, 2026": US order, the month in words so it never reads as 2 December. */
@@ -146,6 +148,95 @@ export function usePlay(queue: Sound[]) {
   };
 }
 
+/**
+ * The key to sing in, on a keyboard of two octaves around the voice's centre:
+ * press a key for the home note, major or minor beside it. The home note is
+ * outlined, the notes in the key carry the beak's dot, the centre is labelled.
+ */
+function KeyPicker({
+  centre,
+  tonic,
+  mode,
+  onTonic,
+  onMode,
+}: {
+  centre: number;
+  tonic: number;
+  mode: KeyMode;
+  onTonic: (pc: number) => void;
+  onMode: (m: KeyMode) => void;
+}) {
+  const pc = (m: number) => ((m % 12) + 12) % 12;
+  const low = centre - 12 - pc(centre);
+  const notes = Array.from({ length: 25 }, (_, i) => low + i);
+  const whites = notes.filter((m) => !isBlackKey(m));
+  const w = 100 / whites.length;
+  const inKey = (m: number) => inScale(m, { tonic, mode });
+  return (
+    <div className="grid gap-2">
+      <div className="flex items-center gap-3">
+        <span className="font-heading text-lg font-semibold">{keyName(tonic, mode)}</span>
+        <div className="bg-muted flex rounded-full p-0.5 text-xs font-medium" role="radiogroup" aria-label="Major or minor">
+          {(["major", "minor"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={mode === m}
+              onClick={() => onMode(m)}
+              className={cn("rounded-full px-3 py-1 capitalize", mode === m ? "bg-foreground text-background" : "text-muted-foreground")}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="relative h-24 select-none" role="radiogroup" aria-label="Home note">
+        {whites.map((m, i) => (
+          <button
+            key={m}
+            type="button"
+            role="radio"
+            aria-checked={pc(m) === tonic}
+            aria-label={noteName(m)}
+            onClick={() => onTonic(pc(m))}
+            className={cn(
+              "border-border bg-card hover:bg-muted absolute top-0 bottom-0 flex flex-col items-center justify-end gap-1 rounded-b-md border pb-1.5",
+              pc(m) === tonic && "ring-foreground z-[1] ring-2 ring-inset",
+            )}
+            style={{ left: `${i * w}%`, width: `${w}%` }}
+          >
+            {inKey(m) && <span className="bg-signal size-1.5 rounded-full" />}
+            <span className={cn("readout text-[10px]", m === centre ? "text-foreground font-semibold" : "text-muted-foreground")}>
+              {pc(m) === 0 || m === centre ? noteName(m) : ""}
+            </span>
+          </button>
+        ))}
+        {notes.filter(isBlackKey).map((m) => {
+          const left = whites.filter((x) => x < m).length * w - w * 0.3;
+          return (
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={pc(m) === tonic}
+              aria-label={noteName(m)}
+              onClick={() => onTonic(pc(m))}
+              className={cn(
+                "bg-foreground absolute top-0 z-[2] flex h-[58%] flex-col items-center justify-end rounded-b-md pb-1",
+                pc(m) === tonic && "ring-signal ring-2",
+              )}
+              style={{ left: `${left}%`, width: `${w * 0.6}%` }}
+            >
+              {inKey(m) && <span className="bg-signal size-1.5 rounded-full" />}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function SingingVoicePage() {
   const { voiceId } = useParams<{ voiceId: string }>();
   const voices = useTrainedVoices();
@@ -169,7 +260,7 @@ function ArtistPage({ voice }: { voice: Voice }) {
   const sounds = useSounds({ limit: 200, offset: 0 }, true);
   const prefix = `${voice.name}: `;
   const songs = useMemo(
-    () => (sounds.data?.items ?? []).filter((s) => s.name.startsWith(prefix) && s.name.endsWith("(mix)")),
+    () => (sounds.data?.items ?? []).filter((s) => s.name.startsWith(prefix) && s.name.endsWith("(vocal)")),
     [sounds.data, prefix],
   );
   const queue = useMemo(() => [...(hasDemo ? [demoSound(voice)] : []), ...songs], [hasDemo, voice, songs]);
@@ -179,7 +270,11 @@ function ArtistPage({ voice }: { voice: Voice }) {
   // Singing new words.
   const [lyrics, setLyrics] = useState("");
   const [style, setStyle] = useState(() => voiceStyle(voice));
-  const { seconds: length, lines } = lengthFor(lyrics);
+  const { seconds: length } = lengthFor(lyrics);
+  // The key it sings in: the centre note's major to start with.
+  const centreMidi = voice.trained?.f0_median_hz ? Math.round(hzToMidi(voice.trained.f0_median_hz)) : 60;
+  const [tonic, setTonic] = useState(((centreMidi % 12) + 12) % 12);
+  const [mode, setMode] = useState<KeyMode>("major");
   const [jobId, setJobId] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const { job } = useJobStream(jobId);
@@ -192,7 +287,15 @@ function ArtistPage({ voice }: { voice: Voice }) {
       const res = await fetch("/api/sing", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ voice_id: voice.id, lyrics, style, duration_s: length, takes: 2 }),
+        body: JSON.stringify({
+          voice_id: voice.id,
+          lyrics,
+          style,
+          duration_s: length,
+          takes: 1,
+          quick: true,
+          key: keyName(tonic, mode),
+        }),
       });
       const body = (await res.json()) as { id?: string; detail?: string };
       if (!res.ok || !body.id) throw new Error(body.detail ?? res.statusText);
@@ -207,7 +310,7 @@ function ArtistPage({ voice }: { voice: Voice }) {
     if (job?.status === "error") toast.error("Singing failed", { description: job.error ?? undefined });
     if (job?.status !== "done") return;
     void qc.invalidateQueries({ queryKey: ["sounds"] }).then(() => {
-      const id = job.result?.["mix_sound_id"] as string | undefined;
+      const id = job.result?.["vocal_sound_id"] as string | undefined;
       const fresh = (qc.getQueriesData<{ items: Sound[] }>({ queryKey: ["sounds"] }) ?? [])
         .flatMap(([, d]) => d?.items ?? [])
         .find((s) => s.id === id);
@@ -264,23 +367,20 @@ function ArtistPage({ voice }: { voice: Voice }) {
           />
         )}
         <Button size="sm" onClick={() => document.getElementById("sing-words")?.focus()}>
-          Sing something new
+          Hear {voice.name}
         </Button>
         <Button variant="outline" size="sm" asChild>
           <Link to={`/voice/singing/${voice.id}/booth`}>Retrain</Link>
         </Button>
       </SiteCollectionHeader>
 
-      {/* Words in, singing out. */}
+      {/* The voice alone, in a key you pick. */}
       <section aria-labelledby="sing" className="pt-6">
         <h2 id="sing" className="font-display text-2xl leading-none font-extrabold uppercase">
-          Sing something new
+          Hear {voice.name}
         </h2>
-        <p className="text-muted-foreground mt-3 text-base leading-relaxed">
-          Type words and {voice.name} sings them as a new song, backing track and all, in the style below. Two takes
-          are sung and the one whose words come through clearest is kept. A few minutes.
-        </p>
         <div className="mt-5 grid gap-3">
+          <KeyPicker centre={centreMidi} tonic={tonic} mode={mode} onTonic={setTonic} onMode={setMode} />
           <Textarea
             id="sing-words"
             value={lyrics}
@@ -288,18 +388,15 @@ function ArtistPage({ voice }: { voice: Voice }) {
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) void sing();
             }}
-            rows={5}
-            placeholder={"[verse]\nWrite a few lines…\n\n[chorus]\n…and a chorus if you like"}
+            rows={3}
+            placeholder="Words"
             className="text-base leading-relaxed"
             aria-label="Words to sing"
           />
-          <Input value={style} onChange={(e) => setStyle(e.target.value)} aria-label="Style" className="readout" />
           <div className="flex flex-wrap items-center gap-2">
-            <span className="readout text-muted-foreground">
-              {lines > 0 ? `About ${length} s, from your ${lines} line${lines === 1 ? "" : "s"}` : "The length follows your words"}
-            </span>
-            <Button className="ml-auto" onClick={() => void sing()} disabled={!canSing} title="Sing (Ctrl+Enter)">
-              {running ? "Singing…" : starting ? "Starting…" : "Sing it"}
+            <Input value={style} onChange={(e) => setStyle(e.target.value)} aria-label="Style" className="readout min-w-0 flex-1" />
+            <Button onClick={() => void sing()} disabled={!canSing} title="Hear it (Ctrl+Enter)">
+              {running ? "Singing…" : starting ? "Starting…" : "Hear it"}
             </Button>
           </div>
         </div>
@@ -308,10 +405,10 @@ function ArtistPage({ voice }: { voice: Voice }) {
       {/* What it has sung. */}
       <section aria-labelledby="songs" className="pt-14">
         <h2 id="songs" className="font-display text-2xl leading-none font-extrabold uppercase">
-          Songs
+          Takes
         </h2>
         {queue.length === 0 && !running ? (
-          <p className="text-muted-foreground mt-3 text-base">Nothing yet. What {voice.name} sings lands here and in your library.</p>
+          <p className="text-muted-foreground mt-3 text-base">No takes yet</p>
         ) : (
           <SiteTrackList className="mt-4">
             {running && job && (
@@ -338,9 +435,9 @@ function ArtistPage({ voice }: { voice: Voice }) {
                     <VoiceArt voice={voice} letter="text-3xl" />
                   </span>
                 }
-                title={s.id.startsWith("demo-") ? "Demo" : s.name.slice(prefix.length).replace(/ \(mix\)$/, "…")}
+                title={s.id.startsWith("demo-") ? "Demo" : s.name.slice(prefix.length).replace(/ \(vocal\)$/, "…")}
                 log={s.id.startsWith("demo-") ? `The song ${voice.name} came with` : shortDate(s.created_at)}
-                model={s.id.startsWith("demo-") ? "" : "ACE-Step + RVC"}
+                model={s.id.startsWith("demo-") ? "" : "Voice only"}
                 length={s.duration_s ? formatDuration(s.duration_s) : ""}
                 isCurrent={player.isCurrent(s.id)}
                 playing={player.isPlaying(s.id)}
@@ -361,8 +458,7 @@ function ArtistPage({ voice }: { voice: Voice }) {
       {/* The other way to use a voice. */}
       <section className="border-border/60 mt-14 flex flex-wrap items-center justify-between gap-4 border-t pt-8">
         <div className="min-w-0">
-          <p className="text-base font-semibold">Already have a recording of someone singing?</p>
-          <p className="text-muted-foreground text-sm">It comes back sung by {voice.name}: same melody, same words.</p>
+          <p className="text-base font-semibold">Re-sing a recording</p>
         </div>
         <Button variant="outline" onClick={reSing}>
           Re-sing it in this voice

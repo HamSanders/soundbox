@@ -213,7 +213,7 @@ function VocalInput({
         ) : (
           <>
             <p className="text-sm">
-              Drop a dry vocal here: one voice, no music or effects, mono if you have it.
+              Drop a vocal
             </p>
             <p className="label-caps text-muted-foreground">
               wav · mp3 · flac · ogg · m4a · up to {MAX_VOCAL_S / 60} min
@@ -297,7 +297,7 @@ function SemitoneControl({ value, onChange }: { value: number; onChange: (n: num
         </Button>
       </div>
       <p className="text-muted-foreground text-xs">
-        12 is an octave. A male vocal into a female voice usually wants +12, the other way −12.
+        12 = one octave
       </p>
     </div>
   );
@@ -521,9 +521,6 @@ export function ConvertVocalsPage() {
     // line of what happens here sits in the space between.
     <div className="flex min-h-0 w-full flex-1 flex-col gap-2 expanded:pr-2 expanded:pb-2">
       <h1 className="sr-only">Convert vocals</h1>
-      <p className="text-muted-foreground px-1 text-sm">
-        A vocal goes In and comes Out sung by the voice you pick: same melody and words, a different singer.
-      </p>
 
       <PanelPair
         layoutKey="convert-vocals"
@@ -541,9 +538,7 @@ export function ConvertVocalsPage() {
             <div>
               <Label htmlFor="cv-isolate">It has music behind it</Label>
               <p className="text-muted-foreground text-xs">
-                {separator
-                  ? `Mirli pulls the vocal out with ${separator.name} first and converts only that.`
-                  : "Needs a stem-separation model."}{" "}
+                {!separator && "Needs a stem-separation model. "}
                 {!separator && (
                   <Link to="/models" className="text-foreground underline underline-offset-4">
                     Get one from Models
@@ -636,10 +631,6 @@ export function ConvertVocalsPage() {
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <Label htmlFor="cv-auto-octave">Match the voice&apos;s octave</Label>
-                      <p className="text-muted-foreground text-xs">
-                        Moves the vocal by whole octaves to sit where this voice sings
-                        {voice.voice?.trained?.f0_median_hz ? ` (around ${Math.round(voice.voice.trained.f0_median_hz)} Hz)` : ""}.
-                      </p>
                     </div>
                     <Switch id="cv-auto-octave" checked={prefs.autoOctave} onCheckedChange={prefs.setAutoOctave} />
                   </div>

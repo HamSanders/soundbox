@@ -268,9 +268,6 @@ function Shell({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-64">
             <DropdownMenuItem onSelect={resetBoothLayout}>Put the panels back</DropdownMenuItem>
-            <p className="text-muted-foreground px-2 py-1.5 text-xs">
-              Drag a panel by its header to the left, right or bottom. Drag the gaps between panels to resize them.
-            </p>
           </DropdownMenuContent>
         </DropdownMenu>
         {desktop && !mac && (
@@ -619,10 +616,6 @@ function ImportStep({
         <section className="min-w-0 space-y-5">
           <div className="space-y-1">
             <h2 className="font-heading text-2xl font-semibold tracking-tight">Takes you already have</h2>
-            <p className="text-muted-foreground text-sm">
-              Drop recordings of you singing anywhere here, or add a file or a whole folder. Dry and solo works best: no
-              backing track, reverb or harmonies. Step 2 checks how much of it is singing and which notes it covers.
-            </p>
           </div>
           <div
             className={cn(
@@ -640,10 +633,6 @@ function ImportStep({
         <section className="space-y-3">
           <p className="label-caps text-muted-foreground">Already trained it?</p>
           <h3 className="font-heading text-lg font-semibold">Bring in a voice model</h3>
-          <p className="text-muted-foreground text-sm">
-            A model trained in Applio or RVC: the folder with its .pth file (and its .index, if it has one). It is ready
-            to sing straight away, with nothing to train.
-          </p>
           <Button
             variant="outline"
             disabled={training || busy !== null || caps.data?.filesystem === false}
@@ -745,10 +734,9 @@ function TrainStep({
           <div className="space-y-1">
             <h2 className="font-heading text-2xl font-semibold tracking-tight">What it learns from</h2>
             <p className="text-muted-foreground text-sm">
-              {(voice.samples ?? []).length} takes, {minutes(total)} of audio
-              {voiced > 0 ? `, ${minutes(voiced)} of it actual singing` : ""}
-              {pending > 0 ? ` (checking ${pending} more…)` : ""}. Five minutes of singing across your range makes a good
-              voice; one minute is the least that trains.
+              {(voice.samples ?? []).length} takes · {minutes(total)}
+              {voiced > 0 ? ` · ${minutes(voiced)} sung` : ""}
+              {pending > 0 ? ` · checking ${pending}…` : ""}
             </p>
           </div>
           <DatasetStrip takes={strip} goalS={GOOD_S} minS={MIN_S} />
@@ -757,8 +745,8 @@ function TrainStep({
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="label-caps text-muted-foreground">Where the singing is</h3>
                 <p className="text-muted-foreground text-xs">
-                  {thin.length ? `Thin: ${thin.join(", ")}. A few minutes there would help most.` : "Your range is covered."}
-                  {clipped > 0 ? ` ${clipped} take${clipped === 1 ? " is" : "s are"} clipped: re-record ${clipped === 1 ? "it" : "them"} quieter.` : ""}
+                  {thin.length ? `Thin: ${thin.join(", ")}` : ""}
+                  {clipped > 0 ? ` · ${clipped} clipped` : ""}
                 </p>
               </div>
               <CoverageKeys coverage={cov} low={low} high={high} className="[&>div:first-child]:h-20" />
@@ -816,10 +804,7 @@ function TrainPanel({
             ))}
           </ol>
           <EpochGrid epochs={epochMatch ? Number(epochMatch[2]) : epochs} done={epochMatch ? Number(epochMatch[1]) : 0} />
-          <p className="text-muted-foreground text-sm">
-            {job?.message || "Starting"}. It runs on its own: leave this screen or close it, and Sing opens when it is
-            done. Mirli&apos;s other generations wait until it finishes.
-          </p>
+          <p className="readout text-muted-foreground">{job?.message || "Starting"}…</p>
         </>
       ) : (
         <>
@@ -827,9 +812,6 @@ function TrainPanel({
             <p className="label-caps text-muted-foreground">{info?.status === "ready" ? "Retrain" : "Train"}</p>
             <p className="font-heading text-2xl font-semibold tracking-tight">
               {total >= MIN_S ? `About ${estimateMinutes(total, epochs)} minutes` : "Not enough singing yet"}
-            </p>
-            <p className="text-muted-foreground mt-1 text-sm">
-              On this computer&apos;s NVIDIA GPU, in the background. Your recordings never leave it.
             </p>
           </div>
           <Checklist total={total} />
@@ -1040,8 +1022,7 @@ function TakesList({
       </div>
       {samples.length === 0 ? (
         <p className="text-muted-foreground py-6 text-sm">
-          No takes yet. Record with the coach, or upload takes you already have: dry, solo singing, no backing
-          track, reverb or harmonies.
+          No takes yet
         </p>
       ) : (
         <ul>
@@ -1137,10 +1118,6 @@ function SingStep({ voice, ready, slots, onTrain }: { voice: Voice; ready: boole
       <div className="flex h-full items-center justify-center p-6">
         <section className="max-w-md space-y-3 text-center">
           <h2 className="font-heading text-2xl font-semibold tracking-tight">Train it first</h2>
-          <p className="text-muted-foreground">
-            Once {voice.name} is trained, any vocal can be sung in it: the melody, timing and words stay, and the
-            voice becomes yours.
-          </p>
           <InSlot to={slots.dock}>
             <Button size="lg" onClick={onTrain}>
               Go to Train
@@ -1160,22 +1137,12 @@ function SingStep({ voice, ready, slots, onTrain }: { voice: Voice; ready: boole
         </div>
         <div className="max-w-xl space-y-3">
           <h2 className="font-heading text-3xl leading-tight font-semibold tracking-tight">{voice.name} is ready to sing.</h2>
-          <p className="text-muted-foreground">
-            Trained on {minutes(info?.dataset_s ?? 0)} for {info?.epochs} epochs
-            {info?.train_s ? ` in ${minutes(info.train_s)}` : ""}. Bring any vocal, or a whole song with its backing
-            track: Convert vocals strips the instrumental, moves the melody into this voice&apos;s range, and sings it
-            as you.
-          </p>
           <DemoSong voiceId={voice.id} name={voice.name} />
         </div>
       </section>
       <section className="mx-auto w-full max-w-5xl space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="label-caps text-muted-foreground">Where it sings</h3>
-          <p className="text-muted-foreground text-xs">
-            Lit: the notes you recorded with the coach. Marked: the voice&apos;s centre. A vocal far outside the lit
-            range is moved by an octave to land in it.
-          </p>
         </div>
         <CoverageKeys coverage={cov} low={coach.low} high={coach.high} marker={centreMidi} className="[&>div:first-child]:h-28" />
       </section>
@@ -1227,10 +1194,6 @@ function Intro({ onStart }: { onStart: () => void }) {
     <section className="mx-auto max-w-3xl space-y-10 py-16">
       <div className="space-y-3">
         <h1 className="font-heading text-4xl leading-tight font-semibold tracking-tight">Sing in your own voice.</h1>
-        <p className="text-muted-foreground text-lg">
-          Record about ten minutes of singing with the coach, train a model of your voice on this computer, then
-          sing any vocal in it.
-        </p>
       </div>
       <ol className="grid gap-6 @2xl:grid-cols-3">
         {steps.map((s, i) => (

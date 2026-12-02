@@ -31,6 +31,7 @@ import { api, errorMessage, type Voice } from "@/lib/api";
 import { CoachEngine, clock, type RecordedTake } from "@/lib/coach-engine";
 import { useCoachStore, useVoiceCoach } from "@/lib/coach-store";
 import { formatDuration } from "@/lib/format";
+import { detectKey, keyName, type Mode as KeyMode, type SongKey } from "@/lib/key-detect";
 import {
   CheckIcon,
   ChevronLeftIcon,
@@ -106,6 +107,40 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
   const tracks = useSounds({ limit: 100, offset: 0 }, step.along === true);
   const singable = (tracks.data?.items ?? []).filter((s) => s.duration_s >= 20);
   const backing = singable.find((s) => s.id === backingId) ?? null;
+
+  // The track's key, so the roll can show which notes belong to the song.
+  const [detected, setDetected] = useState<SongKey | null>(null);
+  // Your correction wins over the guess, per track.
+  const [keyOverride, setKeyOverride] = useState<Record<string, { tonic: number; mode: KeyMode }>>({});
+  const [keyState, setKeyState] = useState<"idle" | "listening" | "unknown">("idle");
+  const backingFile = step.along ? (backing?.file ?? null) : null;
+  useEffect(() => {
+    setDetected(null);
+    if (!backingFile) {
+      setKeyState("idle");
+      return;
+    }
+    let live = true;
+    setKeyState("listening");
+    void detectKey(backingFile).then((k) => {
+      if (!live) return;
+      setDetected(k);
+      setKeyState(k ? "idle" : "unknown");
+    });
+    return () => {
+      live = false;
+    };
+  }, [backingFile]);
+  const picked = backingFile ? keyOverride[backingFile] : undefined;
+  const songKey: (Pick<SongKey, "tonic" | "mode"> & { name: string }) | null = picked
+    ? { ...picked, name: keyName(picked.tonic, picked.mode) }
+    : detected;
+  // Where the song's home note lands in your range, to sing from.
+  const tonics = songKey
+    ? Array.from({ length: coach.high - coach.low + 1 }, (_, i) => coach.low + i).filter(
+        (m) => (((m - songKey.tonic) % 12) + 12) % 12 === 0,
+      )
+    : [];
 
   useEffect(() => {
     if (mode === "idle") engine.preview(step);
@@ -350,7 +385,14 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
       <div className="flex min-h-0 flex-1 flex-col @5xl:flex-row">
         {/* The booth: the roll takes whatever the window gives it. */}
         <div className="relative min-h-[14rem] flex-1">
-          <PitchRoll engine={engine} low={coach.low} high={coach.high} coverage={cov} className="absolute inset-0" />
+          <PitchRoll
+            engine={engine}
+            low={coach.low}
+            high={coach.high}
+            coverage={cov}
+            scale={songKey}
+            className="absolute inset-0"
+          />
           {!micOn && !disabled && (
             <div className="bg-field/70 absolute inset-0 flex flex-col items-center justify-center gap-3 backdrop-blur-[2px]">
               <Button size="lg" onClick={() => void turnOnMic()}>
@@ -388,6 +430,50 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
                 </SelectContent>
               </Select>
               {!phones && <p className="text-warn text-xs">Without headphones the track bleeds into the take.</p>}
+              {keyState === "listening" && <p className="readout text-muted-foreground">Listening for the key…</p>}
+              {keyState === "unknown" && !picked && (
+                <p className="text-muted-foreground text-xs">Couldn&apos;t tell this track&apos;s key. Pick it below, or sing by ear.</p>
+              )}
+              {backingFile && keyState !== "listening" && (
+                <div className="space-y-1 pt-1">
+                  <div className="flex items-center gap-2">
+                    <span className="label-caps text-muted-foreground">Key</span>
+                    <Select
+                      value={songKey ? `${songKey.tonic}:${songKey.mode}` : ""}
+                      onValueChange={(v) => {
+                        const [t, m] = v.split(":");
+                        setKeyOverride((o) => ({ ...o, [backingFile]: { tonic: Number(t), mode: m as KeyMode } }));
+                      }}
+                    >
+                      <SelectTrigger size="sm" className="w-40" aria-label="The track's key">
+                        <SelectValue placeholder="Pick the key" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(["major", "minor"] as const).flatMap((mode) =>
+                          Array.from({ length: 12 }, (_, t) => (
+                            <SelectItem key={`${t}:${mode}`} value={`${t}:${mode}`}>
+                              {keyName(t, mode)}
+                              {detected && detected.tonic === t && detected.mode === mode ? "  · heard" : ""}
+                            </SelectItem>
+                          )),
+                        )}
+                      </SelectContent>
+                    </Select>
+                    {!picked && detected && detected.margin < 0.05 && (
+                      <span className="readout text-muted-foreground">a close call</span>
+                    )}
+                  </div>
+                  {songKey && (
+                  <p className="text-muted-foreground text-xs">
+                    Mirli listened for the key; if the lanes sound wrong against the track, pick another. The clear
+                    lanes are the song&apos;s notes, the dark ones are outside its key.
+                    {tonics.length > 0
+                      ? ` Home note in your range: ${tonics.map(noteName).join(", ")}, marked with a line.`
+                      : " Its home note falls outside your range; sing the scale notes nearest it."}
+                  </p>
+                  )}
+                </div>
+              )}
             </div>
           )}
           {lyrics && (

@@ -15,6 +15,7 @@
 import { useEffect, useRef } from "react";
 
 import type { CoachEngine, Segment } from "@/lib/coach-engine";
+import { inScale, type SongKey } from "@/lib/key-detect";
 import { cn } from "@/lib/utils";
 import { isBlackKey, noteName } from "@/lib/vocal-coach";
 
@@ -51,6 +52,7 @@ export function PitchRoll({
   low,
   high,
   coverage,
+  scale,
   className,
 }: {
   engine: CoachEngine;
@@ -58,6 +60,9 @@ export function PitchRoll({
   high: number;
   /** Voiced seconds per MIDI note, lit on the keyboard edge. */
   coverage?: Record<number, number>;
+  /** The key of the track you're singing along with: its scale's lanes stay
+   *  clear, the rest go dark, and every tonic gets a line and a label. */
+  scale?: Pick<SongKey, "tonic" | "mode"> | null;
   className?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -65,9 +70,11 @@ export function PitchRoll({
   const cents = useRef<HTMLDivElement>(null);
   const banner = useRef<HTMLDivElement>(null);
   const cov = useRef(coverage);
+  const key = useRef(scale ?? null);
   useEffect(() => {
     cov.current = coverage;
-  }, [coverage]);
+    key.current = scale ?? null;
+  }, [coverage, scale]);
 
   useEffect(() => {
     const el = canvas.current;
@@ -112,15 +119,24 @@ export function PitchRoll({
       const x = (t: number) => nowX + (t - now) * pps;
 
       g.clearRect(0, 0, W, H);
-      // Lanes: black-key rows a shade darker, a hairline at every C.
+      // Lanes: black-key rows a shade darker, a hairline at every C. With a
+      // song's key, the notes outside its scale go dark instead, and each
+      // tonic gets a thin amber line: home, wherever you are in the range.
+      const k = key.current;
       for (let m = lo; m <= hi; m++) {
-        if (isBlackKey(m)) {
-          g.globalAlpha = 0.35;
+        const off = k ? !inScale(m, k) : isBlackKey(m);
+        if (off) {
+          g.globalAlpha = k ? 0.75 : 0.35;
           g.fillStyle = C.lane;
           g.fillRect(KEYS, y(m) - rowH / 2, W - KEYS, rowH);
           g.globalAlpha = 1;
         }
-        if (m % 12 === 0) {
+        if (k && (((m - k.tonic) % 12) + 12) % 12 === 0) {
+          g.globalAlpha = 0.55;
+          g.fillStyle = C.signal;
+          g.fillRect(KEYS, y(m) - 0.5, W - KEYS, 1);
+          g.globalAlpha = 1;
+        } else if (!k && m % 12 === 0) {
           g.globalAlpha = 0.7;
           g.fillStyle = C.line;
           g.fillRect(KEYS, y(m) + rowH / 2 - 0.5, W - KEYS, 1);
@@ -197,8 +213,16 @@ export function PitchRoll({
           g.lineWidth = 1.5;
           g.strokeRect(0.75, top + 0.75, KEYS - 3.5, rowH - 1.5);
         }
-        if (m % 12 === 0 || m === low || m === high) {
-          g.fillStyle = s > 0 ? C.fg : C.label;
+        const tonic = k !== null && (((m - k.tonic) % 12) + 12) % 12 === 0;
+        if (k && !inScale(m, k)) {
+          // Out of the song's key: dim the key itself too.
+          g.fillStyle = C.lane;
+          g.globalAlpha = 0.7;
+          g.fillRect(0, top + 0.5, w, rowH - 1);
+          g.globalAlpha = 1;
+        }
+        if ((k ? tonic : m % 12 === 0) || m === low || m === high) {
+          g.fillStyle = tonic ? C.signal : s > 0 ? C.fg : C.label;
           g.font = `${Math.min(10, Math.max(8, rowH * 0.7))}px ${MONO}`;
           g.textBaseline = "middle";
           g.textAlign = "right";

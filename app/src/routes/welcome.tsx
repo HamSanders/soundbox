@@ -592,6 +592,14 @@ function Footer() {
             </li>
             <li>
               <Link
+                to="/docs/privacy"
+                className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
+              >
+                Privacy
+              </Link>
+            </li>
+            <li>
+              <Link
                 to="/docs/install"
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
               >

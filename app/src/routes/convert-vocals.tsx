@@ -20,7 +20,6 @@ import { toast } from "sonner";
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
-  AudioWaveformIcon,
   DownloadIcon,
   LibraryIcon,
   Loader2Icon,
@@ -43,7 +42,9 @@ import { Progress } from "@/components/ui/progress";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -64,7 +65,7 @@ import {
   defaultStrength,
   singingCandidates,
   singingModels,
-  type ConvertVoice,
+
 } from "@/lib/convert-voices";
 import { downloadSound, formatClock, formatDuration } from "@/lib/format";
 import {
@@ -87,32 +88,6 @@ const SEMITONE_RANGE = 12;
 
 /* ------------------------------------------------------------------ layout */
 
-function Section({
-  step,
-  title,
-  hint,
-  children,
-}: {
-  step: number;
-  title: string;
-  hint?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="border-border space-y-3 border-t pt-5" aria-labelledby={`cv-${step}`}>
-      <div className="flex items-baseline gap-3">
-        <span className="readout text-muted-foreground text-xs">{String(step).padStart(2, "0")}</span>
-        <div className="min-w-0">
-          <h2 id={`cv-${step}`} className="font-heading text-base font-semibold tracking-tight">
-            {title}
-          </h2>
-          {hint && <p className="text-muted-foreground text-sm">{hint}</p>}
-        </div>
-      </div>
-      {children}
-    </section>
-  );
-}
 
 /* ------------------------------------------------------------------- vocal */
 
@@ -286,127 +261,8 @@ function VocalInput({
 
 /* ------------------------------------------------------------------- voice */
 
-/** The way to the trainer, under the picker: a nudge before there is a
- *  trained voice, a quiet link after. */
-function TrainVoiceLink({ hasTrained }: { hasTrained: boolean }) {
-  return hasTrained ? (
-    <p className="text-muted-foreground text-xs">
-      <Link to="/voice/singing" className="text-foreground underline underline-offset-4">
-        Manage or train singing voices
-      </Link>
-    </p>
-  ) : (
-    <Link
-      to="/voice/singing"
-      className="border-border hover:bg-muted/60 flex items-center gap-3 rounded-lg border border-dashed p-3 transition-colors"
-    >
-      <AudioWaveformIcon className="text-muted-foreground size-5 shrink-0" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium">Sing in your own voice</span>
-        <span className="text-muted-foreground block text-xs">
-          Train a voice from about 10 minutes of your singing, on your GPU. It shows up here.
-        </span>
-      </span>
-      <ArrowRightIcon className="text-muted-foreground size-4 shrink-0" />
-    </Link>
-  );
-}
 
-function VoicePicker({
-  groups,
-  selected,
-  favorites,
-  onSelect,
-  onFavorite,
-}: {
-  groups: ReturnType<typeof allVoices>;
-  selected: string | null;
-  favorites: ReadonlySet<string>;
-  onSelect: (key: string) => void;
-  onFavorite: (key: string) => void;
-}) {
-  return (
-    <div className="space-y-4" role="radiogroup" aria-label="Voice">
-      {groups.map(({ source, voices }) => (
-        <div key={source.id} className="space-y-1">
-          <p className="label-caps text-muted-foreground">{source.title}</p>
-          <ul className="divide-border divide-y">
-            {voices.map((v) => (
-              <VoiceRow
-                key={v.key}
-                voice={v}
-                checked={v.key === selected}
-                favorite={favorites.has(v.key)}
-                onSelect={() => onSelect(v.key)}
-                onFavorite={() => onFavorite(v.key)}
-              />
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  );
-}
 
-function VoiceRow({
-  voice,
-  checked,
-  favorite,
-  onSelect,
-  onFavorite,
-}: {
-  voice: ConvertVoice;
-  checked: boolean;
-  favorite: boolean;
-  onSelect: () => void;
-  onFavorite: () => void;
-}) {
-  return (
-    <li className="flex items-center gap-2">
-      <button
-        type="button"
-        role="radio"
-        aria-checked={checked}
-        onClick={onSelect}
-        className={cn(
-          "hover:bg-muted flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-2 text-left",
-          checked && "bg-muted",
-        )}
-      >
-        {/* The selection mark is a ring, not the beak: yellow means sound. */}
-        <span
-          aria-hidden
-          className={cn(
-            "border-border-strong flex size-4 shrink-0 items-center justify-center rounded-full border",
-            checked && "border-foreground",
-          )}
-        >
-          {checked && <span className="bg-foreground size-2 rounded-full" />}
-        </span>
-        {voice.voice ? (
-          <VoiceAvatar voice={voice.voice} className="size-7 rounded-full" />
-        ) : (
-          <span className="bg-muted text-muted-foreground flex size-7 shrink-0 items-center justify-center rounded-full">
-            <MicVocalIcon className="size-4" />
-          </span>
-        )}
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium">{voice.label}</span>
-          <span className="text-muted-foreground block truncate text-xs">{voice.model.name}</span>
-        </span>
-      </button>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={favorite ? `Remove ${voice.label} from favourites` : `Add ${voice.label} to favourites`}
-        aria-pressed={favorite}
-        onClick={onFavorite}
-      >
-        <StarIcon className={cn(favorite && "fill-foreground text-foreground")} />
-      </Button>
-    </li>
-  );
-}
 
 /* ---------------------------------------------------------------- settings */
 
@@ -645,140 +501,157 @@ export function ConvertVocalsPage() {
 
   const tooLong = (sound?.duration_s ?? 0) > MAX_VOCAL_S;
 
+  const advanced =
+    voice &&
+    (voice.model.vc_controls?.semitones_option || voice.model.vc_controls?.strength || voice.source === "trained");
+
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-5 pb-16">
+    <div className="mx-auto w-full max-w-5xl space-y-6 pb-16">
       <div>
         <h1 className="font-heading text-3xl">Convert vocals</h1>
         <p className="text-muted-foreground text-sm">
-          Keep the performance, change the singer. The melody, timing and words stay; the voice is
-          one of yours.
+          A vocal goes in on the left; it comes out on the right sung by the voice you pick. Same melody, timing and
+          words, a different singer.
         </p>
       </div>
 
-      <Section step={1} title="Vocal">
-        <VocalInput sound={sound} onSound={setSound} />
-      </Section>
-
-      <Section
-        step={2}
-        title="Prepare"
-        hint="Conversion wants one dry voice. Strip what isn't it first."
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <Label htmlFor="cv-isolate">Remove instrumental</Label>
-            <p className="text-muted-foreground text-xs">
-              {separator
-                ? `Splits the track with ${separator.name} and converts only the vocal stem. The stems are not kept.`
-                : "Needs a stem-separation model."}{" "}
-              {!separator && (
-                <Link to="/models" className="text-foreground underline underline-offset-4">
-                  Get one from Models
-                </Link>
-              )}
-            </p>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        {/* In: the vocal you have. */}
+        <section aria-labelledby="cv-in" className="border-border bg-card space-y-4 rounded-xl border p-5">
+          <div className="space-y-0.5">
+            <p className="label-caps text-muted-foreground">In</p>
+            <h2 id="cv-in" className="font-heading text-lg font-semibold">The vocal you have</h2>
           </div>
-          <Switch
-            id="cv-isolate"
-            checked={prefs.isolateVocals && Boolean(separator)}
-            disabled={!separator}
-            onCheckedChange={prefs.setIsolateVocals}
-          />
-        </div>
-      </Section>
-
-      <Section step={3} title="Voice">
-        {ready.length === 0 ? (
-          <EmptyState title="No singing model installed" size="sm">
-            {singingCandidates(allModels).length
-              ? `Install ${singingCandidates(allModels).map((m) => m.name).join(" or ")} from Models.`
-              : "Enable Seed-VC singing or RVC in Models, then download it."}{" "}
-            <Link to="/models" className="text-foreground underline underline-offset-4">
-              Open Models
-            </Link>
-          </EmptyState>
-        ) : groups.length === 0 ? (
-          <EmptyState title="No voices yet" size="sm">
-            Clone a voice in the{" "}
-            <Link to="/voice/lab" className="text-foreground underline underline-offset-4">
-              Voice Lab
-            </Link>
-            , or{" "}
-            <Link to="/voice/singing" className="text-foreground underline underline-offset-4">
-              train one from your own singing
-            </Link>
-            , and it can sing here.
-          </EmptyState>
-        ) : (
-          <div className="space-y-3">
-            <VoicePicker
-              groups={groups}
-              selected={voice?.key ?? null}
-              favorites={favorites}
-              onSelect={prefs.setVoiceKey}
-              onFavorite={prefs.toggleFavorite}
+          <VocalInput sound={sound} onSound={setSound} />
+          <div className="border-border flex items-start justify-between gap-4 border-t pt-4">
+            <div>
+              <Label htmlFor="cv-isolate">It has music behind it</Label>
+              <p className="text-muted-foreground text-xs">
+                {separator
+                  ? `Mirli pulls the vocal out with ${separator.name} first and converts only that.`
+                  : "Needs a stem-separation model."}{" "}
+                {!separator && (
+                  <Link to="/models" className="text-foreground underline underline-offset-4">
+                    Get one from Models
+                  </Link>
+                )}
+              </p>
+            </div>
+            <Switch
+              id="cv-isolate"
+              checked={prefs.isolateVocals && Boolean(separator)}
+              disabled={!separator}
+              onCheckedChange={prefs.setIsolateVocals}
             />
-            <TrainVoiceLink hasTrained={groups.some((g) => g.source.id === "trained")} />
           </div>
-        )}
-      </Section>
-
-      {voice && (
-        <Section step={4} title="Pitch and strength">
-          <div className="space-y-5">
-            {voice.source === "trained" && (
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <Label htmlFor="cv-auto-octave">Match the voice&apos;s octave</Label>
-                  <p className="text-muted-foreground text-xs">
-                    Mirli measures your vocal and shifts it by the octave that sits nearest this
-                    voice&apos;s range
-                    {voice.voice?.trained?.f0_median_hz
-                      ? ` (around ${Math.round(voice.voice.trained.f0_median_hz)} Hz)`
-                      : ""}
-                    . The take&apos;s name says which shift it used.
-                  </p>
-                </div>
-                <Switch id="cv-auto-octave" checked={prefs.autoOctave} onCheckedChange={prefs.setAutoOctave} />
-              </div>
-            )}
-            {voice.model.vc_controls?.semitones_option && !(voice.source === "trained" && prefs.autoOctave) && (
-              <SemitoneControl value={prefs.semitones} onChange={prefs.setSemitones} />
-            )}
-            <StrengthControl model={voice.model} value={prefs.strength} onChange={prefs.setStrength} />
-          </div>
-        </Section>
-      )}
-
-      <div className="border-border flex items-center justify-between gap-3 border-t pt-5">
-        <p className="text-muted-foreground min-w-0 text-sm">
-          {!sound
-            ? "Add a vocal to start."
-            : !voice
-              ? "Pick a voice."
-              : `${sound.name} → ${voice.label}`}
-        </p>
-        <Button disabled={!sound || !voice || tooLong || convert.isPending} onClick={submit}>
-          <MicVocalIcon />
-          {convert.isPending ? "Starting…" : "Convert"}
-        </Button>
-      </div>
-
-      {prefs.outputs.length > 0 && (
-        <section className="border-border space-y-1 border-t pt-5" aria-labelledby="cv-output">
-          <h2 id="cv-output" className="font-heading text-base font-semibold tracking-tight">
-            Output
-          </h2>
-          <p className="text-muted-foreground text-sm">
-            Every take is saved to your library as it finishes. Star the keepers; delete the rest.
-          </p>
-          <ul className="divide-border divide-y">
-            {prefs.outputs.map((o) => (
-              <OutputRow key={o.jobId} output={o} />
-            ))}
-          </ul>
         </section>
-      )}
+
+        <div className="text-muted-foreground flex items-center justify-center lg:h-full lg:pt-24" aria-hidden="true">
+          <ArrowRightIcon className="size-6 max-lg:rotate-90" />
+        </div>
+
+        {/* Out: the same vocal, in a voice you pick. */}
+        <section aria-labelledby="cv-out" className="border-border bg-card space-y-4 rounded-xl border p-5">
+          <div className="space-y-0.5">
+            <p className="label-caps text-muted-foreground">Out</p>
+            <h2 id="cv-out" className="font-heading text-lg font-semibold">Sung by</h2>
+          </div>
+          {ready.length === 0 ? (
+            <EmptyState title="No singing model installed" size="sm">
+              {singingCandidates(allModels).length
+                ? `Install ${singingCandidates(allModels).map((m) => m.name).join(" or ")} from Models.`
+                : "Enable Seed-VC singing or RVC in Models, then download it."}{" "}
+              <Link to="/models" className="text-foreground underline underline-offset-4">
+                Open Models
+              </Link>
+            </EmptyState>
+          ) : groups.length === 0 ? (
+            <EmptyState title="No voices yet" size="sm">
+              Clone a voice in the{" "}
+              <Link to="/voice/lab" className="text-foreground underline underline-offset-4">
+                Voice Lab
+              </Link>
+              , or{" "}
+              <Link to="/voice/singing" className="text-foreground underline underline-offset-4">
+                train a singing voice
+              </Link>
+              , and it can sing here.
+            </EmptyState>
+          ) : (
+            <Select value={voice?.key ?? ""} onValueChange={prefs.setVoiceKey}>
+              <SelectTrigger className="h-12 w-full" aria-label="Voice">
+                <SelectValue placeholder="Pick a voice" />
+              </SelectTrigger>
+              <SelectContent>
+                {groups.map(({ source, voices: vs }) => (
+                  <SelectGroup key={source.id}>
+                    <SelectLabel>{source.title}</SelectLabel>
+                    {vs.map((v) => (
+                      <SelectItem key={v.key} value={v.key}>
+                        <span className="flex items-center gap-2">
+                          {v.voice ? (
+                            <VoiceAvatar voice={v.voice} className="size-6 rounded-full" />
+                          ) : (
+                            <MicVocalIcon className="size-4" />
+                          )}
+                          <span className="truncate">{v.label}</span>
+                          <span className="text-muted-foreground text-xs">{v.model.name}</span>
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+
+          {voice && advanced && (
+            <details className="border-border group border-t pt-3">
+              <summary className="text-muted-foreground hover:text-foreground cursor-pointer text-sm select-none">
+                Fine-tune
+                <span className="readout ml-2">
+                  {voice.source === "trained" && prefs.autoOctave
+                    ? "octave matched"
+                    : prefs.semitones
+                      ? `${prefs.semitones > 0 ? "+" : ""}${prefs.semitones} st`
+                      : "as sung"}
+                </span>
+              </summary>
+              <div className="space-y-5 pt-4">
+                {voice.source === "trained" && (
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <Label htmlFor="cv-auto-octave">Match the voice&apos;s octave</Label>
+                      <p className="text-muted-foreground text-xs">
+                        Moves the vocal by whole octaves to sit where this voice sings
+                        {voice.voice?.trained?.f0_median_hz ? ` (around ${Math.round(voice.voice.trained.f0_median_hz)} Hz)` : ""}.
+                      </p>
+                    </div>
+                    <Switch id="cv-auto-octave" checked={prefs.autoOctave} onCheckedChange={prefs.setAutoOctave} />
+                  </div>
+                )}
+                {voice.model.vc_controls?.semitones_option && !(voice.source === "trained" && prefs.autoOctave) && (
+                  <SemitoneControl value={prefs.semitones} onChange={prefs.setSemitones} />
+                )}
+                <StrengthControl model={voice.model} value={prefs.strength} onChange={prefs.setStrength} />
+              </div>
+            </details>
+          )}
+
+          <Button className="w-full" size="lg" disabled={!sound || !voice || tooLong || convert.isPending} onClick={submit}>
+            <MicVocalIcon />
+            {convert.isPending ? "Starting…" : !sound ? "Add a vocal on the left" : !voice ? "Pick a voice" : `Sing it as ${voice.label}`}
+          </Button>
+
+          {prefs.outputs.length > 0 && (
+            <ul className="divide-border border-border divide-y border-t">
+              {prefs.outputs.map((o) => (
+                <OutputRow key={o.jobId} output={o} />
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

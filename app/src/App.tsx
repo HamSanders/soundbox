@@ -56,6 +56,7 @@ const VoiceCloneCreatePage = lazy(() => import("@/routes/voice-create").then((m)
 const VoiceBuiltinCreatePage = lazy(() => import("@/routes/voice-create").then((m) => ({ default: m.VoiceBuiltinCreatePage })));
 const VoiceLabPage = lazy(() => import("@/routes/voice-lab").then((m) => ({ default: m.VoiceLabPage })));
 const SingingVoicesPage = lazy(() => import("@/routes/singing-voices").then((m) => ({ default: m.SingingVoicesPage })));
+const SingingVoicePage = lazy(() => import("@/routes/singing-voice-page").then((m) => ({ default: m.SingingVoicePage })));
 const SingingVoicesIndexPage = lazy(() =>
   import("@/routes/singing-voices-index").then((m) => ({ default: m.SingingVoicesIndexPage })),
 );
@@ -235,7 +236,8 @@ function AppShellReady() {
                 than a piece of work in it. */}
             <Route path="/voice/lab" element={<VoiceLabPage />} />
             <Route path="/voice/singing" element={<SingingVoicesIndexPage />} />
-            <Route path="/voice/singing/:voiceId" element={<SingingVoicesPage />} />
+            <Route path="/voice/singing/:voiceId" element={<SingingVoicePage />} />
+            <Route path="/voice/singing/:voiceId/booth" element={<SingingVoicesPage />} />
             {/* Beside the Lab rather than in it: the Lab makes voices, this
                 sings an existing vocal in one of them. */}
             <Route path="/voice/convert" element={<ConvertVocalsPage />} />

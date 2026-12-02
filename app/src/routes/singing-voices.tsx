@@ -31,7 +31,6 @@ import { CoverageKeys, DatasetStrip, EpochGrid } from "@/components/coach/coach-
 import { AmbientBackground } from "@/components/ambient-background";
 import { GLASS, resetBoothLayout } from "@/components/coach/booth-layout";
 import { TakeCoach, type BoothSlots } from "@/components/coach/take-coach";
-import { VoiceProfile } from "@/components/coach/voice-profile";
 import { FolderPickerDialog } from "@/components/folder-picker";
 import { PeakGlyph } from "@/components/peak-glyph";
 import { Button } from "@/components/ui/button";
@@ -163,6 +162,7 @@ export function SingingVoicesPage() {
 
   return (
     <Shell
+      exitTo={selected?.trained?.status === "ready" ? `/voice/singing/${selected.id}` : "/voice/singing"}
       switcher={
         selected ? (
           <VoiceSwitcher voices={list} selected={selected} onSelect={setSelectedId} onNew={() => setCreating(true)} />
@@ -205,9 +205,12 @@ type ShellSlots = BoothSlots & { steps: HTMLElement | null; next: HTMLElement | 
  */
 function Shell({
   switcher,
+  exitTo,
   children,
 }: {
   switcher: React.ReactNode;
+  /** Where the X goes: a trained voice's page, else the index. */
+  exitTo: string;
   children: (slots: ShellSlots) => React.ReactNode;
 }) {
   const navigate = useNavigate();
@@ -249,7 +252,7 @@ function Shell({
           size="icon-sm"
           aria-label="Back to your singing voices"
           title="All voices (Esc)"
-          onClick={() => void navigate("/voice/singing")}
+          onClick={() => void navigate(exitTo)}
         >
           <XIcon />
         </Button>
@@ -376,7 +379,7 @@ function VoiceFlow({ voice, slots }: { voice: Voice; slots: ShellSlots }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
       if (document.querySelector("[role=dialog], [role=menu], [role=listbox]")) return;
-      void navigate("/voice/singing");
+      void navigate(voice.trained?.status === "ready" ? `/voice/singing/${voice.id}` : "/voice/singing");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -399,26 +402,6 @@ function VoiceFlow({ voice, slots }: { voice: Voice; slots: ShellSlots }) {
     },
     { id: "sing", title: "Sing", note: ready ? "Ready" : "After training", state: ready ? "open" : "locked" },
   ];
-
-  // A trained voice is a profile, not a flow: no steps until you retrain.
-  const [retraining, setRetraining] = useState(false);
-  if (ready && !retraining) {
-    return (
-      <div className="h-full px-2 pb-2">
-        <div className={cn(GLASS, "h-full overflow-hidden")}>
-          <VoiceProfile
-            voice={voice}
-            dock={slots.dock}
-            next={slots.next}
-            onRetrain={() => {
-              setRetraining(true);
-              setStep("record");
-            }}
-          />
-        </div>
-      </div>
-    );
-  }
 
   return (
     <>

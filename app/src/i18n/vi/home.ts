@@ -13,10 +13,6 @@ const home: Messages["home"] = {
     lede: "Hiệu ứng âm thanh, âm nhạc và giọng nói.",
     star: "Gắn sao trên GitHub",
     noGpu: "Không có card đồ họa? <cloud>Đăng ký danh sách chờ Mirli Cloud</cloud>",
-    shotAlt:
-      "Ứng dụng Mirli ở trang Music: bảng Create với bộ chọn mô hình ACE-Step, công tắc nhạc không lời và prompt phong cách, bên cạnh danh sách bảy bản nhạc đã tạo kèm huy hiệu giấy phép, và trình phát ở phía dưới.",
-    measured:
-      "Mọi đoạn âm thanh ở trên đều được tạo trên một GPU máy bàn. Một hiệu ứng âm thanh dài năm giây mất 1.3 s trên RTX 5080 khi mô hình đã được nạp. <more>Nghe thêm hàng trăm mẫu</more>",
   },
   makes: {
     eyebrow: "Mirli tạo được gì",

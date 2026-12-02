@@ -12,10 +12,6 @@ const home: Messages["home"] = {
     lede: "音效、音乐和语音。",
     star: "在 GitHub 上加星",
     noGpu: "没有显卡？<cloud>加入 Mirli Cloud 候补名单</cloud>",
-    shotAlt:
-      "Mirli 应用的 Music 页面：Create 面板里有 ACE-Step 模型选择器、纯音乐开关和风格提示词，旁边是七首带许可证徽章的生成曲目，底部是播放器。",
-    measured:
-      "上面每段音频都是在一块桌面 GPU 上生成的。模型加载后，在 RTX 5080 上生成一段 5 秒音效只需 1.3 秒。<more>再听几百个示例</more>",
   },
   makes: {
     eyebrow: "能做什么",

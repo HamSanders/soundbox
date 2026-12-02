@@ -6,12 +6,20 @@ const sfx: Messages["sfx"] = {
     description:
       "Ücretsiz ve açık kaynaklı bir yapay zekâ ses efekti üreticisi olan Mirli ile bir metin isteminden ses efektleri yapın. {collections} koleksiyonda {samples} örneği, her birini üreten istemin tam hâliyle dinleyin ve MP3'ünü indirin.",
   },
+  rail: {
+    browse: "Browse",
+    learn: "Learn",
+    howToPrompt: "How to prompt",
+    cta: {
+      title: "Make your own",
+      body: "Every prompt here is yours to copy, edit and generate again.",
+      action: "Open the generator",
+    },
+  },
   hero: {
     eyebrow: "Ücretsiz · Açık kaynak · Dinlenecek {samples} örnek",
     title: "Ücretsiz yapay zekâ ses efekti üretici",
     lede: "Bir sesi anlatın, Mirli üretsin: taş bir koridorda çarpılan ağır bir kapı, pencereye vuran yağmur, bir lazer, seviye atlama zili. ElevenLabs ses efektlerine ücretsiz ve açık kaynaklı bir alternatiftir; hesap gerekmez, ses başına ücret yoktur.",
-    browseBody:
-      "Aşağıdaki {collections} koleksiyona göz atın. Her biri örneklerini çalar, her sesin arkasındaki istemi tam olarak gösterir ve genelde neyin ters gittiğini anlatır; böylece bir istemi kopyalayıp kendinizinkini yapabilirsiniz.",
     generate: "Kendiniz üretin",
     browse: "Koleksiyonlara göz atın",
   },
@@ -94,25 +102,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "Yaratıklar ve canavarlar" },
   },
   prompting: {
+    tip: "Name the material, the action and the space.",
     title: "Bir ses efekti için istem nasıl yazılır",
-    body1:
-      "Malzemeyi, hareketi ve mekânı söyleyin. “Korkunç ses” modele üzerinde çalışacak hiçbir şey vermez. “Taş bir koridorda çarpılan ağır ahşap kapı” ise neyin, ne kadar sert vurulduğunu ve odanın sesi ardından nasıl etkilediğini anlatır.",
-    body2:
-      "Bu sayfadaki her koleksiyon bu fikir üzerine kurulu. Birini açıp örneklerini onları üreten istemlerin yanında dinleyin, sonra bir kelimeyi değiştirin ve neyin değiştiğine kulak verin.",
   },
-  agents: {
-    title: "Ses işini bir ajana bırakın",
-    body: "Mirli bir MCP sunucusu çalıştırır; böylece bir kodlama ajanı ses efektlerini sizin yaptığınız gibi yapabilir. Bir istemle <code>{tool}</code> aracını çağırır ve doğrudan bir oyuna, videoya ya da uygulamaya koyabileceği bir WAV dosyasının yolunu geri alır.",
-    connect: "Bir ajan bağlayın",
-    reference: "API ve MCP başvurusu",
-  },
-  free: {
-    title: "Ücretsiz, açık kaynak ve tamamen sizin",
-    body1:
-      "Mirli MIT lisanslı ve ücretsizdir. Hesap, API anahtarı ya da ses başına ücret yoktur ve ürettikleriniz üzerinde kendine ait hiçbir şart koymaz.",
-    body2:
-      "Modeller açık ağırlıklıdır ve kendi bilgisayarınızda çalışır; istemleriniz de sesleriniz de sizde kalır. Her örnek onu üreten modelin adını verir, çünkü ticari kullanım şartlarını model belirler. <terms>Tüm modellerin şartlarını okuyun</terms>.",
-  },
+  download: "Download Mirli",
 };
 
 export default sfx;

@@ -6,12 +6,20 @@ const sfx: Messages["sfx"] = {
     description:
       "無料のオープンソース AI 効果音ジェネレーター Mirli で、テキストのプロンプトから効果音を作れます。{collections} のコレクションにまたがる {samples} 本のサンプルを、それぞれを生んだプロンプトと一緒に試聴し、MP3 でダウンロードできます。",
   },
+  rail: {
+    browse: "Browse",
+    learn: "Learn",
+    howToPrompt: "How to prompt",
+    cta: {
+      title: "Make your own",
+      body: "Every prompt here is yours to copy, edit and generate again.",
+      action: "Open the generator",
+    },
+  },
   hero: {
     eyebrow: "無料 · オープンソース · 試聴できるサンプル {samples} 本",
     title: "無料の AI 効果音ジェネレーター",
     lede: "音を言葉で説明すれば、Mirli が作ります。石の廊下で重い扉が閉まる音、窓を打つ雨、レーザー、レベルアップのチャイム。ElevenLabs の効果音生成に代わる無料のオープンソースツールで、アカウントも 1 音ごとの料金もいりません。",
-    browseBody:
-      "下の {collections} のコレクションを見てみてください。どれもサンプルを再生でき、各音のプロンプトをそのまま表示し、うまくいかないときの傾向も書いてあります。プロンプトをコピーして、自分の音を作れます。",
     generate: "自分で生成する",
     browse: "コレクションを見る",
   },
@@ -94,25 +102,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "クリーチャー・モンスター" },
   },
   prompting: {
+    tip: "Name the material, the action and the space.",
     title: "効果音のプロンプトの書き方",
-    body1:
-      "素材、動作、空間を書きましょう。「怖い音」ではモデルは手がかりがありません。「石の廊下で重い木の扉が勢いよく閉まる」と書けば、何がどれだけ強くぶつかり、そのあと部屋が音をどう響かせるかが伝わります。",
-    body2:
-      "このページのコレクションは、すべてこの考え方で作られています。開いてサンプルとそのプロンプトを聴き比べ、言葉を 1 つ変えて、何が変わるかを聴いてみてください。",
   },
-  agents: {
-    title: "効果音づくりはエージェントに任せる",
-    body: "Mirli は MCP サーバーを内蔵しているので、コーディングエージェントもあなたと同じように効果音を作れます。プロンプトを付けて <code>{tool}</code> を呼び出すと WAV のパスが返り、そのままゲームや動画、アプリに組み込めます。",
-    connect: "エージェントを接続する",
-    reference: "API と MCP のリファレンス",
-  },
-  free: {
-    title: "無料、オープンソース、ずっとあなたのもの",
-    body1:
-      "Mirli は MIT ライセンスで無料です。アカウントも API キーも 1 音ごとの料金もなく、生成したものに Mirli 独自の条件を付けることもありません。",
-    body2:
-      "モデルはオープンウェイトで、あなたのマシン上で動くので、プロンプトも音も手元に残ります。商用利用の条件はモデルによって決まるため、各サンプルには作ったモデルの名前を記しています。<terms>各モデルの条件を読む</terms>。",
-  },
+  download: "Download Mirli",
 };
 
 export default sfx;

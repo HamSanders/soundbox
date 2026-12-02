@@ -26,10 +26,7 @@ export default {
   rail: {
     home: "Mirli home",
     downloadMirli: "Download Mirli",
-    lightTheme: "Light theme",
-    darkTheme: "Dark theme",
-    toLight: "Switch to the light theme",
-    toDark: "Switch to the dark theme",
+    theme: "Theme",
   },
   panel: {
     back: "Back",
@@ -79,6 +76,7 @@ export default {
     "inst-lofi": "Lo-fi beat",
     "inst-trailer": "Trailer build",
     "voice-intro": "A voice, read aloud",
+    "voice-narrator-carol": "A Christmas Carol, narrated",
   },
   clips: {
     kinds: { sfx: "Sound effect", music: "Music", voice: "Voice" },
@@ -88,6 +86,28 @@ export default {
     failed: "The audio did not load.",
     lyrics: "Lyrics",
     list: "Sounds made with Mirli",
+    /** The word in a hero card's corner: short, since the cards are small. */
+    cardKinds: { sfx: "SFX", music: "Music", voice: "Voice" },
+    copyPrompt: "Copy what was typed to make this",
+  },
+  /** The pictures on the hero cards (content/example-stills.ts), by example id. */
+  stills: {
+    alt: {
+      "chip-impact": "A wooden crate landing on a warehouse floor",
+      "door-heavy-vault": "A round steel vault door swinging open",
+      "chip-footsteps": "Boots on a wet gravel path at night",
+      "laser-plasma-bolt": "A plasma bolt down a dark spaceship corridor",
+      "chip-ambience": "A tin-roofed shed in heavy rain",
+      "chip-machinery": "An old freight lift in a brick shaft",
+      "song-own-machine": "A guitar against an amplifier on an empty stage",
+      "inst-lofi": "A record player on a desk by a rainy window",
+      "voice-intro": "A microphone in a dark recording booth",
+      "voice-narrator-carol": "A foggy cobbled street at night under one gas lamp",
+    },
+    /** A card's corner word where the still names more than one kind. */
+    tag: {
+      "voice-narrator-carol": "Voice · SFX · Music",
+    },
   },
   /** The app screenshots in components/product-shots.tsx, by id. */
   shots: {

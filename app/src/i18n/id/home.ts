@@ -13,10 +13,6 @@ const home: Messages["home"] = {
     lede: "Efek suara, musik, dan suara.",
     star: "Beri bintang di GitHub",
     noGpu: "Tidak punya kartu grafis? <cloud>Gabung daftar tunggu Mirli Cloud</cloud>",
-    shotAlt:
-      "Aplikasi Mirli di halaman Music: panel Create dengan pemilih model ACE-Step, sakelar instrumental, dan prompt gaya, di samping daftar tujuh trek hasil generate dengan lencana lisensi, serta pemutar di bagian bawah.",
-    measured:
-      "Setiap klip di atas dibuat di satu GPU desktop. Efek suara lima detik selesai dalam 1,3 detik di RTX 5080 setelah modelnya dimuat. <more>Dengarkan ratusan lainnya</more>",
   },
   makes: {
     eyebrow: "Apa yang bisa dibuat",

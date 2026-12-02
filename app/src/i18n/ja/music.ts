@@ -4,25 +4,16 @@ const music: Messages["music"] = {
   seo: {
     title: "無料の AI 作曲ツール: 歌もインストも | Mirli",
     description:
-      "テキストのプロンプトから、インスト曲や歌詞付きの曲を作れます。Mirli は無料のオープンソース AI 作曲ツールです。アマピアノやドリルからオーケストラ、チップチューンまで {count} 曲を試聴し、それぞれを生んだプロンプトをそのままコピーできます。",
+      "Make instrumentals and songs with lyrics from a text prompt. Mirli is a free, open-source AI music generator. Hear {count} full-length tracks, from country and reggaeton to K-pop and drift phonk, with the exact prompt behind each one.",
     breadcrumb: "音楽",
-    playlist: "Mirli で作った音楽",
   },
   rail: {
-    listen: "聴く",
-    learn: "学ぶ",
+    music: "音楽",
+    genres: "Genres",
     links: {
-      featured: "注目の曲",
-      trending: "いま人気",
-      instrumental: "インスト",
-      vocal: "歌詞付きの歌",
-      "game-music": "ゲーム音楽",
-      artists: "その他のサンプル",
-      "music-flow": "曲ができるまで",
+      overview: "Overview",
+      library: "Library",
       craft: "プロンプトの書き方",
-      agents: "エージェント向け",
-      why: "無料でオープン",
-      faq: "よくある質問",
     },
     cta: {
       title: "自分で作る",
@@ -33,130 +24,71 @@ const music: Messages["music"] = {
   player: {
     play: "{title} を再生",
     pause: "{title} を一時停止",
-    copyPrompt: "プロンプトをコピー",
     copyCurrent: "この曲のプロンプトをコピー",
   },
-  kind: {
-    sung: "歌入り",
-    instrumental: "インスト",
-  },
   hero: {
-    eyebrow: "無料 · オープンソース · 試聴できる曲 {count} 曲",
+    eyebrow: "Free · Open source · Runs on your machine",
     title: "無料の AI 作曲ツール",
-    lede: "曲のイメージを言葉にすれば、Mirli が作ります。スタイルのプロンプトからインスト曲を、あなたが書いた歌詞を歌うフルソングも。Suno に代わる無料のオープンソースツールで、アカウントも 1 曲ごとの課金もいりません。",
-    body: "このページの曲には、どれも生成に使ったプロンプトがそのまま付いています。再生してプロンプトをコピーし、楽器やテンポを変えて、自分の曲を作ってみてください。",
+    lede:
+      "Describe a track and get an instrumental, or a full song that sings your lyrics. Every example comes with the prompt that made it.",
     generate: "自分で生成する",
-    listen: "まず聴いてみる",
-    featured: "注目の曲",
+    browse: "Browse the library",
   },
-  featured: {
-    title: "注目の曲",
-    lede: "シンセウェイヴからオーケストラ・ハイブリッド、歌入りのパワーポップまで、カタログからの抜粋です。カバーを押せば再生、開けばプロンプトと歌詞が読めます。",
+  listen: {
+    title: "聴く",
+    all: { one: "All {count} track", other: "All {count} tracks" },
+    madeWith: "Made with {models}.",
   },
-  trending: {
-    title: "いま人気",
-    lede: "アマピアノやメロディック・ドリルからコリードス・トゥンバドス、ハイパーポップ、UK ガラージまで、いま盛り上がっているシーンを {count} ジャンル。どれもおなじみのジャンルで作った 20 秒のテイクです。",
-    note: "ジャンルの一覧は、いまのシーンを切り取ったものです。どのプロンプトもアーティスト名や作品名は使っていません。書いてあるのは楽器、リズム、制作手法で、モデルが反応するのはそこです。",
+  genres: {
+    title: "Browse by genre",
   },
-  instrumental: {
-    title: "インスト曲",
-    lede: "ゲームプレイ、セリフ、映像の下に流すためのループとキュー、{count} 曲。Stable Audio 3.0 Small Music で作りました。各行にプロンプトを表示しているので、コピーして楽器やテンポ、ムードを変えられます。",
-  },
-  vocal: {
-    title: "歌詞付きの歌",
-    lede: "歌詞を受け取って歌うモデル ACE-Step で作った {count} 曲。歌詞を書いてスタイルを伝えれば、歌ってくれます。各曲のページには、そのテイクに使った歌詞がそのまま載っています。",
-  },
-  gameMusic: {
-    title: "ゲーム音楽",
-    lede: "効果音のページから集めたテーマ、ループ、ジングル、{count} 曲。8 ビットやチップチューンの曲、ボステーマ、ファンファーレ、クワイアのキューなど。それぞれのサンプルページにリンクしていて、同じカテゴリーのほかの音も聴けます。",
-  },
-  artists: {
-    title: "その他のサンプル",
-    lede: "それぞれ違うスタイルの曲をさらに 20 曲。再生して聴くか、プロンプトをコピーして自分の要望を足せば、似た曲を作れます。",
-    sub: "その他のサンプル · {genre}",
-    play: "{name} の代表曲",
-    copy: "{name} のペルソナのプロンプトをコピー",
-  },
-  craft: {
-    title: "音楽のプロンプトの書き方",
-    lede: "結果を何より大きく変えるのは、次の 3 つの習慣です。",
-    items: {
-      instruments: {
-        heading: "楽器と演奏のしかたを書く",
-        body: "「壮大なバトル曲」では、モデルはどのパートに何を鳴らせばいいかわかりません。「スタッカートの低弦オスティナート、ブラスアンサンブルのスタブ、ダウンビートに和太鼓」と書けば、各パートと演奏のしかたが伝わり、アレンジとして返ってきます。最初のテイクを採用できるか作り直しになるかは、パートを書くかどうかで最も大きく変わります。",
-      },
-      tempo: {
-        heading: "テンポは BPM で指定する",
-        body: "BPM の数値は、「速い」「疾走感」「激しい」を全部合わせたよりも出力を大きく動かします。モデルが解釈する余地がないからです。リズムが大事なときは必ず指定し (レース用のキューなら 165、スローブルースなら 68)、形容詞は音色に使いましょう。",
+  how: {
+    title: "How it works",
+    more: "プロンプトの書き方",
+    steps: {
+      describe: {
+        label: "Describe it",
+        body: "Genre, instruments, tempo and mood, in plain words.",
       },
       lyrics: {
-        heading: "歌詞は生成の長さに収まる量に",
-        body: "ACE-Step は歌詞の欄をそのまま歌います。20 秒の生成なら入るのは数行です。1 番まるごと渡すと、音節を詰め込んだり、終わりを黙って切り捨てたりします。短い行を 2 行か 4 行、繰り返しで使い、[verse] や [chorus] のタグを付けてください。声の説明はプロンプトに書きます。歌詞の欄は歌う言葉としてしか読まれません。",
+        label: "Add lyrics",
+        body: "Optional. Tag the verse and chorus and the model sings them.",
+      },
+      render: {
+        label: "Render it",
+        body: "On your own machine, free, with no account and no per-track bill.",
       },
     },
-  },
-  agents: {
-    title: "サウンドトラックはエージェントに",
-    mcp: "Mirli は MCP サーバーを内蔵しているので、コーディングエージェントもあなたと同じように音楽を作れます。プロンプト (歌入りにするなら歌詞も) を付けて <code>soundbox.generate</code> を呼び出すと WAV のパスが返り、そのままゲームや動画、アプリに組み込めます。",
-    api: "このページの曲はすべて、そのサーバーの土台である HTTP API で生成しました。聴こえているのは、エージェントが作れるものそのものです。",
-    connect: "エージェントを接続する",
-    reference: "API と MCP のリファレンス",
-  },
-  why: {
-    title: "無料、オープンソース、ずっとあなたのもの",
-    free: "Mirli は MIT ライセンスで無料です。アカウントも API キーも 1 曲ごとの課金もなく、生成したものに Mirli 独自の条件を付けることもありません。",
-    local:
-      "音楽モデルはオープンウェイトで、あなたのマシン上で動くので、プロンプトも曲も手元に残ります。ウェイトをダウンロードしたあとは、ネットワークを切っても動き続けます。",
-    terms:
-      "商用利用の条件はモデルによって決まるため、各曲には作ったモデルの名前を記しています。歌入りの曲は MIT ライセンスの ACE-Step を使っています。インスト曲は Stable Audio 3.0 Small Music で、年間売上 100 万米ドル未満なら商用利用は無料です。<terms>各モデルの条件を読む</terms>。",
   },
   faq: {
     title: "よくある質問",
     items: {
-      commercial: {
-        question: "この音楽を商用のゲームや動画で使えますか?",
+      free: {
+        question: "Is it really free?",
         answer:
-          "どのモデルで生成したかによります。各行にモデル名を記しています。インスト曲は Stable Audio 3.0 Small Music によるもので、Stability AI Community License のもと、年間売上 100 万米ドル未満なら商用利用は無料、それを超える場合は Enterprise ライセンスが必要です。歌入りの曲は ACE-Step 1.5 によるもので、LICENSE ファイルは MIT です。商用利用に売上の上限はありません。ゲーム音楽は ACE-Step 1.5 XL Turbo (トレーラーのクワイアは ACE-Step 1.5 Turbo) によるもので、同じく MIT ライセンスです。Mirli 自体も MIT で、生成したものに条件は付けません。",
+          "Yes. Mirli is MIT-licensed and the music models run on your own machine, so there is no account, subscription or credit system.",
       },
-      length: {
-        question: "生成できる曲の長さはどれくらいですか?",
+      commercial: {
+        question: "Can I use the music commercially?",
         answer:
-          "Stable Audio 3.0 Small Music は 1 回で最長 120 秒、ACE-Step は最長 60 秒まで生成できます。カタログの曲は約 20 秒、ゲーム音楽はループやキューに合わせて 8〜30 秒です。上限より長い曲は、パートごとに生成して並べてください。",
+          "That depends on the model that rendered it, and every track names its model. ACE-Step 1.5 is MIT, with no revenue threshold. Stable Audio 3.0 Small Music is free for commercial use below USD $1M in annual revenue.",
       },
       vocals: {
-        question: "ボーカル入りの音楽にはどのモデルを使えばいいですか?",
+        question: "Can it sing my lyrics?",
         answer:
-          "ACE-Step です。Stable Audio にはボーカルの経路がなく、言葉を歌えません。サビを頼んでも、声が入るはずの場所にリードの旋律が入ったインスト曲になります。ACE-Step は歌詞を別の欄で受け取ってそのまま歌い、プロンプトではジャンルと楽器編成を指定します。",
+          "Yes. ACE-Step 1.5 and MiniMax-Music3 take a lyric sheet and sing it. The songs here are sung in English, Spanish, Portuguese and Korean.",
       },
-      cloud: {
-        question: "クラウドで動くのですか?",
+      hardware: {
+        question: "What hardware do I need?",
         answer:
-          "いいえ。どちらのモデルも、ネイティブバイナリの audio.cpp を通して、量子化した GGUF ウェイトからあなたのマシン上で動きます。Python 環境も、アカウントも、API キーも、1 曲ごとの課金もありません。ウェイトをダウンロードしたあとはネットワークを切っても動きます。このページの曲も、この方法で 1 台のデスクトップ GPU で生成しました。",
-      },
-      durations: {
-        question: "曲の長さが指定どおりにならないのはなぜですか?",
-        answer:
-          "ここにある曲はすべて 20 秒を指定し、実際には 10.7〜20.0 秒になりました。拡散型の音声モデルは潜在空間上の長さで生成し、それが秒数とおおよそしか対応しないため、指定した長さは目安にすぎません。正確な長さが必要なら、長めに生成してトリムしてください。",
-      },
-      agents: {
-        question: "自分の代わりにエージェントに生成させられますか?",
-        answer:
-          "はい。Mirli は MCP サーバーを公開しているので、コーディングエージェントがプロンプトと歌詞を付けて soundbox.generate を呼び出し、プロジェクトに置ける WAV の絶対パスを受け取れます。このページの曲はすべて、そのサーバーの土台である HTTP API で生成しました。",
+          "Stable Audio 3.0 Small Music needs about 2.4 GB of video memory and ACE-Step 1.5 Turbo about 3.9 GB. The XL models need about 14 GB. Every model also runs on the processor, more slowly.",
       },
     },
   },
-  related: {
-    title: "関連するコレクション",
-    lede: "ほかのゲームサウンドトラックと、カタログのその他の音。",
-    links: {
-      "8bit": "8 ビットの BGM",
-      chiptune: "チップチューン音楽",
-      sfx: "効果音のコレクション一覧",
-      models: "Mirli で動くモデル",
-    },
+  closing: {
+    body: "Make the next one yourself.",
+    download: "Download Mirli",
   },
-  footer:
-    "このページに実在のアーティスト、リリース、作品は登場しません。音声は各曲に記したモデルで作り、Web 用に MP3 にエンコードしています。どのファイルも全編ダウンロードできます。<github>GitHub の Mirli</github>。",
 };
 
 export default music;

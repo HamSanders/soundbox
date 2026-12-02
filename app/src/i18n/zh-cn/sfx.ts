@@ -6,12 +6,20 @@ const sfx: Messages["sfx"] = {
     description:
       "用 Mirli 通过文本提示词生成音效，这是一款免费开源的 AI 音效生成器。试听 {collections} 个合集中的 {samples} 个示例，每个都附有生成它的确切提示词，还能下载 MP3。",
   },
+  rail: {
+    browse: "Browse",
+    learn: "Learn",
+    howToPrompt: "How to prompt",
+    cta: {
+      title: "Make your own",
+      body: "Every prompt here is yours to copy, edit and generate again.",
+      action: "Open the generator",
+    },
+  },
   hero: {
     eyebrow: "免费 · 开源 · {samples} 个示例可试听",
     title: "免费 AI 音效生成器",
     lede: "描述一个声音，Mirli 就能把它做出来：石头走廊里重重摔上的木门、雨打窗户、激光、升级提示音。它是 ElevenLabs 音效功能的免费开源替代品，无需账号，也不按条收费。",
-    browseBody:
-      "下面有 {collections} 个合集。每个合集都能播放示例，展示每个声音背后的确切提示词，并说明常见的问题，方便你复制提示词，做出自己的版本。",
     generate: "自己生成",
     browse: "浏览合集",
   },
@@ -94,25 +102,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "生物与怪兽" },
   },
   prompting: {
+    tip: "Name the material, the action and the space.",
     title: "如何为音效写提示词",
-    body1:
-      "写明材质、动作和空间。“吓人的声音”没给模型任何可用的信息。“石头走廊里重重摔上的木门”则告诉它被撞的是什么、力度多大，以及房间之后如何影响这个声音。",
-    body2:
-      "本页的每个合集都基于这个思路。打开一个，听听示例和生成它们的提示词，然后改一个词，听听哪里变了。",
   },
-  agents: {
-    title: "让智能体完成整套音效",
-    body: "Mirli 内置 MCP 服务器，编程智能体可以像你一样生成音效。它用提示词调用 <code>{tool}</code>，拿到一个 WAV 文件路径，可以直接放进游戏、视频或应用里。",
-    connect: "连接智能体",
-    reference: "API 和 MCP 参考",
-  },
-  free: {
-    title: "免费、开源，完全归你",
-    body1:
-      "Mirli 采用 MIT 许可证，完全免费。没有账号，没有 API 密钥，也不按条收费，它也不对你生成的内容附加任何自己的条款。",
-    body2:
-      "模型采用开放权重，在你自己的电脑上运行，所以你的提示词和声音都留在你手里。每个示例都注明了生成它的模型，因为商用条款由模型决定。<terms>查看每个模型的条款</terms>。",
-  },
+  download: "Download Mirli",
 };
 
 export default sfx;

@@ -27,10 +27,7 @@ const common: Messages["common"] = {
   rail: {
     home: "الصفحة الرئيسية لـMirli",
     downloadMirli: "نزّل Mirli",
-    lightTheme: "السمة الفاتحة",
-    darkTheme: "السمة الداكنة",
-    toLight: "التبديل إلى السمة الفاتحة",
-    toDark: "التبديل إلى السمة الداكنة",
+    theme: "السمة",
   },
   panel: {
     back: "رجوع",
@@ -73,6 +70,7 @@ const common: Messages["common"] = {
     "inst-lofi": "إيقاع Lo-fi",
     "inst-trailer": "تصاعد إعلان تشويقي",
     "voice-intro": "صوت يقرأ نصًا",
+    "voice-narrator-carol": "A Christmas Carol, narrated",
   },
   clips: {
     kinds: { sfx: "مؤثر صوتي", music: "موسيقى", voice: "صوت" },
@@ -82,6 +80,25 @@ const common: Messages["common"] = {
     failed: "تعذّر تحميل الصوت.",
     lyrics: "الكلمات",
     list: "أصوات صُنعت باستخدام Mirli",
+    cardKinds: { sfx: "SFX", music: "Music", voice: "Voice" },
+    copyPrompt: "Copy what was typed to make this",
+  },
+  stills: {
+    alt: {
+      "chip-impact": "A wooden crate landing on a warehouse floor",
+      "door-heavy-vault": "A round steel vault door swinging open",
+      "chip-footsteps": "Boots on a wet gravel path at night",
+      "laser-plasma-bolt": "A plasma bolt down a dark spaceship corridor",
+      "chip-ambience": "A tin-roofed shed in heavy rain",
+      "chip-machinery": "An old freight lift in a brick shaft",
+      "song-own-machine": "A guitar against an amplifier on an empty stage",
+      "inst-lofi": "A record player on a desk by a rainy window",
+      "voice-intro": "A microphone in a dark recording booth",
+      "voice-narrator-carol": "A foggy cobbled street at night under one gas lamp",
+    },
+    tag: {
+      "voice-narrator-carol": "Voice · SFX · Music",
+    },
   },
   shots: {
     tablist: "الشاشات",

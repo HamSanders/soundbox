@@ -12,6 +12,7 @@ export default {
     play: "Play {title}",
     pause: "Pause {title}",
     nowPlaying: "Now playing",
+    closePlayer: "Close player",
     previous: "Previous",
     next: "Next",
   },

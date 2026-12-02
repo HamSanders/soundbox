@@ -6,12 +6,20 @@ const sfx: Messages["sfx"] = {
     description:
       "Buat efek suara dari prompt teks dengan Mirli, generator efek suara AI yang gratis dan open source. Dengarkan {samples} sampel dalam {collections} koleksi, masing-masing dengan prompt persis yang membuatnya, dan unduh MP3-nya.",
   },
+  rail: {
+    browse: "Browse",
+    learn: "Learn",
+    howToPrompt: "How to prompt",
+    cta: {
+      title: "Make your own",
+      body: "Every prompt here is yours to copy, edit and generate again.",
+      action: "Open the generator",
+    },
+  },
   hero: {
     eyebrow: "Gratis · Open source · {samples} sampel untuk didengar",
     title: "Generator efek suara AI gratis",
     lede: "Jelaskan suaranya dan Mirli akan membuatnya: pintu berat yang dibanting di lorong batu, hujan di jendela, laser, bunyi naik level. Mirli adalah alternatif efek suara ElevenLabs yang gratis dan open source, tanpa akun dan tanpa biaya per suara.",
-    browseBody:
-      "Jelajahi {collections} koleksi di bawah. Setiap koleksi memutar sampelnya, menampilkan prompt persis di balik setiap suara, dan menjelaskan apa yang biasanya meleset, sehingga Anda bisa menyalin prompt dan membuat versi sendiri.",
     generate: "Buat sendiri",
     browse: "Jelajahi koleksi",
   },
@@ -94,25 +102,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "Makhluk & monster" },
   },
   prompting: {
+    tip: "Name the material, the action and the space.",
     title: "Cara menulis prompt untuk efek suara",
-    body1:
-      "Sebutkan bahannya, aksinya, dan ruangannya. “Suara seram” tidak memberi model bahan apa pun. “Pintu kayu berat dibanting di lorong batu” memberi tahu apa yang dipukul, seberapa keras, dan bagaimana ruangan memengaruhi suaranya sesudahnya.",
-    body2:
-      "Setiap koleksi di halaman ini dibangun dari ide itu. Buka salah satunya untuk mendengar sampel di samping prompt yang membuatnya, lalu ganti satu kata dan dengarkan apa yang berubah.",
   },
-  agents: {
-    title: "Biarkan agen mengerjakan urusan suara",
-    body: "Mirli menjalankan server MCP, jadi agen coding bisa membuat efek suara dengan cara yang sama seperti Anda. Agen memanggil <code>{tool}</code> dengan sebuah prompt dan menerima path ke file WAV yang bisa langsung dimasukkan ke game, video, atau aplikasi.",
-    connect: "Hubungkan agen",
-    reference: "Referensi API dan MCP",
-  },
-  free: {
-    title: "Gratis, open source, dan milik Anda",
-    body1:
-      "Mirli berlisensi MIT dan gratis. Tidak ada akun, kunci API, atau biaya per suara, dan Mirli tidak menambahkan ketentuan apa pun atas hasil yang Anda buat.",
-    body2:
-      "Modelnya open-weight dan berjalan di komputer Anda sendiri, jadi prompt dan suara Anda tetap di tangan Anda. Setiap sampel mencantumkan model yang membuatnya, karena ketentuan penggunaan komersial berasal dari model. <terms>Baca ketentuan setiap model</terms>.",
-  },
+  download: "Download Mirli",
 };
 
 export default sfx;

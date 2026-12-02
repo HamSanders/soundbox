@@ -13,10 +13,6 @@ const home: Messages["home"] = {
     lede: "Ses efektleri, müzik ve sesler.",
     star: "GitHub'da yıldız verin",
     noGpu: "Ekran kartınız yok mu? <cloud>Mirli Cloud bekleme listesine katılın</cloud>",
-    shotAlt:
-      "Music sayfasında Mirli uygulaması: ACE-Step model seçicisi, enstrümantal anahtarı ve stil istemi olan bir Create paneli, yanında lisans rozetli yedi üretilmiş parçanın listesi ve altta bir oynatıcı.",
-    measured:
-      "Yukarıdaki her klip tek bir masaüstü GPU'sunda yapıldı. Model yüklendikten sonra beş saniyelik bir ses efekti RTX 5080'de 1,3 sn sürüyor. <more>Yüzlercesini daha dinleyin</more>",
   },
   makes: {
     eyebrow: "Neler üretir",

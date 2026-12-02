@@ -13,10 +13,6 @@ const home: Messages["home"] = {
     lede: "効果音、音楽、音声。",
     star: "GitHub でスターする",
     noGpu: "グラフィックボードがない場合は<cloud>Mirli Cloud のウェイトリストに登録</cloud>",
-    shotAlt:
-      "Music ページを開いた Mirli アプリ: ACE-Step のモデル選択、インストのスイッチ、スタイルプロンプトを備えた Create パネル。隣にライセンスバッジ付きの生成曲 7 曲が並び、下部にプレーヤーがあります。",
-    measured:
-      "上のクリップはすべて 1 台のデスクトップ GPU で作りました。RTX 5080 では、モデルの読み込み後なら 5 秒の効果音が 1.3 秒で生成できます。<more>ほかにも数百のサンプルを聴く</more>",
   },
   makes: {
     eyebrow: "作れるもの",

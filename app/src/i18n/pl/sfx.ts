@@ -6,12 +6,20 @@ const sfx: Messages["sfx"] = {
     description:
       "Twórz efekty dźwiękowe z opisu tekstowego w Mirli, darmowym generatorze efektów dźwiękowych AI open source. Posłuchaj próbek ({samples}) z kolekcji ({collections}): przy każdej próbce jest dokładny prompt, który ją stworzył, a plik MP3 możesz pobrać.",
   },
+  rail: {
+    browse: "Browse",
+    learn: "Learn",
+    howToPrompt: "How to prompt",
+    cta: {
+      title: "Make your own",
+      body: "Every prompt here is yours to copy, edit and generate again.",
+      action: "Open the generator",
+    },
+  },
   hero: {
     eyebrow: "Za darmo · Open source · Próbki do posłuchania: {samples}",
     title: "Darmowy generator efektów dźwiękowych AI",
     lede: "Opisz dźwięk, a Mirli go zrobi: ciężkie drzwi trzaskające w kamiennym korytarzu, deszcz o szybę, laser, dzwonek awansu na wyższy poziom. To darmowa alternatywa open source dla efektów dźwiękowych ElevenLabs, bez konta i bez opłat za każdy dźwięk.",
-    browseBody:
-      "Przejrzyj kolekcje poniżej (jest ich {collections}). Każda odtwarza swoje próbki, pokazuje dokładny prompt każdego dźwięku i mówi, co zwykle idzie nie tak, więc możesz skopiować prompt i zrobić własny.",
     generate: "Wygeneruj własny",
     browse: "Przeglądaj kolekcje",
   },
@@ -104,25 +112,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "Stwory i potwory" },
   },
   prompting: {
+    tip: "Name the material, the action and the space.",
     title: "Jak pisać prompt do efektu dźwiękowego",
-    body1:
-      "Nazwij materiał, akcję i przestrzeń. „Straszny dźwięk” nie daje modelowi nic do pracy. „Ciężkie drewniane drzwi trzaskające w kamiennym korytarzu” mówi mu, co zostaje uderzone, jak mocno i co pomieszczenie robi potem z dźwiękiem.",
-    body2:
-      "Każda kolekcja na tej stronie opiera się na tej zasadzie. Otwórz którąś, żeby usłyszeć próbki obok promptów, które je stworzyły, a potem zmień jedno słowo i posłuchaj, co się zmienia.",
   },
-  agents: {
-    title: "Niech agent zrobi udźwiękowienie",
-    body: "Mirli uruchamia serwer MCP, więc agent kodujący może robić efekty dźwiękowe tak samo jak ty. Wywołuje <code>{tool}</code> z promptem i dostaje ścieżkę do pliku WAV, który może wrzucić prosto do gry, filmu albo aplikacji.",
-    connect: "Podłącz agenta",
-    reference: "Dokumentacja API i MCP",
-  },
-  free: {
-    title: "Za darmo, open source i na zawsze twoje",
-    body1:
-      "Mirli jest darmowe i na licencji MIT. Nie ma konta, klucza API ani opłat za dźwięk, a aplikacja nie narzuca żadnych własnych warunków na to, co wygenerujesz.",
-    body2:
-      "Modele mają otwarte wagi i działają na twoim komputerze, więc twoje prompty i dźwięki zostają u ciebie. Każda próbka podaje model, który ją stworzył, bo warunki użytku komercyjnego wynikają z modelu. <terms>Przeczytaj warunki każdego modelu</terms>.",
-  },
+  download: "Download Mirli",
 };
 
 export default sfx;

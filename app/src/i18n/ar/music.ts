@@ -4,25 +4,16 @@ const music: Messages["music"] = {
   seo: {
     title: "مولّد موسيقى مجاني بالذكاء الاصطناعي: أغانٍ ومقطوعات آلية | Mirli",
     description:
-      "اصنع مقطوعات آلية وأغاني بكلمات من وصف نصي. Mirli مولّد موسيقى مجاني ومفتوح المصدر بالذكاء الاصطناعي. استمع إلى {count} من المقطوعات، من الأمابيانو والدريل إلى الأوركسترالي والشيبتيون، وانسخ الوصف الدقيق وراء كل منها.",
+      "Make instrumentals and songs with lyrics from a text prompt. Mirli is a free, open-source AI music generator. Hear {count} full-length tracks, from country and reggaeton to K-pop and drift phonk, with the exact prompt behind each one.",
     breadcrumb: "الموسيقى",
-    playlist: "موسيقى صُنعت باستخدام Mirli",
   },
   rail: {
-    listen: "استمع",
-    learn: "تعلّم",
+    music: "الموسيقى",
+    genres: "Genres",
     links: {
-      featured: "مختارات",
-      trending: "رائج الآن",
-      instrumental: "موسيقى آلية",
-      vocal: "مغنّاة بكلمات",
-      "game-music": "موسيقى الألعاب",
-      artists: "مزيد من العينات",
-      "music-flow": "كيف تُصنع المقطوعة",
+      overview: "Overview",
+      library: "Library",
       craft: "كيف تكتب الوصف",
-      agents: "للوكلاء",
-      why: "مجاني ومفتوح",
-      faq: "أسئلة",
     },
     cta: {
       title: "اصنع مقطوعتك",
@@ -33,130 +24,71 @@ const music: Messages["music"] = {
   player: {
     play: "تشغيل {title}",
     pause: "إيقاف {title} مؤقتًا",
-    copyPrompt: "انسخ الوصف",
     copyCurrent: "انسخ وصف هذه المقطوعة",
   },
-  kind: {
-    sung: "مغنّاة",
-    instrumental: "آلية",
-  },
   hero: {
-    eyebrow: "مجاني · مفتوح المصدر · مقطوعات للاستماع: {count}",
+    eyebrow: "Free · Open source · Runs on your machine",
     title: "مولّد موسيقى مجاني بالذكاء الاصطناعي",
-    lede: "صِف مقطوعة وسيصنعها Mirli: مقطوعة آلية من وصف للأسلوب، أو أغنية كاملة تغني الكلمات التي كتبتها. إنه بديل مجاني ومفتوح المصدر لـSuno، بلا حساب ولا رسوم لكل مقطوعة.",
-    body: "كل مقطوعة في هذه الصفحة مصحوبة بالوصف الدقيق الذي صنعها. اضغط تشغيل، وانسخ الوصف، وغيّر الآلات أو سرعة الإيقاع، واصنع مقطوعتك.",
+    lede:
+      "Describe a track and get an instrumental, or a full song that sings your lyrics. Every example comes with the prompt that made it.",
     generate: "ولّد مقطوعتك",
-    listen: "استمع أولًا",
-    featured: "مختارات",
+    browse: "Browse the library",
   },
-  featured: {
-    title: "مختارات",
-    lede: "عيّنة متنوعة من الكتالوج، من السينثويف إلى الأوركسترالي الهجين إلى البوب الصاخب المغنّى. اضغط على غلاف لتسمعه، أو افتحه لتقرأ الوصف والكلمات.",
+  listen: {
+    title: "استمع",
+    all: { one: "All {count} track", other: "All {count} tracks" },
+    madeWith: "Made with {models}.",
   },
-  trending: {
-    title: "رائج الآن",
-    lede: "{count} من المشاهد الموسيقية الحالية، من الأمابيانو والدريل الميلودي إلى الكوريدوس تومبادوس والهايبربوب و UK garage، كل منها مقطع مدته عشرون ثانية في نوع تعرفه مسبقًا.",
-    note: "قائمة الأنواع لقطة للمشاهد الحالية. لا يذكر أي من هذه الأوصاف فنانًا أو تسجيلًا، بل يذكر الآلات والإيقاعات وتقنيات الإنتاج، وهذا ما تستجيب له النماذج.",
+  genres: {
+    title: "Browse by genre",
   },
-  instrumental: {
-    title: "موسيقى آلية",
-    lede: "{count} من الحلقات والمقاطع المصممة لتكون خلفية للعب والحوار والأفلام، صُنعت باستخدام Stable Audio 3.0 Small Music. يعرض كل صف الوصف الذي صنعه، لتنسخ واحدًا وتغيّر الآلات أو سرعة الإيقاع أو المزاج.",
-  },
-  vocal: {
-    title: "أغانٍ بكلمات",
-    lede: "{count} من الأغاني من ACE-Step، النموذج الذي يأخذ ورقة كلمات ويغنيها. اكتب الكلمات، وصِف الأسلوب، وسيؤديها. تعرض صفحة كل مقطوعة الكلمات الدقيقة وراء الأداء.",
-  },
-  gameMusic: {
-    title: "موسيقى الألعاب",
-    lede: "{count} من الألحان والحلقات والمقاطع القصيرة من صفحات المؤثرات الصوتية: موسيقى 8 بت وشيبتيون، وألحان معارك الزعماء، ومقاطع احتفالية ومقاطع كورال. كل منها يرتبط بصفحة عينته، حيث تجد بقية أصوات فئته.",
-  },
-  artists: {
-    title: "مزيد من العينات",
-    lede: "عشرون مقطوعة أخرى، لكل منها أسلوبها. اضغط تشغيل لتسمع إحداها، أو انسخ وصفها وأضف توجيهاتك لتصنع شيئًا مشابهًا.",
-    sub: "مزيد من العينات · {genre}",
-    play: "{name}، المقطوعة المميزة",
-    copy: "انسخ وصف شخصية {name}",
-  },
-  craft: {
-    title: "كيف تكتب وصفًا للموسيقى",
-    lede: "ثلاث عادات تغيّر النتيجة أكثر من أي شيء آخر.",
-    items: {
-      instruments: {
-        heading: "سمِّ الآلات وطريقة العزف عليها",
-        body: "عبارة «موسيقى معركة ملحمية» لا تعطي النموذج شيئًا يعزفه. أما «أوستيناتو وتريات منخفضة متقطعة، وضربات نحاسية جماعية، وطبول تايكو على الضربة الأولى» فتسمّي كل جزء وطريقة عزفه، فيعود التوليد بتوزيع موسيقي متكامل. تسمية الأجزاء هي أكبر ما يفرّق بين أول محاولة تحتفظ بها وأخرى تعيد توليدها.",
-      },
-      tempo: {
-        heading: "حدّد سرعة الإيقاع بـBPM",
-        body: "رقم BPM يحرّك النتيجة أكثر من «سريع» و«مندفع» و«حماسي» مجتمعة، لأن النموذج لا يحتاج إلى تأويله. حدّده كلما كان الإيقاع مهمًا (165 لمقطع سباق، و68 لبلوز بطيء) واستخدم الصفات للون الصوت.",
+  how: {
+    title: "How it works",
+    more: "كيف تكتب الوصف",
+    steps: {
+      describe: {
+        label: "Describe it",
+        body: "Genre, instruments, tempo and mood, in plain words.",
       },
       lyrics: {
-        heading: "اجعل الكلمات قصيرة بما يكفي لتتسع لها المدة",
-        body: "يغني ACE-Step كتلة الكلمات حرفيًا، ومقطع مدته 20 ثانية لا يتسع إلا لبضعة أسطر. أعطه مقطعًا شعريًا كاملًا وسيستعجل المقاطع اللفظية أو يُسقط آخرها دون تنبيه. استخدم سطرين أو أربعة أسطر قصيرة متكررة، موسومة بـ[verse] أو [chorus]. وضع مواصفات صوت المغني في الوصف: حقل الكلمات لا يُقرأ إلا كلمات للغناء.",
+        label: "Add lyrics",
+        body: "Optional. Tag the verse and chorus and the model sings them.",
+      },
+      render: {
+        label: "Render it",
+        body: "On your own machine, free, with no account and no per-track bill.",
       },
     },
-  },
-  agents: {
-    title: "دع وكيلًا يكتب الموسيقى التصويرية",
-    mcp: "يشغّل Mirli خادم MCP، فيستطيع وكيل البرمجة صنع الموسيقى بالطريقة نفسها التي تصنعها أنت. يستدعي <code>soundbox.generate</code> مع وصف، ومع كتلة كلمات إن كانت المقطوعة مغنّاة، ويتلقى مسار ملف WAV يمكنه وضعه مباشرة في لعبة أو فيديو أو تطبيق.",
-    api: "كل مقطوعة في هذه الصفحة أُنتجت عبر واجهة HTTP API التي بُني عليها ذلك الخادم، فما تسمعه هو ما يستطيع الوكيل صنعه.",
-    connect: "اربط وكيلًا",
-    reference: "مرجع الـAPI و MCP",
-  },
-  why: {
-    title: "مجاني، ومفتوح المصدر، وملكك أنت",
-    free: "Mirli مرخّص بموجب MIT ومجاني. لا حساب ولا مفتاح API ولا رسوم لكل مقطوعة، ولا يفرض أي شروط خاصة به على ما تولّده.",
-    local:
-      "نماذج الموسيقى مفتوحة الأوزان وتعمل على جهازك، فتبقى أوصافك ومقطوعاتك معك، ويواصل العمل مع فصل الشبكة بعد تنزيل الأوزان.",
-    terms:
-      "كل مقطوعة تذكر النموذج الذي صنعها، لأن شروط الاستخدام التجاري يحددها النموذج. المقطوعات المغنّاة تستخدم ACE-Step، وترخيصه MIT. والمقطوعات الآلية تستخدم Stable Audio 3.0 Small Music، وهو مجاني للاستخدام التجاري لمن تقل إيراداته السنوية عن 1 مليون دولار أمريكي. <terms>اقرأ شروط كل نموذج</terms>.",
   },
   faq: {
     title: "أسئلة",
     items: {
-      commercial: {
-        question: "هل يمكنني استخدام هذه الموسيقى في لعبة أو فيديو تجاري؟",
+      free: {
+        question: "Is it really free?",
         answer:
-          "يعتمد ذلك على النموذج الذي ولّد المقطوعة، وكل صف يذكره. المقطوعات الآلية من Stable Audio 3.0 Small Music، بموجب Stability AI Community License: مجانية للاستخدام التجاري لمن تقل إيراداته السنوية عن 1 مليون دولار أمريكي، ويلزم ترخيص Enterprise لما فوق ذلك. والمقطوعات المغنّاة من ACE-Step 1.5، وملف LICENSE الخاص به هو MIT: الاستخدام التجاري مسموح دون أي حد. وموسيقى الألعاب من ACE-Step 1.5 XL Turbo (وكورال الإعلان التشويقي من ACE-Step 1.5 Turbo)، بموجب ترخيص MIT نفسه. أما Mirli نفسه فمرخّص بموجب MIT ولا يفرض أي شروط على ما تولّده.",
+          "Yes. Mirli is MIT-licensed and the music models run on your own machine, so there is no account, subscription or credit system.",
       },
-      length: {
-        question: "ما أقصى طول للمقطوعة المولّدة؟",
+      commercial: {
+        question: "Can I use the music commercially?",
         answer:
-          "يولّد Stable Audio 3.0 Small Music حتى 120 ثانية في مرة واحدة، و ACE-Step حتى 60 ثانية. مقطوعات الكتالوج نحو 20 ثانية، وموسيقى الألعاب من 8 إلى 30 ثانية، بطول حلقة أو مقطع قصير. لأي شيء أطول من الحد، ولّد أجزاء ثم رتّبها.",
+          "That depends on the model that rendered it, and every track names its model. ACE-Step 1.5 is MIT, with no revenue threshold. Stable Audio 3.0 Small Music is free for commercial use below USD $1M in annual revenue.",
       },
       vocals: {
-        question: "أي نموذج أستخدم للموسيقى المغنّاة؟",
+        question: "Can it sing my lyrics?",
         answer:
-          "ACE-Step. لا يملك Stable Audio مسارًا للغناء ولا يستطيع نطق الكلمات؛ اطلب منه لازمة وستحصل على مقطوعة آلية فيها لحن رئيسي مكان الصوت. أما ACE-Step فيأخذ حقلًا منفصلًا للكلمات ويغنيها حرفيًا، ويحدد الوصف النوع الموسيقي والآلات.",
+          "Yes. ACE-Step 1.5 and MiniMax-Music3 take a lyric sheet and sing it. The songs here are sung in English, Spanish, Portuguese and Korean.",
       },
-      cloud: {
-        question: "هل يعمل هذا في السحابة؟",
+      hardware: {
+        question: "What hardware do I need?",
         answer:
-          "لا. يعمل كلا النموذجين على جهازك عبر audio.cpp، وهو برنامج أصلي، من أوزان GGUF مُكمَّمة. لا حزمة Python ولا حساب ولا مفتاح API ولا رسوم لكل مقطوعة. وبعد تنزيل الأوزان يعمل مع فصل الشبكة. وُلّدت مقطوعات هذه الصفحة بهذه الطريقة على GPU مكتبي واحد.",
-      },
-      durations: {
-        question: "لماذا لا تطابق المدد ما طُلب؟",
-        answer:
-          "طلبت كل مقطوعة هنا 20 ثانية وعادت بمدة بين 10.7 و 20.0. تولّد نماذج الصوت الانتشارية طولًا كامنًا لا يقابل الثواني إلا تقريبيًا، فالمدة المطلوبة هدف لا أكثر. إن احتجت طولًا دقيقًا، ولّد أطول مما تحتاج ثم قصّه.",
-      },
-      agents: {
-        question: "هل يمكن لوكيل أن يولّدها بدلًا مني؟",
-        answer:
-          "نعم. يوفّر Mirli خادم MCP، فيستطيع وكيل البرمجة استدعاء soundbox.generate مع وصف وكتلة كلمات والحصول على مسار مطلق لملف WAV يضعه في مشروع. كل مقطوعة في هذه الصفحة أُنتجت عبر واجهة HTTP API التي بُني عليها ذلك الخادم.",
+          "Stable Audio 3.0 Small Music needs about 2.4 GB of video memory and ACE-Step 1.5 Turbo about 3.9 GB. The XL models need about 14 GB. Every model also runs on the processor, more slowly.",
       },
     },
   },
-  related: {
-    title: "مجموعات ذات صلة",
-    lede: "مزيد من موسيقى الألعاب، وبقية الكتالوج.",
-    links: {
-      "8bit": "موسيقى خلفية 8 بت",
-      chiptune: "موسيقى Chiptune",
-      sfx: "كل مجموعات المؤثرات الصوتية",
-      models: "النماذج التي يشغّلها Mirli",
-    },
+  closing: {
+    body: "Make the next one yourself.",
+    download: "Download Mirli",
   },
-  footer:
-    "لا تصوّر هذه الصفحة أي فنان أو إصدار أو تسجيل حقيقي. صنعت النماذجُ المذكورة على كل مقطوعة هذا الصوت، ورُمّز بصيغة MP3 للويب، ويُنزَّل كل ملف كاملًا. <github>Mirli على GitHub</github>.",
 };
 
 export default music;

@@ -210,7 +210,7 @@ export default {
     reference: "Every route, with bodies and responses: <link>the HTTP API reference</link>.",
   },
   env: {
-    intro: "Read from the table in <link>the install guide</link> at build time.",
+    intro: "Read from the table in <link>the environment variables page</link> at build time.",
   },
   /** `LIMITS` in content.ts. */
   limits: [

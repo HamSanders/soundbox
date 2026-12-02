@@ -4,25 +4,16 @@ const music: Messages["music"] = {
   seo: {
     title: "무료 AI 음악 생성기: 노래와 연주곡 | Mirli",
     description:
-      "텍스트 프롬프트로 연주곡과 가사가 있는 노래를 만드세요. Mirli는 무료 오픈소스 AI 음악 생성기입니다. 아마피아노와 드릴부터 오케스트라와 칩튠까지 트랙 {count}개를 들어 보고, 각 트랙을 만든 정확한 프롬프트를 복사할 수 있습니다.",
+      "Make instrumentals and songs with lyrics from a text prompt. Mirli is a free, open-source AI music generator. Hear {count} full-length tracks, from country and reggaeton to K-pop and drift phonk, with the exact prompt behind each one.",
     breadcrumb: "음악",
-    playlist: "Mirli로 만든 음악",
   },
   rail: {
-    listen: "듣기",
-    learn: "알아보기",
+    music: "음악",
+    genres: "Genres",
     links: {
-      featured: "추천",
-      trending: "요즘 인기",
-      instrumental: "연주곡",
-      vocal: "가사가 있는 노래",
-      "game-music": "게임 음악",
-      artists: "샘플 더 보기",
-      "music-flow": "트랙이 만들어지는 과정",
+      overview: "Overview",
+      library: "Library",
       craft: "프롬프트 쓰는 법",
-      agents: "에이전트용",
-      why: "무료 오픈소스",
-      faq: "자주 묻는 질문",
     },
     cta: {
       title: "직접 만들어 보세요",
@@ -33,130 +24,71 @@ const music: Messages["music"] = {
   player: {
     play: "{title} 재생",
     pause: "{title} 일시정지",
-    copyPrompt: "프롬프트 복사",
     copyCurrent: "이 트랙의 프롬프트 복사",
   },
-  kind: {
-    sung: "보컬",
-    instrumental: "연주곡",
-  },
   hero: {
-    eyebrow: "무료 · 오픈소스 · 들어 볼 트랙 {count}개",
+    eyebrow: "Free · Open source · Runs on your machine",
     title: "무료 AI 음악 생성기",
-    lede: "트랙을 설명하면 Mirli가 만들어 줍니다. 스타일 프롬프트로 연주곡을, 또는 직접 쓴 가사를 부르는 완성된 노래를. 계정도, 트랙당 요금도 없는 무료 오픈소스 Suno 대안입니다.",
-    body: "이 페이지의 모든 트랙에는 그 트랙을 만든 정확한 프롬프트가 함께 있습니다. 재생하고, 프롬프트를 복사하고, 악기나 템포를 바꿔 나만의 트랙을 만들어 보세요.",
+    lede:
+      "Describe a track and get an instrumental, or a full song that sings your lyrics. Every example comes with the prompt that made it.",
     generate: "직접 만들기",
-    listen: "먼저 들어 보기",
-    featured: "추천",
+    browse: "Browse the library",
   },
-  featured: {
-    title: "추천",
-    lede: "신스웨이브부터 오케스트라 하이브리드, 파워 팝 보컬곡까지 카탈로그의 단면을 모았습니다. 커버를 눌러 들어 보거나, 열어서 프롬프트와 가사를 읽어 보세요.",
+  listen: {
+    title: "듣기",
+    all: { one: "All {count} track", other: "All {count} tracks" },
+    madeWith: "Made with {models}.",
   },
-  trending: {
-    title: "요즘 인기",
-    lede: "아마피아노와 멜로딕 드릴부터 코리도스 툼바도스, 하이퍼팝, UK 개러지까지 요즘 장르 {count}개. 이미 아는 장르로 만든 20초짜리 테이크입니다.",
-    note: "장르 목록은 지금 유행하는 장르를 모은 것입니다. 이 프롬프트들은 아티스트나 음반 이름을 하나도 쓰지 않습니다. 대신 악기, 리듬, 프로덕션 기법을 적었고, 모델은 바로 그런 것에 반응합니다.",
+  genres: {
+    title: "Browse by genre",
   },
-  instrumental: {
-    title: "연주곡",
-    lede: "게임 플레이, 대사, 영화 밑에 깔리도록 만든 루프와 큐 {count}개로, Stable Audio 3.0 Small Music으로 만들었습니다. 각 행에 프롬프트가 있으니 복사해서 악기, 템포, 분위기를 바꿔 보세요.",
-  },
-  vocal: {
-    title: "가사가 있는 노래",
-    lede: "가사를 받아 노래하는 모델 ACE-Step으로 만든 노래 {count}개. 가사를 쓰고 스타일을 설명하면 그대로 불러 줍니다. 트랙 페이지마다 그 테이크에 쓰인 정확한 가사가 있습니다.",
-  },
-  gameMusic: {
-    title: "게임 음악",
-    lede: "효과음 페이지에서 가져온 테마, 루프, 스팅 {count}개: 8비트·칩튠 음악, 보스 테마, 팡파르, 합창 큐. 각각 샘플 페이지로 연결되며, 그곳에서 같은 카테고리의 다른 소리도 들을 수 있습니다.",
-  },
-  artists: {
-    title: "샘플 더 보기",
-    lede: "저마다 다른 스타일의 트랙 20개를 더 모았습니다. 재생해서 들어 보거나, 프롬프트를 복사하고 원하는 내용을 덧붙여 비슷한 곡을 만들어 보세요.",
-    sub: "샘플 더 보기 · {genre}",
-    play: "{name}, 대표곡",
-    copy: "{name} 페르소나 프롬프트 복사",
-  },
-  craft: {
-    title: "음악 프롬프트 쓰는 법",
-    lede: "결과를 가장 크게 바꾸는 습관 세 가지.",
-    items: {
-      instruments: {
-        heading: "악기와 연주 방식을 적으세요",
-        body: "“웅장한 전투 음악”으로는 모델이 무엇을 연주해야 할지 알 수 없습니다. “스타카토 저음 현악 오스티나토, 브라스 앙상블 스탭, 다운비트에 타이코 드럼”이라고 하면 파트마다 무엇을 어떻게 연주할지 알려 주는 셈이고, 결과는 편곡된 형태로 돌아옵니다. 첫 테이크를 그대로 쓸지 다시 돌릴지를 가장 크게 가르는 것이 바로 파트를 적는 일입니다.",
-      },
-      tempo: {
-        heading: "템포는 BPM으로 정하세요",
-        body: "BPM 숫자 하나가 “빠른”, “힘찬”, “강렬한”을 모두 합친 것보다 결과를 더 크게 바꿉니다. 모델이 해석할 여지가 없기 때문입니다. 리듬이 중요하면 항상 숫자로 정하고(레이싱 큐는 165, 느린 블루스는 68), 형용사는 음색에 쓰세요.",
+  how: {
+    title: "How it works",
+    more: "프롬프트 쓰는 법",
+    steps: {
+      describe: {
+        label: "Describe it",
+        body: "Genre, instruments, tempo and mood, in plain words.",
       },
       lyrics: {
-        heading: "가사는 렌더 길이에 맞게 짧게",
-        body: "ACE-Step은 가사 블록을 그대로 부르는데, 20초짜리 렌더에는 몇 줄밖에 들어가지 않습니다. 벌스 하나를 통째로 주면 음절을 서두르거나 끝부분을 말없이 빼먹습니다. 짧은 줄 두 개나 네 개를 반복하고 [verse]나 [chorus] 태그를 붙이세요. 목소리에 대한 설명은 프롬프트에 넣으세요. 가사 칸은 부를 단어로만 읽힙니다.",
+        label: "Add lyrics",
+        body: "Optional. Tag the verse and chorus and the model sings them.",
+      },
+      render: {
+        label: "Render it",
+        body: "On your own machine, free, with no account and no per-track bill.",
       },
     },
-  },
-  agents: {
-    title: "사운드트랙을 에이전트에게 맡기세요",
-    mcp: "Mirli는 MCP 서버를 실행하므로 코딩 에이전트도 사람과 같은 방식으로 음악을 만들 수 있습니다. 에이전트가 프롬프트와 함께(노래가 필요하면 가사 블록도 함께) <code>soundbox.generate</code> 도구를 호출하면 WAV 파일 경로를 돌려받고, 그 파일을 게임, 영상, 앱에 바로 넣을 수 있습니다.",
-    api: "이 페이지의 모든 트랙은 그 서버의 기반인 HTTP API로 만들었습니다. 즉 여기서 듣는 것이 에이전트가 만들 수 있는 것입니다.",
-    connect: "에이전트 연결하기",
-    reference: "API 및 MCP 레퍼런스",
-  },
-  why: {
-    title: "무료, 오픈소스, 온전히 내 것",
-    free: "Mirli는 MIT 라이선스의 무료 앱입니다. 계정도, API 키도, 트랙당 요금도 없으며, 생성한 결과물에 자체 약관을 붙이지 않습니다.",
-    local:
-      "음악 모델은 오픈 웨이트이고 내 컴퓨터에서 실행되므로 프롬프트와 트랙이 내 곁에 남습니다. 웨이트를 다운로드한 뒤에는 네트워크를 끊어도 계속 작동합니다.",
-    terms:
-      "상업적 사용 조건은 모델이 정하기 때문에 각 트랙에 만든 모델의 이름을 표시합니다. 보컬곡은 MIT 라이선스인 ACE-Step을 씁니다. 연주곡은 연 매출 100만 달러(USD $1M) 미만이면 상업적으로 무료로 쓸 수 있는 Stable Audio 3.0 Small Music을 씁니다. <terms>모든 모델의 약관 읽기</terms>.",
   },
   faq: {
     title: "자주 묻는 질문",
     items: {
-      commercial: {
-        question: "이 음악을 상업용 게임이나 영상에 써도 되나요?",
+      free: {
+        question: "Is it really free?",
         answer:
-          "트랙을 렌더링한 모델에 따라 다르며, 각 행에 모델 이름이 있습니다. 연주곡은 Stable Audio 3.0 Small Music으로 만들었고 Stability AI Community License를 따릅니다. 연 매출 100만 달러(USD $1M) 미만이면 상업적으로 무료이고, 그 이상이면 Enterprise 라이선스가 필요합니다. 보컬곡은 ACE-Step 1.5로 만들었고 LICENSE 파일이 MIT라서 매출 기준 없이 상업적 사용이 허용됩니다. 게임 음악은 ACE-Step 1.5 XL Turbo(트레일러 합창은 ACE-Step 1.5 Turbo)로 만들었고 같은 MIT 라이선스입니다. Mirli 자체는 MIT이며 생성한 결과물에 어떤 조건도 붙이지 않습니다.",
+          "Yes. Mirli is MIT-licensed and the music models run on your own machine, so there is no account, subscription or credit system.",
       },
-      length: {
-        question: "생성한 트랙은 얼마나 길게 만들 수 있나요?",
+      commercial: {
+        question: "Can I use the music commercially?",
         answer:
-          "Stable Audio 3.0 Small Music은 한 번에 최대 120초, ACE-Step은 최대 60초까지 렌더링합니다. 카탈로그의 트랙은 약 20초이고, 게임 음악은 루프나 큐 길이인 8~30초입니다. 한도보다 긴 곡은 구간별로 생성해서 이어 붙이세요.",
+          "That depends on the model that rendered it, and every track names its model. ACE-Step 1.5 is MIT, with no revenue threshold. Stable Audio 3.0 Small Music is free for commercial use below USD $1M in annual revenue.",
       },
       vocals: {
-        question: "보컬이 있는 음악에는 어떤 모델을 써야 하나요?",
+        question: "Can it sing my lyrics?",
         answer:
-          "ACE-Step입니다. Stable Audio에는 보컬 기능이 없어 가사를 부를 수 없습니다. 후렴을 요청하면 목소리 자리에 리드 멜로디가 들어간 연주곡이 나옵니다. ACE-Step은 별도의 가사 칸을 받아 그대로 부르고, 프롬프트로 장르와 악기 구성을 정합니다.",
+          "Yes. ACE-Step 1.5 and MiniMax-Music3 take a lyric sheet and sing it. The songs here are sung in English, Spanish, Portuguese and Korean.",
       },
-      cloud: {
-        question: "클라우드에서 실행되나요?",
+      hardware: {
+        question: "What hardware do I need?",
         answer:
-          "아니요. 두 모델 모두 네이티브 바이너리인 audio.cpp를 통해 양자화된 GGUF 웨이트로 내 컴퓨터에서 실행됩니다. Python 스택도, 계정도, API 키도, 트랙당 요금도 없습니다. 웨이트를 다운로드한 뒤에는 네트워크를 끊어도 작동합니다. 이 페이지의 트랙도 이렇게 데스크톱 GPU 한 대로 렌더링했습니다.",
-      },
-      durations: {
-        question: "길이가 요청한 것과 다른 이유는 무엇인가요?",
-        answer:
-          "여기 있는 모든 트랙은 20초를 요청했지만 10.7초에서 20.0초 사이로 나왔습니다. 디퓨전 오디오 모델은 초 단위와 대략적으로만 대응하는 잠재 길이로 렌더링하므로, 요청한 길이는 목표치일 뿐입니다. 정확한 길이가 필요하면 넉넉하게 생성한 뒤 잘라 내세요.",
-      },
-      agents: {
-        question: "제 대신 에이전트가 생성할 수 있나요?",
-        answer:
-          "네. Mirli는 MCP 서버를 제공하므로 코딩 에이전트가 프롬프트와 가사 블록으로 soundbox.generate를 호출해 WAV 파일의 절대 경로를 돌려받고, 프로젝트에 넣을 수 있습니다. 이 페이지의 모든 트랙은 그 서버의 기반인 HTTP API로 만들었습니다.",
+          "Stable Audio 3.0 Small Music needs about 2.4 GB of video memory and ACE-Step 1.5 Turbo about 3.9 GB. The XL models need about 14 GB. Every model also runs on the processor, more slowly.",
       },
     },
   },
-  related: {
-    title: "관련 컬렉션",
-    lede: "게임 사운드트랙 더 보기, 그리고 카탈로그의 나머지.",
-    links: {
-      "8bit": "8비트 배경 음악",
-      chiptune: "칩튠 음악",
-      sfx: "모든 효과음 컬렉션",
-      models: "Mirli가 실행하는 모델",
-    },
+  closing: {
+    body: "Make the next one yourself.",
+    download: "Download Mirli",
   },
-  footer:
-    "이 페이지에는 실제 아티스트, 발매작, 음반이 등장하지 않습니다. 오디오는 각 트랙에 표시된 모델이 만들었고 웹용 MP3로 인코딩했으며, 각 파일은 전체 길이로 다운로드됩니다. <github>GitHub의 Mirli</github>.",
 };
 
 export default music;

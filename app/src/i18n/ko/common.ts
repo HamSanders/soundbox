@@ -27,10 +27,7 @@ const common: Messages["common"] = {
   rail: {
     home: "Mirli 홈",
     downloadMirli: "Mirli 다운로드",
-    lightTheme: "라이트 테마",
-    darkTheme: "다크 테마",
-    toLight: "라이트 테마로 전환",
-    toDark: "다크 테마로 전환",
+    theme: "테마",
   },
   panel: {
     back: "뒤로",
@@ -73,6 +70,7 @@ const common: Messages["common"] = {
     "inst-lofi": "로파이 비트",
     "inst-trailer": "트레일러 빌드업",
     "voice-intro": "소리 내어 읽은 음성",
+    "voice-narrator-carol": "A Christmas Carol, narrated",
   },
   clips: {
     kinds: { sfx: "효과음", music: "음악", voice: "음성" },
@@ -82,6 +80,25 @@ const common: Messages["common"] = {
     failed: "오디오를 불러오지 못했습니다.",
     lyrics: "가사",
     list: "Mirli로 만든 소리",
+    cardKinds: { sfx: "SFX", music: "Music", voice: "Voice" },
+    copyPrompt: "Copy what was typed to make this",
+  },
+  stills: {
+    alt: {
+      "chip-impact": "A wooden crate landing on a warehouse floor",
+      "door-heavy-vault": "A round steel vault door swinging open",
+      "chip-footsteps": "Boots on a wet gravel path at night",
+      "laser-plasma-bolt": "A plasma bolt down a dark spaceship corridor",
+      "chip-ambience": "A tin-roofed shed in heavy rain",
+      "chip-machinery": "An old freight lift in a brick shaft",
+      "song-own-machine": "A guitar against an amplifier on an empty stage",
+      "inst-lofi": "A record player on a desk by a rainy window",
+      "voice-intro": "A microphone in a dark recording booth",
+      "voice-narrator-carol": "A foggy cobbled street at night under one gas lamp",
+    },
+    tag: {
+      "voice-narrator-carol": "Voice · SFX · Music",
+    },
   },
   shots: {
     tablist: "화면",

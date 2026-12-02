@@ -7,12 +7,21 @@ export default {
     description:
       "Make sound effects from a text prompt with Mirli, a free, open-source AI sound effects generator. Hear {samples} samples across {collections} collections, each with the exact prompt that made it, and download the MP3.",
   },
+  /** The left rail: a jump link per collection family (the `groups` names), then the guide. */
+  rail: {
+    browse: "Browse",
+    learn: "Learn",
+    howToPrompt: "How to prompt",
+    cta: {
+      title: "Make your own",
+      body: "Every prompt here is yours to copy, edit and generate again.",
+      action: "Open the generator",
+    },
+  },
   hero: {
     eyebrow: "Free · Open source · {samples} samples to hear",
     title: "Free AI sound effects generator",
     lede: "Describe a sound and Mirli makes it: a heavy door slamming in a stone corridor, rain on a window, a laser, a level-up chime. It is a free, open-source alternative to ElevenLabs sound effects, with no account and no per-sound cost.",
-    browseBody:
-      "Browse {collections} collections below. Each one plays its samples, shows the exact prompt behind every sound and says what tends to go wrong, so you can copy a prompt and make your own.",
     generate: "Generate your own",
     browse: "Browse collections",
   },
@@ -103,24 +112,11 @@ export default {
     robot: { name: "Robots & mechs" },
     creature: { name: "Creatures & monsters" },
   },
+  /** The line under the shelves: one tip, then a link to the prompting guide. */
   prompting: {
+    tip: "Name the material, the action and the space.",
+    /** The link to the guide. */
     title: "How to prompt for a sound effect",
-    body1:
-      "Name the material, the action and the space. “Scary sound” gives a model nothing to work with. “Heavy wooden door slamming in a stone corridor” tells it what is hit, how hard, and what the room does to the sound afterwards.",
-    body2:
-      "Every collection on this page is built on that idea. Open one to hear its samples next to the prompts that made them, then change a word and listen to what moves.",
   },
-  agents: {
-    title: "Let an agent do the sound pass",
-    body: "Mirli runs an MCP server, so a coding agent can make sound effects the same way you do. It calls <code>{tool}</code> with a prompt and gets back the path to a WAV it can drop straight into a game, a video or an app.",
-    connect: "Connect an agent",
-    reference: "API and MCP reference",
-  },
-  free: {
-    title: "Free, open source and yours to keep",
-    body1:
-      "Mirli is MIT-licensed and free. There is no account, no API key and no per-sound cost, and it puts no terms of its own on what you generate.",
-    body2:
-      "The models are open-weight and run on your own machine, so your prompts and your sounds stay with you. Each sample names the model that made it, because the terms for commercial use come from the model. <terms>Read every model’s terms</terms>.",
-  },
+  download: "Download Mirli",
 };

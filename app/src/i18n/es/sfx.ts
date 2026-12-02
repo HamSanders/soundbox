@@ -6,12 +6,20 @@ const sfx: Messages["sfx"] = {
     description:
       "Crea efectos de sonido a partir de un prompt de texto con Mirli, un generador de efectos de sonido con IA gratuito y de código abierto. Escucha {samples} muestras en {collections} colecciones, cada una con el prompt exacto que la creó, y descarga el MP3.",
   },
+  rail: {
+    browse: "Browse",
+    learn: "Learn",
+    howToPrompt: "How to prompt",
+    cta: {
+      title: "Make your own",
+      body: "Every prompt here is yours to copy, edit and generate again.",
+      action: "Open the generator",
+    },
+  },
   hero: {
     eyebrow: "Gratis · Código abierto · Muestras para escuchar: {samples}",
     title: "Generador gratuito de efectos de sonido con IA",
     lede: "Describe un sonido y Mirli lo crea: una puerta pesada que se cierra de golpe en un pasillo de piedra, lluvia en una ventana, un láser, el aviso de subir de nivel. Es una alternativa gratuita y de código abierto a los efectos de sonido de ElevenLabs, sin cuenta y sin pagar por cada sonido.",
-    browseBody:
-      "Explora las {collections} colecciones de abajo. Cada una reproduce sus muestras, enseña el prompt exacto de cada sonido y explica qué suele salir mal, para que puedas copiar un prompt y crear el tuyo.",
     generate: "Genera el tuyo",
     browse: "Explorar colecciones",
   },
@@ -94,25 +102,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "Criaturas y monstruos" },
   },
   prompting: {
+    tip: "Name the material, the action and the space.",
     title: "Cómo escribir el prompt de un efecto de sonido",
-    body1:
-      "Nombra el material, la acción y el espacio. “Sonido de miedo” no le da al modelo nada con lo que trabajar. “Puerta pesada de madera que se cierra de golpe en un pasillo de piedra” le dice qué se golpea, con qué fuerza y qué hace la sala con el sonido después.",
-    body2:
-      "Todas las colecciones de esta página parten de esa idea. Abre una para escuchar sus muestras junto a los prompts que las crearon, luego cambia una palabra y escucha qué cambia.",
   },
-  agents: {
-    title: "Deja que un agente haga el diseño de sonido",
-    body: "Mirli ejecuta un servidor MCP, así que un agente de programación puede crear efectos de sonido igual que tú. Llama a <code>{tool}</code> con un prompt y recibe la ruta de un WAV que puede colocar directamente en un juego, un video o una app.",
-    connect: "Conectar un agente",
-    reference: "Referencia de la API y MCP",
-  },
-  free: {
-    title: "Gratis, de código abierto y tuyo",
-    body1:
-      "Mirli es gratuito y tiene licencia MIT. No hay cuenta, ni clave de API, ni pago por sonido, y no impone condiciones propias sobre lo que generas.",
-    body2:
-      "Los modelos son de pesos abiertos y se ejecutan en tu propio equipo, así que tus prompts y tus sonidos se quedan contigo. Cada muestra indica el modelo que la creó, porque las condiciones de uso comercial las pone el modelo. <terms>Lee las condiciones de cada modelo</terms>.",
-  },
+  download: "Download Mirli",
 };
 
 export default sfx;

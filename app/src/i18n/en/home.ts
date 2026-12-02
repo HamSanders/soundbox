@@ -12,10 +12,6 @@ export default {
     lede: "Sound effects, music and voices.",
     star: "Star on GitHub",
     noGpu: "No graphics card? <cloud>Join the Mirli Cloud waitlist</cloud>",
-    shotAlt:
-      "The Mirli app on its Music page: a Create panel with an ACE-Step model picker, an instrumental switch and a styles prompt, beside a list of seven generated tracks with licence badges, and a player at the bottom.",
-    measured:
-      "Every clip above was made on one desktop GPU. A five-second sound effect takes 1.3 s on an RTX 5080 once the model is loaded. <more>Hear hundreds more</more>",
   },
   makes: {
     eyebrow: "What it makes",

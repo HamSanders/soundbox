@@ -27,10 +27,7 @@ const common: Messages["common"] = {
   rail: {
     home: "Mirli 首页",
     downloadMirli: "下载 Mirli",
-    lightTheme: "浅色主题",
-    darkTheme: "深色主题",
-    toLight: "切换到浅色主题",
-    toDark: "切换到深色主题",
+    theme: "主题",
   },
   panel: {
     back: "后退",
@@ -73,6 +70,7 @@ const common: Messages["common"] = {
     "inst-lofi": "Lo-fi 节拍",
     "inst-trailer": "预告片渐强",
     "voice-intro": "朗读示例",
+    "voice-narrator-carol": "A Christmas Carol, narrated",
   },
   clips: {
     kinds: { sfx: "音效", music: "音乐", voice: "语音" },
@@ -82,6 +80,25 @@ const common: Messages["common"] = {
     failed: "音频加载失败。",
     lyrics: "歌词",
     list: "用 Mirli 生成的声音",
+    cardKinds: { sfx: "SFX", music: "Music", voice: "Voice" },
+    copyPrompt: "Copy what was typed to make this",
+  },
+  stills: {
+    alt: {
+      "chip-impact": "A wooden crate landing on a warehouse floor",
+      "door-heavy-vault": "A round steel vault door swinging open",
+      "chip-footsteps": "Boots on a wet gravel path at night",
+      "laser-plasma-bolt": "A plasma bolt down a dark spaceship corridor",
+      "chip-ambience": "A tin-roofed shed in heavy rain",
+      "chip-machinery": "An old freight lift in a brick shaft",
+      "song-own-machine": "A guitar against an amplifier on an empty stage",
+      "inst-lofi": "A record player on a desk by a rainy window",
+      "voice-intro": "A microphone in a dark recording booth",
+      "voice-narrator-carol": "A foggy cobbled street at night under one gas lamp",
+    },
+    tag: {
+      "voice-narrator-carol": "Voice · SFX · Music",
+    },
   },
   shots: {
     tablist: "界面",

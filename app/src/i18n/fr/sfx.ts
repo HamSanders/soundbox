@@ -6,12 +6,20 @@ const sfx: Messages["sfx"] = {
     description:
       "Créez des effets sonores à partir d'un prompt texte avec Mirli, un générateur d'effets sonores IA gratuit et open source. Écoutez {samples} extraits répartis en {collections} collections, chacun avec le prompt exact qui l'a produit, et téléchargez le MP3.",
   },
+  rail: {
+    browse: "Browse",
+    learn: "Learn",
+    howToPrompt: "How to prompt",
+    cta: {
+      title: "Make your own",
+      body: "Every prompt here is yours to copy, edit and generate again.",
+      action: "Open the generator",
+    },
+  },
   hero: {
     eyebrow: "Gratuit · Open source · {samples} extraits à écouter",
     title: "Générateur d'effets sonores IA gratuit",
     lede: "Décrivez un son et Mirli le crée : une lourde porte qui claque dans un couloir de pierre, la pluie sur une vitre, un laser, un carillon de passage de niveau. C'est une alternative gratuite et open source aux effets sonores d'ElevenLabs, sans compte et sans coût par son.",
-    browseBody:
-      "Parcourez les {collections} collections ci-dessous. Chacune fait écouter ses extraits, montre le prompt exact de chaque son et indique ce qui coince souvent : il ne vous reste qu'à copier un prompt pour créer le vôtre.",
     generate: "Générer le vôtre",
     browse: "Parcourir les collections",
   },
@@ -94,25 +102,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "Créatures et monstres" },
   },
   prompting: {
+    tip: "Name the material, the action and the space.",
     title: "Comment rédiger le prompt d'un effet sonore",
-    body1:
-      "Nommez la matière, l'action et l'espace. « Son effrayant » ne donne rien à un modèle. « Lourde porte en bois qui claque dans un couloir de pierre » lui dit ce qui est frappé, avec quelle force, et ce que la pièce fait ensuite au son.",
-    body2:
-      "Chaque collection de cette page repose sur cette idée. Ouvrez-en une pour écouter ses extraits à côté des prompts qui les ont produits, puis changez un mot et écoutez ce qui change.",
   },
-  agents: {
-    title: "Confiez la passe sonore à un agent",
-    body: "Mirli fait tourner un serveur MCP : un agent de code peut donc créer des effets sonores comme vous. Il appelle <code>{tool}</code> avec un prompt et récupère le chemin d'un WAV qu'il peut déposer directement dans un jeu, une vidéo ou une application.",
-    connect: "Connecter un agent",
-    reference: "Référence de l'API et du MCP",
-  },
-  free: {
-    title: "Gratuit, open source, et à vous pour de bon",
-    body1:
-      "Mirli est gratuit et sous licence MIT. Pas de compte, pas de clé d'API, pas de coût par son, et il n'impose aucune condition sur ce que vous générez.",
-    body2:
-      "Les modèles sont à poids ouverts et tournent sur votre propre machine : vos prompts et vos sons restent chez vous. Chaque extrait indique le modèle qui l'a créé, car les conditions d'usage commercial dépendent du modèle. <terms>Lisez les conditions de chaque modèle</terms>.",
-  },
+  download: "Download Mirli",
 };
 
 export default sfx;

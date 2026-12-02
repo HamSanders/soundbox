@@ -6,12 +6,20 @@ const sfx: Messages["sfx"] = {
     description:
       "Tạo hiệu ứng âm thanh từ prompt văn bản với Mirli, trình tạo hiệu ứng âm thanh AI miễn phí, mã nguồn mở. Nghe {samples} mẫu trong {collections} bộ sưu tập, mỗi mẫu kèm đúng prompt đã tạo ra nó, và tải file MP3.",
   },
+  rail: {
+    browse: "Browse",
+    learn: "Learn",
+    howToPrompt: "How to prompt",
+    cta: {
+      title: "Make your own",
+      body: "Every prompt here is yours to copy, edit and generate again.",
+      action: "Open the generator",
+    },
+  },
   hero: {
     eyebrow: "Miễn phí · Mã nguồn mở · {samples} mẫu để nghe",
     title: "Trình tạo hiệu ứng âm thanh AI miễn phí",
     lede: "Mô tả một âm thanh và Mirli sẽ tạo ra nó: cánh cửa gỗ nặng đóng sầm trong hành lang đá, mưa trên ô cửa kính, tia laser, tiếng chuông lên cấp. Đây là lựa chọn thay thế miễn phí, mã nguồn mở cho hiệu ứng âm thanh của ElevenLabs, không cần tài khoản và không tính phí theo từng âm thanh.",
-    browseBody:
-      "Xem {collections} bộ sưu tập bên dưới. Mỗi bộ phát các mẫu của nó, hiện đúng prompt đằng sau từng âm thanh và cho biết những lỗi hay gặp, để bạn chép prompt và tự tạo âm thanh của mình.",
     generate: "Tự tạo âm thanh",
     browse: "Xem bộ sưu tập",
   },
@@ -94,25 +102,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "Sinh vật và quái vật" },
   },
   prompting: {
+    tip: "Name the material, the action and the space.",
     title: "Cách viết prompt cho hiệu ứng âm thanh",
-    body1:
-      "Hãy nêu chất liệu, hành động và không gian. “Âm thanh đáng sợ” không cho mô hình thông tin gì để làm. “Cánh cửa gỗ nặng đóng sầm trong hành lang đá” cho nó biết vật gì bị va, mạnh đến đâu, và căn phòng làm âm thanh vang ra sao sau đó.",
-    body2:
-      "Mọi bộ sưu tập trên trang này đều dựa trên ý đó. Mở một bộ để nghe các mẫu cạnh prompt đã tạo ra chúng, rồi đổi một từ và nghe xem điều gì thay đổi.",
   },
-  agents: {
-    title: "Để agent lo phần âm thanh",
-    body: "Mirli chạy một máy chủ MCP, nên coding agent có thể tạo hiệu ứng âm thanh giống hệt cách bạn làm. Nó gọi <code>{tool}</code> với một prompt và nhận lại đường dẫn tới file WAV để đưa thẳng vào game, video hay ứng dụng.",
-    connect: "Kết nối agent",
-    reference: "Tài liệu API và MCP",
-  },
-  free: {
-    title: "Miễn phí, mã nguồn mở và thuộc về bạn",
-    body1:
-      "Mirli miễn phí và dùng giấy phép MIT. Không tài khoản, không khóa API, không tính phí theo âm thanh, và Mirli không đặt thêm điều khoản nào lên những gì bạn tạo ra.",
-    body2:
-      "Các mô hình đều có trọng số mở và chạy trên máy của bạn, nên prompt và âm thanh của bạn ở lại với bạn. Mỗi mẫu ghi rõ mô hình đã tạo ra nó, vì điều khoản sử dụng thương mại đến từ mô hình. <terms>Đọc điều khoản của từng mô hình</terms>.",
-  },
+  download: "Download Mirli",
 };
 
 export default sfx;

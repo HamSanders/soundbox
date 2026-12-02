@@ -27,10 +27,7 @@ const common: Messages["common"] = {
   rail: {
     home: "Início do Mirli",
     downloadMirli: "Baixar o Mirli",
-    lightTheme: "Tema claro",
-    darkTheme: "Tema escuro",
-    toLight: "Mudar para o tema claro",
-    toDark: "Mudar para o tema escuro",
+    theme: "Tema",
   },
   panel: {
     back: "Voltar",
@@ -73,6 +70,7 @@ const common: Messages["common"] = {
     "inst-lofi": "Batida lo-fi",
     "inst-trailer": "Crescendo de trailer",
     "voice-intro": "Uma voz, lida em voz alta",
+    "voice-narrator-carol": "A Christmas Carol, narrated",
   },
   clips: {
     kinds: { sfx: "Efeito sonoro", music: "Música", voice: "Voz" },
@@ -82,6 +80,25 @@ const common: Messages["common"] = {
     failed: "O áudio não carregou.",
     lyrics: "Letra",
     list: "Sons feitos com o Mirli",
+    cardKinds: { sfx: "SFX", music: "Music", voice: "Voice" },
+    copyPrompt: "Copy what was typed to make this",
+  },
+  stills: {
+    alt: {
+      "chip-impact": "A wooden crate landing on a warehouse floor",
+      "door-heavy-vault": "A round steel vault door swinging open",
+      "chip-footsteps": "Boots on a wet gravel path at night",
+      "laser-plasma-bolt": "A plasma bolt down a dark spaceship corridor",
+      "chip-ambience": "A tin-roofed shed in heavy rain",
+      "chip-machinery": "An old freight lift in a brick shaft",
+      "song-own-machine": "A guitar against an amplifier on an empty stage",
+      "inst-lofi": "A record player on a desk by a rainy window",
+      "voice-intro": "A microphone in a dark recording booth",
+      "voice-narrator-carol": "A foggy cobbled street at night under one gas lamp",
+    },
+    tag: {
+      "voice-narrator-carol": "Voice · SFX · Music",
+    },
   },
   shots: {
     tablist: "Telas",

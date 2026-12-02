@@ -27,10 +27,7 @@ const common: Messages["common"] = {
   rail: {
     home: "Beranda Mirli",
     downloadMirli: "Unduh Mirli",
-    lightTheme: "Tema terang",
-    darkTheme: "Tema gelap",
-    toLight: "Beralih ke tema terang",
-    toDark: "Beralih ke tema gelap",
+    theme: "Tema",
   },
   panel: {
     back: "Kembali",
@@ -73,6 +70,7 @@ const common: Messages["common"] = {
     "inst-lofi": "Beat lo-fi",
     "inst-trailer": "Musik trailer",
     "voice-intro": "Sebuah suara, dibacakan",
+    "voice-narrator-carol": "A Christmas Carol, narrated",
   },
   clips: {
     kinds: { sfx: "Efek suara", music: "Musik", voice: "Suara" },
@@ -82,6 +80,25 @@ const common: Messages["common"] = {
     failed: "Audio gagal dimuat.",
     lyrics: "Lirik",
     list: "Suara yang dibuat dengan Mirli",
+    cardKinds: { sfx: "SFX", music: "Music", voice: "Voice" },
+    copyPrompt: "Copy what was typed to make this",
+  },
+  stills: {
+    alt: {
+      "chip-impact": "A wooden crate landing on a warehouse floor",
+      "door-heavy-vault": "A round steel vault door swinging open",
+      "chip-footsteps": "Boots on a wet gravel path at night",
+      "laser-plasma-bolt": "A plasma bolt down a dark spaceship corridor",
+      "chip-ambience": "A tin-roofed shed in heavy rain",
+      "chip-machinery": "An old freight lift in a brick shaft",
+      "song-own-machine": "A guitar against an amplifier on an empty stage",
+      "inst-lofi": "A record player on a desk by a rainy window",
+      "voice-intro": "A microphone in a dark recording booth",
+      "voice-narrator-carol": "A foggy cobbled street at night under one gas lamp",
+    },
+    tag: {
+      "voice-narrator-carol": "Voice · SFX · Music",
+    },
   },
   shots: {
     tablist: "Layar",

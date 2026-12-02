@@ -12,10 +12,6 @@ const home: Messages["home"] = {
     lede: "효과음, 음악, 음성.",
     star: "GitHub에서 Star 하기",
     noGpu: "그래픽 카드가 없나요? <cloud>Mirli Cloud 대기자 명단에 등록하세요</cloud>",
-    shotAlt:
-      "Music 페이지를 연 Mirli 앱: ACE-Step 모델 선택, 연주곡 스위치, 스타일 프롬프트가 있는 Create 패널 옆에 라이선스 배지가 붙은 생성 트랙 일곱 개의 목록이 있고, 하단에 플레이어가 있습니다.",
-    measured:
-      "위의 모든 클립은 데스크톱 GPU 한 대로 만들었습니다. 모델을 불러온 뒤에는 RTX 5080에서 5초짜리 효과음이 1.3초 만에 만들어집니다. <more>수백 개 더 들어 보기</more>",
   },
   makes: {
     eyebrow: "만들 수 있는 것",

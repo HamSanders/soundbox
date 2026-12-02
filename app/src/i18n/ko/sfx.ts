@@ -6,12 +6,20 @@ const sfx: Messages["sfx"] = {
     description:
       "무료 오픈소스 AI 효과음 생성기 Mirli로 텍스트 프롬프트에서 효과음을 만드세요. 컬렉션 {collections}개에 걸친 샘플 {samples}개를 들어 보고, 각 소리를 만든 정확한 프롬프트를 확인하고, MP3로 다운로드할 수 있습니다.",
   },
+  rail: {
+    browse: "Browse",
+    learn: "Learn",
+    howToPrompt: "How to prompt",
+    cta: {
+      title: "Make your own",
+      body: "Every prompt here is yours to copy, edit and generate again.",
+      action: "Open the generator",
+    },
+  },
   hero: {
     eyebrow: "무료 · 오픈소스 · 들어 볼 샘플 {samples}개",
     title: "무료 AI 효과음 생성기",
     lede: "소리를 설명하면 Mirli가 만들어 줍니다. 돌 복도에서 쾅 닫히는 무거운 문, 창문에 떨어지는 빗소리, 레이저, 레벨업 차임까지. 계정도, 소리당 비용도 없는 무료 오픈소스 ElevenLabs 효과음 대안입니다.",
-    browseBody:
-      "아래에서 컬렉션 {collections}개를 둘러보세요. 각 컬렉션은 샘플을 재생하고, 모든 소리 뒤의 정확한 프롬프트를 보여 주며, 자주 생기는 문제도 알려 줍니다. 프롬프트를 복사해 나만의 소리를 만들어 보세요.",
     generate: "직접 만들기",
     browse: "컬렉션 둘러보기",
   },
@@ -94,25 +102,10 @@ const sfx: Messages["sfx"] = {
     creature: { name: "크리처·괴물" },
   },
   prompting: {
+    tip: "Name the material, the action and the space.",
     title: "효과음 프롬프트 쓰는 법",
-    body1:
-      "재질, 동작, 공간을 적으세요. “무서운 소리”로는 모델이 할 수 있는 게 없습니다. “돌 복도에서 쾅 닫히는 무거운 나무 문”이라고 하면 무엇이 얼마나 세게 부딪히는지, 그 뒤 공간이 소리를 어떻게 바꾸는지까지 알려 주는 셈입니다.",
-    body2:
-      "이 페이지의 모든 컬렉션은 이 생각을 바탕으로 만들었습니다. 하나를 열어 샘플과 그 샘플을 만든 프롬프트를 나란히 들어 보고, 단어 하나를 바꿔 무엇이 달라지는지 들어 보세요.",
   },
-  agents: {
-    title: "사운드 작업을 에이전트에게 맡기세요",
-    body: "Mirli는 MCP 서버를 실행하므로 코딩 에이전트도 사람과 같은 방식으로 효과음을 만들 수 있습니다. 에이전트가 프롬프트와 함께 <code>{tool}</code> 도구를 호출하면 WAV 파일 경로를 돌려받고, 그 파일을 게임, 영상, 앱에 바로 넣을 수 있습니다.",
-    connect: "에이전트 연결하기",
-    reference: "API 및 MCP 레퍼런스",
-  },
-  free: {
-    title: "무료, 오픈소스, 온전히 내 것",
-    body1:
-      "Mirli는 MIT 라이선스의 무료 앱입니다. 계정도, API 키도, 소리당 비용도 없으며, 생성한 결과물에 자체 약관을 붙이지 않습니다.",
-    body2:
-      "모델은 오픈 웨이트이고 내 컴퓨터에서 실행되므로 프롬프트와 소리가 내 곁에 남습니다. 상업적 사용 조건은 모델이 정하기 때문에 각 샘플에 만든 모델의 이름을 표시합니다. <terms>모든 모델의 약관 읽기</terms>.",
-  },
+  download: "Download Mirli",
 };
 
 export default sfx;

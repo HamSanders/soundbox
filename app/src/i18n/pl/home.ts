@@ -13,10 +13,6 @@ const home: Messages["home"] = {
     lede: "Efekty dźwiękowe, muzyka i głosy.",
     star: "Daj gwiazdkę na GitHubie",
     noGpu: "Nie masz karty graficznej? <cloud>Zapisz się na listę oczekujących Mirli Cloud</cloud>",
-    shotAlt:
-      "Aplikacja Mirli na stronie Music: panel Create z wyborem modelu ACE-Step, przełącznikiem utworu instrumentalnego i promptem stylu, obok listy siedmiu wygenerowanych utworów z plakietkami licencji i odtwarzacza na dole.",
-    measured:
-      "Każdy klip powyżej powstał na jednym stacjonarnym GPU. Pięciosekundowy efekt dźwiękowy zajmuje 1,3 s na RTX 5080, gdy model jest już wczytany. <more>Posłuchaj setek kolejnych</more>",
   },
   makes: {
     eyebrow: "Co tworzy",

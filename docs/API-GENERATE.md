@@ -86,7 +86,7 @@ whose `parent_id` is the source. The `edit_options` fields are:
 | Name | Type | Description |
 |---|---|---|
 | `cover_strength` | number | `cover` only. 0 to 1: 1 follows the source faithfully, 0 loosely |
-| `extend_window_s` | number | `extend` only. 1 to 300 seconds of tail fed back as context when the target runs past the model's maximum. Default half that maximum |
+| `extend_window_s` | number | `extend` only. 1 to 300 seconds of tail fed back as context when the target runs past the model's maximum. Default half that maximum. Each pass also renders up to 6 s past what it keeps and discards it, so the model's ending never lands mid-take |
 | `repaint_start_s`, `repaint_end_s` | number | `repaint` only, and required. Seconds in the source; start before end |
 | `repaint_mode` | string | `balanced`, `conservative` or `aggressive` |
 | `repaint_strength` | number | 0 to 1. How far the new material may drift |

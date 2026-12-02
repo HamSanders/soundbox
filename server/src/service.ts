@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 
 import * as dsp from "./audio/dsp.js";
+import { extendWindowed as extendInPasses } from "./audio/extendWindowed.js";
 import * as rack from "./audio/rack.js";
 import * as reference from "./audio/reference.js";
 import {
@@ -1336,28 +1337,13 @@ export class MirliService {
 
   /**
    * Extend a clip past the model's own maximum length, by feeding it its own
-   * tail.
+   * tail in windowed passes.
    *
    * "Extend" is a repaint whose window starts past the end of the source, so
    * the target length is what runs into `max_duration_s` — a 60-second clip on
    * a 60-second model has nowhere to go, and every model here caps somewhere.
-   *
-   * The way through is that the repaint returns the clip it was given
-   * **bit-for-bit** before the new material. So the model does not need the
-   * whole take: hand it only the last `window` seconds, ask for
-   * `window + stride` in total, and everything past `window` in the result is
-   * new audio that continues from exactly where the source ended. Append it
-   * and repeat until the caller's target length is reached.
-   *
-   * The cost is context, not continuity. Each pass sees only the previous
-   * tail, so the join is seamless but long-range structure can drift — a
-   * fourth pass has no memory of the opening. Feeding a longer window buys
-   * coherence and costs stride, since the two must fit inside one generation:
-   *
-   *     window + stride ≤ max_duration_s
-   *
-   * Half and half is the default. It is the one split that is not obviously
-   * wrong in either direction, and the caller can override it.
+   * How the passes are sized, and why each renders past what it keeps, is in
+   * ./audio/extendWindowed.ts.
    */
   private async extendWindowed(
     model: ReturnType<ModelManager["get"]>,
@@ -1368,7 +1354,6 @@ export class MirliService {
     handle: JobHandle,
   ): Promise<{ audio: dsp.Audio; sampleRate: number }> {
     const rate = info.sample_rate;
-    const cap = info.max_duration_s;
     // Everything below works at the model's rate; the caller resamples the
     // finished take back if the source was recorded at another.
     const sourceAtRate =
@@ -1376,74 +1361,48 @@ export class MirliService {
         ? source.audio
         : dsp.resampleAudio(source.audio, source.sampleRate, rate);
 
-    const requestedWindow = req.edit_options?.extend_window_s ?? cap / 2;
-    // Leave room for something to be generated, and never claim to feed more
-    // tail than exists.
-    const window = Math.min(
-      Math.max(requestedWindow, cap * 0.1),
-      cap * 0.9,
-      dsp.frameCount(sourceAtRate) / rate,
-    );
-    const stride = cap - window;
+    const audio = await extendInPasses(
+      sourceAtRate,
+      rate,
+      req.duration_s,
+      info.max_duration_s,
+      async ({ tail, wantS, pass, passes }) => {
+        handle.checkCancelled();
+        const label = `Extending — pass ${pass + 1} of ${passes}`;
+        handle.phase("generating", label);
+        handle.progress(0.3 + (pass / passes) * 0.6, label);
 
-    let take = sourceAtRate;
-    const target = req.duration_s;
-    const passes = Math.ceil((target - dsp.frameCount(take) / rate) / stride);
-
-    for (let pass = 0; pass < passes; pass += 1) {
-      handle.checkCancelled();
-      const haveS = dsp.frameCount(take) / rate;
-      if (haveS >= target - 0.01) break;
-
-      handle.phase("generating", `Extending — pass ${pass + 1} of ${passes}`);
-      handle.progress(0.3 + (pass / passes) * 0.6, `Extending — pass ${pass + 1} of ${passes}`);
-
-      // The tail, written where the CLI can read it. A fresh directory per
-      // pass rather than one file rewritten, so a crashed pass cannot leave a
-      // half-written clip for the next one to read.
-      const tmp = await mkdtemp(join(tmpdir(), "soundbox-extend-"));
-      try {
-        const tailPath = join(tmp, "tail.wav");
-        const tail = dsp.trimRange(take, rate, haveS - window, haveS);
-        dsp.writeWav(tailPath, tail, rate);
-
-        // Ask for exactly as much as is still wanted, never more than the cap.
-        const wantS = Math.min(cap, window + (target - haveS));
-        const result = await model.generate(req.prompt, wantS, {
-          negativePrompt: req.negative_prompt,
-          seed,
-          steps: req.steps,
-          cfg: req.cfg,
-          lyrics: req.lyrics,
-          trackName: req.track_name,
-          edit: {
-            kind: "extend",
-            sourceAudioPath: tailPath,
-            sourceDurationS: window,
-            options: req.edit_options ?? {},
-          },
-        });
-
-        const produced = dsp.frameCount(result.audio) / result.sampleRate - window;
-        if (produced <= 0.01) {
-          // The model returned the tail and nothing else. Continuing would
-          // spin, so stop with what there is rather than looping on empty.
-          break;
+        // The tail, written where the CLI can read it. A fresh directory per
+        // pass rather than one file rewritten, so a crashed pass cannot leave
+        // a half-written clip for the next one to read.
+        const tmp = await mkdtemp(join(tmpdir(), "soundbox-extend-"));
+        try {
+          const tailPath = join(tmp, "tail.wav");
+          dsp.writeWav(tailPath, tail, rate);
+          const result = await model.generate(req.prompt, wantS, {
+            negativePrompt: req.negative_prompt,
+            seed,
+            steps: req.steps,
+            cfg: req.cfg,
+            lyrics: req.lyrics,
+            trackName: req.track_name,
+            edit: {
+              kind: "extend",
+              sourceAudioPath: tailPath,
+              sourceDurationS: dsp.frameCount(tail) / rate,
+              options: req.edit_options ?? {},
+            },
+          });
+          return result.sampleRate === rate
+            ? result.audio
+            : dsp.resampleAudio(result.audio, result.sampleRate, rate);
+        } finally {
+          await rm(tmp, { recursive: true, force: true }).catch(() => {});
         }
-        take = dsp.concatAudio(
-          [take, dsp.trimRange(result.audio, result.sampleRate, window, Number.MAX_SAFE_INTEGER)],
-          rate,
-        );
-      } finally {
-        await rm(tmp, { recursive: true, force: true }).catch(() => {});
-      }
-    }
-
-    // The final pass usually overshoots, because the model renders whole
-    // seconds of its own choosing rather than stopping where asked.
-    const haveS = dsp.frameCount(take) / rate;
-    if (haveS > target + 0.01) take = dsp.trimRange(take, rate, 0, target);
-    return { audio: take, sampleRate: rate };
+      },
+      req.edit_options?.extend_window_s,
+    );
+    return { audio, sampleRate: rate };
   }
 
   /**

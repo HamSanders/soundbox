@@ -9,6 +9,9 @@ to follow [Semantic Versioning](https://semver.org/).
 ### Added
 - **Train your own singing voice.** Voice Lab → Singing voices trains a model of one singer's voice from 1 to 60 minutes of their recordings (about 10 is plenty): upload takes, record them, or add a folder, confirm it is your voice or the singer agreed, and train on your NVIDIA GPU (about 20 minutes for 7 minutes of singing). The trained voice then converts any vocal into that voice, and Mirli can suggest the octave shift that suits the voice's register. Training needs a one-time install of about 7 GB; nothing leaves your computer.
 
+### Fixed
+- **Long ACE-Step extends no longer go silent every 30 seconds.** Extending past the model's maximum runs in passes, and each pass wrote a song ending into its last few seconds, so the finished take had about 3 seconds of dead air at every seam. Each pass now renders a few seconds past what it keeps and drops that ending, and the next pass continues from the music before it. Lyrics are still given whole to every pass, so very long extends can repeat a chorus.
+
 ## [0.7.3] - 2026-12-01
 
 ### Added

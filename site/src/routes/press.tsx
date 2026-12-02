@@ -101,7 +101,7 @@ const FACTS: { term: string; detail: ReactNode }[] = [
   },
   {
     term: "For agents",
-    detail: `An MCP server with ${MCP_TOOLS.length} tools for Claude Code, Cursor and any other MCP client, plus a local HTTP API.`,
+    detail: `An MCP server with ${MCP_TOOLS.length} tools for Claude Code, Cursor and any other MCP client, three agent skills (including a full game sound pass), and a local HTTP API.`,
   },
   {
     term: "Data",

@@ -2,26 +2,33 @@
  * Singing voices: record, train and sing in a model of your own voice.
  *
  * A trained voice is a saved Voice of kind "trained" (an RVC model, not a
- * reference clip), so it never appears where a script is read. The page is
- * one flow per voice, in three steps that each get the whole width:
+ * reference clip), so it never appears where a script is read.
+ *
+ * The page runs full screen, like a recorder app on a studio monitor or a
+ * tablet: the app's sidebar, title bar and breadcrumb step aside, and the
+ * page draws one bar on top (leave, the voice, the mic) and one dock at the
+ * bottom. The dock holds the three steps as a stepper on the left, the
+ * current step's main control in the middle, and the way forward on the
+ * right, so the record button and the steps never move.
  *
  * 1. **Record**: the booth (components/coach/take-coach.tsx), a guided
- *    session on a live pitch roll that checks every take and lights the
- *    notes you have covered.
- * 2. **Train**: what the voice learns from, and the run itself, with what
- *    has to be installed first checked off in place.
- * 3. **Sing**: hand the voice to Convert vocals.
+ *    session on a live pitch roll that checks every take.
+ * 2. **Train**: one decision and a background run. Training takes about 20
+ *    minutes, so it is a step you start, not one you sit through: the
+ *    stepper shows its progress wherever you are, and Sing opens when it is done.
+ * 3. **Sing**: where the voice sits, and the hand-off to Convert vocals.
  *
  * Measurements and sources: docs/singing-voice-training.md.
  */
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 import { CoverageKeys, DatasetStrip, EpochGrid } from "@/components/coach/coach-visuals";
-import { TakeCoach } from "@/components/coach/take-coach";
+import { TakeCoach, type BoothSlots } from "@/components/coach/take-coach";
 import { FolderPickerDialog } from "@/components/folder-picker";
 import { PeakGlyph } from "@/components/peak-glyph";
 import { Button } from "@/components/ui/button";
@@ -44,11 +51,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorPanel, formatClock, isReady } from "@/components/voice-shared";
+import { WindowButtons, startWindowDrag } from "@/components/window-title-bar";
 import { useJobStream } from "@/hooks/use-job-stream";
 import { api, errorMessage, type Job, type Voice } from "@/lib/api";
 import { AUDIO_ACCEPT, toWav } from "@/lib/audio-file";
 import { useVoiceCoach } from "@/lib/coach-store";
 import { useConvertPrefs } from "@/lib/convert-store";
+import { desktopPlatform, isDesktop } from "@/lib/desktop";
 import {
   ArrowRightIcon,
   AudioLinesIcon,
@@ -84,10 +93,13 @@ const RVC_MODEL = "audiocpp-rvc";
 const MIN_S = 60;
 const GOOD_S = 10 * 60;
 
+/** 100 epochs is the default: the voices trained from 71 s of singing at 100
+ *  scored 0.93-0.95 against their source, and a same-data retrain moved that
+ *  by only 0.01 (mirli-voice-training/NOTES.md). */
 const LENGTHS = [
-  { epochs: 100, label: "Quick" },
-  { epochs: 200, label: "Standard" },
-  { epochs: 400, label: "Thorough" },
+  { epochs: 100, label: "Standard" },
+  { epochs: 200, label: "Longer" },
+  { epochs: 400, label: "Longest" },
 ];
 
 type Step = "record" | "train" | "sing";
@@ -126,6 +138,11 @@ function StatusDot({ voice }: { voice: Voice }) {
   );
 }
 
+/** Puts a page part into one of the shell's slots once the slot exists. */
+function InSlot({ to, children }: { to: HTMLElement | null; children: React.ReactNode }) {
+  return to ? createPortal(children, to) : null;
+}
+
 export function SingingVoicesPage() {
   const voices = useTrainedVoices();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -134,32 +151,110 @@ export function SingingVoicesPage() {
   const selected = list.find((v) => v.id === selectedId) ?? list[0] ?? null;
 
   return (
-    <div className="@container mx-auto w-full max-w-6xl pb-16">
-      {voices.isError && <ErrorPanel title="Could not load your singing voices" error={voices.error} />}
-      {voices.isLoading && <Skeleton className="h-[70vh] w-full rounded-2xl" />}
-      {voices.data && list.length === 0 && <Intro onStart={() => setCreating(true)} />}
-      {selected && (
-        <VoiceFlow
-          key={selected.id}
-          voice={selected}
-          switcher={
-            <VoiceSwitcher voices={list} selected={selected} onSelect={setSelectedId} onNew={() => setCreating(true)} />
-          }
-        />
+    <Shell
+      switcher={
+        selected ? (
+          <VoiceSwitcher voices={list} selected={selected} onSelect={setSelectedId} onNew={() => setCreating(true)} />
+        ) : (
+          <span className="font-heading text-lg font-semibold">Singing voices</span>
+        )
+      }
+    >
+      {(slots) => (
+        <>
+          {voices.isError && (
+            <div className="p-6">
+              <ErrorPanel title="Could not load your singing voices" error={voices.error} />
+            </div>
+          )}
+          {voices.isLoading && <Skeleton className="m-6 h-[60vh] rounded-2xl" />}
+          {voices.data && list.length === 0 && <Intro onStart={() => setCreating(true)} />}
+          {selected && <VoiceFlow key={selected.id} voice={selected} slots={slots} />}
+          <NewVoiceDialog
+            open={creating}
+            onOpenChange={setCreating}
+            onCreated={(voice) => {
+              setCreating(false);
+              setSelectedId(voice.id);
+            }}
+          />
+        </>
       )}
-      <NewVoiceDialog
-        open={creating}
-        onOpenChange={setCreating}
-        onCreated={(voice) => {
-          setCreating(false);
-          setSelectedId(voice.id);
-        }}
-      />
-    </div>
+    </Shell>
   );
 }
 
-/** The page title is the voice: click it to switch, or to start another. */
+type ShellSlots = BoothSlots & { steps: HTMLElement | null; next: HTMLElement | null };
+
+/**
+ * The full-screen frame: a bar on top, the step in between, a dock below.
+ * It covers the app's sidebar and player, and the app's own title bar is
+ * hidden while it is open (index.css, `body[data-booth]`), so the window's
+ * drag area and buttons move into this bar.
+ */
+function Shell({
+  switcher,
+  children,
+}: {
+  switcher: React.ReactNode;
+  children: (slots: ShellSlots) => React.ReactNode;
+}) {
+  const navigate = useNavigate();
+  const desktop = isDesktop();
+  const mac = desktop && desktopPlatform() === "macos";
+  const [top, setTop] = useState<HTMLElement | null>(null);
+  const [steps, setSteps] = useState<HTMLElement | null>(null);
+  const [dock, setDock] = useState<HTMLElement | null>(null);
+  const [next, setNext] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    document.body.dataset.booth = "";
+    return () => {
+      delete document.body.dataset.booth;
+    };
+  }, []);
+
+  // On <body>, not inside the app's page panel: the panel is its own stacking
+  // context, so nothing in it can cover the sidebar. Menus and dialogs portal
+  // to <body> after this, so they still open above it.
+  return createPortal(
+    <div className="bg-background text-foreground fixed inset-0 z-50 flex flex-col">
+      <header
+        onMouseDown={desktop ? startWindowDrag : undefined}
+        className="border-border flex h-14 shrink-0 items-center gap-3 border-b pr-0 pl-3 select-none"
+        style={mac ? { paddingLeft: 84 } : undefined}
+      >
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Leave singing voices"
+          title="Leave (Esc)"
+          onClick={() => void navigate("/voice/lab")}
+        >
+          <XIcon />
+        </Button>
+        <div className="min-w-0">{switcher}</div>
+        <div ref={setTop} className="ml-auto flex min-w-0 items-center justify-end pr-4" />
+        {desktop && !mac && (
+          <div className="flex h-full self-stretch">
+            <WindowButtons />
+          </div>
+        )}
+      </header>
+
+      <main className="@container min-h-0 flex-1 overflow-hidden">{children({ top, dock, steps, next })}</main>
+
+      <footer className="border-border bg-background grid h-24 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 border-t px-5">
+        <div ref={setSteps} className="min-w-0" />
+        <div ref={setDock} className="flex justify-center" />
+        <div ref={setNext} className="flex min-w-0 justify-end" />
+      </footer>
+    </div>,
+    document.body,
+  );
+}
+
+/** The voice in the top bar: click it to switch, or to start another. */
 function VoiceSwitcher({
   voices,
   selected,
@@ -174,17 +269,12 @@ function VoiceSwitcher({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button type="button" className="group flex min-w-0 items-center gap-3 text-left">
-          <span className="bg-foreground text-background font-display flex size-11 shrink-0 items-center justify-center rounded-xl text-xl font-extrabold uppercase">
+        <button type="button" className="group hover:bg-muted flex min-w-0 items-center gap-2.5 rounded-md py-1 pr-2 pl-1 text-left">
+          <span className="bg-foreground text-background font-display flex size-8 shrink-0 items-center justify-center rounded-md text-sm font-extrabold uppercase">
             {selected.name.slice(0, 1)}
           </span>
-          <span className="min-w-0">
-            <span className="label-caps text-muted-foreground block">Singing voice</span>
-            <span className="font-heading flex items-center gap-2 text-2xl leading-tight font-semibold tracking-tight">
-              <span className="truncate">{selected.name}</span>
-              <ChevronDownIcon className="text-muted-foreground group-hover:text-foreground size-5 shrink-0 transition-colors" />
-            </span>
-          </span>
+          <span className="font-heading truncate text-base font-semibold">{selected.name}</span>
+          <ChevronDownIcon className="text-muted-foreground group-hover:text-foreground size-4 shrink-0" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-72">
@@ -212,8 +302,9 @@ function VoiceSwitcher({
 
 /* ---------------------------------------------------------------- flow */
 
-function VoiceFlow({ voice, switcher }: { voice: Voice; switcher: React.ReactNode }) {
+function VoiceFlow({ voice, slots }: { voice: Voice; slots: ShellSlots }) {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const coach = useVoiceCoach(voice.id);
   const [jobId, setJobId] = useState<string | null>(null);
   const { job } = useJobStream(jobId);
@@ -221,9 +312,10 @@ function VoiceFlow({ voice, switcher }: { voice: Voice; switcher: React.ReactNod
   const running = job !== null && (job.status === "queued" || job.status === "running");
   const training = info?.status === "training" || running;
   const ready = info?.status === "ready" && !training;
-  const [step, setStep] = useState<Step>(training ? "train" : "record");
+  const [step, setStep] = useState<Step>(ready ? "sing" : training ? "train" : "record");
   const total = clipSeconds(voice);
   const voiced = Object.values(coach.kept).reduce((n, t) => n + t.voiced, 0);
+  const enough = total >= MIN_S;
 
   const finishedAs = job && ["done", "error", "cancelled"].includes(job.status) ? job.status : null;
   useEffect(() => {
@@ -237,81 +329,148 @@ function VoiceFlow({ voice, switcher }: { voice: Voice; switcher: React.ReactNod
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finishedAs, jobId]);
 
-  const epoch = /epoch (\d+) of (\d+)/.exec(job?.message ?? "");
-  const steps: { id: Step; title: string; note: string; done: boolean }[] = [
+  // Esc leaves, unless something open (a menu, a dialog) wants it first.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (document.querySelector("[role=dialog], [role=menu], [role=listbox]")) return;
+      void navigate("/voice/lab");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navigate]);
+
+  const progress = job?.progress ?? 0;
+  const items: StepperItem[] = [
     {
       id: "record",
       title: "Record",
       note: voiced > 0 ? `${formatClock(Math.round(voiced))} sung` : `${minutes(total)} of takes`,
-      done: total >= MIN_S,
+      state: enough ? "done" : "open",
     },
     {
       id: "train",
       title: "Train",
-      note: training ? (epoch ? `Epoch ${epoch[1]}/${epoch[2]}` : "Starting") : ready ? `${info?.epochs ?? ""} epochs` : total >= MIN_S ? "Ready to train" : `${minutes(MIN_S - total)} to go`,
-      done: ready,
+      note: training ? `${Math.round(progress * 100)}%` : ready ? `${info?.epochs ?? ""} epochs` : enough ? "Ready to start" : "Or upload takes",
+      state: training ? "running" : ready ? "done" : "open",
+      progress,
     },
-    { id: "sing", title: "Sing", note: ready ? "Ready" : "After training", done: false },
+    { id: "sing", title: "Sing", note: ready ? "Ready" : "After training", state: ready ? "open" : "locked" },
   ];
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-        {switcher}
-        <nav aria-label="Steps" className="flex items-end gap-1">
-          {steps.map((s, i) => {
-            const on = s.id === step;
-            return (
+    <>
+      <InSlot to={slots.steps}>
+        <Stepper items={items} current={step} onSelect={setStep} />
+      </InSlot>
+
+      {step === "record" && (
+        <>
+          <TakeCoach voice={voice} disabled={training} slots={slots} />
+          <InSlot to={slots.next}>
+            {training ? (
+              <Button variant="ghost" onClick={() => setStep("train")}>
+                Training {Math.round(progress * 100)}%
+              </Button>
+            ) : ready ? (
+              <Button variant="outline" onClick={() => setStep("sing")}>
+                Sing
+                <ArrowRightIcon />
+              </Button>
+            ) : (
+              <Button variant={enough ? "default" : "outline"} onClick={() => setStep("train")}>
+                Train
+                <ArrowRightIcon />
+              </Button>
+            )}
+          </InSlot>
+        </>
+      )}
+      {step === "train" && (
+        <TrainStep voice={voice} job={job} training={training} slots={slots} onStarted={setJobId} onRecord={() => setStep("record")} />
+      )}
+      {step === "sing" && <SingStep voice={voice} ready={ready} slots={slots} onTrain={() => setStep("train")} />}
+    </>
+  );
+}
+
+type StepperItem = {
+  id: Step;
+  title: string;
+  note: string;
+  state: "done" | "open" | "running" | "locked";
+  progress?: number;
+};
+
+/** Three numbered steps on one line, joined by a rule that fills as they
+ *  are done. Training shows its progress as a ring round its number. */
+function Stepper({ items, current, onSelect }: { items: StepperItem[]; current: Step; onSelect: (s: Step) => void }) {
+  return (
+    <nav aria-label="Steps">
+      <ol className="flex items-center">
+        {items.map((s, i) => {
+          const on = s.id === current;
+          const R = 13;
+          const C = 2 * Math.PI * R;
+          return (
+            <li key={s.id} className="flex min-w-0 items-center">
+              {i > 0 && (
+                <span
+                  aria-hidden="true"
+                  className={cn("mx-2 h-px w-5 shrink-0 lg:w-10", items[i - 1]!.state === "done" ? "bg-foreground/60" : "bg-border")}
+                />
+              )}
               <button
-                key={s.id}
                 type="button"
-                onClick={() => setStep(s.id)}
+                onClick={() => onSelect(s.id)}
+                disabled={s.state === "locked" && !on}
                 aria-current={on ? "step" : undefined}
                 className={cn(
-                  "group relative px-2.5 pt-1 pb-3 text-left transition-colors @xl:px-4",
+                  "group flex min-w-0 items-center gap-2.5 rounded-md py-1.5 pr-2 pl-1 text-left transition-colors disabled:opacity-45",
                   on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <span className="flex items-center gap-2">
-                  <span
-                    className={cn(
-                      "readout flex size-5 items-center justify-center rounded-full",
-                      s.done ? "bg-ok text-background" : on ? "bg-foreground text-background" : "bg-muted",
-                    )}
-                  >
-                    {s.done ? <CheckIcon className="size-3" /> : i + 1}
+                <span className="relative flex size-8 shrink-0 items-center justify-center">
+                  {s.state === "running" ? (
+                    <svg viewBox="0 0 32 32" className="absolute inset-0 -rotate-90" aria-hidden="true">
+                      <circle cx="16" cy="16" r={R} fill="none" strokeWidth="2" className="stroke-border" />
+                      <circle
+                        cx="16"
+                        cy="16"
+                        r={R}
+                        fill="none"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        className="stroke-signal transition-[stroke-dashoffset]"
+                        strokeDasharray={C}
+                        strokeDashoffset={C * (1 - (s.progress ?? 0))}
+                      />
+                    </svg>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "absolute inset-0 rounded-full border",
+                        on ? "border-foreground bg-foreground" : s.state === "done" ? "border-foreground/60" : "border-border",
+                      )}
+                    />
+                  )}
+                  <span className={cn("readout relative", on && s.state !== "running" && "text-background")}>
+                    {s.state === "done" && !on ? <CheckIcon className="size-3.5" /> : i + 1}
                   </span>
-                  <span className="font-heading text-lg font-semibold">{s.title}</span>
                 </span>
-                <span
-                  className={cn(
-                    "readout hidden pl-7 @xl:block",
-                    s.id === "train" && training ? "text-signal" : "text-muted-foreground",
-                  )}
-                >
-                  {s.note}
+                <span className="hidden min-w-0 lg:block">
+                  <span className="font-heading block text-sm leading-tight font-semibold">{s.title}</span>
+                  <span className={cn("readout hidden truncate xl:block", s.state === "running" ? "text-signal" : "text-muted-foreground")}>
+                    {s.note}
+                  </span>
                 </span>
-                <span
-                  className={cn(
-                    "absolute inset-x-2.5 bottom-0 h-0.5 rounded-full transition-colors @xl:inset-x-4",
-                    on ? "bg-foreground" : "group-hover:bg-border bg-transparent",
-                  )}
-                />
-                {s.id === "train" && training && job && (
-                  <span className="bg-signal absolute bottom-0 left-4 h-0.5 rounded-full" style={{ width: `calc((100% - 2rem) * ${job.progress})` }} />
-                )}
               </button>
-            );
-          })}
-        </nav>
-      </header>
-
-      {step === "record" && <TakeCoach voice={voice} disabled={training} />}
-      {step === "train" && (
-        <TrainStep voice={voice} job={job} training={training} onStarted={setJobId} onRecord={() => setStep("record")} />
-      )}
-      {step === "sing" && <SingStep voice={voice} ready={ready} onTrain={() => setStep("train")} />}
-    </div>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }
 
@@ -331,12 +490,14 @@ function TrainStep({
   voice,
   job,
   training,
+  slots,
   onStarted,
   onRecord,
 }: {
   voice: Voice;
   job: Job | null;
   training: boolean;
+  slots: ShellSlots;
   onStarted: (id: string) => void;
   onRecord: () => void;
 }) {
@@ -351,65 +512,60 @@ function TrainStep({
   const voiced = Object.values(coach.kept).reduce((n, t) => n + t.voiced, 0);
 
   return (
-    <div className="grid items-start gap-10 @4xl:grid-cols-[minmax(0,1fr)_24rem]">
-      <section className="min-w-0 space-y-5">
-        <div className="space-y-1">
-          <h2 className="font-heading text-xl font-semibold tracking-tight">What it learns from</h2>
-          <p className="text-muted-foreground text-sm">
-            {(voice.samples ?? []).length} takes, {minutes(total)}
-            {voiced > 0 ? `, ${minutes(voiced)} of it singing the coach heard` : ""}. About 10 minutes of dry,
-            solo singing across your range is plenty; 1 minute is the least that trains.
-          </p>
-        </div>
-        <DatasetStrip takes={strip} goalS={GOOD_S} minS={MIN_S} />
-        <TakesList voice={voice} training={training} onRecord={onRecord} />
-      </section>
-      <TrainCard voice={voice} job={job} training={training} onStarted={onStarted} />
+    <div className="h-full overflow-y-auto">
+      <div className="mx-auto grid max-w-6xl items-start gap-10 p-6 @4xl:grid-cols-[minmax(0,1fr)_24rem] @4xl:p-10">
+        <section className="min-w-0 space-y-5">
+          <div className="space-y-1">
+            <h2 className="font-heading text-2xl font-semibold tracking-tight">What it learns from</h2>
+            <p className="text-muted-foreground text-sm">
+              {(voice.samples ?? []).length} takes, {minutes(total)}
+              {voiced > 0 ? `, ${minutes(voiced)} of it singing the coach heard` : ""}. Five minutes of actual
+              singing across your range is a good voice; one minute is the least that trains.
+            </p>
+          </div>
+          <DatasetStrip takes={strip} goalS={GOOD_S} minS={MIN_S} />
+          <TakesList voice={voice} training={training} onRecord={onRecord} />
+        </section>
+        <TrainPanel voice={voice} job={job} training={training} slots={slots} onStarted={onStarted} />
+      </div>
     </div>
   );
 }
 
-/** The run: what has to be in place, how long, and the run itself. This is
- *  the one card on the step, so it reads as the thing to act on. */
-function TrainCard({
+/** The run: what has to be in place, how long, and the run itself. Its
+ *  button is in the dock, where the record button is on Record. */
+function TrainPanel({
   voice,
   job,
   training,
+  slots,
   onStarted,
 }: {
   voice: Voice;
   job: Job | null;
   training: boolean;
+  slots: ShellSlots;
   onStarted: (id: string) => void;
 }) {
   const caps = useCapabilities();
   const trainer = useTrainerStatus();
   const train = useTrainVoice();
   const cancel = useCancelJob();
-  const [epochs, setEpochs] = useState(200);
+  const [epochs, setEpochs] = useState(100);
   const total = clipSeconds(voice);
   const info = voice.trained;
   const canTrain = !training && total >= MIN_S && trainer.data?.installed === true && caps.data?.local_models !== false;
   const epochMatch = /epoch (\d+) of (\d+)/.exec(job?.message ?? "");
   const stage = stageOf(job?.message);
+  const pct = Math.round((job?.progress ?? 0) * 100);
 
   return (
-    <section className="border-border bg-card space-y-5 rounded-2xl border p-5 shadow-sm">
+    <section className="space-y-6">
       {training ? (
         <>
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="label-caps text-signal">Training</p>
-              <p className="font-display text-5xl leading-none font-extrabold tabular-nums">
-                {Math.round((job?.progress ?? 0) * 100)}%
-              </p>
-            </div>
-            {job && (
-              <Button variant="ghost" size="sm" onClick={() => cancel.mutate(job.id)} disabled={cancel.isPending}>
-                <XIcon />
-                Cancel
-              </Button>
-            )}
+          <div>
+            <p className="label-caps text-signal">Training</p>
+            <p className="font-display text-6xl leading-none font-extrabold tabular-nums">{pct}%</p>
           </div>
           <ol className="grid grid-cols-4 gap-1.5">
             {STAGES.map((s, i) => (
@@ -420,20 +576,24 @@ function TrainCard({
             ))}
           </ol>
           <EpochGrid epochs={epochMatch ? Number(epochMatch[2]) : epochs} done={epochMatch ? Number(epochMatch[1]) : 0} />
-          <p className="text-muted-foreground text-xs">
-            {job?.message || "Starting"}. You can leave this page; Mirli&apos;s other generations wait until it finishes.
+          <p className="text-muted-foreground text-sm">
+            {job?.message || "Starting"}. It runs on its own: leave this screen or close it, and Sing opens when it is
+            done. Mirli&apos;s other generations wait until it finishes.
           </p>
         </>
       ) : (
         <>
           <div>
             <p className="label-caps text-muted-foreground">{info?.status === "ready" ? "Retrain" : "Train"}</p>
-            <p className="font-heading text-xl font-semibold tracking-tight">
+            <p className="font-heading text-2xl font-semibold tracking-tight">
               {total >= MIN_S ? `About ${estimateMinutes(total, epochs)} minutes` : "Not enough singing yet"}
+            </p>
+            <p className="text-muted-foreground mt-1 text-sm">
+              On this computer&apos;s NVIDIA GPU, in the background. Your recordings never leave it.
             </p>
           </div>
           <Checklist total={total} />
-          <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1" role="radiogroup" aria-label="Training length">
+          <div className="grid grid-cols-3 gap-1 rounded-md border border-border p-1" role="radiogroup" aria-label="Training length">
             {LENGTHS.map((l) => (
               <button
                 key={l.epochs}
@@ -442,8 +602,8 @@ function TrainCard({
                 aria-checked={epochs === l.epochs}
                 onClick={() => setEpochs(l.epochs)}
                 className={cn(
-                  "rounded-md px-2 py-1.5 text-center transition-colors",
-                  epochs === l.epochs ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
+                  "rounded-[4px] px-2 py-1.5 text-center transition-colors",
+                  epochs === l.epochs ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <span className="block text-sm font-medium">{l.label}</span>
@@ -451,19 +611,32 @@ function TrainCard({
               </button>
             ))}
           </div>
+        </>
+      )}
+
+      <InSlot to={slots.dock}>
+        {training ? (
+          <div className="flex items-center gap-4">
+            <span className="readout text-signal tabular-nums">
+              {epochMatch ? `Epoch ${epochMatch[1]} of ${epochMatch[2]}` : job?.message || "Starting"}
+            </span>
+            {job && (
+              <Button variant="outline" onClick={() => cancel.mutate(job.id)} disabled={cancel.isPending}>
+                <XIcon />
+                Stop training
+              </Button>
+            )}
+          </div>
+        ) : (
           <Button
             size="lg"
-            className="w-full"
             disabled={!canTrain || train.isPending}
             onClick={() => train.mutate({ voiceId: voice.id, epochs }, { onSuccess: (ref) => onStarted(ref.job_id) })}
           >
             {info?.status === "ready" ? "Retrain voice" : "Train voice"}
           </Button>
-          <p className="text-muted-foreground text-xs">
-            On this computer&apos;s NVIDIA GPU. Your recordings never leave it.
-          </p>
-        </>
-      )}
+        )}
+      </InSlot>
     </section>
   );
 }
@@ -687,7 +860,7 @@ function TakesList({ voice, training, onRecord }: { voice: Voice; training: bool
 
 /* ---------------------------------------------------------------- sing */
 
-function SingStep({ voice, ready, onTrain }: { voice: Voice; ready: boolean; onTrain: () => void }) {
+function SingStep({ voice, ready, slots, onTrain }: { voice: Voice; ready: boolean; slots: ShellSlots; onTrain: () => void }) {
   const navigate = useNavigate();
   const setVoiceKey = useConvertPrefs((s) => s.setVoiceKey);
   const setAutoOctave = useConvertPrefs((s) => s.setAutoOctave);
@@ -706,28 +879,31 @@ function SingStep({ voice, ready, onTrain }: { voice: Voice; ready: boolean; onT
 
   if (!ready) {
     return (
-      <section className="mx-auto max-w-xl space-y-4 py-16 text-center">
-        <h2 className="font-heading text-2xl font-semibold tracking-tight">Train it first</h2>
-        <p className="text-muted-foreground">
-          Once {voice.name} is trained, any vocal can be sung in it: pick it on Convert vocals and the melody,
-          timing and words stay while the voice becomes yours.
-        </p>
-        <Button onClick={onTrain}>
-          Go to Train
-          <ArrowRightIcon />
-        </Button>
-      </section>
+      <div className="flex h-full items-center justify-center p-6">
+        <section className="max-w-md space-y-3 text-center">
+          <h2 className="font-heading text-2xl font-semibold tracking-tight">Train it first</h2>
+          <p className="text-muted-foreground">
+            Once {voice.name} is trained, any vocal can be sung in it: the melody, timing and words stay, and the
+            voice becomes yours.
+          </p>
+          <InSlot to={slots.dock}>
+            <Button size="lg" onClick={onTrain}>
+              Go to Train
+            </Button>
+          </InSlot>
+        </section>
+      </div>
     );
   }
   return (
-    <div className="space-y-12">
-      <section className="grid items-center gap-10 py-6 @3xl:grid-cols-[auto_minmax(0,1fr)]">
+    <div className="flex h-full flex-col justify-center gap-10 overflow-y-auto p-6 @4xl:p-10">
+      <section className="mx-auto grid w-full max-w-5xl items-center gap-10 @3xl:grid-cols-[auto_minmax(0,1fr)]">
         <div className="text-center">
           <p className="label-caps text-muted-foreground">Sings around</p>
           <p className="font-display text-8xl leading-none font-extrabold">{centre ?? "–"}</p>
           {info?.f0_median_hz && <p className="readout text-muted-foreground mt-1">{Math.round(info.f0_median_hz)} Hz</p>}
         </div>
-        <div className="max-w-xl space-y-4">
+        <div className="max-w-xl space-y-3">
           <h2 className="font-heading text-3xl leading-tight font-semibold tracking-tight">{voice.name} is ready to sing.</h2>
           <p className="text-muted-foreground">
             Trained on {minutes(info?.dataset_s ?? 0)} for {info?.epochs} epochs
@@ -735,27 +911,30 @@ function SingStep({ voice, ready, onTrain }: { voice: Voice; ready: boolean; onT
             track: Convert vocals strips the instrumental, moves the melody into this voice&apos;s range, and sings it
             as you.
           </p>
-          <div className="flex flex-wrap gap-2">
-            <Button size="lg" onClick={singInIt}>
-              Sing a vocal in it
-              <ArrowRightIcon />
-            </Button>
-            <Button size="lg" variant="ghost" onClick={onTrain}>
-              Retrain with new takes
-            </Button>
-          </div>
         </div>
       </section>
-      <section className="space-y-3">
+      <section className="mx-auto w-full max-w-5xl space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="label-caps text-muted-foreground">Where it sings</h3>
           <p className="text-muted-foreground text-xs">
-            Lit: the notes you recorded with the coach. Marked: the voice&apos;s centre. A vocal far outside
-            the lit range is moved by an octave to land in it.
+            Lit: the notes you recorded with the coach. Marked: the voice&apos;s centre. A vocal far outside the lit
+            range is moved by an octave to land in it.
           </p>
         </div>
         <CoverageKeys coverage={cov} low={coach.low} high={coach.high} marker={centreMidi} className="[&>div:first-child]:h-28" />
       </section>
+
+      <InSlot to={slots.dock}>
+        <Button size="lg" onClick={singInIt}>
+          Sing a vocal in it
+          <ArrowRightIcon />
+        </Button>
+      </InSlot>
+      <InSlot to={slots.next}>
+        <Button variant="ghost" onClick={onTrain}>
+          Retrain
+        </Button>
+      </InSlot>
     </div>
   );
 }

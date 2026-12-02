@@ -761,3 +761,10 @@ h1 {
   border-right-width: 2px !important;
   border-right-style: solid !important;
 }
+
+/* Singing voices runs full screen (routes/singing-voices.tsx): while it is
+   open the app's own title bar, with its breadcrumb and history buttons,
+   steps aside. The page draws its own bar, window buttons included. */
+body[data-booth] [data-slot="window-title-bar"] {
+  display: none;
+}

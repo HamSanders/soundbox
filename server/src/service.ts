@@ -3052,6 +3052,13 @@ export class MirliService {
       for (const old of readdirSync(dir).filter((n) => n.startsWith(`${what}.`))) await rm(join(dir, old), { force: true });
       if (from) await copyFile(from, join(dir, `${what}${extname(from).toLowerCase()}`));
     }
+    // The portrait is the voice's avatar too, wherever a voice is shown.
+    if (files.portrait) {
+      const name = `voice-${voiceId}${extname(files.portrait).toLowerCase()}`;
+      await copyFile(files.portrait, join(this.config.paths.artwork, name));
+      const previous = this.db.setVoiceArtwork(voiceId, name);
+      if (previous && previous !== name) await this.image.deleteArtwork(previous);
+    }
     this.db.setTrainedInfo(voiceId, {
       status: "ready",
       f0_median_hz: files.f0_median_hz ?? null,

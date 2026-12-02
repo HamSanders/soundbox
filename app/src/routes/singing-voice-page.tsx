@@ -81,11 +81,14 @@ export function voiceCentre(voice: Voice): string | null {
   return hz ? noteName(Math.round(hzToMidi(hz))) : null;
 }
 
-/** The voice's portrait, or its initial on the muted ground. */
+/** The voice's picture, or its initial on the muted ground. */
 export function VoiceArt({ voice, className, letter = "text-6xl" }: { voice: Voice; className?: string; letter?: string }) {
   const [ok, setOk] = useState(true);
+  // Its avatar (a portrait brought in with it, or one drawn for it), else the
+  // portrait file, else its initial.
+  const src = voice.artwork ?? `/api/voices/${voice.id}/portrait`;
   return ok ? (
-    <img src={`/api/voices/${voice.id}/portrait`} alt="" onError={() => setOk(false)} className={cn("size-full object-cover", className)} />
+    <img src={src} alt="" onError={() => setOk(false)} className={cn("size-full object-cover", className)} />
   ) : (
     <span className={cn("font-display text-foreground/75 flex size-full items-center justify-center font-extrabold uppercase", letter, className)}>
       {voice.name.slice(0, 1)}
@@ -335,11 +338,6 @@ function ArtistPage({ voice }: { voice: Voice }) {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-36">
-      <p className="pt-2">
-        <Link to="/voice/singing" className="readout text-muted-foreground hover:text-foreground">
-          ← Singing voices
-        </Link>
-      </p>
       <SiteCollectionHeader
         tile={<VoiceArt voice={voice} letter="text-8xl" />}
         kicker={

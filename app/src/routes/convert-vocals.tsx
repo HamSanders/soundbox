@@ -36,19 +36,12 @@ import {
 } from "@/lib/icons";
 
 import { EmptyState } from "@/components/empty-state";
+import { RichPicker } from "@/components/rich-picker";
+import { SoundOption } from "@/components/sound-option";
 import { PanelPair } from "@/components/panel-pair";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
@@ -234,27 +227,22 @@ function VocalInput({
       </div>
 
       {items.length > 0 && (
-        <div className="flex items-center gap-2">
-          <LibraryIcon className="text-muted-foreground size-4 shrink-0" />
-          <Select
-            value=""
-            onValueChange={(id) => onSound(items.find((s) => s.id === id) ?? null)}
-          >
-            <SelectTrigger className="w-full" aria-label="Or pick a sound from your library">
-              <SelectValue placeholder="Or pick a sound from your library" />
-            </SelectTrigger>
-            <SelectContent>
-              {items.map((s) => (
-                <SelectItem key={s.id} value={s.id}>
-                  {s.name}
-                  <span className="text-muted-foreground ml-2 text-xs">
-                    {formatDuration(s.duration_s)}
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <RichPicker
+          ariaLabel="A sound from your library"
+          groups={[{ items }]}
+          value={null}
+          onChange={(_, s) => onSound(s)}
+          keyOf={(s) => s.id}
+          textOf={(s) => `${s.name} ${s.model}`}
+          renderItem={(s) => <SoundOption sound={s} />}
+          placeholder={
+            <span className="text-muted-foreground flex items-center gap-2 text-sm">
+              <LibraryIcon className="size-4" />
+              From your library
+            </span>
+          }
+          searchPlaceholder="Search your library"
+        />
       )}
     </div>
   );
@@ -587,31 +575,32 @@ export function ConvertVocalsPage() {
               , and it can sing here.
             </EmptyState>
           ) : (
-            <Select value={voice?.key ?? ""} onValueChange={prefs.setVoiceKey}>
-              <SelectTrigger className="h-12 w-full" aria-label="Voice">
-                <SelectValue placeholder="Pick a voice" />
-              </SelectTrigger>
-              <SelectContent>
-                {groups.map(({ source, voices: vs }) => (
-                  <SelectGroup key={source.id}>
-                    <SelectLabel>{source.title}</SelectLabel>
-                    {vs.map((v) => (
-                      <SelectItem key={v.key} value={v.key}>
-                        <span className="flex items-center gap-2">
-                          {v.voice ? (
-                            <VoiceAvatar voice={v.voice} className="size-6 rounded-full" />
-                          ) : (
-                            <MicVocalIcon className="size-4" />
-                          )}
-                          <span className="truncate">{v.label}</span>
-                          <span className="text-muted-foreground text-xs">{v.model.name}</span>
-                        </span>
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                ))}
-              </SelectContent>
-            </Select>
+            <RichPicker
+              ariaLabel="Voice"
+              groups={groups.map(({ source, voices: vs }) => ({ label: source.title, items: vs }))}
+              value={voice?.key ?? null}
+              onChange={(key) => prefs.setVoiceKey(key)}
+              keyOf={(v) => v.key}
+              textOf={(v) => `${v.label} ${v.model.name}`}
+              renderItem={(v) => (
+                <span className="flex min-w-0 flex-1 items-center gap-3">
+                  {v.voice ? (
+                    <VoiceAvatar voice={v.voice} className="size-9 rounded-lg" />
+                  ) : (
+                    <span className="bg-muted flex size-9 shrink-0 items-center justify-center rounded-lg">
+                      <MicVocalIcon className="size-4" />
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">{v.label}</span>
+                    <span className="readout text-muted-foreground block truncate">{v.model.name}</span>
+                  </span>
+                </span>
+              )}
+              placeholder={<span className="text-muted-foreground text-sm">Pick a voice</span>}
+              searchPlaceholder="Search voices"
+              className="py-2"
+            />
           )}
 
           {voice && advanced && (

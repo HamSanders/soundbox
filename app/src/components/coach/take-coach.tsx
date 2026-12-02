@@ -31,7 +31,8 @@ import { Switch } from "@/components/ui/switch";
 import { api, errorMessage, type Voice } from "@/lib/api";
 import { CoachEngine, clock, type RecordedTake } from "@/lib/coach-engine";
 import { useCoachStore, useVoiceCoach } from "@/lib/coach-store";
-import { formatDuration } from "@/lib/format";
+import { RichPicker } from "@/components/rich-picker";
+import { SoundOption } from "@/components/sound-option";
 import { parseScript } from "@/lib/music-track";
 import { alongGuide, lineAtTime, type AlongGuide } from "@/lib/along-guide";
 import { detectKey, keyName, type Mode as KeyMode, type SongKey } from "@/lib/key-detect";
@@ -145,12 +146,6 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
   const songKey: (Pick<SongKey, "tonic" | "mode"> & { name: string }) | null = picked
     ? { ...picked, name: keyName(picked.tonic, picked.mode) }
     : detected;
-  // Where the song's home note lands in your range, to sing from.
-  const tonics = songKey
-    ? Array.from({ length: coach.high - coach.low + 1 }, (_, i) => coach.low + i).filter(
-        (m) => (((m - songKey.tonic) % 12) + 12) % 12 === 0,
-      )
-    : [];
 
   // The sing-along track's melody and lyric timing (lib/along-guide.ts).
   const [guide, setGuide] = useState<AlongGuide | null>(null);
@@ -485,62 +480,50 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
       <p className="text-muted-foreground">{step.how}</p>
       {step.along && (
         <div className="space-y-1.5">
-          <Select value={backingId} onValueChange={setBackingId}>
-            <SelectTrigger className="w-full" aria-label="Track to sing along with">
-              <SelectValue placeholder={tracks.isLoading ? "Loading your library…" : "Pick a track from your library"} />
-            </SelectTrigger>
-            <SelectContent>
-              {singable.map((s) => (
-                <SelectItem key={s.id} value={s.id}>
-                  {s.name}
-                  <span className="text-muted-foreground ml-2 text-xs">{formatDuration(s.duration_s)}</span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <RichPicker
+            ariaLabel="Track to sing along with"
+            groups={[{ items: singable }]}
+            value={backingId || null}
+            onChange={(id) => setBackingId(id)}
+            keyOf={(s) => s.id}
+            textOf={(s) => `${s.name} ${s.model}`}
+            renderItem={(s) => <SoundOption sound={s} />}
+            placeholder={<span className="text-muted-foreground text-sm">{tracks.isLoading ? "Loading…" : "Pick a track"}</span>}
+            searchPlaceholder="Search your library"
+          />
           {!phones && <p className="text-warn text-xs">Without headphones the track bleeds into the take.</p>}
-          {keyState === "listening" && <p className="readout text-muted-foreground">Listening for the key…</p>}
-          {keyState === "unknown" && !picked && (
-            <p className="text-muted-foreground text-xs">Couldn&apos;t tell this track&apos;s key. Pick it below, or sing by ear.</p>
-          )}
+          {keyState === "listening" && <p className="readout text-muted-foreground">Finding the key…</p>}
           {backingFile && keyState !== "listening" && (
             <div className="space-y-1 pt-1">
               <div className="flex items-center gap-2">
                 <span className="label-caps text-muted-foreground">Key</span>
-                <Select
-                  value={songKey ? `${songKey.tonic}:${songKey.mode}` : ""}
-                  onValueChange={(v) => {
-                    const [t, m] = v.split(":");
-                    setKeyOverride((o) => ({ ...o, [backingFile]: { tonic: Number(t), mode: m as KeyMode } }));
-                  }}
-                >
-                  <SelectTrigger size="sm" className="w-40" aria-label="The track's key">
-                    <SelectValue placeholder="Pick the key" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(["major", "minor"] as const).flatMap((mode) =>
-                      Array.from({ length: 12 }, (_, t) => (
-                        <SelectItem key={`${t}:${mode}`} value={`${t}:${mode}`}>
-                          {keyName(t, mode)}
-                          {detected && detected.tonic === t && detected.mode === mode ? "  · heard" : ""}
-                        </SelectItem>
-                      )),
-                    )}
-                  </SelectContent>
-                </Select>
+                <RichPicker
+                  ariaLabel="The track's key"
+                  className="w-44 py-1"
+                  contentClassName="min-w-56"
+                  groups={(["major", "minor"] as const).map((mode) => ({
+                    label: mode === "major" ? "Major" : "Minor",
+                    items: Array.from({ length: 12 }, (_, t) => ({ tonic: t, mode })),
+                  }))}
+                  value={songKey ? `${songKey.tonic}:${songKey.mode}` : null}
+                  onChange={(_, k) => setKeyOverride((o) => ({ ...o, [backingFile]: k }))}
+                  keyOf={(k) => `${k.tonic}:${k.mode}`}
+                  textOf={(k) => keyName(k.tonic, k.mode)}
+                  renderItem={(k) => (
+                    <span className="flex w-full items-center justify-between gap-2 text-sm">
+                      {keyName(k.tonic, k.mode)}
+                      {detected && detected.tonic === k.tonic && detected.mode === k.mode && (
+                        <span className="readout text-muted-foreground">heard</span>
+                      )}
+                    </span>
+                  )}
+                  placeholder={<span className="text-muted-foreground text-sm">Key</span>}
+                  searchPlaceholder="Search keys"
+                />
                 {!picked && detected && detected.margin < 0.05 && (
                   <span className="readout text-muted-foreground">a close call</span>
                 )}
               </div>
-              {songKey && (
-              <p className="text-muted-foreground text-xs">
-                Mirli listened for the key; if the lanes sound wrong against the track, pick another. The clear
-                lanes are the song&apos;s notes, the dark ones are outside its key.
-                {tonics.length > 0
-                  ? ` Home note in your range: ${tonics.map(noteName).join(", ")}, marked with a line.`
-                  : " Its home note falls outside your range; sing the scale notes nearest it."}
-              </p>
-              )}
             </div>
           )}
         </div>

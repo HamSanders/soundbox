@@ -12,10 +12,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
+  ArrowRightIcon,
   AudioLinesIcon,
-  CircleStopIcon,
   DownloadIcon,
   FolderOpenIcon,
   MicIcon,
@@ -23,7 +23,8 @@ import {
   SquareIcon,
   Trash2Icon,
   UploadIcon,
-} from "lucide-react";
+  XIcon,
+} from "@/lib/icons";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/empty-state";
@@ -40,6 +41,7 @@ import { useJobStream } from "@/hooks/use-job-stream";
 import { useRecorder } from "@/hooks/use-recorder";
 import { api, errorMessage, type Voice } from "@/lib/api";
 import { AUDIO_ACCEPT, toWav } from "@/lib/audio-file";
+import { useConvertPrefs } from "@/lib/convert-store";
 import {
   qk,
   useCancelJob,
@@ -316,6 +318,16 @@ function VoiceEditor({ voice, onDeleted }: { voice: Voice; onDeleted: () => void
   const [epochs, setEpochs] = useState("200");
   const [jobId, setJobId] = useState<string | null>(null);
   const { job } = useJobStream(jobId);
+  const navigate = useNavigate();
+  const setVoiceKey = useConvertPrefs((s) => s.setVoiceKey);
+  const setAutoOctave = useConvertPrefs((s) => s.setAutoOctave);
+  // The key is convert-voices.ts's own (`trained:<id>`), so the page opens
+  // with this voice picked and its octave matched.
+  const useInConvert = () => {
+    setVoiceKey(`trained:${voice.id}`);
+    setAutoOctave(true);
+    void navigate("/voice/convert");
+  };
 
   const info = voice.trained;
   const total = clipSeconds(voice);
@@ -398,13 +410,18 @@ function VoiceEditor({ voice, onDeleted }: { voice: Voice; onDeleted: () => void
 
       {info?.last_error && !training && <p className="text-destructive text-sm">{info.last_error}</p>}
       {info?.status === "ready" && !training && (
-        <p className="text-sm">
-          Trained on {minutes(info.dataset_s ?? 0)} for {info.epochs} epochs
-          {info.train_s ? ` in ${minutes(info.train_s)}` : ""}.
-          {info.f0_median_hz ? ` Sings around ${Math.round(info.f0_median_hz)} Hz; ` : " "}
-          pick it on the Convert vocals page. A source in another register usually needs a
-          shift of an octave or two to sound like this voice.
-        </p>
+        <div className="bg-muted/50 flex flex-wrap items-center justify-between gap-3 rounded-lg p-3">
+          <p className="min-w-0 flex-1 text-sm">
+            Trained on {minutes(info.dataset_s ?? 0)} for {info.epochs} epochs
+            {info.train_s ? ` in ${minutes(info.train_s)}` : ""}.
+            {info.f0_median_hz ? ` Sings around ${Math.round(info.f0_median_hz)} Hz.` : ""} Any
+            vocal can be sung in it now; Convert vocals can match its octave for you.
+          </p>
+          <Button size="sm" onClick={useInConvert}>
+            Sing a vocal in it
+            <ArrowRightIcon />
+          </Button>
+        </div>
       )}
 
       {/* Clips */}
@@ -513,7 +530,7 @@ function VoiceEditor({ voice, onDeleted }: { voice: Voice; onDeleted: () => void
               </p>
               {job && (
                 <Button variant="outline" size="sm" onClick={() => cancel.mutate(job.id)} disabled={cancel.isPending}>
-                  <CircleStopIcon />
+                  <XIcon />
                   Cancel
                 </Button>
               )}

@@ -126,13 +126,17 @@ export function allVoices(
 export function convertRequest(
   voice: ConvertVoice,
   sourceSoundId: string,
-  settings: { semitones: number; strength: number | null; isolateVocals: boolean },
+  settings: { semitones: number; strength: number | null; isolateVocals: boolean; autoOctave?: boolean },
 ): ConvertRequest {
   const c = voice.model.vc_controls;
+  // Only a trained voice knows its own register; the server measures the
+  // vocal against it and reports the shift it used as `pitch_shift`.
+  const auto = voice.source === "trained" && Boolean(settings.autoOctave);
   return {
     ...voice.request,
     source_sound_id: sourceSoundId,
-    semitones: c?.semitones_option ? Math.round(settings.semitones) : 0,
+    semitones: c?.semitones_option && !auto ? Math.round(settings.semitones) : 0,
+    ...(auto ? { auto_octave: true } : {}),
     strength: c?.strength ? settings.strength : null,
     isolate_vocals: settings.isolateVocals,
   };

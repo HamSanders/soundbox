@@ -31,12 +31,15 @@ interface ConvertPrefs {
   /** 0-1, or null for the model's default. */
   strength: number | null;
   isolateVocals: boolean;
+  /** Trained voices: let the server pick the octave that suits the voice. */
+  autoOctave: boolean;
   outputs: ConvertOutput[];
   toggleFavorite: (key: string) => void;
   setVoiceKey: (key: string | null) => void;
   setSemitones: (n: number) => void;
   setStrength: (n: number | null) => void;
   setIsolateVocals: (on: boolean) => void;
+  setAutoOctave: (on: boolean) => void;
   addOutput: (output: ConvertOutput) => void;
   setOutputSound: (jobId: string, soundId: string) => void;
   removeOutput: (jobId: string) => void;
@@ -50,6 +53,7 @@ export const useConvertPrefs = create<ConvertPrefs>()(
       semitones: 0,
       strength: null,
       isolateVocals: false,
+      autoOctave: true,
       outputs: [],
       toggleFavorite: (key) =>
         set((s) => ({
@@ -61,6 +65,7 @@ export const useConvertPrefs = create<ConvertPrefs>()(
       setSemitones: (semitones) => set({ semitones }),
       setStrength: (strength) => set({ strength }),
       setIsolateVocals: (isolateVocals) => set({ isolateVocals }),
+      setAutoOctave: (autoOctave) => set({ autoOctave }),
       addOutput: (output) =>
         set((s) => ({ outputs: [output, ...s.outputs].slice(0, MAX_OUTPUTS) })),
       setOutputSound: (jobId, soundId) =>
@@ -90,6 +95,7 @@ export const useConvertPrefs = create<ConvertPrefs>()(
         semitones: s.semitones,
         strength: s.strength,
         isolateVocals: s.isolateVocals,
+        autoOctave: s.autoOctave,
         outputs: s.outputs,
       }),
     },

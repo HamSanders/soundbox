@@ -2236,7 +2236,12 @@ async function runConvertJob(job: Job, req: ConvertRequest) {
   const voice = voices.find((v) => v.id === req.voice_id) ?? trainedVoices.find((v) => v.id === req.voice_id);
   const builtIn = req.model_voice ? req.model_voice.charAt(0).toUpperCase() + req.model_voice.slice(1) : null;
   const who = voice?.name ?? builtIn ?? "converted";
-  const shift = req.semitones ? ` ${req.semitones > 0 ? "+" : ""}${req.semitones} st` : "";
+  // auto_octave: the mock has no pitch tracker, so it takes every source as
+  // a sung line around 220 Hz and picks the octave nearest the voice's own.
+  const voiceHz = voice?.kind === "trained" ? (voice.trained?.f0_median_hz ?? null) : null;
+  const semitones =
+    req.auto_octave && voiceHz ? Math.round(Math.log2(voiceHz / 220)) * 12 || 0 : (req.semitones ?? 0);
+  const shift = semitones ? ` ${semitones > 0 ? "+" : ""}${semitones} st` : "";
   const seed = source._seed + 991;
   const peaks = synthPeaks(seed, source._shape);
   const id = nextId("snd");
@@ -2260,7 +2265,7 @@ async function runConvertJob(job: Job, req: ConvertRequest) {
   job.progress = 1;
   job.message = "done";
   job.finished_at = new Date().toISOString();
-  job.result = { sounds: [id] };
+  job.result = voice?.kind === "trained" ? { sounds: [id], pitch_shift: semitones } : { sounds: [id] };
   emit(job);
 }
 

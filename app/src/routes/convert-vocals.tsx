@@ -37,6 +37,7 @@ import {
 
 import { EmptyState } from "@/components/empty-state";
 import { RichPicker } from "@/components/rich-picker";
+import { voiceCentre, voiceGenre } from "@/routes/singing-voice-page";
 import { SoundOption } from "@/components/sound-option";
 import { PanelPair } from "@/components/panel-pair";
 import { Button } from "@/components/ui/button";
@@ -327,7 +328,6 @@ function StrengthControl({
         onValueChange={([n]) => onChange(n / 100)}
         aria-label="Conversion strength"
       />
-      <p className="text-muted-foreground text-xs">{knob.note}</p>
     </div>
   );
 }
@@ -597,44 +597,51 @@ export function ConvertVocalsPage() {
                   </span>
                 </span>
               )}
+              renderValue={(v) => (
+                <span className="flex min-w-0 flex-1 items-center gap-4">
+                  {v.voice ? (
+                    <VoiceAvatar voice={v.voice} className="size-16 rounded-2xl" />
+                  ) : (
+                    <span className="bg-muted flex size-16 shrink-0 items-center justify-center rounded-2xl">
+                      <MicVocalIcon className="size-6" />
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="font-heading block truncate text-lg font-semibold">{v.label}</span>
+                    <span className="readout text-muted-foreground block truncate">
+                      {v.voice && v.voice.kind === "trained"
+                        ? [voiceGenre(v.voice), voiceCentre(v.voice)].filter(Boolean).join(" · ") || v.model.name
+                        : v.model.name}
+                    </span>
+                  </span>
+                  <span className="text-muted-foreground shrink-0 text-sm">Switch</span>
+                </span>
+              )}
               placeholder={<span className="text-muted-foreground text-sm">Pick a voice</span>}
               searchPlaceholder="Search voices"
-              className="py-2"
+              className="p-3"
             />
           )}
 
           {voice && advanced && (
-            <details className="border-border group border-t pt-3">
-              <summary className="text-muted-foreground hover:text-foreground cursor-pointer text-sm select-none">
-                Fine-tune
-                <span className="readout ml-2">
-                  {voice.source === "trained" && prefs.autoOctave
-                    ? "octave matched"
-                    : prefs.semitones
-                      ? `${prefs.semitones > 0 ? "+" : ""}${prefs.semitones} st`
-                      : "as sung"}
-                </span>
-              </summary>
-              <div className="space-y-5 pt-4">
-                {voice.source === "trained" && (
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <Label htmlFor="cv-auto-octave">Match the voice&apos;s octave</Label>
-                    </div>
-                    <Switch id="cv-auto-octave" checked={prefs.autoOctave} onCheckedChange={prefs.setAutoOctave} />
-                  </div>
-                )}
-                {voice.model.vc_controls?.semitones_option && !(voice.source === "trained" && prefs.autoOctave) && (
-                  <SemitoneControl value={prefs.semitones} onChange={prefs.setSemitones} />
-                )}
-                <StrengthControl model={voice.model} value={prefs.strength} onChange={prefs.setStrength} />
-              </div>
-            </details>
+            <div className="border-border space-y-5 border-t pt-4">
+              <p className="label-caps text-muted-foreground">Settings</p>
+              {voice.source === "trained" && (
+                <div className="flex items-center justify-between gap-4">
+                  <Label htmlFor="cv-auto-octave">Match the voice&apos;s octave</Label>
+                  <Switch id="cv-auto-octave" checked={prefs.autoOctave} onCheckedChange={prefs.setAutoOctave} />
+                </div>
+              )}
+              {voice.model.vc_controls?.semitones_option && !(voice.source === "trained" && prefs.autoOctave) && (
+                <SemitoneControl value={prefs.semitones} onChange={prefs.setSemitones} />
+              )}
+              <StrengthControl model={voice.model} value={prefs.strength} onChange={prefs.setStrength} />
+            </div>
           )}
 
           <Button className="w-full" size="lg" disabled={!sound || !voice || tooLong || convert.isPending} onClick={submit}>
             <MicVocalIcon />
-            {convert.isPending ? "Starting…" : !sound ? "Add a vocal in In first" : !voice ? "Pick a voice" : `Sing it as ${voice.label}`}
+            {convert.isPending ? "Starting…" : !sound ? "Add a vocal" : !voice ? "Pick a voice" : `Sing it as ${voice.label}`}
           </Button>
 
           {prefs.outputs.length > 0 && (

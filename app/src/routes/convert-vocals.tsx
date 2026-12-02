@@ -18,8 +18,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import {
-  ArrowRightIcon,
   ArrowUpRightIcon,
+  AudioLinesIcon,
   DownloadIcon,
   LibraryIcon,
   Loader2Icon,
@@ -36,6 +36,7 @@ import {
 } from "@/lib/icons";
 
 import { EmptyState } from "@/components/empty-state";
+import { PanelPair } from "@/components/panel-pair";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
@@ -446,6 +447,15 @@ function OutputRow({ output }: { output: ConvertOutput }) {
 
 /* -------------------------------------------------------------------- page */
 
+function PanelTitle({ name, note }: { name: string; note: string }) {
+  return (
+    <span className="flex items-baseline gap-2">
+      <span className="text-sm font-medium">{name}</span>
+      <span className="readout text-muted-foreground">{note}</span>
+    </span>
+  );
+}
+
 export function ConvertVocalsPage() {
   const models = useModels();
   const voices = useVoices();
@@ -506,22 +516,26 @@ export function ConvertVocalsPage() {
     (voice.model.vc_controls?.semitones_option || voice.model.vc_controls?.strength || voice.source === "trained");
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 pb-16">
-      <div>
-        <h1 className="font-heading text-3xl">Convert vocals</h1>
-        <p className="text-muted-foreground text-sm">
-          A vocal goes in on the left; it comes out on the right sung by the voice you pick. Same melody, timing and
-          words, a different singer.
-        </p>
-      </div>
+    // Full-bleed (App.tsx): no page panel around this. The two panels sit on
+    // the ground like the Studio's, the breadcrumb is in the bar above, and a
+    // line of what happens here sits in the space between.
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-2 expanded:pr-2 expanded:pb-2">
+      <h1 className="sr-only">Convert vocals</h1>
+      <p className="text-muted-foreground px-1 text-sm">
+        A vocal goes In and comes Out sung by the voice you pick: same melody and words, a different singer.
+      </p>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-        {/* In: the vocal you have. */}
-        <section aria-labelledby="cv-in" className="border-border bg-card space-y-4 rounded-xl border p-5">
-          <div className="space-y-0.5">
-            <p className="label-caps text-muted-foreground">In</p>
-            <h2 id="cv-in" className="font-heading text-lg font-semibold">The vocal you have</h2>
-          </div>
+      <PanelPair
+        layoutKey="convert-vocals"
+        panels={[
+          // In: the vocal you have.
+          {
+            id: "in",
+            label: "In",
+            icon: AudioLinesIcon,
+            title: <PanelTitle name="In" note="the vocal you have" />,
+            body: (
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
           <VocalInput sound={sound} onSound={setSound} />
           <div className="border-border flex items-start justify-between gap-4 border-t pt-4">
             <div>
@@ -544,18 +558,18 @@ export function ConvertVocalsPage() {
               onCheckedChange={prefs.setIsolateVocals}
             />
           </div>
-        </section>
-
-        <div className="text-muted-foreground flex items-center justify-center lg:h-full lg:pt-24" aria-hidden="true">
-          <ArrowRightIcon className="size-6 max-lg:rotate-90" />
-        </div>
-
-        {/* Out: the same vocal, in a voice you pick. */}
-        <section aria-labelledby="cv-out" className="border-border bg-card space-y-4 rounded-xl border p-5">
-          <div className="space-y-0.5">
-            <p className="label-caps text-muted-foreground">Out</p>
-            <h2 id="cv-out" className="font-heading text-lg font-semibold">Sung by</h2>
           </div>
+            ),
+          },
+
+          // Out: the same vocal, in a voice you pick.
+          {
+            id: "out",
+            label: "Out",
+            icon: MicVocalIcon,
+            title: <PanelTitle name="Out" note="sung by" />,
+            body: (
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
           {ready.length === 0 ? (
             <EmptyState title="No singing model installed" size="sm">
               {singingCandidates(allModels).length
@@ -640,7 +654,7 @@ export function ConvertVocalsPage() {
 
           <Button className="w-full" size="lg" disabled={!sound || !voice || tooLong || convert.isPending} onClick={submit}>
             <MicVocalIcon />
-            {convert.isPending ? "Starting…" : !sound ? "Add a vocal on the left" : !voice ? "Pick a voice" : `Sing it as ${voice.label}`}
+            {convert.isPending ? "Starting…" : !sound ? "Add a vocal in In first" : !voice ? "Pick a voice" : `Sing it as ${voice.label}`}
           </Button>
 
           {prefs.outputs.length > 0 && (
@@ -650,8 +664,11 @@ export function ConvertVocalsPage() {
               ))}
             </ul>
           )}
-        </section>
-      </div>
+          </div>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

@@ -100,7 +100,8 @@ function ScrollToTop() {
  *  every pixel — capping it at 1152px wastes half a wide monitor. */
 function isFullBleed(pathname: string): boolean {
   // A call fills the window: the reply's big type wants every pixel.
-  return pathname.startsWith("/studio/") || pathname.startsWith("/calls/voice");
+  // Convert vocals is two panels of its own (In, Out) on the ground.
+  return pathname.startsWith("/studio/") || pathname.startsWith("/calls/voice") || pathname === "/voice/convert";
 }
 
 /** The app shell: sidebar, header, and the routes that live inside them. */

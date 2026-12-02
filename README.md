@@ -285,7 +285,7 @@ to close and nothing was uploaded.
 
 ## Licence
 
-Mirli is [MIT](LICENSE). The model weights are not: each carries its own
+Mirli is [MIT](LICENSE). The model weights are not ([details](MODEL-WEIGHTS.md)): each carries its own
 licence, and what you can do with generated audio is governed by the licence of
 the model that made it. Clone only voices you have permission to use. Mirli
 downloads weights at your direction and does not redistribute them. Example

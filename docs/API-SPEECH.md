@@ -165,11 +165,17 @@ filed in `session_id`, or else in the source's session. It is
 loudness-normalised to the `normalize_lufs` setting. The model is checked when
 the job runs: an unknown model, or one whose `task` is not `vc`, fails the job.
 
+A trained singing voice always runs on `audiocpp-rvc`, whatever `model`
+says, since no other family can read its model. A trained voice that has not
+finished training is refused.
+
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `model` | string | Yes | A model whose `task` is `vc` |
 | `source_sound_id` | string | Yes | The library sound to re-voice |
-| `voice_id` | string | Yes | A saved `clone` voice. Conversion needs reference audio, so a `builtin` voice is refused |
+| `voice_id` | string | Yes | A saved `clone` voice, or a ready [trained singing voice](./API-VOICES.md#trained-singing-voices). A `builtin` voice is refused |
+| `semitones` | integer | No | Semitones, -24 to 24, to move the melody before it is re-voiced. Default 0 |
+| `auto_octave` | boolean | No | Trained voices only: ignore `semitones` and shift by the whole number of octaves worked out from the source's and the voice's median pitch. The job's `result.pitch_shift` says which. Default false |
 | `seed` | integer | No | 0 to 2,147,483,647 |
 | `session_id`, `project_id` | string | No | Where the sound is filed |
 

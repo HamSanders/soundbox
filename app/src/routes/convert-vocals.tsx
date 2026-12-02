@@ -18,7 +18,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import {
+  ArrowRightIcon,
   ArrowUpRightIcon,
+  AudioWaveformIcon,
   DownloadIcon,
   LibraryIcon,
   Loader2Icon,
@@ -72,6 +74,7 @@ import {
   useSound,
   useSounds,
   useUpdateSound,
+  useTrainedVoices,
   useVoices,
 } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -282,6 +285,32 @@ function VocalInput({
 }
 
 /* ------------------------------------------------------------------- voice */
+
+/** The way to the trainer, under the picker: a nudge before there is a
+ *  trained voice, a quiet link after. */
+function TrainVoiceLink({ hasTrained }: { hasTrained: boolean }) {
+  return hasTrained ? (
+    <p className="text-muted-foreground text-xs">
+      <Link to="/voice/singing" className="text-foreground underline underline-offset-4">
+        Manage or train singing voices
+      </Link>
+    </p>
+  ) : (
+    <Link
+      to="/voice/singing"
+      className="border-border hover:bg-muted/60 flex items-center gap-3 rounded-lg border border-dashed p-3 transition-colors"
+    >
+      <AudioWaveformIcon className="text-muted-foreground size-5 shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium">Sing in your own voice</span>
+        <span className="text-muted-foreground block text-xs">
+          Train a voice from about 10 minutes of your singing, on your GPU. It shows up here.
+        </span>
+      </span>
+      <ArrowRightIcon className="text-muted-foreground size-4 shrink-0" />
+    </Link>
+  );
+}
 
 function VoicePicker({
   groups,
@@ -564,6 +593,7 @@ function OutputRow({ output }: { output: ConvertOutput }) {
 export function ConvertVocalsPage() {
   const models = useModels();
   const voices = useVoices();
+  const trained = useTrainedVoices();
   const convert = useConvertVoice();
   const prefs = useConvertPrefs();
   const [sound, setSound] = useState<Sound | null>(null);
@@ -571,8 +601,8 @@ export function ConvertVocalsPage() {
   const allModels = useMemo(() => models.data ?? [], [models.data]);
   const favorites = useMemo(() => new Set(prefs.favorites), [prefs.favorites]);
   const groups = useMemo(
-    () => allVoices(allModels, voices.data ?? [], favorites),
-    [allModels, voices.data, favorites],
+    () => allVoices(allModels, [...(trained.data ?? []), ...(voices.data ?? [])], favorites),
+    [allModels, voices.data, trained.data, favorites],
   );
   const flat = groups.flatMap((g) => g.voices);
   const voice = flat.find((v) => v.key === prefs.voiceKey) ?? flat[0] ?? null;
@@ -596,8 +626,13 @@ export function ConvertVocalsPage() {
       semitones: prefs.semitones,
       strength: prefs.strength,
       isolateVocals: prefs.isolateVocals && Boolean(separator),
+      autoOctave: prefs.autoOctave,
     });
-    const shift = req.semitones ? `, ${req.semitones > 0 ? "+" : ""}${req.semitones} st` : "";
+    const shift = req.auto_octave
+      ? ", octave matched"
+      : req.semitones
+        ? `, ${req.semitones > 0 ? "+" : ""}${req.semitones} st`
+        : "";
     convert.mutate(req, {
       onSuccess: (ref) =>
         prefs.addOutput({
@@ -667,24 +702,47 @@ export function ConvertVocalsPage() {
             Clone a voice in the{" "}
             <Link to="/voice/lab" className="text-foreground underline underline-offset-4">
               Voice Lab
-            </Link>{" "}
-            and it can sing here.
+            </Link>
+            , or{" "}
+            <Link to="/voice/singing" className="text-foreground underline underline-offset-4">
+              train one from your own singing
+            </Link>
+            , and it can sing here.
           </EmptyState>
         ) : (
-          <VoicePicker
-            groups={groups}
-            selected={voice?.key ?? null}
-            favorites={favorites}
-            onSelect={prefs.setVoiceKey}
-            onFavorite={prefs.toggleFavorite}
-          />
+          <div className="space-y-3">
+            <VoicePicker
+              groups={groups}
+              selected={voice?.key ?? null}
+              favorites={favorites}
+              onSelect={prefs.setVoiceKey}
+              onFavorite={prefs.toggleFavorite}
+            />
+            <TrainVoiceLink hasTrained={groups.some((g) => g.source.id === "trained")} />
+          </div>
         )}
       </Section>
 
       {voice && (
         <Section step={4} title="Pitch and strength">
           <div className="space-y-5">
-            {voice.model.vc_controls?.semitones_option && (
+            {voice.source === "trained" && (
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <Label htmlFor="cv-auto-octave">Match the voice&apos;s octave</Label>
+                  <p className="text-muted-foreground text-xs">
+                    Mirli measures your vocal and shifts it by the octave that sits nearest this
+                    voice&apos;s range
+                    {voice.voice?.trained?.f0_median_hz
+                      ? ` (around ${Math.round(voice.voice.trained.f0_median_hz)} Hz)`
+                      : ""}
+                    . The take&apos;s name says which shift it used.
+                  </p>
+                </div>
+                <Switch id="cv-auto-octave" checked={prefs.autoOctave} onCheckedChange={prefs.setAutoOctave} />
+              </div>
+            )}
+            {voice.model.vc_controls?.semitones_option && !(voice.source === "trained" && prefs.autoOctave) && (
               <SemitoneControl value={prefs.semitones} onChange={prefs.setSemitones} />
             )}
             <StrengthControl model={voice.model} value={prefs.strength} onChange={prefs.setStrength} />

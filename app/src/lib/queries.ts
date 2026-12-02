@@ -70,6 +70,7 @@ import {
   type StemSelection,
   type ConvertRequest,
   type TagCount,
+  type TrainerStatus,
   type Voice,
   type VoiceCreate,
   type VoicePatch,
@@ -93,6 +94,8 @@ export const qk = {
   segments: (storyId: string) => ["story", storyId, "segments"] as const,
   tracks: (storyId: string) => ["story", storyId, "tracks"] as const,
   voices: ["voices"] as const,
+  trainedVoices: ["voices", "trained"] as const,
+  trainer: ["trainer"] as const,
   settings: ["settings"] as const,
   capabilities: ["capabilities"] as const,
   fsDirs: (path: string | null) => ["fs-dirs", path] as const,
@@ -905,6 +908,54 @@ export function useConvertVoice() {
       void qc.invalidateQueries({ queryKey: qk.health });
       void qc.invalidateQueries({ queryKey: qk.jobs });
     },
+  });
+}
+
+/* ---------------------------------------------------------- trained voices */
+
+/** Trained singing voices: the ones the Convert vocals picker offers next to
+ *  clones. Polled while one is training, so a status change elsewhere (a
+ *  cancel from the queue, a finished run) shows without a reload. */
+export function useTrainedVoices(): UseQueryResult<Voice[]> {
+  return useQuery({
+    queryKey: qk.trainedVoices,
+    queryFn: () => api.listTrainedVoices(),
+    refetchInterval: (query) =>
+      query.state.data?.some((v) => v.trained?.status === "training") ? 3000 : false,
+  });
+}
+
+export function useTrainerStatus(): UseQueryResult<TrainerStatus> {
+  return useQuery({ queryKey: qk.trainer, queryFn: () => api.getTrainerStatus() });
+}
+
+export function useCreateTrainedVoice() {
+  const qc = useQueryClient();
+  return useMutation<Voice, Error, { name: string; notes?: string | null; consent: true }>({
+    mutationFn: (req) => api.createTrainedVoice(req),
+    onError: fail("Could not start the voice"),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: qk.trainedVoices }),
+  });
+}
+
+export function useTrainVoice() {
+  const qc = useQueryClient();
+  return useMutation<JobRef, Error, { voiceId: string; epochs?: number }>({
+    mutationFn: ({ voiceId, epochs }) => api.trainVoice(voiceId, { epochs }),
+    onError: fail("Could not start training"),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: qk.trainedVoices });
+      void qc.invalidateQueries({ queryKey: qk.jobs });
+    },
+  });
+}
+
+export function useInstallTrainer() {
+  const qc = useQueryClient();
+  return useMutation<JobRef, Error, void>({
+    mutationFn: () => api.installTrainer(),
+    onError: fail("Could not start the install"),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: qk.trainer }),
   });
 }
 

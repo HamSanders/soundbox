@@ -51,13 +51,13 @@ export function singingCandidates(models: Model[]): Model[] {
 }
 
 /** Voices trained from your recordings. Which voices count as trained is
- *  decided here and nowhere else: the server sets `Voice.trained` when a
- *  checkpoint sits beside the voice. */
+ *  decided here and nowhere else: a "trained" voice whose model is ready
+ *  (Voice Lab → Singing voices). */
 export function trainedVoices(models: Model[], voices: Voice[]): ConvertVoice[] {
   const model = singingModels(models).find((m) => m.vc_controls?.voice_model_option);
   if (!model) return [];
   return voices
-    .filter((v) => v.trained)
+    .filter((v) => v.kind === "trained" && v.trained?.status === "ready")
     .map((v) => ({
       key: `trained:${v.id}`,
       label: v.name,
@@ -126,13 +126,17 @@ export function allVoices(
 export function convertRequest(
   voice: ConvertVoice,
   sourceSoundId: string,
-  settings: { semitones: number; strength: number | null; isolateVocals: boolean },
+  settings: { semitones: number; strength: number | null; isolateVocals: boolean; autoOctave?: boolean },
 ): ConvertRequest {
   const c = voice.model.vc_controls;
+  // Only a trained voice knows its own register; the server measures the
+  // vocal against it and reports the shift it used as `pitch_shift`.
+  const auto = voice.source === "trained" && Boolean(settings.autoOctave);
   return {
     ...voice.request,
     source_sound_id: sourceSoundId,
-    semitones: c?.semitones_option ? Math.round(settings.semitones) : 0,
+    semitones: c?.semitones_option && !auto ? Math.round(settings.semitones) : 0,
+    ...(auto ? { auto_octave: true } : {}),
     strength: c?.strength ? settings.strength : null,
     isolate_vocals: settings.isolateVocals,
   };

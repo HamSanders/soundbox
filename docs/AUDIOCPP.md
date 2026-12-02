@@ -92,9 +92,9 @@ a setting the family cannot honour.
 What was measured:
 
 - RVC ignores `--voice-ref`: its output is byte-identical with and without
-  one. A voice is a trained checkpoint. A saved voice with
-  `voice-<id>.pth` (and optionally `voice-<id>.index`) beside its clip in the
-  sounds folder is offered to RVC as a trained voice.
+  one. A voice is a trained checkpoint. A trained voice (Voice Lab → Singing
+  voices) keeps its `model.pth` and `model.index` in `voice-models/<id>/`, and
+  RVC loads them from there ([API-VOICES.md](API-VOICES.md)).
 - Seed-VC's `svc` route needs `f0_condition=true`. Without it, 1 frame in 299
   of a sung line came out pitched. With it, the melody tracks at 94%.
   `auto_f0_adjust` moves the key toward the reference's speaking pitch, so it

@@ -4,6 +4,7 @@ import { ThemeProvider } from "next-themes";
 import { Analytics } from "@vercel/analytics/react";
 
 import { AppFrame, FramedPage } from "./components/app-frame";
+import { installClickTracking } from "./lib/analytics";
 
 /**
  * A new page opens at the top, unless the link says where: `/docs/install#gpu`
@@ -46,6 +47,8 @@ function ScrollToTop() {
 // same way it does in the app (WaveformPlayer reads CSS vars off it). Every
 // page is drawn in the app's own frame (components/app-frame.tsx).
 export function Layout() {
+  // Named funnel events for Google Analytics; see lib/analytics.ts.
+  useEffect(installClickTracking, []);
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
       <ScrollToTop />

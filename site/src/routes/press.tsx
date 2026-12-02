@@ -74,7 +74,7 @@ const FACTS: { term: string; detail: ReactNode }[] = [
   {
     term: "Runs on",
     detail:
-      "Your own computer. NVIDIA GPUs use CUDA and Apple silicon uses Metal, though none of the verified models has been confirmed on a Mac yet. Without a supported GPU it runs on the CPU, where a clip takes minutes rather than seconds. It works offline once the weights are downloaded.",
+      "Your own computer. NVIDIA GPUs use CUDA and Apple silicon uses Metal. Without a supported GPU it runs on the CPU, where a clip takes minutes rather than seconds. It works offline once the weights are downloaded.",
   },
   {
     term: "Runtime",

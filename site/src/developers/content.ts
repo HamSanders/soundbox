@@ -325,7 +325,7 @@ export const API_RULES: string[] = [
 
 export const LIMITS: { label: string; value: string }[] = [
   { label: "NVIDIA GPU", value: "CUDA. A few GB of VRAM covers the verified models; MiniMax Music 3 wants about 10 GB." },
-  { label: "Apple silicon", value: "Metal. Installers exist; none of the verified models has been confirmed on a Mac yet." },
+  { label: "Apple silicon", value: "Metal, with installers for Apple silicon and Intel." },
   {
     label: "AMD or Intel GPU",
     value: "Runs on the CPU unless `MIRLI_AUDIOCPP_BACKEND=vulkan` is set. Vulkan is not yet confirmed on the verified models.",

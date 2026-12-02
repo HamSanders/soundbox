@@ -38,7 +38,7 @@ export const COMMERCIAL: Faq = {
 export const MAC: Faq = {
   question: "Does it run on a Mac?",
   answer:
-    "There are installers for Apple silicon and Intel Macs, and for Windows 10 and 11. None of the verified models has been confirmed on a Mac yet, so treat it as untested there. There are Linux installers too, as an AppImage or a .deb.",
+    "There are installers for Apple silicon and Intel Macs, and for Windows 10 and 11. There are Linux installers too, as an AppImage or a .deb.",
 };
 
 export const MODELS_FAQ: Faq = {

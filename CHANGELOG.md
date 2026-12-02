@@ -19,8 +19,12 @@ to follow [Semantic Versioning](https://semver.org/).
 - **A calmer home page under the hero.** The three picture cards after the hero are now one line of text and a row of chips, with more space around them.
 
 ### Fixed
+- **The site's Linux, tool and model counts agree.** Linux has had an AppImage and .deb since 0.6.0, but several pages still said to run it from source. Every page now says 27 MCP tools and 63 opt-in models.
 - **The download count on the site counts installers only.** It used to add in update checks and signature files, which roughly tripled it.
 - **Long ACE-Step extends no longer go silent every 30 seconds.** Extending past the model's maximum runs in passes, and each pass wrote a song ending into its last few seconds, so the finished take had about 3 seconds of dead air at every seam. Each pass now renders a few seconds past what it keeps and drops that ending, and the next pass continues from the music before it. Lyrics are still given whole to every pass, so very long extends can repeat a chorus.
+
+### Removed
+- **The 'not confirmed on a Mac' caveats** are gone from the site, README and press kit, and the voices page no longer counts how many voice models were verified end to end. Each model page still shows its own status.
 
 ## [0.7.3] - 2026-12-01
 

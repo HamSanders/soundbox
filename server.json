@@ -3,7 +3,7 @@
   "name": "io.github.HamSanders/mirli",
   "version": "0.7.3",
   "title": "Mirli",
-  "description": "Local AI sound effects, music, speech and voice cloning on your own GPU. Returns WAV paths.",
+  "description": "Local AI sound effects, music, speech and voice cloning on your own computer. Returns WAV paths.",
   "websiteUrl": "https://mirli.app/developers/",
   "repository": {
     "url": "https://github.com/HamSanders/soundbox",

@@ -6,6 +6,9 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Convert vocals.** A new page beside the Voice Lab sings a recorded vocal again in another voice, keeping the melody, timing and words. Upload, record or pick a vocal, optionally strip the instrumental first, pick a cloned voice (Seed-VC singing) or one of RVC's voices, shift the pitch by semitones, set the strength, and run several conversions at once. Every take lands in your library. Voices trained from your recordings appear there once training exists. `POST /api/convert` takes the same new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
+
 ### Fixed
 - **Long ACE-Step extends no longer go silent every 30 seconds.** Extending past the model's maximum runs in passes, and each pass wrote a song ending into its last few seconds, so the finished take had about 3 seconds of dead air at every seam. Each pass now renders a few seconds past what it keeps and drops that ending, and the next pass continues from the music before it. Lyrics are still given whole to every pass, so very long extends can repeat a chorus.
 

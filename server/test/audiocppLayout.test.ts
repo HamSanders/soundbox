@@ -49,11 +49,21 @@ describe("catalog layout fields", () => {
     }
   });
 
-  it("never maps two entries onto the same package id", () => {
-    const ids = catalog()
-      .filter((s) => s.audiocpp_package_id)
-      .map((s) => s.audiocpp_package_id!);
-    expect(new Set(ids).size).toBe(ids.length);
+  it("never maps two entries onto the same package id, unless they are two routes over it", () => {
+    const byPackage = new Map<string, ReturnType<typeof catalog>>();
+    for (const s of catalog()) {
+      if (!s.audiocpp_package_id) continue;
+      byPackage.set(s.audiocpp_package_id, [...(byPackage.get(s.audiocpp_package_id) ?? []), s]);
+    }
+    for (const [pkg, specs] of byPackage) {
+      if (specs.length === 1) continue;
+      // The one allowed sharing: the same family and weights driven through
+      // different --task routes (Seed-VC's speech `vc` and singing `svc`).
+      // One download serves both, so nothing is fetched twice.
+      expect(new Set(specs.map((s) => s.family)).size, `${pkg} families`).toBe(1);
+      expect(new Set(specs.map((s) => s.weights_glob.join("|"))).size, `${pkg} weights`).toBe(1);
+      expect(new Set(specs.map((s) => s.cli_task)).size, `${pkg} routes`).toBe(specs.length);
+    }
   });
 
   it("puts distinct entries that share a package into one directory", () => {

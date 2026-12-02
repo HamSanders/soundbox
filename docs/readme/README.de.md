@@ -106,14 +106,14 @@ Die [Download-Seite](https://mirli.app/de/download/) wählt den Installer für d
 | **Linux** x64 (glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` oder `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
 
 Der Installer bringt seine eigene Runtime mit. Die Builds sind noch nicht
-signiert, deshalb musst du den ersten Start bestätigen ([wo](../../docs/DESKTOP.md#installing)).
+signiert, deshalb musst du den ersten Start bestätigen ([wo](../../docs/DESKTOP.md#installation)).
 Öffne SFX, beschreib Material, Aktion und Raum und generiere: Das erste Modell
 wird heruntergeladen, wenn du es auswählst, und vorher wird seine Lizenz angezeigt.
 
 | Hardware | Was dich erwartet |
 |---|---|
 | NVIDIA-GPU (Windows, Linux) | CUDA. Für die verifizierten Modelle reichen ein paar GB VRAM; MiniMax Music 3 will etwa 10 GB. |
-| AMD- oder Intel-GPU | Läuft auf der CPU, außer du setzt `MIRLI_AUDIOCPP_BACKEND=vulkan` ([wie](../../docs/AUDIOCPP.md#choosing-a-backend)). Vulkan ist für die verifizierten Modelle noch nicht bestätigt; Erfahrungsberichte sind willkommen. |
+| AMD- oder Intel-GPU | Läuft auf der CPU, außer du setzt `MIRLI_AUDIOCPP_BACKEND=vulkan` ([wie](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)). Vulkan ist für die verifizierten Modelle noch nicht bestätigt; Erfahrungsberichte sind willkommen. |
 | Apple Silicon | Metal. Installer gibt es; bisher ist keines der verifizierten Modelle auf einem Mac bestätigt. |
 | Keine eigene GPU | Funktioniert, nur langsam. Ein Clip, der auf einer GPU Sekunden dauert, braucht auf der CPU Minuten. |
 
@@ -231,12 +231,12 @@ docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d
 
 Um stattdessen aus dem Checkout zu bauen, ergänze `-f docker-compose.build.yml`
 (und `-f docker-compose.build-cuda.yml` für CUDA) sowie `--build`; siehe
-[docs/INSTALL.md](../../docs/INSTALL.md#docker).
+[docs/INSTALL.md](../../docs/INSTALL-DOCKER.md).
 
 Ohne gesetztes `MIRLI_API_TOKEN` gibt es keine Authentifizierung. Lass den Port
 also auf localhost, oder setz ein Token und liefere über HTTPS aus, und trag in
 `MIRLI_ALLOWED_HOSTS` den Namen ein, unter dem du den Server erreichst. Details
-stehen in [docs/INSTALL.md](../../docs/INSTALL.md#access-token).
+stehen in [docs/INSTALL.md](../../docs/INSTALL-ACCESS.md#access-token).
 
 **HTTP-API.** Alles, was die App kann, ist auf Port 17494 verfügbar:
 
@@ -252,7 +252,7 @@ stehen in [docs/API.md](../../docs/API.md).
 Alles mit einer Einstellung für eine OpenAI-Basis-URL kann Mirli für Sprache
 nutzen: Richte es für `/v1/audio/speech` und `/v1/audio/transcriptions` auf
 `http://127.0.0.1:17494/v1` aus. Siehe
-[OpenAI-kompatible Routen](../../docs/API.md#openai-compatible-routes).
+[OpenAI-kompatible Routen](../../docs/API-OPENAI.md).
 
 </details>
 
@@ -260,7 +260,7 @@ nutzen: Richte es für `/v1/audio/speech` und `/v1/audio/transcriptions` auf
 
 | Wenn du … willst | Lies |
 |---|---|
-| es zum Laufen bringen oder einen ersten Start reparieren | [Installation](../../docs/INSTALL.md) · [Desktop](../../docs/DESKTOP.md) |
+| es zum Laufen bringen oder einen ersten Start reparieren | [Aus dem Quellcode starten](../../docs/INSTALL.md) · [Desktop](../../docs/DESKTOP.md) · [Fehlerbehebung](../../docs/INSTALL-TROUBLESHOOTING.md) |
 | Prompts schreiben, auf die diese Modelle reagieren | [Generieren](../../docs/GENERATING.md) |
 | arrangieren, mischen und exportieren | [Studio](../../docs/STUDIO.md) · [Library](../../docs/LIBRARY.md) |
 | es von einem Agenten oder Skript aus steuern | [MCP](../../docs/MCP.md) · [HTTP-API](../../docs/API.md) |

@@ -104,14 +104,14 @@ memakai model hosted.
 | **Linux** x64 (glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` atau `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
 
 Installer sudah membawa runtime sendiri. Build-nya belum ditandatangani, jadi
-saat pertama dibuka Anda akan diminta konfirmasi ([di mana](../../docs/DESKTOP.md#installing)).
+saat pertama dibuka Anda akan diminta konfirmasi ([di mana](../../docs/DESKTOP.md#installation)).
 Buka SFX, jelaskan bahannya, aksinya, dan ruangannya, lalu generate: model
 pertama diunduh saat Anda memilihnya, dengan lisensinya ditampilkan lebih dulu.
 
 | Perangkat keras | Yang bisa diharapkan |
 |---|---|
 | GPU NVIDIA (Windows, Linux) | CUDA. VRAM beberapa GB sudah cukup untuk model yang terverifikasi; MiniMax Music 3 butuh sekitar 10 GB. |
-| GPU AMD atau Intel | Berjalan di CPU kecuali Anda menyetel `MIRLI_AUDIOCPP_BACKEND=vulkan` ([caranya](../../docs/AUDIOCPP.md#choosing-a-backend)). Vulkan belum dipastikan untuk model yang terverifikasi; laporan sangat diterima. |
+| GPU AMD atau Intel | Berjalan di CPU kecuali Anda menyetel `MIRLI_AUDIOCPP_BACKEND=vulkan` ([caranya](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)). Vulkan belum dipastikan untuk model yang terverifikasi; laporan sangat diterima. |
 | Apple silicon | Metal. Installer tersedia; belum ada model terverifikasi yang sudah dipastikan berjalan di Mac. |
 | Tanpa GPU khusus | Bisa, tetapi lambat. Klip yang butuh beberapa detik di GPU bisa makan waktu beberapa menit di CPU. |
 
@@ -229,12 +229,12 @@ docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d
 
 Untuk build dari checkout, tambahkan `-f docker-compose.build.yml`
 (dan `-f docker-compose.build-cuda.yml` untuk CUDA) serta `--build`; lihat
-[docs/INSTALL.md](../../docs/INSTALL.md#docker).
+[docs/INSTALL.md](../../docs/INSTALL-DOCKER.md).
 
 Tidak ada autentikasi kecuali Anda menyetel `MIRLI_API_TOKEN`, jadi biarkan
 port tetap di localhost, atau setel token dan sajikan lewat HTTPS, lalu setel
 `MIRLI_ALLOWED_HOSTS` ke nama yang Anda pakai untuk mengaksesnya. Detailnya ada
-di [docs/INSTALL.md](../../docs/INSTALL.md#access-token).
+di [docs/INSTALL.md](../../docs/INSTALL-ACCESS.md#access-token).
 
 **HTTP API.** Semua yang dilakukan aplikasi tersedia di port 17494:
 
@@ -250,7 +250,7 @@ di [docs/API.md](../../docs/API.md).
 Apa pun yang punya pengaturan base URL OpenAI bisa memakai Mirli untuk ucapan:
 arahkan ke `http://127.0.0.1:17494/v1` untuk `/v1/audio/speech` dan
 `/v1/audio/transcriptions`. Lihat
-[Route yang kompatibel dengan OpenAI](../../docs/API.md#openai-compatible-routes).
+[Route yang kompatibel dengan OpenAI](../../docs/API-OPENAI.md).
 
 </details>
 
@@ -258,7 +258,7 @@ arahkan ke `http://127.0.0.1:17494/v1` untuk `/v1/audio/speech` dan
 
 | Jika Anda ingin | Baca |
 |---|---|
-| Menjalankannya, atau memperbaiki masalah saat pertama dijalankan | [Instalasi](../../docs/INSTALL.md) · [Desktop](../../docs/DESKTOP.md) |
+| Menjalankannya, atau memperbaiki masalah saat pertama dijalankan | [Menjalankan dari kode sumber](../../docs/INSTALL.md) · [Desktop](../../docs/DESKTOP.md) · [Pemecahan masalah](../../docs/INSTALL-TROUBLESHOOTING.md) |
 | Menulis prompt yang direspons model-model ini | [Panduan prompt](../../docs/GENERATING.md) |
 | Menyusun, me-mix, dan mengekspor | [Studio](../../docs/STUDIO.md) · [Library](../../docs/LIBRARY.md) |
 | Mengendalikannya dari agen atau skrip | [MCP](../../docs/MCP.md) · [HTTP API](../../docs/API.md) |

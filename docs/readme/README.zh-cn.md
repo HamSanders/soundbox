@@ -75,12 +75,12 @@
 | **macOS**，Intel | [`Soundbox_x.y.z_x64.dmg`](https://mirli.app/zh-cn/download/) |
 | **Linux** x64（glibc 2.35+） | [`Soundbox_x.y.z_amd64.AppImage` 或 `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
 
-安装包自带运行时。安装包目前还没有签名，所以首次启动时需要你确认（[在哪里确认](../../docs/DESKTOP.md#installing)）。打开 SFX，描述材质、动作和空间，然后生成：第一个模型会在你选择时下载，下载前会先显示它的许可证。
+安装包自带运行时。安装包目前还没有签名，所以首次启动时需要你确认（[在哪里确认](../../docs/DESKTOP.md#installation)）。打开 SFX，描述材质、动作和空间，然后生成：第一个模型会在你选择时下载，下载前会先显示它的许可证。
 
 | 硬件 | 预期表现 |
 |---|---|
 | NVIDIA GPU（Windows、Linux） | CUDA。几 GB 显存就能运行已验证的模型；MiniMax Music 3 需要约 10 GB。 |
-| AMD 或 Intel GPU | 除非设置 `MIRLI_AUDIOCPP_BACKEND=vulkan`，否则在 CPU 上运行（[设置方法](../../docs/AUDIOCPP.md#choosing-a-backend)）。Vulkan 尚未在已验证的模型上确认可用，欢迎反馈。 |
+| AMD 或 Intel GPU | 除非设置 `MIRLI_AUDIOCPP_BACKEND=vulkan`，否则在 CPU 上运行（[设置方法](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)）。Vulkan 尚未在已验证的模型上确认可用，欢迎反馈。 |
 | Apple 芯片 | Metal。已有安装包；目前还没有任何已验证的模型在 Mac 上确认可用。 |
 | 没有独立显卡 | 能用，但很慢。在 GPU 上几秒钟的片段，在 CPU 上要几分钟。 |
 
@@ -175,9 +175,9 @@ docker compose up -d
 docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d
 ```
 
-如果想从本地代码构建，加上 `-f docker-compose.build.yml`（CUDA 再加 `-f docker-compose.build-cuda.yml`）和 `--build`；见 [docs/INSTALL.md](../../docs/INSTALL.md#docker)。
+如果想从本地代码构建，加上 `-f docker-compose.build.yml`（CUDA 再加 `-f docker-compose.build-cuda.yml`）和 `--build`；见 [docs/INSTALL.md](../../docs/INSTALL-DOCKER.md)。
 
-除非设置了 `MIRLI_API_TOKEN`，否则没有任何鉴权，所以请把端口留在 localhost 上，或者设置令牌并通过 HTTPS 提供服务，同时把 `MIRLI_ALLOWED_HOSTS` 设为你访问它所用的名称。详见 [docs/INSTALL.md](../../docs/INSTALL.md#access-token)。
+除非设置了 `MIRLI_API_TOKEN`，否则没有任何鉴权，所以请把端口留在 localhost 上，或者设置令牌并通过 HTTPS 提供服务，同时把 `MIRLI_ALLOWED_HOSTS` 设为你访问它所用的名称。详见 [docs/INSTALL.md](../../docs/INSTALL-ACCESS.md#access-token)。
 
 **HTTP API。** 应用能做的一切，都可以通过 17494 端口调用：
 
@@ -189,7 +189,7 @@ curl -X POST http://127.0.0.1:17494/api/generate \
 
 耗时较长的任务会返回一个 ID 和一个服务器推送事件流。所有路由见 [docs/API.md](../../docs/API.md)。
 
-任何可以设置 OpenAI base URL 的工具都能用 Mirli 生成语音：把它指向 `http://127.0.0.1:17494/v1`，即可使用 `/v1/audio/speech` 和 `/v1/audio/transcriptions`。见[兼容 OpenAI 的路由](../../docs/API.md#openai-compatible-routes)。
+任何可以设置 OpenAI base URL 的工具都能用 Mirli 生成语音：把它指向 `http://127.0.0.1:17494/v1`，即可使用 `/v1/audio/speech` 和 `/v1/audio/transcriptions`。见[兼容 OpenAI 的路由](../../docs/API-OPENAI.md)。
 
 </details>
 
@@ -197,7 +197,7 @@ curl -X POST http://127.0.0.1:17494/api/generate \
 
 | 如果你想 | 阅读 |
 |---|---|
-| 把它跑起来，或解决首次运行的问题 | [安装](../../docs/INSTALL.md) · [桌面版](../../docs/DESKTOP.md) |
+| 把它跑起来，或解决首次运行的问题 | [从源码运行](../../docs/INSTALL.md) · [桌面版](../../docs/DESKTOP.md) · [故障排除](../../docs/INSTALL-TROUBLESHOOTING.md) |
 | 写出这些模型能听懂的提示词 | [生成](../../docs/GENERATING.md) |
 | 编排、混音和导出 | [Studio](../../docs/STUDIO.md) · [Library](../../docs/LIBRARY.md) |
 | 用智能体或脚本驱动它 | [MCP](../../docs/MCP.md) · [HTTP API](../../docs/API.md) |

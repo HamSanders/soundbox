@@ -104,14 +104,14 @@ bạn có thể dùng khóa ElevenLabs hoặc fal của riêng mình qua endpoin
 | **Linux** x64 (glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` hoặc `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
 
 Bộ cài có sẵn runtime riêng. Các bản dựng chưa được ký số, nên lần mở đầu tiên
-sẽ yêu cầu bạn xác nhận ([ở đâu](../../docs/DESKTOP.md#installing)). Mở SFX, mô tả
+sẽ yêu cầu bạn xác nhận ([ở đâu](../../docs/DESKTOP.md#installation)). Mở SFX, mô tả
 chất liệu, hành động và không gian, rồi bấm tạo: mô hình đầu tiên được tải khi
 bạn chọn nó, và giấy phép hiện ra trước.
 
 | Phần cứng | Kỳ vọng |
 |---|---|
 | GPU NVIDIA (Windows, Linux) | CUDA. Vài GB VRAM là đủ cho các mô hình đã kiểm chứng; MiniMax Music 3 cần khoảng 10 GB. |
-| GPU AMD hoặc Intel | Chạy trên CPU trừ khi bạn đặt `MIRLI_AUDIOCPP_BACKEND=vulkan` ([cách làm](../../docs/AUDIOCPP.md#choosing-a-backend)). Vulkan chưa được xác nhận với các mô hình đã kiểm chứng; rất mong nhận được phản hồi. |
+| GPU AMD hoặc Intel | Chạy trên CPU trừ khi bạn đặt `MIRLI_AUDIOCPP_BACKEND=vulkan` ([cách làm](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)). Vulkan chưa được xác nhận với các mô hình đã kiểm chứng; rất mong nhận được phản hồi. |
 | Apple silicon | Metal. Đã có bộ cài; chưa mô hình đã kiểm chứng nào được xác nhận chạy trên Mac. |
 | Không có GPU rời | Vẫn chạy, nhưng chậm. Một đoạn mất vài giây trên GPU sẽ mất vài phút trên CPU. |
 
@@ -227,12 +227,12 @@ docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d
 
 Để build từ bản checkout, thêm `-f docker-compose.build.yml`
 (và `-f docker-compose.build-cuda.yml` cho CUDA) cùng `--build`; xem
-[docs/INSTALL.md](../../docs/INSTALL.md#docker).
+[docs/INSTALL.md](../../docs/INSTALL-DOCKER.md).
 
 Không có xác thực trừ khi bạn đặt `MIRLI_API_TOKEN`, nên hãy giữ cổng trên
 localhost, hoặc đặt token và phục vụ qua HTTPS, đồng thời đặt
 `MIRLI_ALLOWED_HOSTS` thành tên bạn dùng để truy cập. Chi tiết có trong
-[docs/INSTALL.md](../../docs/INSTALL.md#access-token).
+[docs/INSTALL.md](../../docs/INSTALL-ACCESS.md#access-token).
 
 **HTTP API.** Mọi thứ ứng dụng làm được đều có trên cổng 17494:
 
@@ -248,7 +248,7 @@ Job dài trả về một id kèm luồng server-sent events. Mọi route có tr
 Bất cứ thứ gì có thiết lập base URL của OpenAI đều dùng được Mirli cho giọng nói:
 trỏ nó tới `http://127.0.0.1:17494/v1` để dùng `/v1/audio/speech` và
 `/v1/audio/transcriptions`. Xem
-[Các route tương thích OpenAI](../../docs/API.md#openai-compatible-routes).
+[Các route tương thích OpenAI](../../docs/API-OPENAI.md).
 
 </details>
 
@@ -256,7 +256,7 @@ trỏ nó tới `http://127.0.0.1:17494/v1` để dùng `/v1/audio/speech` và
 
 | Nếu bạn muốn | Hãy đọc |
 |---|---|
-| Cài đặt và chạy, hoặc xử lý lỗi lần chạy đầu | [Cài đặt](../../docs/INSTALL.md) · [Desktop](../../docs/DESKTOP.md) |
+| Cài đặt và chạy, hoặc xử lý lỗi lần chạy đầu | [Chạy từ mã nguồn](../../docs/INSTALL.md) · [Desktop](../../docs/DESKTOP.md) · [Khắc phục sự cố](../../docs/INSTALL-TROUBLESHOOTING.md) |
 | Viết prompt mà các mô hình này hiểu | [Tạo âm thanh](../../docs/GENERATING.md) |
 | Sắp xếp, trộn và xuất file | [Studio](../../docs/STUDIO.md) · [Library](../../docs/LIBRARY.md) |
 | Điều khiển từ agent hoặc script | [MCP](../../docs/MCP.md) · [HTTP API](../../docs/API.md) |

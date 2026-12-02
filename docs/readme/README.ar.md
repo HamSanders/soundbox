@@ -103,14 +103,14 @@ SQLite واحد ومجلد من ملفات WAV داخل `~/.mirli`. والملف
 | **Linux** x64 (glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` أو `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
 
 يحمل المثبّت بيئة التشغيل الخاصة به. الإصدارات غير موقّعة بعد، لذا يطلب منك
-التشغيل الأول التأكيد ([أين](../../docs/DESKTOP.md#installing)). افتح
+التشغيل الأول التأكيد ([أين](../../docs/DESKTOP.md#installation)). افتح
 SFX، وصِف المادة والحركة والمكان، ثم ولّد: يُنزَّل أول نموذج عندما
 تختاره، ويُعرض ترخيصه أولًا.
 
 | العتاد | ما تتوقعه |
 |---|---|
 | GPU من NVIDIA (Windows، Linux) | CUDA. تكفي بضعة غيغابايتات من VRAM للنماذج المتحقق منها، ويحتاج MiniMax Music 3 إلى نحو 10 GB. |
-| GPU من AMD أو Intel | يعمل على CPU ما لم تضبط `MIRLI_AUDIOCPP_BACKEND=vulkan` ([كيف](../../docs/AUDIOCPP.md#choosing-a-backend)). لم يُؤكَّد Vulkan بعد على النماذج المتحقق منها، ونرحب بتقاريركم. |
+| GPU من AMD أو Intel | يعمل على CPU ما لم تضبط `MIRLI_AUDIOCPP_BACKEND=vulkan` ([كيف](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)). لم يُؤكَّد Vulkan بعد على النماذج المتحقق منها، ونرحب بتقاريركم. |
 | Apple silicon | Metal. المثبّتات موجودة، لكن لم يُؤكَّد تشغيل أي من النماذج المتحقق منها على Mac بعد. |
 | بلا GPU مخصص | يعمل، لكن ببطء. المقطع الذي يستغرق ثواني على GPU يستغرق دقائق على CPU. |
 
@@ -224,12 +224,12 @@ docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d
 
 للبناء من نسختك المحلية بدلًا من ذلك، أضف `-f docker-compose.build.yml`
 (و `-f docker-compose.build-cuda.yml` لـCUDA) و `--build`، وانظر
-[docs/INSTALL.md](../../docs/INSTALL.md#docker).
+[docs/INSTALL.md](../../docs/INSTALL-DOCKER.md).
 
 لا توجد مصادقة ما لم تضبط `MIRLI_API_TOKEN`، لذا أبقِ
 المنفذ على localhost، أو اضبط رمزًا وقدّمه عبر HTTPS، واضبط
 `MIRLI_ALLOWED_HOSTS` على الاسم الذي تصل به إليه. التفاصيل في
-[docs/INSTALL.md](../../docs/INSTALL.md#access-token).
+[docs/INSTALL.md](../../docs/INSTALL-ACCESS.md#access-token).
 
 **HTTP API.** كل ما يفعله التطبيق متاح على المنفذ 17494:
 
@@ -245,7 +245,7 @@ curl -X POST http://127.0.0.1:17494/api/generate \
 أي برنامج فيه إعداد لعنوان OpenAI الأساسي يمكنه استخدام Mirli للكلام: وجّهه إلى
 `http://127.0.0.1:17494/v1` لمساري `/v1/audio/speech` و
 `/v1/audio/transcriptions`. انظر
-[المسارات المتوافقة مع OpenAI](../../docs/API.md#openai-compatible-routes).
+[المسارات المتوافقة مع OpenAI](../../docs/API-OPENAI.md).
 
 </details>
 
@@ -253,7 +253,7 @@ curl -X POST http://127.0.0.1:17494/api/generate \
 
 | إن أردت أن | اقرأ |
 |---|---|
-| تشغّله، أو تصلح مشكلة في أول تشغيل | [التثبيت](../../docs/INSTALL.md) · [سطح المكتب](../../docs/DESKTOP.md) |
+| تشغّله، أو تصلح مشكلة في أول تشغيل | [التشغيل من المصدر](../../docs/INSTALL.md) · [سطح المكتب](../../docs/DESKTOP.md) · [استكشاف الأخطاء وإصلاحها](../../docs/INSTALL-TROUBLESHOOTING.md) |
 | تكتب أوصافًا تستجيب لها هذه النماذج | [التوليد](../../docs/GENERATING.md) |
 | ترتّب وتمزج وتصدّر | [الاستوديو](../../docs/STUDIO.md) · [المكتبة](../../docs/LIBRARY.md) |
 | تقوده من وكيل أو سكربت | [MCP](../../docs/MCP.md) · [HTTP API](../../docs/API.md) |

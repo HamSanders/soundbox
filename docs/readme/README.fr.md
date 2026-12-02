@@ -111,14 +111,14 @@ La [page de téléchargement](https://mirli.app/fr/download/) choisit l'installa
 
 L'installateur embarque son propre runtime. Les builds ne sont pas encore
 signés : au premier lancement, il vous sera demandé de confirmer
-([où](../../docs/DESKTOP.md#installing)). Ouvrez SFX, décrivez la matière, l'action et
+([où](../../docs/DESKTOP.md#installation)). Ouvrez SFX, décrivez la matière, l'action et
 l'espace, et générez : le premier modèle se télécharge quand vous le choisissez,
 après affichage de sa licence.
 
 | Matériel | À quoi s'attendre |
 |---|---|
 | GPU NVIDIA (Windows, Linux) | CUDA. Quelques Go de VRAM suffisent pour les modèles vérifiés ; MiniMax Music 3 demande environ 10 Go. |
-| GPU AMD ou Intel | Tourne sur le CPU sauf si vous définissez `MIRLI_AUDIOCPP_BACKEND=vulkan` ([comment](../../docs/AUDIOCPP.md#choosing-a-backend)). Vulkan n'est pas encore confirmé sur les modèles vérifiés ; vos retours sont les bienvenus. |
+| GPU AMD ou Intel | Tourne sur le CPU sauf si vous définissez `MIRLI_AUDIOCPP_BACKEND=vulkan` ([comment](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)). Vulkan n'est pas encore confirmé sur les modèles vérifiés ; vos retours sont les bienvenus. |
 | Apple silicon | Metal. Des installateurs existent ; aucun des modèles vérifiés n'a encore été confirmé sur Mac. |
 | Sans GPU dédié | Fonctionne, mais lentement. Un extrait qui prend quelques secondes sur un GPU prend plusieurs minutes sur le CPU. |
 
@@ -236,12 +236,12 @@ docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d
 
 Pour compiler à partir de votre copie locale, ajoutez plutôt
 `-f docker-compose.build.yml` (et `-f docker-compose.build-cuda.yml` pour CUDA)
-et `--build` ; voir [docs/INSTALL.md](../../docs/INSTALL.md#docker).
+et `--build` ; voir [docs/INSTALL.md](../../docs/INSTALL-DOCKER.md).
 
 Il n'y a pas d'authentification sauf si vous définissez `MIRLI_API_TOKEN` :
 gardez donc le port sur localhost, ou définissez un jeton et servez-le en HTTPS,
 et indiquez dans `MIRLI_ALLOWED_HOSTS` le nom par lequel vous y accédez. Les
-détails sont dans [docs/INSTALL.md](../../docs/INSTALL.md#access-token).
+détails sont dans [docs/INSTALL.md](../../docs/INSTALL-ACCESS.md#access-token).
 
 **API HTTP.** Tout ce que fait l'application est disponible sur le port 17494 :
 
@@ -257,7 +257,7 @@ Toutes les routes sont dans [docs/API.md](../../docs/API.md).
 Tout outil doté d'un réglage d'URL de base OpenAI peut utiliser Mirli pour la
 voix : pointez-le vers `http://127.0.0.1:17494/v1` pour `/v1/audio/speech` et
 `/v1/audio/transcriptions`. Voir
-[Routes compatibles OpenAI](../../docs/API.md#openai-compatible-routes).
+[Routes compatibles OpenAI](../../docs/API-OPENAI.md).
 
 </details>
 
@@ -265,7 +265,7 @@ voix : pointez-le vers `http://127.0.0.1:17494/v1` pour `/v1/audio/speech` et
 
 | Si vous voulez | Lisez |
 |---|---|
-| Le faire tourner, ou réparer un premier lancement | [Installation](../../docs/INSTALL.md) · [Application de bureau](../../docs/DESKTOP.md) |
+| Le faire tourner, ou réparer un premier lancement | [Lancer depuis les sources](../../docs/INSTALL.md) · [Application de bureau](../../docs/DESKTOP.md) · [Dépannage](../../docs/INSTALL-TROUBLESHOOTING.md) |
 | Écrire des prompts auxquels ces modèles répondent bien | [Génération](../../docs/GENERATING.md) |
 | Arranger, mixer et exporter | [Studio](../../docs/STUDIO.md) · [Bibliothèque](../../docs/LIBRARY.md) |
 | Le piloter depuis un agent ou un script | [MCP](../../docs/MCP.md) · [API HTTP](../../docs/API.md) |

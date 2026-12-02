@@ -75,12 +75,12 @@ AI による効果音の生成、作曲と歌の生成、音声合成、ボイ�
 | **macOS**、Intel | [`Soundbox_x.y.z_x64.dmg`](https://mirli.app/ja/download/) |
 | **Linux** x64 (glibc 2.35 以降) | [`Soundbox_x.y.z_amd64.AppImage` または `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
 
-インストーラーには必要なランタイムが含まれています。ビルドにはまだ署名がないため、初回起動時に確認を求められます ([詳しく](../../docs/DESKTOP.md#installing))。SFX を開き、素材、動作、空間を書いて生成してください。最初のモデルは選んだときにダウンロードされ、その前にライセンスが表示されます。
+インストーラーには必要なランタイムが含まれています。ビルドにはまだ署名がないため、初回起動時に確認を求められます ([詳しく](../../docs/DESKTOP.md#installation))。SFX を開き、素材、動作、空間を書いて生成してください。最初のモデルは選んだときにダウンロードされ、その前にライセンスが表示されます。
 
 | ハードウェア | 目安 |
 |---|---|
 | NVIDIA GPU (Windows、Linux) | CUDA。検証済みのモデルなら数 GB の VRAM で足ります。MiniMax Music 3 は約 10 GB 必要です。 |
-| AMD または Intel の GPU | `MIRLI_AUDIOCPP_BACKEND=vulkan` を設定しない限り CPU で動きます ([設定方法](../../docs/AUDIOCPP.md#choosing-a-backend))。検証済みモデルでの Vulkan の動作はまだ確認できていません。報告を歓迎します。 |
+| AMD または Intel の GPU | `MIRLI_AUDIOCPP_BACKEND=vulkan` を設定しない限り CPU で動きます ([設定方法](../../docs/AUDIOCPP-BINARY.md#choose-a-backend))。検証済みモデルでの Vulkan の動作はまだ確認できていません。報告を歓迎します。 |
 | Apple シリコン | Metal。インストーラーはありますが、検証済みモデルの Mac での動作はまだ確認できていません。 |
 | 専用 GPU なし | 動きますが遅く、GPU なら数秒のクリップが CPU では数分かかります。 |
 
@@ -175,9 +175,9 @@ docker compose up -d
 docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d
 ```
 
-チェックアウトからビルドする場合は、`-f docker-compose.build.yml` (CUDA なら `-f docker-compose.build-cuda.yml` も) と `--build` を追加してください。詳しくは [docs/INSTALL.md](../../docs/INSTALL.md#docker) をご覧ください。
+チェックアウトからビルドする場合は、`-f docker-compose.build.yml` (CUDA なら `-f docker-compose.build-cuda.yml` も) と `--build` を追加してください。詳しくは [docs/INSTALL.md](../../docs/INSTALL-DOCKER.md) をご覧ください。
 
-`MIRLI_API_TOKEN` を設定しない限り認証はありません。ポートは localhost のままにしておくか、トークンを設定して HTTPS で公開し、アクセスに使う名前を `MIRLI_ALLOWED_HOSTS` に設定してください。詳しくは [docs/INSTALL.md](../../docs/INSTALL.md#access-token) にあります。
+`MIRLI_API_TOKEN` を設定しない限り認証はありません。ポートは localhost のままにしておくか、トークンを設定して HTTPS で公開し、アクセスに使う名前を `MIRLI_ALLOWED_HOSTS` に設定してください。詳しくは [docs/INSTALL.md](../../docs/INSTALL-ACCESS.md#access-token) にあります。
 
 **HTTP API。** アプリでできることはすべて、ポート 17494 から使えます:
 
@@ -189,7 +189,7 @@ curl -X POST http://127.0.0.1:17494/api/generate \
 
 時間のかかるジョブは ID を返し、Server-Sent Events のストリームで進捗を追えます。全ルートは [docs/API.md](../../docs/API.md) にあります。
 
-OpenAI のベース URL を設定できるものなら、Mirli を音声に使えます。`/v1/audio/speech` と `/v1/audio/transcriptions` 用に `http://127.0.0.1:17494/v1` を指定してください。[OpenAI 互換のルート](../../docs/API.md#openai-compatible-routes)をご覧ください。
+OpenAI のベース URL を設定できるものなら、Mirli を音声に使えます。`/v1/audio/speech` と `/v1/audio/transcriptions` 用に `http://127.0.0.1:17494/v1` を指定してください。[OpenAI 互換のルート](../../docs/API-OPENAI.md)をご覧ください。
 
 </details>
 
@@ -197,7 +197,7 @@ OpenAI のベース URL を設定できるものなら、Mirli を音声に使�
 
 | やりたいこと | 読むもの |
 |---|---|
-| 動かしたい、初回起動の問題を解決したい | [インストール](../../docs/INSTALL.md) · [デスクトップ](../../docs/DESKTOP.md) |
+| 動かしたい、初回起動の問題を解決したい | [ソースから実行](../../docs/INSTALL.md) · [デスクトップ](../../docs/DESKTOP.md) · [トラブルシューティング](../../docs/INSTALL-TROUBLESHOOTING.md) |
 | モデルがうまく応えるプロンプトを書きたい | [生成](../../docs/GENERATING.md) |
 | 並べる、ミックスする、書き出す | [スタジオ](../../docs/STUDIO.md) · [ライブラリ](../../docs/LIBRARY.md) |
 | エージェントやスクリプトから操作したい | [MCP](../../docs/MCP.md) · [HTTP API](../../docs/API.md) |

@@ -103,14 +103,14 @@ HTTP API, 그리고 OpenAI 호환 `/v1/audio/speech`와
 | **Linux** x64(glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` 또는 `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
 
 설치 프로그램에는 자체 런타임이 들어 있습니다. 빌드에 아직 서명이 없어서 처음
-실행할 때 확인을 요청합니다([어디서?](../../docs/DESKTOP.md#installing)). SFX를 열고
+실행할 때 확인을 요청합니다([어디서?](../../docs/DESKTOP.md#installation)). SFX를 열고
 재질, 동작, 공간을 설명한 뒤 생성하세요. 첫 모델은 고를 때 다운로드되며,
 라이선스가 먼저 표시됩니다.
 
 | 하드웨어 | 예상 성능 |
 |---|---|
 | NVIDIA GPU(Windows, Linux) | CUDA. 검증된 모델은 VRAM 몇 GB면 충분하고, MiniMax Music 3는 약 10 GB가 필요합니다. |
-| AMD 또는 Intel GPU | `MIRLI_AUDIOCPP_BACKEND=vulkan`을 설정하지 않으면 CPU에서 실행됩니다([방법](../../docs/AUDIOCPP.md#choosing-a-backend)). 검증된 모델에서 Vulkan은 아직 확인되지 않았으니 결과를 알려 주세요. |
+| AMD 또는 Intel GPU | `MIRLI_AUDIOCPP_BACKEND=vulkan`을 설정하지 않으면 CPU에서 실행됩니다([방법](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)). 검증된 모델에서 Vulkan은 아직 확인되지 않았으니 결과를 알려 주세요. |
 | Apple silicon | Metal. 설치 프로그램은 있지만, 검증된 모델 중 Mac에서 확인된 것은 아직 없습니다. |
 | 전용 GPU 없음 | 작동하지만 느립니다. GPU에서 몇 초 걸리는 클립이 CPU에서는 몇 분 걸립니다. |
 
@@ -225,12 +225,12 @@ docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d
 
 체크아웃한 소스로 직접 빌드하려면 `-f docker-compose.build.yml`(CUDA는
 `-f docker-compose.build-cuda.yml`도)과 `--build`를 추가하세요.
-[docs/INSTALL.md](../../docs/INSTALL.md#docker)를 참고하세요.
+[docs/INSTALL.md](../../docs/INSTALL-DOCKER.md)를 참고하세요.
 
 `MIRLI_API_TOKEN`을 설정하지 않으면 인증이 없으므로, 포트를 localhost에만
 두거나, 토큰을 설정하고 HTTPS로 제공하세요. 그리고 `MIRLI_ALLOWED_HOSTS`에 접속할
 때 쓰는 이름을 넣으세요. 자세한 내용은
-[docs/INSTALL.md](../../docs/INSTALL.md#access-token)에 있습니다.
+[docs/INSTALL.md](../../docs/INSTALL-ACCESS.md#access-token)에 있습니다.
 
 **HTTP API.** 앱이 하는 모든 일을 17494 포트에서 할 수 있습니다.
 
@@ -246,7 +246,7 @@ curl -X POST http://127.0.0.1:17494/api/generate \
 OpenAI 기본 URL 설정이 있는 도구라면 무엇이든 Mirli를 음성용으로 쓸 수 있습니다.
 `/v1/audio/speech`와 `/v1/audio/transcriptions`를 쓰려면
 `http://127.0.0.1:17494/v1`을 가리키게 하세요.
-[OpenAI 호환 경로](../../docs/API.md#openai-compatible-routes)를 참고하세요.
+[OpenAI 호환 경로](../../docs/API-OPENAI.md)를 참고하세요.
 
 </details>
 
@@ -254,7 +254,7 @@ OpenAI 기본 URL 설정이 있는 도구라면 무엇이든 Mirli를 음성용�
 
 | 하고 싶은 일 | 읽을 문서 |
 |---|---|
-| 실행하기, 또는 첫 실행 문제 해결 | [설치](../../docs/INSTALL.md) · [데스크톱](../../docs/DESKTOP.md) |
+| 실행하기, 또는 첫 실행 문제 해결 | [소스에서 실행](../../docs/INSTALL.md) · [데스크톱](../../docs/DESKTOP.md) · [문제 해결](../../docs/INSTALL-TROUBLESHOOTING.md) |
 | 모델이 잘 알아듣는 프롬프트 쓰기 | [생성하기](../../docs/GENERATING.md) |
 | 배치, 믹스, 내보내기 | [스튜디오](../../docs/STUDIO.md) · [라이브러리](../../docs/LIBRARY.md) |
 | 에이전트나 스크립트로 조작하기 | [MCP](../../docs/MCP.md) · [HTTP API](../../docs/API.md) |

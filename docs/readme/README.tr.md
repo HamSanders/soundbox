@@ -106,14 +106,14 @@ kullanabilirsiniz.
 | **Linux** x64 (glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` ya da `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
 
 Yükleyici kendi çalışma ortamını içinde taşır. Sürümler henüz imzalı değil, bu
-yüzden ilk açılışta onay istenir ([nerede](../../docs/DESKTOP.md#installing)). SFX'i
+yüzden ilk açılışta onay istenir ([nerede](../../docs/DESKTOP.md#installation)). SFX'i
 açın, malzemeyi, hareketi ve mekânı anlatın ve üretin: ilk model, siz onu
 seçtiğinizde ve lisansı gösterildikten sonra iner.
 
 | Donanım | Ne beklemeli |
 |---|---|
 | NVIDIA GPU (Windows, Linux) | CUDA. Doğrulanmış modeller için birkaç GB VRAM yeterli; MiniMax Music 3 yaklaşık 10 GB ister. |
-| AMD ya da Intel GPU | `MIRLI_AUDIOCPP_BACKEND=vulkan` ayarlamadıkça CPU'da çalışır ([nasıl](../../docs/AUDIOCPP.md#choosing-a-backend)). Vulkan, doğrulanmış modellerde henüz teyit edilmedi; geri bildirimlerinizi bekliyoruz. |
+| AMD ya da Intel GPU | `MIRLI_AUDIOCPP_BACKEND=vulkan` ayarlamadıkça CPU'da çalışır ([nasıl](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)). Vulkan, doğrulanmış modellerde henüz teyit edilmedi; geri bildirimlerinizi bekliyoruz. |
 | Apple silicon | Metal. Yükleyiciler var; doğrulanmış modellerin hiçbiri henüz Mac'te teyit edilmedi. |
 | Ayrı GPU yok | Çalışır ama yavaş. GPU'da saniyeler süren bir klip CPU'da dakikalar sürer. |
 
@@ -230,12 +230,12 @@ docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d
 
 Bunun yerine kaynak koddan derlemek için `-f docker-compose.build.yml`
 (CUDA için `-f docker-compose.build-cuda.yml` de) ve `--build` ekleyin; bkz.
-[docs/INSTALL.md](../../docs/INSTALL.md#docker).
+[docs/INSTALL.md](../../docs/INSTALL-DOCKER.md).
 
 `MIRLI_API_TOKEN` ayarlamadıkça kimlik doğrulama yoktur; bu yüzden portu
 localhost'ta tutun ya da bir token ayarlayıp HTTPS üzerinden sunun ve
 `MIRLI_ALLOWED_HOSTS` değerini ona ulaştığınız ada ayarlayın. Ayrıntılar
-[docs/INSTALL.md](../../docs/INSTALL.md#access-token) içinde.
+[docs/INSTALL.md](../../docs/INSTALL-ACCESS.md#access-token) içinde.
 
 **HTTP API.** Uygulamanın yaptığı her şey 17494 portunda kullanılabilir:
 
@@ -251,7 +251,7 @@ döndürür. Tüm rotalar [docs/API.md](../../docs/API.md) içinde.
 OpenAI temel URL ayarı olan her şey Mirli'yi konuşma için kullanabilir:
 `/v1/audio/speech` ve `/v1/audio/transcriptions` için onu
 `http://127.0.0.1:17494/v1` adresine yönlendirin. Bkz.
-[OpenAI uyumlu rotalar](../../docs/API.md#openai-compatible-routes).
+[OpenAI uyumlu rotalar](../../docs/API-OPENAI.md).
 
 </details>
 
@@ -259,7 +259,7 @@ OpenAI temel URL ayarı olan her şey Mirli'yi konuşma için kullanabilir:
 
 | Şunu istiyorsanız | Okuyun |
 |---|---|
-| Çalıştırmak ya da ilk çalıştırmadaki bir sorunu çözmek | [Kurulum](../../docs/INSTALL.md) · [Masaüstü](../../docs/DESKTOP.md) |
+| Çalıştırmak ya da ilk çalıştırmadaki bir sorunu çözmek | [Kaynak koddan çalıştırma](../../docs/INSTALL.md) · [Masaüstü](../../docs/DESKTOP.md) · [Sorun giderme](../../docs/INSTALL-TROUBLESHOOTING.md) |
 | Bu modellerin karşılık verdiği istemler yazmak | [Üretim](../../docs/GENERATING.md) |
 | Düzenlemek, miks yapmak ve dışa aktarmak | [Stüdyo](../../docs/STUDIO.md) · [Kitaplık](../../docs/LIBRARY.md) |
 | Bir ajandan ya da betikten yönetmek | [MCP](../../docs/MCP.md) · [HTTP API](../../docs/API.md) |

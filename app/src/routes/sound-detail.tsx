@@ -22,7 +22,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import {
-  BotIcon,
   CheckIcon,
   ChevronRightIcon,
   CopyIcon,
@@ -100,7 +99,7 @@ import {
   useUpdateSound,
 } from "@/lib/queries";
 import { recipeText } from "@/lib/recipe";
-import { SQUIRCLE_BOX } from "@/lib/squircle";
+import { SiteCollectionHeader } from "@/components/site/site-tracks";
 import { cn } from "@/lib/utils";
 import type { Model, Sound, StemSelection } from "@/lib/api";
 
@@ -127,25 +126,16 @@ function stemRank(name: string): number {
 
 /** The cover: generated art, or the voice's avatar for a read, or the sound's
  *  own envelope drawn large — never a blank square. */
-function Cover({ sound, className, style }: { sound: Sound; className?: string; style?: React.CSSProperties }) {
+function CoverArt({ sound }: { sound: Sound }) {
   const [failed, setFailed] = useState(false);
   const voice = useVoice(sound.voice_id);
   const art = sound.artwork ?? voice?.artwork ?? null;
-  return (
-    <div
-      className={cn(
-        "bg-muted ring-border text-foreground/55 flex aspect-square shrink-0 items-center justify-center overflow-hidden ring-1 ring-inset",
-        SQUIRCLE_BOX.cover,
-        className,
-      )}
-      style={style}
-    >
-      {art && !failed ? (
-        <img src={art} alt="" onError={() => setFailed(true)} className="size-full object-cover" />
-      ) : (
-        <PeakGlyph peaks={sound.peaks} bars={21} className="h-2/5 w-auto" />
-      )}
-    </div>
+  return art && !failed ? (
+    <img src={art} alt="" onError={() => setFailed(true)} className="size-full object-cover" />
+  ) : (
+    <span className="text-foreground/55 flex size-full items-center justify-center">
+      <PeakGlyph peaks={sound.peaks} bars={21} className="h-2/5 w-auto" />
+    </span>
   );
 }
 
@@ -344,20 +334,6 @@ export function SoundDetailPage() {
 
 function SoundDetail() {
   const { id } = useParams();
-  // The cover matches the height of the words beside it (title, line,
-  // prompt, tags), however many lines the title wraps to.
-  const heroText = useRef<HTMLDivElement>(null);
-  const [heroH, setHeroH] = useState<number | null>(null);
-  useEffect(() => {
-    const el = heroText.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => {
-      const wide = window.matchMedia("(min-width: 640px)").matches;
-      setHeroH(wide ? Math.max(112, Math.min(260, Math.round(el.getBoundingClientRect().height))) : null);
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  });
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data: sound, isLoading, isError } = useSound(id ?? null);
@@ -599,51 +575,28 @@ function SoundDetail() {
     <div className="mx-auto max-w-5xl pb-8">
       {/* Hero: cover left, words right and bottom-aligned with it. On a
           phone the cover goes on top and the words run under it. */}
-      <header className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
-        {/* The cover is exactly as tall as the words beside it. */}
-        <Cover sound={sound} className="w-36 sm:w-auto" style={heroH ? { height: heroH } : undefined} />
-        <div ref={heroText} className="min-w-0 flex-1">
-          <p className="label-caps text-muted-foreground">
-            {kindLabel(sound, model, isStem)}
+      {/* The same head as a voice's page and a music track's: cover, kicker,
+          title, the log line, the prompt, then the actions. Play is the
+          waveform player's, below. */}
+      <SiteCollectionHeader
+        tile={<CoverArt sound={sound} />}
+        kicker={<>{kindLabel(sound, model, isStem)}
             {sound.parent_id && (
               <>
                 {" of "}
                 <ParentLink parentId={sound.parent_id} />
               </>
-            )}
-          </p>
-          <h1 className="font-display mt-1 text-4xl leading-[0.95] font-extrabold tracking-[0.01em] break-words uppercase sm:text-5xl lg:text-6xl">
-            {sound.name}
-          </h1>
-          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-            <span className="font-medium">{modelName}</span>
-            <span aria-hidden="true" className="text-muted-foreground">
-              •
-            </span>
-            <span className="text-muted-foreground" title={created.toLocaleString()}>
-              {formatRelative(sound.created_at)}
-            </span>
-            <span aria-hidden="true" className="text-muted-foreground">
-              •
-            </span>
-            <span className="text-muted-foreground tabular-nums">{formatClock(sound.duration_s)}</span>
-            {sound.source === "mcp" && (
-              <>
-                <span aria-hidden="true" className="text-muted-foreground">
-                  •
-                </span>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="text-muted-foreground inline-flex items-center gap-1">
-                      <BotIcon className="size-3.5" aria-hidden="true" />
-                      {sound.client ?? "agent"}
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent>Generated by an agent over MCP</TooltipContent>
-                </Tooltip>
-              </>
-            )}
-          </p>
+            )}</>}
+        title={sound.name}
+        log={
+          <>
+            {modelName} · <span title={created.toLocaleString()}>{formatRelative(sound.created_at)}</span> ·{" "}
+            <span className="tabular-nums">{formatClock(sound.duration_s)}</span>
+            {sound.source === "mcp" && <> · {sound.client ?? "agent"}</>}
+          </>
+        }
+        lede={
+          <>
           <PromptLine prompt={sound.prompt} />
           {sound.tags.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -654,12 +607,9 @@ function SoundDetail() {
               ))}
             </div>
           )}
-        </div>
-      </header>
-
-      {/* Actions, in the order they are reached for; everything occasional
-          behind the ··· menu. Play is the waveform player's, below. */}
-      <div className="mt-6 flex flex-wrap items-center gap-2">
+          </>
+        }
+      >
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -782,7 +732,7 @@ function SoundDetail() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </div>
+      </SiteCollectionHeader>
 
       {/* The timeline: waveform you select on, plus the tools that act on it.
           Every tool writes a new derived clip (see parent_id) rather than

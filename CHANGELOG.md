@@ -8,8 +8,6 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 - **A privacy page.** /docs/privacy lists every request the app makes on its own, and the home footer links to it.
-- **Train your own singing voice.** Voice Lab → Singing voices trains a model of one singer's voice from 1 to 60 minutes of their recordings (about 10 is plenty): upload takes, record them, or add a folder, confirm it is your voice or the singer agreed, and train on your NVIDIA GPU (about 20 minutes for 7 minutes of singing). Singing Voices has its own place in the sidebar, and a trained voice shows up in Convert vocals, where "Match the voice's octave" shifts your vocal into the voice's range for you. Training needs a one-time install of about 7 GB; nothing leaves your computer.
-- **Convert vocals.** A new page beside the Voice Lab sings a recorded vocal again in another voice, keeping the melody, timing and words. Upload, record or pick a vocal, optionally strip the instrumental first, pick a cloned voice (Seed-VC singing) or one of RVC's voices, shift the pitch by semitones, set the strength, and run several conversions at once. Every take lands in your library. Voices you train under Singing voices appear there too. `POST /api/convert` takes the same new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
 
 ### Changed
 - **The home page, /mcp and the press kit mention the agent skills,** including the full game sound pass, and link the Claude Code + Godot walkthrough.

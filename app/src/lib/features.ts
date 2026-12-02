@@ -8,3 +8,11 @@
  * otherwise serves no Call API at all.
  */
 export const CALLS_ENABLED = import.meta.env.VITE_CALLS === "1";
+
+/**
+ * Singing (Singing Voices, Convert Vocals, and later text to vocals) is held
+ * back the same way until it has been tested end to end on real hardware:
+ * `VITE_SING=1` shows it in the sidebar, command palette and Voice Lab, and
+ * without it the pages' addresses land on the Voice Lab.
+ */
+export const SING_ENABLED = import.meta.env.VITE_SING === "1";

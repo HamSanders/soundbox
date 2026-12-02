@@ -18,7 +18,18 @@
 
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { SearchIcon, XIcon } from "@/lib/icons";
+import {
+  Gamepad2Icon,
+  GaugeIcon,
+  PlayIcon,
+  SlidersHorizontalIcon,
+  SparklesIcon,
+  SearchIcon,
+  SunIcon,
+  UserIcon,
+  WrenchIcon,
+  XIcon,
+} from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 import { SitePanel } from "@/components/site/site-frame";
@@ -34,8 +45,15 @@ import {
 } from "@/content/sfx/categories";
 import { coverTile, isPublished, type SfxCategory } from "@/content/sfx/types";
 import { assetUrl } from "@/lib/asset-url";
-import { SiteShelf, SiteShelfTile } from "@/components/site/site-tracks";
-import { ProjectThumb } from "@/components/project-thumb";
+import {
+  SiteRail,
+  SiteRailCard,
+  SiteRailLayout,
+  SiteShelf,
+  SiteShelfTile,
+  type SiteRailGroup,
+} from "@/components/site/site-tracks";
+import { DuskTile } from "@/components/site/dusk-tile";
 import { SiteArt } from "@/components/site-art";
 
 /**
@@ -66,6 +84,42 @@ function sampleCount(category: SfxCategory): number {
   return category.content?.samples.length ?? 0;
 }
 
+/** A collection family as an anchor: `Film & video` -> `group-film-video`. */
+function groupId(group: SfxGroup): string {
+  return `group-${group.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+}
+
+const GROUP_ICONS: Record<SfxGroup, SiteRailGroup["links"][number]["icon"]> = {
+  Games: Gamepad2Icon,
+  "Film & video": PlayIcon,
+  "World & nature": SunIcon,
+  "Foley & materials": WrenchIcon,
+  "Vehicles & transport": GaugeIcon,
+  "Human & voice": UserIcon,
+  "Interface & motion": SlidersHorizontalIcon,
+};
+
+/** The sound-effect half of the prompting guide. */
+const SFX_PROMPTING_HREF = "/docs/generating-prompts#describe-a-sound-effect";
+
+/**
+ * The rail beside the hub, in the /music page's shape: one jump link per
+ * collection family, then the prompting guide. It turns the long run of
+ * shelves into something you can skip around in.
+ */
+const RAIL: SiteRailGroup[] = [
+  {
+    heading: "Browse",
+    links: GROUP_ORDER.map((group) => ({ href: `#${groupId(group)}`, label: group, icon: GROUP_ICONS[group] })),
+  },
+  {
+    heading: "Learn",
+    links: [
+      { href: SFX_PROMPTING_HREF, label: "How to prompt", icon: SparklesIcon },
+    ],
+  },
+];
+
 // Counted, not written down, so the title cannot drift from the catalogue.
 const PUBLISHED = SFX_CATEGORIES.filter(isPublished);
 const TOTAL_SAMPLES = PUBLISHED.reduce((n, c) => n + sampleCount(c), 0);
@@ -89,15 +143,13 @@ function CategoryTile({ category }: { category: SfxCategory }) {
             decoding="async"
           />
         ) : (
-          <ProjectThumb name={category.name} className="size-full [&>span]:hidden" />
+          <DuskTile name={category.name} className="size-full" />
         )
       }
     />
   );
 }
 
-/** The sound-effect half of the prompting guide. */
-const SFX_PROMPTING_HREF = "/docs/generating-prompts#describe-a-sound-effect";
 
 export function SfxHubPage() {
   const [query, setQuery] = useState("");
@@ -150,8 +202,23 @@ export function SfxHubPage() {
       />
 
 
+      <SiteRailLayout>
+      <SiteRail
+        groups={RAIL}
+        cta={
+          <SiteRailCard
+            title="Make your own"
+            body="Every prompt here is yours to copy, edit and generate again."
+            action={
+              <Button size="sm" className="w-full" asChild>
+                <MarketingLink href={GENERATOR_HREF}>Open the generator</MarketingLink>
+              </Button>
+            }
+          />
+        }
+      />
       <SitePanel>
-      <div className="mx-auto w-full max-w-5xl px-4 pb-28 md:pb-16">
+      <main className="min-w-0 px-4 pb-28 md:pb-12 lg:px-8">
         <header className="pt-8 pb-10 lg:pt-14">
           <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
             <div className="min-w-0">
@@ -226,9 +293,9 @@ export function SfxHubPage() {
           const items = byGroup.get(group) ?? [];
           if (items.length === 0) return null;
           return (
-            <div key={group} className="py-6">
+            <div key={group} className="scroll-mt-20 py-6 md:scroll-mt-0">
               <SiteShelf
-                id={`group-${group}`}
+                id={groupId(group)}
                 title={group}
                 more={
                   <span className="readout text-muted-foreground">
@@ -264,8 +331,9 @@ export function SfxHubPage() {
             <Link to="/download">Download Mirli</Link>
           </Button>
         </section>
-      </div>
+      </main>
       </SitePanel>
+      </SiteRailLayout>
     </div>
   );
 }

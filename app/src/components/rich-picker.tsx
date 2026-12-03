@@ -85,7 +85,8 @@ export function RichPicker<T>({
     setOpen(false);
   };
 
-  let n = -1;
+  // Where each group's rows start in the flat, keyboard-walked list.
+  const starts = filtered.map((_, gi) => filtered.slice(0, gi).reduce((sum, g) => sum + g.items.length, 0));
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -136,9 +137,8 @@ export function RichPicker<T>({
           {filtered.map((g, gi) => (
             <div key={g.label ?? gi}>
               {g.label && <p className="label-caps text-muted-foreground px-2 pt-2 pb-1">{g.label}</p>}
-              {g.items.map((item) => {
-                n += 1;
-                const i = n;
+              {g.items.map((item, ii) => {
+                const i = starts[gi] + ii;
                 const selected = keyOf(item) === value;
                 return (
                   <button

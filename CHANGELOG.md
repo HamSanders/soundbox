@@ -7,6 +7,7 @@ to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **audio.cpp updates itself when a model needs it.** Mirli used to install audio.cpp once and keep that version for good, so a newer model such as CosyVoice3 failed with "unsupported model family". Catalogue entries now carry the oldest audio.cpp they run on, a model on a runtime that is too old shows **Needs update**, and downloading it updates the runtime first. **Update runtime** in Models and Settings installs the newest release whenever one is out. The new version installs beside the old one and Mirli only switches once it starts, so a failed update leaves the old one working; `POST /api/models/audiocpp/engine/rollback` goes back.
 - **The daily update check is counted.** mirli.app now keeps the count it always described (per day, version and platform, nothing else) in its own database table, readable by the maintainer through a token-protected `/api/counts`. What the app sends is unchanged.
 - Contact addresses on the press page and an Investors link in the site footer.
 - **A privacy page.** /docs/privacy lists every request the app makes on its own, and the home footer links to it.

@@ -14,6 +14,7 @@ to follow [Semantic Versioning](https://semver.org/).
 - **Convert vocals.** A new page beside the Voice Lab sings a recorded vocal again in another voice, keeping the melody, timing and words. Upload, record or pick a vocal, optionally strip the instrumental first, pick a cloned voice (Seed-VC singing) or one of RVC's voices, shift the pitch by semitones, set the strength, and run several conversions at once. Every take lands in your library. Voices you train under Singing voices appear there too. `POST /api/convert` takes the same new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
 
 ### Changed
+- **Every MCP tool says whether it only reads, adds, or changes data.** The 27 tools now carry MCP annotations (`readOnlyHint`, `destructiveHint`), so an agent client can run lookups without asking and ask before a delete. The stdio bridge's six tools carry the same ones.
 - **The home page, /mcp and the press kit mention the agent skills,** including the full game sound pass, and link the Claude Code + Godot walkthrough.
 - **Music track pages say "a rented 24 GB GPU"** for the tracks that weren't rendered on the desktop card.
 - **The sound effects page has a side rail, like the music page.** Jump straight to Games, Film & video, World & nature and the other families instead of scrolling one long page. The gap that sat under its panel is gone.

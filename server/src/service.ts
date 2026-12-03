@@ -48,6 +48,7 @@ import { HistoryStore } from "./history.js";
 import { DOWNLOAD_FAILURES_FILE, DownloadFailureStore } from "./models/downloadFailures.js";
 import { ModelManager } from "./models/manager.js";
 import * as audiocppBinary from "./models/audiocppBinary.js";
+import { compareVersions, normalizeVersion, parseVersion } from "./models/audiocppVersion.js";
 import { migrateLayout } from "./models/audiocppMigrate.js";
 import { withRequirements } from "./models/params.js";
 import { llmModelSpec } from "./models/llmCatalog.js";
@@ -86,6 +87,16 @@ export interface AudioCppRuntimeStatus {
   /** MIRLI_AUDIOCPP_BIN when set. It outranks any install, so while it names
    *  a missing file the app offers to fix the variable, not an install. */
   env_override: string | null;
+  /** The newest audio.cpp release (`v0.9.7`), when the update check is on
+   *  and GitHub answered; null otherwise. */
+  latest_version: string | null;
+  /** A managed runtime older than `latest_version`: Update runtime installs it
+   *  beside the current one and switches once it starts. Never true for a
+   *  binary of the user's own, which Mirli does not replace. */
+  update_available: boolean;
+  /** Downloaded models the runtime in use is too old for. Updating fixes
+   *  them when the runtime is managed. */
+  outdated_models: string[];
 }
 import { coverArtPrompt, voiceAvatarPrompt } from "./image/prompts.js";
 import { imageModelSpec } from "./image/catalog.js";
@@ -4293,6 +4304,19 @@ export class MirliService {
    */
   async audiocppRuntime(): Promise<AudioCppRuntimeStatus> {
     const engine = await audiocppBinary.status();
+    // The one GitHub request this makes goes under the update check's switch:
+    // off there means off here (docs/PRIVACY.md). Only a managed runtime is
+    // ours to update, so nothing is asked for anyone else's.
+    const latest =
+      engine.source === "managed" && this.updates.status().enabled
+        ? await audiocppBinary.latestReleaseTag()
+        : null;
+    const current = engine.runtime_version ?? normalizeVersion(engine.version);
+    const outdated: string[] = [];
+    for (const info of await this.models.listInfo()) {
+      // Downloaded and held back only by the runtime's age.
+      if (info.runtime_outdated && info.status === "needs_runtime") outdated.push(info.id);
+    }
     return {
       mode: this.config.settings.audiocpp_mode,
       engine,
@@ -4301,7 +4325,18 @@ export class MirliService {
       install_job_id:
         this.audiocppInstall?.jobId ?? this.jobs.findActive("download", "audiocpp-engine")?.id ?? null,
       env_override: audiocppBinary.binaryOverride(),
+      latest_version: latest,
+      update_available:
+        latest !== null && current !== null && parseVersion(latest) !== null && compareVersions(latest, current) > 0,
+      outdated_models: outdated,
     };
+  }
+
+  /** Go back to the runtime version an update replaced. */
+  async rollbackAudiocppEngine(): Promise<AudioCppRuntimeStatus> {
+    await audiocppBinary.rollback();
+    this.models.runtime.binaryChanged();
+    return await this.audiocppRuntime();
   }
 
   /**
@@ -4332,10 +4367,20 @@ export class MirliService {
    * names the variable as what to fix.
    */
   private async ensureAudiocppEngineFor(modelId: string, handle: JobHandle): Promise<void> {
-    if (!(this.models.get(modelId) instanceof AudioCppModel)) return;
+    const model = this.models.get(modelId);
+    if (!(model instanceof AudioCppModel)) return;
     if (audiocppBinary.binaryOverride() !== null) return;
-    if ((await audiocppBinary.findBinary()) !== null) return;
-    await this.installAudiocppEngine(handle);
+    const binary = await audiocppBinary.findBinary();
+    if (binary === null) {
+      await this.installAudiocppEngine(handle);
+      return;
+    }
+    // A managed runtime older than this model: update it on the way, the same
+    // as installing a missing one. A copy on PATH is the user's, so the
+    // download goes ahead and the model reports what to update.
+    if (audiocppBinary.isManagedPath(binary) && !(await model.depsInstalled())) {
+      await this.installAudiocppEngine(handle);
+    }
   }
 
   /**
@@ -4367,6 +4412,9 @@ export class MirliService {
     this.audiocppInstall = entry;
     try {
       await done;
+      // The running audiocpp_server is the old binary: the next request
+      // starts the new one.
+      this.models.runtime.binaryChanged();
     } finally {
       if (this.audiocppInstall === entry) this.audiocppInstall = null;
     }

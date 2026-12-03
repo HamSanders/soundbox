@@ -6,5 +6,11 @@
  * Calls (live voice calls with characters) are pulled until they are ready:
  * `VITE_CALLS=1` for the app, and `MIRLI_CALLS=1` on the server, which
  * otherwise serves no Call API at all.
+ *
+ * Singing (training a singing voice, Convert Vocals, text to vocals) is pulled
+ * the same way: `VITE_SING=1` shows the pages, and `MIRLI_SING=1` serves the
+ * training API. The older `POST /api/convert` job stays on either way, because
+ * speech conversion and the MCP server use it too.
  */
 export const CALLS_ENABLED = import.meta.env.VITE_CALLS === "1";
+export const SING_ENABLED = import.meta.env.VITE_SING === "1";

@@ -1855,7 +1855,8 @@
         "seed": true,
         "steps": true,
         "cfg": true,
-        "text": true
+        "text": true,
+        "voice_reference": true
       },
       "max_cfg": 3.0,
       "task": "tts",
@@ -1895,7 +1896,8 @@
         "seed": true,
         "steps": true,
         "cfg": true,
-        "text": true
+        "text": true,
+        "voice_reference": true
       },
       "max_cfg": 3.0,
       "task": "tts",
@@ -2055,7 +2057,8 @@
         "seed": true,
         "steps": true,
         "cfg": true,
-        "text": true
+        "text": true,
+        "voice_reference": true
       },
       "max_cfg": 3.0,
       "task": "tts",

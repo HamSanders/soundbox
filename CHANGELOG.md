@@ -6,6 +6,11 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Voice cloning works on CosyVoice3, VoxCPM2 and Qwen3-TTS Base** ([#267](https://github.com/HamSanders/soundbox/issues/267)). VoxCPM2 and Qwen3-TTS Base now show up on the clone page. CosyVoice3 no longer fails with "flow requires generated speech tokens". Mirli now passes your clips' transcripts to the models that use them. When a clip has no transcript, CosyVoice3 and Qwen3-TTS clone from the audio alone instead.
+- **Long ACE-Step extends no longer go silent every 30 seconds.** Extending past the model's maximum runs in passes, and each pass wrote a song ending into its last few seconds, so the finished take had about 3 seconds of dead air at every seam. Each pass now renders a few seconds past what it keeps and drops that ending, and the next pass continues from the music before it. Lyrics are still given whole to every pass, so very long extends can repeat a chorus.
+- **The desktop app opens even while a development server is running.** `npm run dev` puts its server on the app's port, 17494, without the app's pages. The desktop app connected to it and showed a line of JSON saying the UI is not bundled. It now connects only to a server that serves the app. Otherwise it starts its own on the next free port.
+
 ## [0.7.3] - 2026-12-01
 
 ### Added

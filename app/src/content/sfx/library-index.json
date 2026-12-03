@@ -1,0 +1,49 @@
+{
+  "updated": "2026-12-03T05:47:28Z",
+  "count": 261,
+  "base": "https://pub-c25f2feeedf3486ab1ae45c401af47fe.r2.dev",
+  "categories": [
+    {
+      "category": "ambience",
+      "count": 261,
+      "subcategories": [
+        {
+          "name": "air",
+          "slug": "air",
+          "count": 48,
+          "list": "sfx/lists/ambience/air.json"
+        },
+        {
+          "name": "alpine",
+          "slug": "alpine",
+          "count": 49,
+          "list": "sfx/lists/ambience/alpine.json"
+        },
+        {
+          "name": "amusement",
+          "slug": "amusement",
+          "count": 49,
+          "list": "sfx/lists/ambience/amusement.json"
+        },
+        {
+          "name": "birdsong",
+          "slug": "birdsong",
+          "count": 48,
+          "list": "sfx/lists/ambience/birdsong.json"
+        },
+        {
+          "name": "celebration",
+          "slug": "celebration",
+          "count": 48,
+          "list": "sfx/lists/ambience/celebration.json"
+        },
+        {
+          "name": "construction",
+          "slug": "construction",
+          "count": 19,
+          "list": "sfx/lists/ambience/construction.json"
+        }
+      ]
+    }
+  ]
+}

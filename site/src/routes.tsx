@@ -24,6 +24,9 @@ import { MUSIC_FAMILIES, MIN_FAMILY_TRACKS, familySize } from "@/content/music/f
 import { gameMusic } from "@/content/sfx/game-music";
 import { SfxCategoryPage } from "@/routes/sfx/category";
 import { SfxSamplePage } from "@/routes/sfx/sample";
+import { SfxLibraryHubPage } from "@/routes/sfx/library-hub";
+import { SfxLibraryListPage } from "@/routes/sfx/library-list";
+import { libraryStaticPaths } from "@/content/sfx/library";
 import { StudioMarketingPage } from "@/routes/studio-marketing";
 import { VoicesPage } from "@/routes/voices";
 import { ModelsHubPage } from "@/routes/models-hub";
@@ -58,6 +61,20 @@ export const routes: RouteRecord[] = [
         path: "sfx",
         Component: SfxHubPage,
         entry: "../app/src/routes/sfx/hub.tsx",
+      },
+      {
+        // The sound library on R2. Ranked above `sfx/:slug` by its static
+        // segment; the hub and the subcategory pages come from the index
+        // snapshot (scripts/sync-sfx-library.ts), the items load in the browser.
+        path: "sfx/library",
+        Component: SfxLibraryHubPage,
+        entry: "../app/src/routes/sfx/library-hub.tsx",
+      },
+      {
+        path: "sfx/library/:category/:slug",
+        Component: SfxLibraryListPage,
+        entry: "../app/src/routes/sfx/library-list.tsx",
+        getStaticPaths: libraryStaticPaths,
       },
       {
         path: "sfx/:slug",

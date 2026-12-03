@@ -1,47 +1,761 @@
 {
-  "updated": "2026-12-03T05:47:28Z",
-  "count": 261,
+  "updated": "2026-12-03T18:29:14Z",
+  "count": 3744,
   "base": "https://pub-c25f2feeedf3486ab1ae45c401af47fe.r2.dev",
   "categories": [
     {
       "category": "ambience",
-      "count": 261,
+      "count": 2582,
       "subcategories": [
         {
           "name": "air",
           "slug": "air",
-          "count": 48,
+          "count": 57,
           "list": "sfx/lists/ambience/air.json"
         },
         {
           "name": "alpine",
           "slug": "alpine",
-          "count": 49,
+          "count": 58,
           "list": "sfx/lists/ambience/alpine.json"
         },
         {
           "name": "amusement",
           "slug": "amusement",
-          "count": 49,
+          "count": 58,
           "list": "sfx/lists/ambience/amusement.json"
         },
         {
           "name": "birdsong",
           "slug": "birdsong",
-          "count": 48,
+          "count": 57,
           "list": "sfx/lists/ambience/birdsong.json"
         },
         {
           "name": "celebration",
           "slug": "celebration",
-          "count": 48,
+          "count": 56,
           "list": "sfx/lists/ambience/celebration.json"
         },
         {
           "name": "construction",
           "slug": "construction",
-          "count": 19,
+          "count": 56,
           "list": "sfx/lists/ambience/construction.json"
+        },
+        {
+          "name": "desert",
+          "slug": "desert",
+          "count": 56,
+          "list": "sfx/lists/ambience/desert.json"
+        },
+        {
+          "name": "designed",
+          "slug": "designed",
+          "count": 57,
+          "list": "sfx/lists/ambience/designed.json"
+        },
+        {
+          "name": "emergency",
+          "slug": "emergency",
+          "count": 56,
+          "list": "sfx/lists/ambience/emergency.json"
+        },
+        {
+          "name": "fantasy",
+          "slug": "fantasy",
+          "count": 56,
+          "list": "sfx/lists/ambience/fantasy.json"
+        },
+        {
+          "name": "farm",
+          "slug": "farm",
+          "count": 56,
+          "list": "sfx/lists/ambience/farm.json"
+        },
+        {
+          "name": "forest",
+          "slug": "forest",
+          "count": 57,
+          "list": "sfx/lists/ambience/forest.json"
+        },
+        {
+          "name": "grassland",
+          "slug": "grassland",
+          "count": 55,
+          "list": "sfx/lists/ambience/grassland.json"
+        },
+        {
+          "name": "historical",
+          "slug": "historical",
+          "count": 56,
+          "list": "sfx/lists/ambience/historical.json"
+        },
+        {
+          "name": "hitech",
+          "slug": "hitech",
+          "count": 53,
+          "list": "sfx/lists/ambience/hitech.json"
+        },
+        {
+          "name": "hospital",
+          "slug": "hospital",
+          "count": 57,
+          "list": "sfx/lists/ambience/hospital.json"
+        },
+        {
+          "name": "industrial",
+          "slug": "industrial",
+          "count": 57,
+          "list": "sfx/lists/ambience/industrial.json"
+        },
+        {
+          "name": "insect",
+          "slug": "insect",
+          "count": 56,
+          "list": "sfx/lists/ambience/insect.json"
+        },
+        {
+          "name": "lakeside",
+          "slug": "lakeside",
+          "count": 56,
+          "list": "sfx/lists/ambience/lakeside.json"
+        },
+        {
+          "name": "market",
+          "slug": "market",
+          "count": 57,
+          "list": "sfx/lists/ambience/market.json"
+        },
+        {
+          "name": "misc",
+          "slug": "misc",
+          "count": 57,
+          "list": "sfx/lists/ambience/misc.json"
+        },
+        {
+          "name": "nautical",
+          "slug": "nautical",
+          "count": 57,
+          "list": "sfx/lists/ambience/nautical.json"
+        },
+        {
+          "name": "office",
+          "slug": "office",
+          "count": 54,
+          "list": "sfx/lists/ambience/office.json"
+        },
+        {
+          "name": "park",
+          "slug": "park",
+          "count": 56,
+          "list": "sfx/lists/ambience/park.json"
+        },
+        {
+          "name": "prison",
+          "slug": "prison",
+          "count": 58,
+          "list": "sfx/lists/ambience/prison.json"
+        },
+        {
+          "name": "protest",
+          "slug": "protest",
+          "count": 58,
+          "list": "sfx/lists/ambience/protest.json"
+        },
+        {
+          "name": "public place",
+          "slug": "public-place",
+          "count": 59,
+          "list": "sfx/lists/ambience/public-place.json"
+        },
+        {
+          "name": "religious",
+          "slug": "religious",
+          "count": 52,
+          "list": "sfx/lists/ambience/religious.json"
+        },
+        {
+          "name": "residential",
+          "slug": "residential",
+          "count": 55,
+          "list": "sfx/lists/ambience/residential.json"
+        },
+        {
+          "name": "restaurant & bar",
+          "slug": "restaurant-bar",
+          "count": 58,
+          "list": "sfx/lists/ambience/restaurant-bar.json"
+        },
+        {
+          "name": "room tone",
+          "slug": "room-tone",
+          "count": 52,
+          "list": "sfx/lists/ambience/room-tone.json"
+        },
+        {
+          "name": "rural",
+          "slug": "rural",
+          "count": 53,
+          "list": "sfx/lists/ambience/rural.json"
+        },
+        {
+          "name": "school",
+          "slug": "school",
+          "count": 56,
+          "list": "sfx/lists/ambience/school.json"
+        },
+        {
+          "name": "scifi",
+          "slug": "scifi",
+          "count": 54,
+          "list": "sfx/lists/ambience/scifi.json"
+        },
+        {
+          "name": "seaside",
+          "slug": "seaside",
+          "count": 58,
+          "list": "sfx/lists/ambience/seaside.json"
+        },
+        {
+          "name": "sport",
+          "slug": "sport",
+          "count": 55,
+          "list": "sfx/lists/ambience/sport.json"
+        },
+        {
+          "name": "suburban",
+          "slug": "suburban",
+          "count": 56,
+          "list": "sfx/lists/ambience/suburban.json"
+        },
+        {
+          "name": "swamp",
+          "slug": "swamp",
+          "count": 57,
+          "list": "sfx/lists/ambience/swamp.json"
+        },
+        {
+          "name": "town",
+          "slug": "town",
+          "count": 56,
+          "list": "sfx/lists/ambience/town.json"
+        },
+        {
+          "name": "traffic",
+          "slug": "traffic",
+          "count": 56,
+          "list": "sfx/lists/ambience/traffic.json"
+        },
+        {
+          "name": "transportation",
+          "slug": "transportation",
+          "count": 57,
+          "list": "sfx/lists/ambience/transportation.json"
+        },
+        {
+          "name": "tropical",
+          "slug": "tropical",
+          "count": 54,
+          "list": "sfx/lists/ambience/tropical.json"
+        },
+        {
+          "name": "underground",
+          "slug": "underground",
+          "count": 55,
+          "list": "sfx/lists/ambience/underground.json"
+        },
+        {
+          "name": "underwater",
+          "slug": "underwater",
+          "count": 57,
+          "list": "sfx/lists/ambience/underwater.json"
+        },
+        {
+          "name": "urban",
+          "slug": "urban",
+          "count": 57,
+          "list": "sfx/lists/ambience/urban.json"
+        },
+        {
+          "name": "warfare",
+          "slug": "warfare",
+          "count": 58,
+          "list": "sfx/lists/ambience/warfare.json"
+        }
+      ]
+    },
+    {
+      "category": "oneshot",
+      "count": 1162,
+      "subcategories": [
+        {
+          "name": "air",
+          "slug": "air",
+          "count": 3,
+          "list": "sfx/lists/oneshot/air.json"
+        },
+        {
+          "name": "aircraft",
+          "slug": "aircraft",
+          "count": 27,
+          "list": "sfx/lists/oneshot/aircraft.json"
+        },
+        {
+          "name": "alarms",
+          "slug": "alarms",
+          "count": 3,
+          "list": "sfx/lists/oneshot/alarms.json"
+        },
+        {
+          "name": "animals",
+          "slug": "animals",
+          "count": 27,
+          "list": "sfx/lists/oneshot/animals.json"
+        },
+        {
+          "name": "beeps",
+          "slug": "beeps",
+          "count": 3,
+          "list": "sfx/lists/oneshot/beeps.json"
+        },
+        {
+          "name": "bells",
+          "slug": "bells",
+          "count": 27,
+          "list": "sfx/lists/oneshot/bells.json"
+        },
+        {
+          "name": "birds",
+          "slug": "birds",
+          "count": 3,
+          "list": "sfx/lists/oneshot/birds.json"
+        },
+        {
+          "name": "boats",
+          "slug": "boats",
+          "count": 27,
+          "list": "sfx/lists/oneshot/boats.json"
+        },
+        {
+          "name": "bullets",
+          "slug": "bullets",
+          "count": 3,
+          "list": "sfx/lists/oneshot/bullets.json"
+        },
+        {
+          "name": "cartoon",
+          "slug": "cartoon",
+          "count": 27,
+          "list": "sfx/lists/oneshot/cartoon.json"
+        },
+        {
+          "name": "ceramics",
+          "slug": "ceramics",
+          "count": 3,
+          "list": "sfx/lists/oneshot/ceramics.json"
+        },
+        {
+          "name": "chains",
+          "slug": "chains",
+          "count": 27,
+          "list": "sfx/lists/oneshot/chains.json"
+        },
+        {
+          "name": "chemicals",
+          "slug": "chemicals",
+          "count": 3,
+          "list": "sfx/lists/oneshot/chemicals.json"
+        },
+        {
+          "name": "clocks",
+          "slug": "clocks",
+          "count": 27,
+          "list": "sfx/lists/oneshot/clocks.json"
+        },
+        {
+          "name": "cloth",
+          "slug": "cloth",
+          "count": 3,
+          "list": "sfx/lists/oneshot/cloth.json"
+        },
+        {
+          "name": "communications",
+          "slug": "communications",
+          "count": 27,
+          "list": "sfx/lists/oneshot/communications.json"
+        },
+        {
+          "name": "computers",
+          "slug": "computers",
+          "count": 3,
+          "list": "sfx/lists/oneshot/computers.json"
+        },
+        {
+          "name": "creatures",
+          "slug": "creatures",
+          "count": 27,
+          "list": "sfx/lists/oneshot/creatures.json"
+        },
+        {
+          "name": "crowds",
+          "slug": "crowds",
+          "count": 3,
+          "list": "sfx/lists/oneshot/crowds.json"
+        },
+        {
+          "name": "designed",
+          "slug": "designed",
+          "count": 27,
+          "list": "sfx/lists/oneshot/designed.json"
+        },
+        {
+          "name": "destruction",
+          "slug": "destruction",
+          "count": 3,
+          "list": "sfx/lists/oneshot/destruction.json"
+        },
+        {
+          "name": "dirt & sand",
+          "slug": "dirt-sand",
+          "count": 27,
+          "list": "sfx/lists/oneshot/dirt-sand.json"
+        },
+        {
+          "name": "doors",
+          "slug": "doors",
+          "count": 3,
+          "list": "sfx/lists/oneshot/doors.json"
+        },
+        {
+          "name": "drawers",
+          "slug": "drawers",
+          "count": 27,
+          "list": "sfx/lists/oneshot/drawers.json"
+        },
+        {
+          "name": "electricity",
+          "slug": "electricity",
+          "count": 3,
+          "list": "sfx/lists/oneshot/electricity.json"
+        },
+        {
+          "name": "equipment",
+          "slug": "equipment",
+          "count": 27,
+          "list": "sfx/lists/oneshot/equipment.json"
+        },
+        {
+          "name": "explosions",
+          "slug": "explosions",
+          "count": 3,
+          "list": "sfx/lists/oneshot/explosions.json"
+        },
+        {
+          "name": "farts",
+          "slug": "farts",
+          "count": 24,
+          "list": "sfx/lists/oneshot/farts.json"
+        },
+        {
+          "name": "fight",
+          "slug": "fight",
+          "count": 2,
+          "list": "sfx/lists/oneshot/fight.json"
+        },
+        {
+          "name": "fire",
+          "slug": "fire",
+          "count": 26,
+          "list": "sfx/lists/oneshot/fire.json"
+        },
+        {
+          "name": "fireworks",
+          "slug": "fireworks",
+          "count": 3,
+          "list": "sfx/lists/oneshot/fireworks.json"
+        },
+        {
+          "name": "food & drink",
+          "slug": "food-drink",
+          "count": 27,
+          "list": "sfx/lists/oneshot/food-drink.json"
+        },
+        {
+          "name": "footsteps",
+          "slug": "footsteps",
+          "count": 3,
+          "list": "sfx/lists/oneshot/footsteps.json"
+        },
+        {
+          "name": "games",
+          "slug": "games",
+          "count": 27,
+          "list": "sfx/lists/oneshot/games.json"
+        },
+        {
+          "name": "geothermal",
+          "slug": "geothermal",
+          "count": 3,
+          "list": "sfx/lists/oneshot/geothermal.json"
+        },
+        {
+          "name": "glass",
+          "slug": "glass",
+          "count": 27,
+          "list": "sfx/lists/oneshot/glass.json"
+        },
+        {
+          "name": "gore",
+          "slug": "gore",
+          "count": 3,
+          "list": "sfx/lists/oneshot/gore.json"
+        },
+        {
+          "name": "guns",
+          "slug": "guns",
+          "count": 26,
+          "list": "sfx/lists/oneshot/guns.json"
+        },
+        {
+          "name": "horns",
+          "slug": "horns",
+          "count": 3,
+          "list": "sfx/lists/oneshot/horns.json"
+        },
+        {
+          "name": "human",
+          "slug": "human",
+          "count": 27,
+          "list": "sfx/lists/oneshot/human.json"
+        },
+        {
+          "name": "ice",
+          "slug": "ice",
+          "count": 3,
+          "list": "sfx/lists/oneshot/ice.json"
+        },
+        {
+          "name": "lasers",
+          "slug": "lasers",
+          "count": 27,
+          "list": "sfx/lists/oneshot/lasers.json"
+        },
+        {
+          "name": "leather",
+          "slug": "leather",
+          "count": 3,
+          "list": "sfx/lists/oneshot/leather.json"
+        },
+        {
+          "name": "liquid & mud",
+          "slug": "liquid-mud",
+          "count": 27,
+          "list": "sfx/lists/oneshot/liquid-mud.json"
+        },
+        {
+          "name": "machines",
+          "slug": "machines",
+          "count": 3,
+          "list": "sfx/lists/oneshot/machines.json"
+        },
+        {
+          "name": "magic",
+          "slug": "magic",
+          "count": 27,
+          "list": "sfx/lists/oneshot/magic.json"
+        },
+        {
+          "name": "mechanical",
+          "slug": "mechanical",
+          "count": 3,
+          "list": "sfx/lists/oneshot/mechanical.json"
+        },
+        {
+          "name": "motors",
+          "slug": "motors",
+          "count": 27,
+          "list": "sfx/lists/oneshot/motors.json"
+        },
+        {
+          "name": "movement",
+          "slug": "movement",
+          "count": 3,
+          "list": "sfx/lists/oneshot/movement.json"
+        },
+        {
+          "name": "musical",
+          "slug": "musical",
+          "count": 27,
+          "list": "sfx/lists/oneshot/musical.json"
+        },
+        {
+          "name": "natural disaster",
+          "slug": "natural-disaster",
+          "count": 3,
+          "list": "sfx/lists/oneshot/natural-disaster.json"
+        },
+        {
+          "name": "objects",
+          "slug": "objects",
+          "count": 27,
+          "list": "sfx/lists/oneshot/objects.json"
+        },
+        {
+          "name": "paper",
+          "slug": "paper",
+          "count": 3,
+          "list": "sfx/lists/oneshot/paper.json"
+        },
+        {
+          "name": "plastic",
+          "slug": "plastic",
+          "count": 27,
+          "list": "sfx/lists/oneshot/plastic.json"
+        },
+        {
+          "name": "rain",
+          "slug": "rain",
+          "count": 3,
+          "list": "sfx/lists/oneshot/rain.json"
+        },
+        {
+          "name": "robots",
+          "slug": "robots",
+          "count": 27,
+          "list": "sfx/lists/oneshot/robots.json"
+        },
+        {
+          "name": "rocks",
+          "slug": "rocks",
+          "count": 3,
+          "list": "sfx/lists/oneshot/rocks.json"
+        },
+        {
+          "name": "rope",
+          "slug": "rope",
+          "count": 27,
+          "list": "sfx/lists/oneshot/rope.json"
+        },
+        {
+          "name": "rubber",
+          "slug": "rubber",
+          "count": 3,
+          "list": "sfx/lists/oneshot/rubber.json"
+        },
+        {
+          "name": "scifi",
+          "slug": "scifi",
+          "count": 26,
+          "list": "sfx/lists/oneshot/scifi.json"
+        },
+        {
+          "name": "snow",
+          "slug": "snow",
+          "count": 3,
+          "list": "sfx/lists/oneshot/snow.json"
+        },
+        {
+          "name": "sports",
+          "slug": "sports",
+          "count": 27,
+          "list": "sfx/lists/oneshot/sports.json"
+        },
+        {
+          "name": "swooshes",
+          "slug": "swooshes",
+          "count": 3,
+          "list": "sfx/lists/oneshot/swooshes.json"
+        },
+        {
+          "name": "tools",
+          "slug": "tools",
+          "count": 27,
+          "list": "sfx/lists/oneshot/tools.json"
+        },
+        {
+          "name": "toys",
+          "slug": "toys",
+          "count": 3,
+          "list": "sfx/lists/oneshot/toys.json"
+        },
+        {
+          "name": "trains",
+          "slug": "trains",
+          "count": 27,
+          "list": "sfx/lists/oneshot/trains.json"
+        },
+        {
+          "name": "user interface",
+          "slug": "user-interface",
+          "count": 3,
+          "list": "sfx/lists/oneshot/user-interface.json"
+        },
+        {
+          "name": "vegetation",
+          "slug": "vegetation",
+          "count": 26,
+          "list": "sfx/lists/oneshot/vegetation.json"
+        },
+        {
+          "name": "vehicles",
+          "slug": "vehicles",
+          "count": 3,
+          "list": "sfx/lists/oneshot/vehicles.json"
+        },
+        {
+          "name": "voices",
+          "slug": "voices",
+          "count": 27,
+          "list": "sfx/lists/oneshot/voices.json"
+        },
+        {
+          "name": "water",
+          "slug": "water",
+          "count": 3,
+          "list": "sfx/lists/oneshot/water.json"
+        },
+        {
+          "name": "weapons",
+          "slug": "weapons",
+          "count": 27,
+          "list": "sfx/lists/oneshot/weapons.json"
+        },
+        {
+          "name": "weather",
+          "slug": "weather",
+          "count": 3,
+          "list": "sfx/lists/oneshot/weather.json"
+        },
+        {
+          "name": "whistles",
+          "slug": "whistles",
+          "count": 27,
+          "list": "sfx/lists/oneshot/whistles.json"
+        },
+        {
+          "name": "wind",
+          "slug": "wind",
+          "count": 3,
+          "list": "sfx/lists/oneshot/wind.json"
+        },
+        {
+          "name": "windows",
+          "slug": "windows",
+          "count": 27,
+          "list": "sfx/lists/oneshot/windows.json"
+        },
+        {
+          "name": "wings",
+          "slug": "wings",
+          "count": 3,
+          "list": "sfx/lists/oneshot/wings.json"
+        },
+        {
+          "name": "wood",
+          "slug": "wood",
+          "count": 27,
+          "list": "sfx/lists/oneshot/wood.json"
         }
       ]
     }

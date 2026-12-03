@@ -134,6 +134,113 @@ export function getLibrarySub(
   return c && sub ? { category: c, sub } : undefined;
 }
 
+/** A sound's title: a one-shot take's title without its take number. */
+export function librarySoundTitle(item: Pick<LibraryItem, "title" | "group">): string {
+  return item.group ? item.title.replace(/\s+\d+$/, "") : item.title;
+}
+
+/**
+ * A sound's page slug: its title in words, then the number of its id, which
+ * keeps two sounds with the same title apart and the slug stable when titles
+ * are reworded. `os-guns-001` "Shotgun blast, medium, outdoors" ->
+ * `shotgun-blast-medium-outdoors-001`.
+ */
+export function librarySoundSlug(item: Pick<LibraryItem, "id" | "title" | "group">): string {
+  const id = item.group ?? item.id;
+  const n = id.match(/(\d+)$/)?.[1] ?? id;
+  let words = librarySoundTitle(item)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  if (words.length > 64) words = words.slice(0, 64).replace(/-[^-]*$/, "");
+  return words ? `${words}-${n}` : n;
+}
+
+/** `/sfx/library/<category>/<sub>/<sound>`. */
+export function librarySoundPath(category: string, subSlug: string, item: Pick<LibraryItem, "id" | "title" | "group">): string {
+  return `${libraryPath(category, subSlug)}/${librarySoundSlug(item)}`;
+}
+
+/** One file of a sound. */
+export interface LibraryTake {
+  id: string;
+  key: string;
+  bytes: number;
+  duration_s: number;
+  lufs?: number;
+  peak_db?: number;
+}
+
+/** One sound, with a page of its own: a loop, or a one-shot and its takes.
+ *  The shape of `library-sounds.json` (scripts/sync-sfx-library.ts). */
+export interface LibrarySound {
+  group?: string;
+  title: string;
+  prompt: string;
+  tags?: string[];
+  loop?: boolean;
+  takes: LibraryTake[];
+}
+
+/** The id, title and group a sound's slug is made from. */
+export function librarySoundKey(s: LibrarySound): Pick<LibraryItem, "id" | "title" | "group"> {
+  return { id: s.group ?? s.takes[0]?.id ?? "", title: s.title, group: s.group };
+}
+
+/** A subcategory list's items as sounds, takes grouped, in list order. */
+export function librarySounds(items: LibraryItem[]): LibrarySound[] {
+  const groups = new Map<string, LibraryItem[]>();
+  for (const it of items) {
+    const g = it.group ?? it.id;
+    groups.set(g, [...(groups.get(g) ?? []), it]);
+  }
+  return [...groups.values()].map((takes) => {
+    takes.sort((a, b) => a.id.localeCompare(b.id));
+    const first = takes[0];
+    return {
+      ...(first.group ? { group: first.group } : {}),
+      title: first.title,
+      prompt: first.prompt,
+      ...(first.tags?.length ? { tags: first.tags } : {}),
+      ...(first.loop ? { loop: true } : {}),
+      takes: takes.map((t) => ({
+        id: t.id,
+        key: t.key,
+        bytes: t.bytes,
+        duration_s: t.duration_s,
+        ...(t.lufs != null ? { lufs: t.lufs } : {}),
+        ...(t.peak_db != null ? { peak_db: t.peak_db } : {}),
+      })),
+    };
+  });
+}
+
+/** What one sound's page shows: the sound and the next few in its list. */
+export interface LibrarySoundPageData {
+  category: string;
+  sub: string;
+  sound: LibrarySound;
+  more: LibrarySound[];
+}
+
+/** Sounds listed under "More" on a sound page. */
+const MORE = 8;
+
+export function librarySoundPageData(
+  category: string,
+  sub: string,
+  slug: string,
+  sounds: LibrarySound[],
+): LibrarySoundPageData | null {
+  const i = sounds.findIndex((s) => librarySoundSlug(librarySoundKey(s)) === slug);
+  if (i < 0) return null;
+  // The ones after it, wrapping round, so every page links on to the next
+  // and a crawler that lands on any one can walk the whole list.
+  const more: LibrarySound[] = [];
+  for (let k = 1; k <= Math.min(MORE, sounds.length - 1); k++) more.push(sounds[(i + k) % sounds.length]);
+  return { category, sub, sound: sounds[i], more };
+}
+
 export function libraryFileUrl(key: string): string {
   return `${base}/${key.replace(/^\/+/, "")}`;
 }

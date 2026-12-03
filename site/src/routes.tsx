@@ -27,6 +27,7 @@ import { SfxSamplePage } from "@/routes/sfx/sample";
 import { SfxLibraryHubPage } from "@/routes/sfx/library-hub";
 import { SfxLibraryListPage } from "@/routes/sfx/library-list";
 import { SfxLibraryLicencePage } from "@/routes/sfx/library-licence";
+import { SfxLibrarySoundPage, librarySoundLoader } from "@/routes/sfx/library-sound";
 import { libraryStaticPaths } from "@/content/sfx/library";
 import { StudioMarketingPage } from "@/routes/studio-marketing";
 import { VoicesPage } from "@/routes/voices";
@@ -81,6 +82,16 @@ export const routes: RouteRecord[] = [
         Component: SfxLibraryListPage,
         entry: "../app/src/routes/sfx/library-list.tsx",
         getStaticPaths: libraryStaticPaths,
+      },
+      {
+        // One page per sound. The sound list is megabytes, so it is only ever
+        // imported here and in the loader, both build-time only, which keeps
+        // it out of every chunk the browser loads (content/sfx/library-sounds.ts).
+        path: "sfx/library/:category/:slug/:sound",
+        Component: SfxLibrarySoundPage,
+        entry: "../app/src/routes/sfx/library-sound.tsx",
+        loader: librarySoundLoader,
+        getStaticPaths: async () => (await import("@/content/sfx/library-sounds")).librarySoundStaticPaths(),
       },
       {
         path: "sfx/:slug",

@@ -51,6 +51,8 @@ import {
   libraryFileName,
   libraryFileUrl,
   libraryPath,
+  librarySoundPath,
+  librarySoundTitle,
   librarySubName,
   useLibraryList,
   type LibraryCategory,
@@ -98,7 +100,19 @@ function CoverThumb({ cover }: { cover: string }) {
   );
 }
 
-function LibraryRow({ row, audio, cover }: { row: LibraryRowData; audio: SiteAudio; cover: string }) {
+function LibraryRow({
+  row,
+  audio,
+  cover,
+  category,
+  subSlug,
+}: {
+  row: LibraryRowData;
+  audio: SiteAudio;
+  cover: string;
+  category: string;
+  subSlug: string;
+}) {
   const [picked, setPicked] = useState<string | null>(null);
   // Whatever the dock plays wins, so next/previous moves the switch with it.
   const playing = row.takes.find((t) => t.id === audio.current?.id);
@@ -114,7 +128,8 @@ function LibraryRow({ row, audio, cover }: { row: LibraryRowData; audio: SiteAud
     <SiteTrackRow
       id={row.key}
       tile={<CoverThumb cover={cover} />}
-      title={take.title}
+      title={librarySoundTitle(take)}
+      href={librarySoundPath(category, subSlug, take)}
       log={log}
       detail={
         <>
@@ -280,7 +295,14 @@ function LibraryListBody({ category, sub }: { category: LibraryCategory; sub: Li
 
       <SiteTrackList>
         {visible.map((row) => (
-          <LibraryRow key={row.key} row={row} audio={audio} cover={cover} />
+          <LibraryRow
+            key={row.key}
+            row={row}
+            audio={audio}
+            cover={cover}
+            category={category.category}
+            subSlug={sub.slug}
+          />
         ))}
       </SiteTrackList>
 

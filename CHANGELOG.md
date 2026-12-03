@@ -22,6 +22,7 @@ to follow [Semantic Versioning](https://semver.org/).
 - **A calmer home page under the hero.** The three picture cards after the hero are now one line of text and a row of chips, with more space around them.
 
 ### Fixed
+- **Voice cloning works on CosyVoice3, VoxCPM2 and Qwen3-TTS Base** ([#267](https://github.com/HamSanders/soundbox/issues/267)). VoxCPM2 and Qwen3-TTS Base now show up on the clone page. CosyVoice3 no longer fails with "flow requires generated speech tokens". Mirli now passes your clips' transcripts to the models that use them. When a clip has no transcript, CosyVoice3 and Qwen3-TTS clone from the audio alone instead.
 - **The site's Linux, tool and model counts agree.** Linux has had an AppImage and .deb since 0.6.0, but several pages still said to run it from source. Every page now says 27 MCP tools and 63 opt-in models.
 - **The download count on the site counts installers only.** It used to add in update checks and signature files, which roughly tripled it.
 - **Long ACE-Step extends no longer go silent every 30 seconds.** Extending past the model's maximum runs in passes, and each pass wrote a song ending into its last few seconds, so the finished take had about 3 seconds of dead air at every seam. Each pass now renders a few seconds past what it keeps and drops that ending, and the next pass continues from the music before it. Lyrics are still given whole to every pass, so very long extends can repeat a chorus.

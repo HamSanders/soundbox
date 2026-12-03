@@ -1,226 +1,226 @@
 {
-  "updated": "2026-12-03T18:29:14Z",
-  "count": 3744,
+  "updated": "2026-12-03T18:50:46Z",
+  "count": 4097,
   "base": "https://pub-c25f2feeedf3486ab1ae45c401af47fe.r2.dev",
   "categories": [
     {
       "category": "ambience",
-      "count": 2582,
+      "count": 2656,
       "subcategories": [
         {
           "name": "air",
           "slug": "air",
-          "count": 57,
+          "count": 59,
           "list": "sfx/lists/ambience/air.json"
         },
         {
           "name": "alpine",
           "slug": "alpine",
-          "count": 58,
+          "count": 60,
           "list": "sfx/lists/ambience/alpine.json"
         },
         {
           "name": "amusement",
           "slug": "amusement",
-          "count": 58,
+          "count": 60,
           "list": "sfx/lists/ambience/amusement.json"
         },
         {
           "name": "birdsong",
           "slug": "birdsong",
-          "count": 57,
+          "count": 59,
           "list": "sfx/lists/ambience/birdsong.json"
         },
         {
           "name": "celebration",
           "slug": "celebration",
-          "count": 56,
+          "count": 58,
           "list": "sfx/lists/ambience/celebration.json"
         },
         {
           "name": "construction",
           "slug": "construction",
-          "count": 56,
+          "count": 59,
           "list": "sfx/lists/ambience/construction.json"
         },
         {
           "name": "desert",
           "slug": "desert",
-          "count": 56,
+          "count": 57,
           "list": "sfx/lists/ambience/desert.json"
         },
         {
           "name": "designed",
           "slug": "designed",
-          "count": 57,
+          "count": 58,
           "list": "sfx/lists/ambience/designed.json"
         },
         {
           "name": "emergency",
           "slug": "emergency",
-          "count": 56,
+          "count": 57,
           "list": "sfx/lists/ambience/emergency.json"
         },
         {
           "name": "fantasy",
           "slug": "fantasy",
-          "count": 56,
+          "count": 57,
           "list": "sfx/lists/ambience/fantasy.json"
         },
         {
           "name": "farm",
           "slug": "farm",
-          "count": 56,
+          "count": 57,
           "list": "sfx/lists/ambience/farm.json"
         },
         {
           "name": "forest",
           "slug": "forest",
-          "count": 57,
+          "count": 58,
           "list": "sfx/lists/ambience/forest.json"
         },
         {
           "name": "grassland",
           "slug": "grassland",
-          "count": 55,
+          "count": 56,
           "list": "sfx/lists/ambience/grassland.json"
         },
         {
           "name": "historical",
           "slug": "historical",
-          "count": 56,
+          "count": 57,
           "list": "sfx/lists/ambience/historical.json"
         },
         {
           "name": "hitech",
           "slug": "hitech",
-          "count": 53,
+          "count": 54,
           "list": "sfx/lists/ambience/hitech.json"
         },
         {
           "name": "hospital",
           "slug": "hospital",
-          "count": 57,
+          "count": 58,
           "list": "sfx/lists/ambience/hospital.json"
         },
         {
           "name": "industrial",
           "slug": "industrial",
-          "count": 57,
+          "count": 58,
           "list": "sfx/lists/ambience/industrial.json"
         },
         {
           "name": "insect",
           "slug": "insect",
-          "count": 56,
+          "count": 57,
           "list": "sfx/lists/ambience/insect.json"
         },
         {
           "name": "lakeside",
           "slug": "lakeside",
-          "count": 56,
+          "count": 58,
           "list": "sfx/lists/ambience/lakeside.json"
         },
         {
           "name": "market",
           "slug": "market",
-          "count": 57,
+          "count": 59,
           "list": "sfx/lists/ambience/market.json"
         },
         {
           "name": "misc",
           "slug": "misc",
-          "count": 57,
+          "count": 59,
           "list": "sfx/lists/ambience/misc.json"
         },
         {
           "name": "nautical",
           "slug": "nautical",
-          "count": 57,
+          "count": 58,
           "list": "sfx/lists/ambience/nautical.json"
         },
         {
           "name": "office",
           "slug": "office",
-          "count": 54,
+          "count": 56,
           "list": "sfx/lists/ambience/office.json"
         },
         {
           "name": "park",
           "slug": "park",
-          "count": 56,
+          "count": 58,
           "list": "sfx/lists/ambience/park.json"
         },
         {
           "name": "prison",
           "slug": "prison",
-          "count": 58,
+          "count": 59,
           "list": "sfx/lists/ambience/prison.json"
         },
         {
           "name": "protest",
           "slug": "protest",
-          "count": 58,
+          "count": 59,
           "list": "sfx/lists/ambience/protest.json"
         },
         {
           "name": "public place",
           "slug": "public-place",
-          "count": 59,
+          "count": 60,
           "list": "sfx/lists/ambience/public-place.json"
         },
         {
           "name": "religious",
           "slug": "religious",
-          "count": 52,
+          "count": 53,
           "list": "sfx/lists/ambience/religious.json"
         },
         {
           "name": "residential",
           "slug": "residential",
-          "count": 55,
+          "count": 56,
           "list": "sfx/lists/ambience/residential.json"
         },
         {
           "name": "restaurant & bar",
           "slug": "restaurant-bar",
-          "count": 58,
+          "count": 60,
           "list": "sfx/lists/ambience/restaurant-bar.json"
         },
         {
           "name": "room tone",
           "slug": "room-tone",
-          "count": 52,
+          "count": 54,
           "list": "sfx/lists/ambience/room-tone.json"
         },
         {
           "name": "rural",
           "slug": "rural",
-          "count": 53,
+          "count": 56,
           "list": "sfx/lists/ambience/rural.json"
         },
         {
           "name": "school",
           "slug": "school",
-          "count": 56,
+          "count": 58,
           "list": "sfx/lists/ambience/school.json"
         },
         {
           "name": "scifi",
           "slug": "scifi",
-          "count": 54,
+          "count": 58,
           "list": "sfx/lists/ambience/scifi.json"
         },
         {
           "name": "seaside",
           "slug": "seaside",
-          "count": 58,
+          "count": 60,
           "list": "sfx/lists/ambience/seaside.json"
         },
         {
           "name": "sport",
           "slug": "sport",
-          "count": 55,
+          "count": 58,
           "list": "sfx/lists/ambience/sport.json"
         },
         {
@@ -232,55 +232,55 @@
         {
           "name": "swamp",
           "slug": "swamp",
-          "count": 57,
+          "count": 58,
           "list": "sfx/lists/ambience/swamp.json"
         },
         {
           "name": "town",
           "slug": "town",
-          "count": 56,
+          "count": 57,
           "list": "sfx/lists/ambience/town.json"
         },
         {
           "name": "traffic",
           "slug": "traffic",
-          "count": 56,
+          "count": 57,
           "list": "sfx/lists/ambience/traffic.json"
         },
         {
           "name": "transportation",
           "slug": "transportation",
-          "count": 57,
+          "count": 58,
           "list": "sfx/lists/ambience/transportation.json"
         },
         {
           "name": "tropical",
           "slug": "tropical",
-          "count": 54,
+          "count": 57,
           "list": "sfx/lists/ambience/tropical.json"
         },
         {
           "name": "underground",
           "slug": "underground",
-          "count": 55,
+          "count": 57,
           "list": "sfx/lists/ambience/underground.json"
         },
         {
           "name": "underwater",
           "slug": "underwater",
-          "count": 57,
+          "count": 59,
           "list": "sfx/lists/ambience/underwater.json"
         },
         {
           "name": "urban",
           "slug": "urban",
-          "count": 57,
+          "count": 59,
           "list": "sfx/lists/ambience/urban.json"
         },
         {
           "name": "warfare",
           "slug": "warfare",
-          "count": 58,
+          "count": 60,
           "list": "sfx/lists/ambience/warfare.json"
         }
       ]
@@ -756,6 +756,78 @@
           "slug": "wood",
           "count": 27,
           "list": "sfx/lists/oneshot/wood.json"
+        }
+      ]
+    },
+    {
+      "category": "texture",
+      "count": 279,
+      "subcategories": [
+        {
+          "name": "crowd walla",
+          "slug": "crowd-walla",
+          "count": 26,
+          "list": "sfx/lists/texture/crowd-walla.json"
+        },
+        {
+          "name": "drones",
+          "slug": "drones",
+          "count": 25,
+          "list": "sfx/lists/texture/drones.json"
+        },
+        {
+          "name": "fire",
+          "slug": "fire",
+          "count": 26,
+          "list": "sfx/lists/texture/fire.json"
+        },
+        {
+          "name": "machinery",
+          "slug": "machinery",
+          "count": 26,
+          "list": "sfx/lists/texture/machinery.json"
+        },
+        {
+          "name": "nature",
+          "slug": "nature",
+          "count": 25,
+          "list": "sfx/lists/texture/nature.json"
+        },
+        {
+          "name": "rain",
+          "slug": "rain",
+          "count": 26,
+          "list": "sfx/lists/texture/rain.json"
+        },
+        {
+          "name": "room tone",
+          "slug": "room-tone",
+          "count": 23,
+          "list": "sfx/lists/texture/room-tone.json"
+        },
+        {
+          "name": "scifi",
+          "slug": "scifi",
+          "count": 25,
+          "list": "sfx/lists/texture/scifi.json"
+        },
+        {
+          "name": "vehicles",
+          "slug": "vehicles",
+          "count": 25,
+          "list": "sfx/lists/texture/vehicles.json"
+        },
+        {
+          "name": "water",
+          "slug": "water",
+          "count": 26,
+          "list": "sfx/lists/texture/water.json"
+        },
+        {
+          "name": "wind",
+          "slug": "wind",
+          "count": 26,
+          "list": "sfx/lists/texture/wind.json"
         }
       ]
     }

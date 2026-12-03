@@ -31,6 +31,7 @@ import { Switch } from "@/components/ui/switch";
 import { api, errorMessage, type Voice } from "@/lib/api";
 import { CoachEngine, clock, type RecordedTake } from "@/lib/coach-engine";
 import { useCoachStore, useVoiceCoach } from "@/lib/coach-store";
+import { useTakeReadings } from "@/lib/take-analysis";
 import { RichPicker } from "@/components/rich-picker";
 import { SoundOption } from "@/components/sound-option";
 import { parseScript } from "@/lib/music-track";
@@ -210,8 +211,10 @@ export function TakeCoach({
     lineEls.current.get(line)?.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [line]);
 
-  const cov = useMemo(() => sumCoverage(Object.values(coach.kept)), [coach.kept]);
-  const voiced = Object.values(coach.kept).reduce((n, t) => n + t.voiced, 0);
+  // Counts every take the voice has, not only the ones sung in this booth.
+  const { stats } = useTakeReadings(voice);
+  const cov = sumCoverage(stats);
+  const voiced = stats.reduce((n, t) => n + t.voiced, 0);
   const thin = thinBands(cov, coach.low, coach.high);
 
   const turnOnMic = async (deviceId?: string) => {

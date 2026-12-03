@@ -9,7 +9,12 @@
  * seconds of actual singing, not of file, and how they spread over the notes.
  */
 
+import { useEffect, useState } from "react";
+
+import type { Voice } from "@/lib/api";
+import { useVoiceCoach } from "@/lib/coach-store";
 import { detectPitch, hzToMidi } from "@/lib/pitch";
+import type { TakeStats } from "@/lib/vocal-coach";
 
 export interface TakeReading {
   seconds: number;
@@ -64,4 +69,36 @@ async function run(url: string): Promise<TakeReading> {
     if (n % 400 === 399) await new Promise((r) => setTimeout(r, 0));
   }
   return { seconds: audio.duration, voiced, notes, clipped: total ? hot / total : 0 };
+}
+
+/**
+ * Every take a voice has, measured the same way: the coach's own takes from
+ * what it measured as you sang, the rest (imported, or the clips a model was
+ * trained on) read from their files above. `stats` is the lot, for counting
+ * voiced seconds and seconds per note.
+ */
+export function useTakeReadings(voice: Voice) {
+  const coach = useVoiceCoach(voice.id);
+  const byClip = new Map(Object.values(coach.kept).map((t) => [t.sampleId, t]));
+  const [readings, setReadings] = useState<Record<string, TakeReading>>({});
+  const samples = voice.samples ?? [];
+  const sampleKey = samples.map((s) => s.id).join(",");
+  useEffect(() => {
+    let live = true;
+    for (const s of voice.samples ?? []) {
+      if (byClip.has(s.id) || !s.file) continue;
+      void readTake(s.file).then((r) => live && setReadings((prev) => ({ ...prev, [s.id]: r })));
+    }
+    return () => {
+      live = false;
+    };
+    // The takes, not the map rebuilt each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sampleKey]);
+  const read = samples.filter((s) => !byClip.has(s.id) && readings[s.id]).map((s) => readings[s.id]!);
+  const stats: TakeStats[] = [
+    ...Object.values(coach.kept),
+    ...read.map((r) => ({ seconds: r.seconds, voiced: r.voiced, notes: r.notes, peak: 0 })),
+  ];
+  return { coach, byClip, readings, stats };
 }

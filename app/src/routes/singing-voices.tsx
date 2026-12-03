@@ -89,7 +89,7 @@ import {
   useTrainVoice,
 } from "@/lib/queries";
 import { cn } from "@/lib/utils";
-import { readTake, type TakeReading } from "@/lib/take-analysis";
+import { useTakeReadings, type TakeReading } from "@/lib/take-analysis";
 import { buildSteps, coverage as sumCoverage, noteName, thinBands } from "@/lib/vocal-coach";
 
 /** The model a trained voice converts through. */
@@ -708,33 +708,16 @@ function TrainStep({
   onStarted: (id: string) => void;
   onRecord: () => void;
 }) {
-  const coach = useVoiceCoach(voice.id);
-  const byClip = new Map(Object.values(coach.kept).map((t) => [t.sampleId, t]));
-  // Takes the coach did not record are read here (lib/take-analysis.ts), so
-  // every take, sung or imported, is judged the same way.
-  const [readings, setReadings] = useState<Record<string, TakeReading>>({});
-  const sampleKey = (voice.samples ?? []).map((s) => s.id).join(",");
-  useEffect(() => {
-    let live = true;
-    for (const s of voice.samples ?? []) {
-      if (byClip.has(s.id) || !s.file) continue;
-      void readTake(s.file).then((r) => live && setReadings((prev) => ({ ...prev, [s.id]: r })));
-    }
-    return () => {
-      live = false;
-    };
-    // The takes, not the map rebuilt each render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sampleKey]);
+  // Every take, sung here or imported, judged the same way (lib/take-analysis.ts).
+  const { coach, byClip, readings, stats } = useTakeReadings(voice);
   const strip = (voice.samples ?? []).map((s) => ({
     id: s.id,
     seconds: s.duration_s ?? 0,
     voiced: byClip.get(s.id)?.voiced ?? readings[s.id]?.voiced ?? null,
   }));
   const total = clipSeconds(voice);
-  const stats = [...Object.values(coach.kept), ...Object.values(readings)];
   const voiced = stats.reduce((n, t) => n + t.voiced, 0);
-  const cov = sumCoverage(stats.map((t) => ({ seconds: t.seconds, voiced: t.voiced, notes: t.notes, peak: 0 })));
+  const cov = sumCoverage(stats);
   const sungNotes = Object.entries(cov).filter(([, v]) => v > 0.2).map(([m]) => Number(m));
   const low = Math.min(coach.low, ...sungNotes);
   const high = Math.max(coach.high, ...sungNotes);

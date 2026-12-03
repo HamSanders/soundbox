@@ -91,6 +91,14 @@ export const LIBRARY_CATEGORIES: LibraryCategory[] = [...LIBRARY.categories].sor
 });
 
 /** The panel bar's trail on every library page. */
+/** A library page's cover: `/sfx/covers/lib-<category>[-<slug>].webp`, made by
+ *  scripts/gen-flux-covers.py from scripts/gen-sfx-library-covers.tsv, then
+ *  compressed by scripts/compress-sfx-covers.py (which also writes the
+ *  -tile / -thumb crops and the /sfx/og/ share card beside it). */
+export function libraryCover(category: string, slug?: string): string {
+  return `/sfx/covers/lib-${category}${slug ? `-${slug}` : ""}.webp`;
+}
+
 export const LICENCE_NAME = "Mirli Sound Licence";
 export const LICENCE_VERSION = "Version 1 · 2 December 2026";
 export const LICENCE_PATH = "/sfx/library/licence";

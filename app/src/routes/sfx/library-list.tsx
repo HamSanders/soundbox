@@ -32,13 +32,13 @@ import {
   SiteRailLayout,
   SiteTrackList,
   SiteTrackRow,
-  WaveTile,
   useSiteAudio,
   type SiteAudio,
   type SiteRailGroup,
   type SiteTrack,
 } from "@/components/site/site-tracks";
-import { DuskTile } from "@/components/site/dusk-tile";
+import { assetUrl } from "@/lib/asset-url";
+import { COVER_SIZE, coverCard, coverThumb } from "@/content/sfx/types";
 import { formatBytes, formatDuration } from "@/lib/format";
 import { GENERATOR_HREF } from "@/lib/marketing-links";
 import {
@@ -47,6 +47,7 @@ import {
   getLibrarySub,
   libraryCategoryLabel,
   libraryCount,
+  libraryCover,
   libraryFileName,
   libraryFileUrl,
   libraryPath,
@@ -81,7 +82,23 @@ function haystack(item: LibraryItem): string {
   return `${item.title} ${item.prompt} ${(item.tags ?? []).join(" ")}`.toLowerCase();
 }
 
-function LibraryRow({ row, audio }: { row: LibraryRowData; audio: SiteAudio }) {
+/** The subcategory cover at row size: every row in a list shares it, as on
+ *  Epidemic's category pages. */
+function CoverThumb({ cover }: { cover: string }) {
+  return (
+    <img
+      src={assetUrl(coverThumb(cover))}
+      alt=""
+      width={96}
+      height={96}
+      className="size-full object-cover"
+      loading="lazy"
+      decoding="async"
+    />
+  );
+}
+
+function LibraryRow({ row, audio, cover }: { row: LibraryRowData; audio: SiteAudio; cover: string }) {
   const [picked, setPicked] = useState<string | null>(null);
   // Whatever the dock plays wins, so next/previous moves the switch with it.
   const playing = row.takes.find((t) => t.id === audio.current?.id);
@@ -96,7 +113,7 @@ function LibraryRow({ row, audio }: { row: LibraryRowData; audio: SiteAudio }) {
   return (
     <SiteTrackRow
       id={row.key}
-      tile={<WaveTile />}
+      tile={<CoverThumb cover={cover} />}
       title={take.title}
       log={log}
       detail={
@@ -159,6 +176,7 @@ function LibraryListBody({ category, sub }: { category: LibraryCategory; sub: Li
   const needle = query.trim().toLowerCase();
   const name = librarySubName(sub);
   const label = libraryCategoryLabel(category.category);
+  const cover = libraryCover(category.category, sub.slug);
 
   const rows = useMemo(() => {
     const items = list.status === "ready" ? list.items : [];
@@ -176,11 +194,11 @@ function LibraryListBody({ category, sub }: { category: LibraryCategory; sub: Li
           title: t.title,
           sub: `${label} · ${name}`,
           url: libraryFileUrl(t.key),
-          tile: <WaveTile />,
+          tile: <CoverThumb cover={cover} />,
           durationS: t.duration_s,
         })),
       ),
-    [rows, label, name],
+    [rows, label, name, cover],
   );
   const audio = useSiteAudio(queue);
   const first = queue[0];
@@ -193,6 +211,8 @@ function LibraryListBody({ category, sub }: { category: LibraryCategory; sub: Li
         title={`${name} ${label.toLowerCase()} sound effects: ${libraryCount(category.category, sub.count)} to download | Mirli`}
         description={`${libraryCount(category.category, sub.count)} of ${name.toLowerCase()} ${label.toLowerCase()} made with Mirli. Play each one with the prompt that made it and download the MP3.`}
         path={libraryPath(category.category, sub.slug)}
+        image={coverCard(cover)}
+        imageAlt={`Cover art for Mirli's ${name.toLowerCase()} ${label.toLowerCase()} sounds`}
         jsonLd={[
           breadcrumbJsonLd([
             ...LIBRARY_TRAIL.map((c) => ({ name: c.label, path: c.to })),
@@ -202,7 +222,17 @@ function LibraryListBody({ category, sub }: { category: LibraryCategory; sub: Li
       />
 
       <SiteCollectionHeader
-        tile={<DuskTile name={`${category.category}/${sub.slug}`} className="size-full" />}
+        tile={
+          <img
+            src={assetUrl(cover)}
+            alt=""
+            width={COVER_SIZE.width}
+            height={COVER_SIZE.height}
+            fetchPriority="high"
+            decoding="async"
+            className="size-full object-cover"
+          />
+        }
         kicker={label}
         title={name}
         log={`${libraryCount(category.category, sub.count)} · MP3 · ${LICENCE_NAME}`}
@@ -250,7 +280,7 @@ function LibraryListBody({ category, sub }: { category: LibraryCategory; sub: Li
 
       <SiteTrackList>
         {visible.map((row) => (
-          <LibraryRow key={row.key} row={row} audio={audio} />
+          <LibraryRow key={row.key} row={row} audio={audio} cover={cover} />
         ))}
       </SiteTrackList>
 

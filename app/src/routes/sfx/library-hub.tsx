@@ -25,7 +25,8 @@ import {
   SiteShelfTile,
   type SiteRailGroup,
 } from "@/components/site/site-tracks";
-import { DuskTile } from "@/components/site/dusk-tile";
+import { assetUrl } from "@/lib/asset-url";
+import { coverCard, coverTile } from "@/content/sfx/types";
 import { GENERATOR_HREF } from "@/lib/marketing-links";
 import {
   LIBRARY,
@@ -34,6 +35,7 @@ import {
   LICENCE_NAME,
   LICENCE_PATH,
   libraryCategoryLabel,
+  libraryCover,
   libraryCount,
   libraryPath,
   librarySubName,
@@ -96,6 +98,8 @@ export function SfxLibraryHubPage() {
         title={`Free sound effects library: ${total} sounds to download | Mirli`}
         description={`${total} sound effects made with Mirli, in ${SUB_TOTAL} groups: ambience loops, texture loops and one-shots. Play any of them in the browser and download the MP3.`}
         path="/sfx/library"
+        image={coverCard(libraryCover("ambience"))}
+        imageAlt="Cover art for the Mirli sound library"
         jsonLd={[breadcrumbJsonLd(LIBRARY_TRAIL.map((c) => ({ name: c.label, path: c.to })))]}
       />
 
@@ -186,7 +190,17 @@ export function SfxLibraryHubPage() {
                       name={librarySubName(s)}
                       sub={libraryCount(c.category, s.count)}
                       to={libraryPath(c.category, s.slug)}
-                      art={<DuskTile name={`${c.category}/${s.slug}`} className="size-full" />}
+                      art={
+                        <img
+                          src={assetUrl(coverTile(libraryCover(c.category, s.slug)))}
+                          alt=""
+                          width={416}
+                          height={416}
+                          className="size-full object-cover"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      }
                     />
                   ))}
                 </SiteShelf>

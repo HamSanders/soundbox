@@ -48,6 +48,7 @@ import { DOWNLOAD_FAILURES_FILE, DownloadFailureStore } from "./models/downloadF
 import { ModelManager } from "./models/manager.js";
 import * as audiocppBinary from "./models/audiocppBinary.js";
 import { migrateLayout } from "./models/audiocppMigrate.js";
+import { cloneTranscriptOptions } from "./models/cloneTranscript.js";
 import { withRequirements } from "./models/params.js";
 import { llmModelSpec } from "./models/llmCatalog.js";
 import { CancelledJob, ModelError, StreamUnsupported } from "./errors.js";
@@ -1549,6 +1550,8 @@ export class MirliService {
         );
       }
       requestOptions.reference_text = samples.map((s) => s.reference_text!.trim()).join(" ");
+    } else {
+      Object.assign(requestOptions, cloneTranscriptOptions(family, voice.samples ?? [], requestOptions));
     }
     return { refPath, builtinId: null, requestOptions };
   }

@@ -66,6 +66,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SING_ENABLED } from "@/lib/features";
 import { useVoiceDetailStore } from "@/lib/voice-detail-store";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -761,9 +762,11 @@ export function VoiceLabPage() {
               if (picked) importer.mutate(picked);
             }}
           />
-          <Button variant="ghost" asChild>
-            <Link to="/voice/singing">Singing voices</Link>
-          </Button>
+          {SING_ENABLED && (
+            <Button variant="ghost" asChild>
+              <Link to="/voice/singing">Singing voices</Link>
+            </Button>
+          )}
           <Button asChild>
             <Link to="/voice/new">
               <PlusIcon />

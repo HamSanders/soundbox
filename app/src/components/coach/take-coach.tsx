@@ -75,7 +75,18 @@ const RANGE_NOTES = Array.from({ length: 61 }, (_, j) => 28 + j);
 /** Where the booth puts its controls: the page's top bar and bottom dock. */
 export type BoothSlots = { top: HTMLElement | null; dock: HTMLElement | null; nav: HTMLElement | null };
 
-export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: boolean; slots: BoothSlots }) {
+export function TakeCoach({
+  voice,
+  disabled,
+  slots,
+  extraPanels = [],
+}: {
+  voice: Voice;
+  disabled: boolean;
+  slots: BoothSlots;
+  /** More panels for the booth, such as the voice's takes. */
+  extraPanels?: BoothPanel[];
+}) {
   const qc = useQueryClient();
   const engine = useMemo(() => new CoachEngine(), []);
   useEffect(() => () => engine.close(), [engine]);
@@ -616,6 +627,7 @@ export function TakeCoach({ voice, disabled, slots }: { voice: Voice; disabled: 
     { id: "exercise", label: "Exercise", icon: ListMusicIcon, title: <PanelTitle>Exercise</PanelTitle>, body: exercise, dock: "right", defaultWeight: 3 },
     { id: "lyrics", label: "Lyrics", icon: ScrollTextIcon, title: <PanelTitle>Lyrics</PanelTitle>, body: words, dock: "right", defaultWeight: 2 },
     { id: "session", label: "Session", icon: ChartNoAxesGanttIcon, title: <PanelTitle>Session</PanelTitle>, body: session, dock: "bottom" },
+    ...extraPanels,
   ];
 
   return (

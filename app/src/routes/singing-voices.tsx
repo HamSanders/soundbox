@@ -348,16 +348,31 @@ function VoiceFlow({ voice, slots }: { voice: Voice; slots: ShellSlots }) {
   const running = job !== null && (job.status === "queued" || job.status === "running");
   const training = info?.status === "training" || running;
   const ready = info?.status === "ready" && !training;
-  const [step, setStep] = useState<Step>(ready ? "sing" : training ? "train" : "record");
+  // The booth is where a voice gets its singing; a ready voice sings from its
+  // own page, so it opens here on Record too.
+  const [step, setStep] = useState<Step>(training ? "train" : "record");
   const total = clipSeconds(voice);
   const voiced = Object.values(coach.kept).reduce((n, t) => n + t.voiced, 0);
   const enough = total >= MIN_S;
-  // Step 1 is where the singing comes from: sung here, or brought in. A voice
-  // that already has takes from elsewhere (and none from the coach) opens on
-  // Import.
-  const [source, setSource] = useState<"record" | "import">(
-    (voice.samples ?? []).length > 0 && Object.keys(coach.kept).length === 0 ? "import" : "record",
-  );
+  // Step 1 is where the singing comes from: sung here, or brought in. Record
+  // first; the takes the voice already has sit beside it in their own panel.
+  const [source, setSource] = useState<"record" | "import">("record");
+  const takesPanel = {
+    id: "takes",
+    label: "Takes",
+    icon: AudioLinesIcon,
+    title: (
+      <span className="text-sm font-medium">
+        Takes <span className="readout text-muted-foreground">{(voice.samples ?? []).length}</span>
+      </span>
+    ),
+    body: (
+      <div className="h-full overflow-y-auto px-4 py-3">
+        <TakesList voice={voice} training={training} heading={false} />
+      </div>
+    ),
+    dock: "left" as const,
+  };
 
   const finishedAs = job && ["done", "error", "cancelled"].includes(job.status) ? job.status : null;
   useEffect(() => {
@@ -443,7 +458,7 @@ function VoiceFlow({ voice, slots }: { voice: Voice; slots: ShellSlots }) {
       )}
       {step === "record" && source === "record" && (
         <>
-          <TakeCoach voice={voice} disabled={training} slots={slots} />
+          <TakeCoach voice={voice} disabled={training} slots={slots} extraPanels={[takesPanel]} />
           <InSlot to={slots.next}>
             {training ? (
               <Button variant="ghost" onClick={() => setStep("train")}>
@@ -955,11 +970,15 @@ function TakesList({
   training,
   onRecord,
   readings = {},
+  heading = true,
 }: {
   voice: Voice;
   training: boolean;
-  onRecord: () => void;
+  /** "Record more": left out where the recorder is already open. */
+  onRecord?: () => void;
   readings?: Record<string, TakeReading>;
+  /** False inside a panel whose header already names it. */
+  heading?: boolean;
 }) {
   const qc = useQueryClient();
   const caps = useCapabilities();
@@ -987,11 +1006,13 @@ function TakesList({
   return (
     <div>
       <div className="border-border flex items-center gap-1 border-b pb-2">
-        <h3 className="label-caps text-muted-foreground flex-1">Takes</h3>
+        {heading ? <h3 className="label-caps text-muted-foreground flex-1">Takes</h3> : <span className="flex-1" />}
         {busy && <span className="readout text-muted-foreground mr-2">{busy}…</span>}
-        <Button variant="ghost" size="sm" onClick={onRecord}>
-          Record more
-        </Button>
+        {onRecord && (
+          <Button variant="ghost" size="sm" onClick={onRecord}>
+            Record more
+          </Button>
+        )}
         <input
           ref={fileInput}
           type="file"

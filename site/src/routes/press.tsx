@@ -672,7 +672,7 @@ export function PressPage() {
             <p className="text-muted-foreground mt-3 max-w-2xl leading-relaxed">
               {HAS_CONTACT_EMAIL ? (
                 <>
-                  Mirli is made by Anthony Saviano. For interviews, review
+                  Anthony Saviano is Mirli's founder. For interviews, review
                   questions or a file in another format, email{" "}
                   <a
                     href={`mailto:${CONTACT_EMAIL}`}

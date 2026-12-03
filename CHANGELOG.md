@@ -6,6 +6,8 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-03
+
 ### Fixed
 - **Voice cloning works on CosyVoice3, VoxCPM2 and Qwen3-TTS Base** ([#267](https://github.com/HamSanders/soundbox/issues/267)). VoxCPM2 and Qwen3-TTS Base now show up on the clone page. CosyVoice3 no longer fails with "flow requires generated speech tokens". Mirli now passes your clips' transcripts to the models that use them. When a clip has no transcript, CosyVoice3 and Qwen3-TTS clone from the audio alone instead.
 - **Long ACE-Step extends no longer go silent every 30 seconds.** Extending past the model's maximum runs in passes, and each pass wrote a song ending into its last few seconds, so the finished take had about 3 seconds of dead air at every seam. Each pass now renders a few seconds past what it keeps and drops that ending, and the next pass continues from the music before it. Lyrics are still given whole to every pass, so very long extends can repeat a chorus.
@@ -467,7 +469,8 @@ Initial public release, MIT-licensed. Everything below is new.
   `SOUNDBOX_ALLOWED_HOSTS`), and requires JSON or an `X-Soundbox` header on
   mutating API requests.
 
-[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.7.3...HEAD
+[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.7.4...HEAD
+[0.7.4]: https://github.com/HamSanders/soundbox/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/HamSanders/soundbox/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/HamSanders/soundbox/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/HamSanders/soundbox/compare/v0.7.0...v0.7.1

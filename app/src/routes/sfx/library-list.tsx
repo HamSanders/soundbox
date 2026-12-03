@@ -43,6 +43,7 @@ import { formatBytes, formatDuration } from "@/lib/format";
 import { GENERATOR_HREF } from "@/lib/marketing-links";
 import {
   LIBRARY_TRAIL,
+  LICENCE_NAME,
   getLibrarySub,
   libraryCategoryLabel,
   libraryCount,
@@ -204,8 +205,7 @@ function LibraryListBody({ category, sub }: { category: LibraryCategory; sub: Li
         tile={<DuskTile name={`${category.category}/${sub.slug}`} className="size-full" />}
         kicker={label}
         title={name}
-        // TODO(licence): CC0 or our own licence is not decided. Replace "Licence: TODO" once it is.
-        log={`${libraryCount(category.category, sub.count)} · MP3 · Licence: TODO`}
+        log={`${libraryCount(category.category, sub.count)} · MP3 · ${LICENCE_NAME}`}
       >
         <SitePlayButton
           size="icon-lg"

@@ -10,7 +10,7 @@
 
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { LayersIcon, LayoutGridIcon, SearchIcon, SunIcon, XIcon, ZapIcon } from "@/lib/icons";
+import { LayersIcon, LayoutGridIcon, ScrollTextIcon, SearchIcon, SunIcon, XIcon, ZapIcon } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,8 @@ import {
   LIBRARY,
   LIBRARY_CATEGORIES,
   LIBRARY_TRAIL,
+  LICENCE_NAME,
+  LICENCE_PATH,
   libraryCategoryLabel,
   libraryCount,
   libraryPath,
@@ -59,7 +61,10 @@ const RAIL: SiteRailGroup[] = [
   },
   {
     heading: "Collections",
-    links: [{ href: "/sfx/", label: "All sound effects", icon: LayoutGridIcon }],
+    links: [
+      { href: "/sfx/", label: "All sound effects", icon: LayoutGridIcon },
+      { href: `${LICENCE_PATH}/`, label: "Licence", icon: ScrollTextIcon },
+    ],
   },
 ];
 
@@ -116,8 +121,12 @@ export function SfxLibraryHubPage() {
                 {total} sounds · {SUB_TOTAL} groups · MP3
               </span>
               <h1 className="mt-3 max-w-xl text-4xl leading-none text-balance sm:text-5xl">Sound library</h1>
-              {/* TODO(licence): CC0 or our own licence is not decided. Put the licence line here once it is. */}
-              <p className="readout text-muted-foreground mt-4">Licence: TODO</p>
+              <p className="readout text-muted-foreground mt-4">
+                <Link className="underline underline-offset-4" to={LICENCE_PATH}>
+                  {LICENCE_NAME}
+                </Link>{" "}
+                · free for commercial use · no credit needed
+              </p>
 
               <div className="relative mt-10">
                 <SearchIcon

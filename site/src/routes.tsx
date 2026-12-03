@@ -26,6 +26,7 @@ import { SfxCategoryPage } from "@/routes/sfx/category";
 import { SfxSamplePage } from "@/routes/sfx/sample";
 import { SfxLibraryHubPage } from "@/routes/sfx/library-hub";
 import { SfxLibraryListPage } from "@/routes/sfx/library-list";
+import { SfxLibraryLicencePage } from "@/routes/sfx/library-licence";
 import { libraryStaticPaths } from "@/content/sfx/library";
 import { StudioMarketingPage } from "@/routes/studio-marketing";
 import { VoicesPage } from "@/routes/voices";
@@ -69,6 +70,11 @@ export const routes: RouteRecord[] = [
         path: "sfx/library",
         Component: SfxLibraryHubPage,
         entry: "../app/src/routes/sfx/library-hub.tsx",
+      },
+      {
+        path: "sfx/library/licence",
+        Component: SfxLibraryLicencePage,
+        entry: "../app/src/routes/sfx/library-licence.tsx",
       },
       {
         path: "sfx/library/:category/:slug",

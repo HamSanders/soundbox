@@ -91,6 +91,10 @@ export const LIBRARY_CATEGORIES: LibraryCategory[] = [...LIBRARY.categories].sor
 });
 
 /** The panel bar's trail on every library page. */
+export const LICENCE_NAME = "Mirli Sound Licence";
+export const LICENCE_VERSION = "Version 1 · 2 December 2026";
+export const LICENCE_PATH = "/sfx/library/licence";
+
 export const LIBRARY_TRAIL = [
   { label: "Sound effects", to: "/sfx" },
   { label: "Library", to: "/sfx/library" },

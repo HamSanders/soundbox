@@ -23,6 +23,7 @@ import type {
   CallToolResult,
   ServerNotification,
   ServerRequest,
+  ToolAnnotations,
 } from "@modelcontextprotocol/sdk/types.js";
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
@@ -611,6 +612,51 @@ export const MCP_TOOLS: McpToolInfo[] = [
   },
 ];
 
+const READ_ONLY: ToolAnnotations = { readOnlyHint: true };
+/** Writes something new (a sound, a story, a line) and changes nothing already there. */
+const ADDS: ToolAnnotations = { readOnlyHint: false, destructiveHint: false };
+/** Changes or deletes something that already exists. */
+const CHANGES: ToolAnnotations = { readOnlyHint: false, destructiveHint: true };
+
+/**
+ * MCP tool annotations, which clients use to decide when to ask before a call
+ * (read-only tools can run unprompted, destructive ones may need a yes).
+ * Anthropic's connector and plugin directory requires one on every tool:
+ * readOnlyHint for tools that only read, destructiveHint for tools that modify
+ * or delete data. A test checks that every tool in MCP_TOOLS has one here.
+ */
+export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
+  "soundbox.enhance_prompt": READ_ONLY,
+  "soundbox.generate": ADDS,
+  "soundbox.separate": ADDS,
+  "soundbox.list_models": READ_ONLY,
+  "soundbox.list_sounds": READ_ONLY,
+  "soundbox.get_sound": READ_ONLY,
+  "soundbox.delete_sound": CHANGES,
+  "soundbox.list_voices": READ_ONLY,
+  "soundbox.speak": ADDS,
+  "soundbox.create_story": ADDS,
+  "soundbox.list_stories": READ_ONLY,
+  "soundbox.get_story": READ_ONLY,
+  "soundbox.add_lines": ADDS,
+  "soundbox.update_line": CHANGES,
+  // Fills in audio for lines that have none; lines already voiced are left alone.
+  "soundbox.speak_story": ADDS,
+  "soundbox.open_in_studio": ADDS,
+  "soundbox.mix_track": CHANGES,
+  "soundbox.add_device": ADDS,
+  "soundbox.set_device": CHANGES,
+  "soundbox.remove_device": CHANGES,
+  "soundbox.remove_track": CHANGES,
+  "soundbox.delete_line": CHANGES,
+  "soundbox.split_line": CHANGES,
+  // Mixes down to a new library sound; the story is untouched.
+  "soundbox.export_story": ADDS,
+  "soundbox.studio_context": READ_ONLY,
+  "soundbox.studio_apply": CHANGES,
+  "soundbox.search_docs": READ_ONLY,
+};
+
 /** Fresh copies so a caller mutating `calls` can't corrupt the module table. */
 export function toolInfos(): McpToolInfo[] {
   return MCP_TOOLS.map((t) => ({ ...t }));
@@ -1141,6 +1187,7 @@ export function buildMcp(
     "soundbox.generate",
     {
       title: meta["soundbox.generate"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.generate"],
       description: meta["soundbox.generate"].description,
       inputSchema: GENERATE_INPUT,
     },
@@ -1221,6 +1268,7 @@ export function buildMcp(
     "soundbox.enhance_prompt",
     {
       title: meta["soundbox.enhance_prompt"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.enhance_prompt"],
       description: meta["soundbox.enhance_prompt"].description,
       inputSchema: ENHANCE_INPUT,
     },
@@ -1241,6 +1289,7 @@ export function buildMcp(
     "soundbox.list_models",
     {
       title: meta["soundbox.list_models"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.list_models"],
       description: meta["soundbox.list_models"].description,
     },
     async (extra) =>
@@ -1253,6 +1302,7 @@ export function buildMcp(
     "soundbox.list_sounds",
     {
       title: meta["soundbox.list_sounds"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.list_sounds"],
       description: meta["soundbox.list_sounds"].description,
       inputSchema: LIST_SOUNDS_INPUT,
     },
@@ -1275,6 +1325,7 @@ export function buildMcp(
     "soundbox.get_sound",
     {
       title: meta["soundbox.get_sound"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.get_sound"],
       description: meta["soundbox.get_sound"].description,
       inputSchema: { sound_id: z.string() },
     },
@@ -1292,6 +1343,7 @@ export function buildMcp(
     "soundbox.delete_sound",
     {
       title: meta["soundbox.delete_sound"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.delete_sound"],
       description: meta["soundbox.delete_sound"].description,
       inputSchema: { sound_id: z.string() },
     },
@@ -1311,6 +1363,7 @@ export function buildMcp(
     "soundbox.list_voices",
     {
       title: meta["soundbox.list_voices"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.list_voices"],
       description: meta["soundbox.list_voices"].description,
     },
     async (extra) =>
@@ -1335,6 +1388,7 @@ export function buildMcp(
     "soundbox.speak",
     {
       title: meta["soundbox.speak"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.speak"],
       description: meta["soundbox.speak"].description,
       inputSchema: SPEAK_INPUT,
     },
@@ -1388,6 +1442,7 @@ export function buildMcp(
     "soundbox.create_story",
     {
       title: meta["soundbox.create_story"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.create_story"],
       description: meta["soundbox.create_story"].description,
       inputSchema: {
         title: z.string().max(200).optional().describe("What this story is."),
@@ -1413,6 +1468,7 @@ export function buildMcp(
     "soundbox.list_stories",
     {
       title: meta["soundbox.list_stories"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.list_stories"],
       description: meta["soundbox.list_stories"].description,
       inputSchema: { limit: z.number().int().min(1).max(200).default(20) },
     },
@@ -1426,6 +1482,7 @@ export function buildMcp(
     "soundbox.get_story",
     {
       title: meta["soundbox.get_story"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.get_story"],
       description: meta["soundbox.get_story"].description,
       inputSchema: { story_id: z.string() },
     },
@@ -1449,6 +1506,7 @@ export function buildMcp(
     "soundbox.add_lines",
     {
       title: meta["soundbox.add_lines"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.add_lines"],
       description: meta["soundbox.add_lines"].description,
       inputSchema: ADD_LINES_INPUT,
     },
@@ -1482,6 +1540,7 @@ export function buildMcp(
     "soundbox.update_line",
     {
       title: meta["soundbox.update_line"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.update_line"],
       description: meta["soundbox.update_line"].description,
       inputSchema: UPDATE_LINE_INPUT,
     },
@@ -1502,6 +1561,7 @@ export function buildMcp(
     "soundbox.speak_story",
     {
       title: meta["soundbox.speak_story"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.speak_story"],
       description: meta["soundbox.speak_story"].description,
       inputSchema: {
         story_id: z.string(),
@@ -1559,6 +1619,7 @@ export function buildMcp(
     "soundbox.export_story",
     {
       title: meta["soundbox.export_story"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.export_story"],
       description: meta["soundbox.export_story"].description,
       inputSchema: { story_id: z.string() },
     },
@@ -1582,6 +1643,7 @@ export function buildMcp(
     "soundbox.separate",
     {
       title: meta["soundbox.separate"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.separate"],
       description: meta["soundbox.separate"].description,
       inputSchema: {
         sound_id: z.string().describe("Library sound to split."),
@@ -1651,6 +1713,7 @@ export function buildMcp(
     "soundbox.open_in_studio",
     {
       title: meta["soundbox.open_in_studio"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.open_in_studio"],
       description: meta["soundbox.open_in_studio"].description,
       inputSchema: {
         sound_id: z.string(),
@@ -1704,6 +1767,7 @@ export function buildMcp(
     "soundbox.mix_track",
     {
       title: meta["soundbox.mix_track"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.mix_track"],
       description: meta["soundbox.mix_track"].description,
       inputSchema: {
         story_id: z.string(),
@@ -1735,6 +1799,7 @@ export function buildMcp(
     "soundbox.remove_track",
     {
       title: meta["soundbox.remove_track"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.remove_track"],
       description: meta["soundbox.remove_track"].description,
       inputSchema: {
         story_id: z.string(),
@@ -1838,6 +1903,7 @@ export function buildMcp(
     "soundbox.add_device",
     {
       title: meta["soundbox.add_device"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.add_device"],
       description: meta["soundbox.add_device"].description,
       inputSchema: {
         story_id: z.string(),
@@ -1883,6 +1949,7 @@ export function buildMcp(
     "soundbox.set_device",
     {
       title: meta["soundbox.set_device"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.set_device"],
       description: meta["soundbox.set_device"].description,
       inputSchema: {
         story_id: z.string(),
@@ -1928,6 +1995,7 @@ export function buildMcp(
     "soundbox.remove_device",
     {
       title: meta["soundbox.remove_device"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.remove_device"],
       description: meta["soundbox.remove_device"].description,
       inputSchema: {
         story_id: z.string(),
@@ -1951,6 +2019,7 @@ export function buildMcp(
     "soundbox.delete_line",
     {
       title: meta["soundbox.delete_line"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.delete_line"],
       description: meta["soundbox.delete_line"].description,
       inputSchema: { line_id: z.string() },
     },
@@ -1969,6 +2038,7 @@ export function buildMcp(
     "soundbox.split_line",
     {
       title: meta["soundbox.split_line"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.split_line"],
       description: meta["soundbox.split_line"].description,
       inputSchema: {
         line_id: z.string(),
@@ -1994,6 +2064,7 @@ export function buildMcp(
     "soundbox.studio_context",
     {
       title: meta["soundbox.studio_context"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.studio_context"],
       description: meta["soundbox.studio_context"].description,
       inputSchema: {
         story_id: z
@@ -2001,7 +2072,6 @@ export function buildMcp(
           .optional()
           .describe("Which studio. Omit when only one is open."),
       },
-      annotations: { readOnlyHint: true },
     },
     async ({ story_id }, extra) =>
       await track(extra, "soundbox.studio_context", { story_id }, async () => {
@@ -2021,6 +2091,7 @@ export function buildMcp(
     "soundbox.studio_apply",
     {
       title: meta["soundbox.studio_apply"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.studio_apply"],
       description: meta["soundbox.studio_apply"].description,
       inputSchema: {
         story_id: z
@@ -2042,7 +2113,6 @@ export function buildMcp(
           .default(false)
           .describe("Let delete_clip actions run. Ask the user first."),
       },
-      annotations: { destructiveHint: true },
     },
     async ({ story_id, actions, summary, allow_delete }, extra) =>
       await track(
@@ -2092,12 +2162,12 @@ export function buildMcp(
     "soundbox.search_docs",
     {
       title: meta["soundbox.search_docs"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["soundbox.search_docs"],
       description: meta["soundbox.search_docs"].description,
       inputSchema: {
         query: z.string().min(1).max(500).describe("The question, in plain words."),
         limit: z.number().int().min(1).max(8).default(4),
       },
-      annotations: { readOnlyHint: true },
     },
     async ({ query, limit }, extra) =>
       await track(extra, "soundbox.search_docs", { query, limit }, () => {

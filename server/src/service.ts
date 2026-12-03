@@ -6,10 +6,10 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { constants as fsConstants, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { constants as fsConstants, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { copyFile, mkdtemp, rename, rm, unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, join, resolve, extname } from "node:path";
 
 import * as dsp from "./audio/dsp.js";
 import { extendWindowed as extendInPasses } from "./audio/extendWindowed.js";
@@ -1658,7 +1658,7 @@ export class MirliService {
   importSound(
     audio: dsp.Audio,
     sampleRate: number,
-    options: { name: string; source: string; projectId?: string | null },
+    options: { name: string; source: string; projectId?: string | null; normalize?: boolean },
   ): Sound {
     return this.writeSound(audio, sampleRate, {
       model: options.source,
@@ -1669,7 +1669,7 @@ export class MirliService {
       cfg: null,
       projectId: options.projectId ?? null,
       trim: false,
-      normalize: true,
+      normalize: options.normalize ?? true,
     });
   }
 
@@ -3019,6 +3019,75 @@ export class MirliService {
     } finally {
       await rm(dataset, { recursive: true, force: true }).catch(() => {});
     }
+  }
+
+  /**
+   * Make a trained voice from an RVC model that already exists: a `.pth`
+   * (with its `.index`, if there is one) trained elsewhere, in Applio or by
+   * hand. The files are copied in, the voice is ready at once, and nothing
+   * is trained. A portrait and a demo song can come along for the voice's
+   * card. Paths are on this machine; the route checks them.
+   */
+  async importTrainedModel(
+    voiceId: string,
+    files: {
+      model: string;
+      index?: string | null;
+      portrait?: string | null;
+      demo?: string | null;
+      f0_median_hz?: number | null;
+      epochs?: number | null;
+      dataset_s?: number | null;
+      sample_rate?: number | null;
+    },
+  ): Promise<Voice> {
+    const voice = this.trainedVoice(voiceId);
+    if (voice.trained.status === "training") throw new ModelError(`'${voice.name}' is training. Wait for it, then import.`);
+    const dir = this.trainedVoiceDir(voiceId);
+    mkdirSync(dir, { recursive: true });
+    await copyFile(files.model, join(dir, "model.pth"));
+    await rm(join(dir, "model.index"), { force: true });
+    if (files.index) await copyFile(files.index, join(dir, "model.index"));
+    for (const [what, from] of [["portrait", files.portrait], ["demo", files.demo]] as const) {
+      for (const old of readdirSync(dir).filter((n) => n.startsWith(`${what}.`))) await rm(join(dir, old), { force: true });
+      if (from) await copyFile(from, join(dir, `${what}${extname(from).toLowerCase()}`));
+    }
+    // The portrait is the voice's avatar too, wherever a voice is shown.
+    if (files.portrait) {
+      const name = `voice-${voiceId}${extname(files.portrait).toLowerCase()}`;
+      await copyFile(files.portrait, join(this.config.paths.artwork, name));
+      const previous = this.db.setVoiceArtwork(voiceId, name);
+      if (previous && previous !== name) await this.image.deleteArtwork(previous);
+    }
+    this.db.setTrainedInfo(voiceId, {
+      status: "ready",
+      f0_median_hz: files.f0_median_hz ?? null,
+      sample_rate: files.sample_rate ?? 40000,
+      epochs: files.epochs ?? null,
+      has_index: Boolean(files.index),
+      dataset_s: files.dataset_s ?? null,
+      train_s: null,
+      trained_at: now(),
+      last_error: null,
+    });
+    return this.db.getVoice(voiceId)!;
+  }
+
+  /** A ready trained voice, as the sing pipeline wants it (sing.ts). */
+  singVoice(voiceId: string): { id: string; name: string; slug: null; median_hz: number; pth: string; index: string | null } | null {
+    const voice = this.db.getVoice(voiceId);
+    if (!voice || voice.kind !== "trained" || voice.trained?.status !== "ready") return null;
+    const files = this.trainedModelFiles(voiceId);
+    if (!files) return null;
+    return { id: voiceId, name: voice.name, slug: null, median_hz: voice.trained.f0_median_hz ?? 0, pth: files.model, index: files.index };
+  }
+
+  /** A trained voice's portrait or demo song, if it has one. */
+  trainedVoiceAsset(voiceId: string, what: "portrait" | "demo"): string | null {
+    const dir = this.trainedVoiceDir(voiceId);
+    if (!existsSync(dir)) return null;
+    const name = readdirSync(dir).find((n) => n.startsWith(`${what}.`));
+    return name ? join(dir, name) : null;
   }
 
   /** Paths a ready trained voice converts with. */

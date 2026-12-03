@@ -163,6 +163,8 @@ export function withSetup(
 export const GUARDED_ROUTES: Record<string, CapabilityKey> = {
   "GET /api/fs/dirs": "filesystem",
   "POST /api/voices/:voice_id/training-clips/folder": "filesystem",
+  // Reads a model file or folder (and an optional portrait) by path.
+  "POST /api/voices/:voice_id/import-model": "filesystem",
   "POST /api/trainer/install": "downloads",
   "POST /api/voices/:voice_id/train": "local_models",
   "POST /api/profiles": "filesystem",
@@ -293,6 +295,9 @@ export const UNGUARDED_ROUTES: readonly string[] = [
   "POST /api/voices/trained",
   "POST /api/voices/:voice_id/training-clips",
   "GET /api/trainer",
+  "GET /api/voices/:voice_id/:what(portrait|demo)",
+  "GET /api/sing/voices",
+  "POST /api/sing",
   "POST /api/voices",
   "POST /api/voices/upload",
   "POST /api/voices/import",

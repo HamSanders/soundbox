@@ -8,7 +8,7 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 - **A privacy page.** /docs/privacy lists every request the app makes on its own, and the home footer links to it.
-- **Singing, off for now.** Training your own singing voice (Voice Lab → Singing voices) and Convert vocals are built but hidden until they're ready. Developers can turn them on with `VITE_SING=1` (app build) and `MIRLI_SING=1` (server), which otherwise serves no trainer API. `POST /api/convert` works either way and takes new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
+- **Singing, off for now.** Training your own singing voice, Convert vocals and text to vocals are built but hidden until they're ready. Developers can turn them on with `VITE_SING=1` (app build) and `MIRLI_SING=1` (server), which otherwise serves no trainer or sing API. `POST /api/convert` works either way and takes new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
 
 ### Changed
 - **The home page, /mcp and the press kit mention the agent skills,** including the full game sound pass, and link the Claude Code + Godot walkthrough.

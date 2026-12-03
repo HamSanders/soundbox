@@ -459,7 +459,8 @@ export interface Job {
     | "selftest"
     | "transcribe"
     | "train_voice"
-    | "install_trainer";
+    | "install_trainer"
+    | "sing";
   status: JobStatus;
   phase: JobPhase;
   progress: number;

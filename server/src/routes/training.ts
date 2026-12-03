@@ -8,7 +8,7 @@
  * measurements: docs/singing-voice-training.md.
  */
 
-import { readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
@@ -48,6 +48,18 @@ async function decodeTrainingUpload(body: unknown): Promise<{ audio: dsp.Audio; 
 
 const folderSchema = z.object({ path: z.string().min(1) });
 const clipFromSoundSchema = z.object({ source_sound_id: z.string() });
+
+const importModelSchema = z.object({
+  /** Either the model file, or a folder that holds it (and its index). */
+  model_path: z.string().min(1).nullish(),
+  folder_path: z.string().min(1).nullish(),
+  index_path: z.string().nullish(),
+  portrait_path: z.string().nullish(),
+  demo_path: z.string().nullish(),
+  f0_median_hz: z.number().positive().nullish(),
+  epochs: z.number().int().positive().nullish(),
+  dataset_s: z.number().nonnegative().nullish(),
+});
 
 export function registerTraining(app: FastifyInstance, svc: MirliService): void {
   /** Can this machine train, and is the trainer installed? */
@@ -122,6 +134,68 @@ export function registerTraining(app: FastifyInstance, svc: MirliService): void 
       }
     }
     return { voice, added, skipped };
+  });
+
+  /**
+   * Bring in an RVC model trained elsewhere (`.pth`, optional `.index`), so
+   * the voice is ready without training. Optional portrait and demo song for
+   * its card. Paths on this machine, like the folder of takes above.
+   */
+  app.post<IdParams>("/api/voices/:voice_id/import-model", async (request) => {
+    if (svc.getVoice(request.params.voice_id) === null) throw new HttpError(404, "Voice not found");
+    const req = importModelSchema.parse(request.body);
+    // A folder from Applio or RVC: the voice model is the .pth that is not a
+    // G_/D_ training checkpoint, and the index the one Applio names "added_".
+    if (!req.model_path && req.folder_path) {
+      if (isUncPath(req.folder_path)) throw new HttpError(422, "Network paths aren't supported. Copy the folder to this computer first.");
+      const dir = resolve(req.folder_path);
+      let names: string[];
+      try {
+        names = readdirSync(dir);
+      } catch {
+        throw new HttpError(422, `'${req.folder_path}' is not a folder this server can read.`);
+      }
+      const pths = names.filter((n) => extname(n).toLowerCase() === ".pth" && !/^[GD]_/.test(n));
+      if (!pths.length) throw new HttpError(422, "There is no voice model (.pth) in that folder.");
+      const indexes = names.filter((n) => extname(n).toLowerCase() === ".index");
+      const pick = pths.sort((a, b) => statSync(join(dir, b)).size - statSync(join(dir, a)).size)[0]!;
+      req.model_path = join(dir, pick);
+      req.index_path ??= indexes.length ? join(dir, indexes.find((n) => n.startsWith("added_")) ?? indexes[0]!) : null;
+    }
+    if (!req.model_path) throw new HttpError(422, "Give the model file or the folder it is in.");
+    const check = (path: string | null | undefined, exts: string[], what: string): string | null => {
+      if (!path) return null;
+      if (isUncPath(path)) throw new HttpError(422, "Network paths aren't supported. Copy the file to this computer first.");
+      const full = resolve(path);
+      if (!exts.includes(extname(full).toLowerCase())) throw new HttpError(422, `The ${what} has to be ${exts.join(" or ")}.`);
+      try {
+        if (!statSync(full).isFile()) throw new Error("not a file");
+      } catch {
+        throw new HttpError(422, `'${path}' is not a file this server can read.`);
+      }
+      return full;
+    };
+    return svc.importTrainedModel(request.params.voice_id, {
+      model: check(req.model_path, [".pth"], "model")!,
+      index: check(req.index_path, [".index"], "index"),
+      portrait: check(req.portrait_path, [".jpg", ".jpeg", ".png", ".webp"], "portrait"),
+      demo: check(req.demo_path, [".mp3", ".wav", ".ogg", ".m4a"], "demo"),
+      f0_median_hz: req.f0_median_hz ?? null,
+      epochs: req.epochs ?? null,
+      dataset_s: req.dataset_s ?? null,
+    });
+  });
+
+  /** A trained voice's portrait or demo song, for its card. */
+  app.get<{ Params: { voice_id: string; what: string } }>("/api/voices/:voice_id/:what(portrait|demo)", async (request, reply) => {
+    const what = request.params.what as "portrait" | "demo";
+    const path = svc.trainedVoiceAsset(request.params.voice_id, what);
+    if (!path) throw new HttpError(404, `No ${what}`);
+    const types: Record<string, string> = {
+      ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp",
+      ".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg", ".m4a": "audio/mp4",
+    };
+    return reply.type(types[extname(path)] ?? "application/octet-stream").header("cache-control", "no-cache").send(readFileSync(path));
   });
 
   /** Train (or retrain) from the voice's clips. Answers with the job. */

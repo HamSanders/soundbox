@@ -7,6 +7,7 @@ to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **The daily update check is counted.** mirli.app now keeps the count it always described (per day, version and platform, nothing else) in its own database table, readable by the maintainer through a token-protected `/api/counts`. What the app sends is unchanged.
 - Contact addresses on the press page and an Investors link in the site footer.
 - **A privacy page.** /docs/privacy lists every request the app makes on its own, and the home footer links to it.
 - **Train your own singing voice.** Voice Lab → Singing voices trains a model of one singer's voice from 1 to 60 minutes of their recordings (about 10 is plenty): upload takes, record them, or add a folder, confirm it is your voice or the singer agreed, and train on your NVIDIA GPU (about 20 minutes for 7 minutes of singing). Singing Voices has its own place in the sidebar, and a trained voice shows up in Convert vocals, where "Match the voice's octave" shifts your vocal into the voice's range for you. Training needs a one-time install of about 7 GB; nothing leaves your computer.

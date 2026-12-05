@@ -23,6 +23,7 @@ to follow [Semantic Versioning](https://semver.org/).
 - **A calmer home page under the hero.** The three picture cards after the hero are now one line of text and a row of chips, with more space around them.
 
 ### Fixed
+- **mirli.app shows its own page for a missing or broken page.** A link to an address that does not exist, or a page that fails while loading, now gets a "Page not found" or "This page failed to load" page in the site's own frame, with links back in, instead of the router's developer error screen. In `vite dev`, `/developers/index.md` and each `/docs/<page>/index.md` are now served too, so the "This page as Markdown" link works locally.
 - **The site's Linux, tool and model counts agree.** Linux has had an AppImage and .deb since 0.6.0, but several pages still said to run it from source. Every page now says 27 MCP tools and 63 opt-in models.
 - **The download count on the site counts installers only.** It used to add in update checks and signature files, which roughly tripled it.
 

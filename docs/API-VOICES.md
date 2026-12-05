@@ -383,6 +383,9 @@ A trained voice moves from `draft` (gathering clips) to `training` to
 `trained.last_error` set, and keeps the clips; a retrain that fails keeps the
 previous model. Deleting one is refused while it trains.
 
+Training is off until singing is ready: the endpoints below exist only when
+the server runs with `MIRLI_SING=1`, and answer `404` otherwise.
+
 | Endpoint | What it does |
 |---|---|
 | `GET /api/trainer` | Whether training can run here: `installed`, `source` (`env` or `managed`), `python`, `applio_dir`, `install_job_id`, and `problem` (why it can't, or null) |

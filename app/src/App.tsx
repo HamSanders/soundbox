@@ -35,7 +35,7 @@ import { useCapabilities } from "@/lib/queries";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { DashboardPage } from "@/routes/dashboard";
-import { CALLS_ENABLED } from "@/lib/features";
+import { CALLS_ENABLED, SING_ENABLED } from "@/lib/features";
 
 /*
  * Every page but the landing one loads on first visit. As one bundle the app
@@ -56,6 +56,10 @@ const VoiceCloneCreatePage = lazy(() => import("@/routes/voice-create").then((m)
 const VoiceBuiltinCreatePage = lazy(() => import("@/routes/voice-create").then((m) => ({ default: m.VoiceBuiltinCreatePage })));
 const VoiceLabPage = lazy(() => import("@/routes/voice-lab").then((m) => ({ default: m.VoiceLabPage })));
 const SingingVoicesPage = lazy(() => import("@/routes/singing-voices").then((m) => ({ default: m.SingingVoicesPage })));
+const SingingVoicePage = lazy(() => import("@/routes/singing-voice-page").then((m) => ({ default: m.SingingVoicePage })));
+const SingingVoicesIndexPage = lazy(() =>
+  import("@/routes/singing-voices-index").then((m) => ({ default: m.SingingVoicesIndexPage })),
+);
 const ConvertVocalsPage = lazy(() =>
   import("@/routes/convert-vocals").then((m) => ({ default: m.ConvertVocalsPage })),
 );
@@ -96,7 +100,8 @@ function ScrollToTop() {
  *  every pixel — capping it at 1152px wastes half a wide monitor. */
 function isFullBleed(pathname: string): boolean {
   // A call fills the window: the reply's big type wants every pixel.
-  return pathname.startsWith("/studio/") || pathname.startsWith("/calls/voice");
+  // Convert vocals is two panels of its own (In, Out) on the ground.
+  return pathname.startsWith("/studio/") || pathname.startsWith("/calls/voice") || pathname === "/voice/convert";
 }
 
 /** The app shell: sidebar, header, and the routes that live inside them. */
@@ -231,10 +236,23 @@ function AppShellReady() {
                 what comes out of it is an input to the Script Builder rather
                 than a piece of work in it. */}
             <Route path="/voice/lab" element={<VoiceLabPage />} />
-            <Route path="/voice/singing" element={<SingingVoicesPage />} />
-            {/* Beside the Lab rather than in it: the Lab makes voices, this
-                sings an existing vocal in one of them. */}
-            <Route path="/voice/convert" element={<ConvertVocalsPage />} />
+            {/* Singing: pulled from releases until it is ready
+                (lib/features.ts); without the flag an old link lands on the
+                Lab. Convert sits beside the Lab rather than in it: the Lab
+                makes voices, Convert sings an existing vocal in one of them. */}
+            {SING_ENABLED ? (
+              <>
+                <Route path="/voice/singing" element={<SingingVoicesIndexPage />} />
+                <Route path="/voice/singing/:voiceId" element={<SingingVoicePage />} />
+                <Route path="/voice/singing/:voiceId/booth" element={<SingingVoicesPage />} />
+                <Route path="/voice/convert" element={<ConvertVocalsPage />} />
+              </>
+            ) : (
+              <>
+                <Route path="/voice/singing/*" element={<Navigate to="/voice/lab" replace />} />
+                <Route path="/voice/convert" element={<Navigate to="/voice/lab" replace />} />
+              </>
+            )}
             <Route path="/voice/new" element={<VoiceCreatePage />} />
             <Route path="/voice/new/clone" element={<VoiceCloneCreatePage />} />
             <Route path="/voice/new/builtin" element={<VoiceBuiltinCreatePage />} />

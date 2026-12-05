@@ -45,6 +45,16 @@ export function registerModels(app: FastifyInstance, svc: MirliService): void {
     return reply.code(202).send({ job_id: job.id });
   });
 
+  /** Switch back to the runtime version the last update replaced. */
+  app.post("/api/models/audiocpp/engine/rollback", async () => {
+    try {
+      return await svc.rollbackAudiocppEngine();
+    } catch (exc) {
+      if (exc instanceof audiocppBinary.InstallError) throw new HttpError(409, exc.message);
+      throw exc;
+    }
+  });
+
   app.get<IdParams>("/api/models/:model_id", async (request) => {
     try {
       return await svc.getModel(request.params.model_id);

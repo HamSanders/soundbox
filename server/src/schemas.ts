@@ -244,6 +244,12 @@ export interface ModelInfo {
   installed_deps: boolean;
   auto_installable: boolean;
   manual_install_reason?: string | null;
+  /** audio.cpp models: the oldest runtime that runs this one (`0.7.2`), or
+   *  null when any runtime Mirli installs will do. */
+  min_runtime_version?: string | null;
+  /** The runtime in use is older than `min_runtime_version`. The status is
+   *  then `needs_runtime`, and updating the runtime fixes it. */
+  runtime_outdated?: boolean;
   install_command?: string | null;
   error?: string | null;
   /** Set alongside `error` when the adapter could not report its status. */
@@ -401,6 +407,7 @@ export type FailureTopic =
   | "paging_file"
   | "backend_mismatch"
   | "runtime_missing"
+  | "runtime_outdated"
   | "disk_full"
   | "hf_gated"
   | "hf_unreachable"
@@ -459,7 +466,8 @@ export interface Job {
     | "selftest"
     | "transcribe"
     | "train_voice"
-    | "install_trainer";
+    | "install_trainer"
+    | "sing";
   status: JobStatus;
   phase: JobPhase;
   progress: number;

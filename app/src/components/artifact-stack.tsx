@@ -30,7 +30,7 @@ import type { LucideIcon } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 import { useDragOut } from "@/hooks/use-drag-out";
-import type { PopOutAt } from "@/lib/popout";
+import { NOT_A_GRIP, type PopOutAt } from "@/lib/popout";
 import { cn } from "@/lib/utils";
 
 /** No panel can be dragged smaller than this. Below it the body is a sliver
@@ -102,9 +102,19 @@ export interface Artifact {
 export function ArtifactStack({
   artifacts,
   className,
+  panelClassName,
+  onPickUp,
 }: {
   artifacts: Artifact[];
   className?: string;
+  /** The panels' surface, in place of the solid card (the singing booth's glass). */
+  panelClassName?: string;
+  /**
+   * A press on a panel's header that is not on one of its controls: the
+   * layout around the stack picks the panel up to move it somewhere else
+   * (the singing booth's docks). Takes over from drag-out when given.
+   */
+  onPickUp?: (id: string, event: React.PointerEvent<HTMLElement>) => void;
 }) {
   const [closed, setClosed] = useState<Set<string>>(
     () => new Set(artifacts.filter((a) => a.defaultOpen === false).map((a) => a.id)),
@@ -266,11 +276,15 @@ export function ArtifactStack({
             <section
               aria-label={artifact.label}
               className={cn(
-                "border-border bg-card flex min-h-0 flex-col overflow-hidden rounded-xl border",
+                "flex min-h-0 flex-col overflow-hidden",
+                panelClassName ?? "border-border bg-card rounded-xl border",
                 open && "flex-1",
               )}
             >
-              <StackHeader onPopOut={artifact.onPopOut}>
+              <StackHeader
+                onPopOut={artifact.onPopOut}
+                onPickUp={onPickUp ? (e) => onPickUp(artifact.id, e) : undefined}
+              >
                 {artifact.pinned ? (
                   // No control at all rather than a disabled one: a greyed-out
                   // chevron invites a click that will never do anything.
@@ -357,20 +371,30 @@ export function ArtifactStack({
  */
 function StackHeader({
   onPopOut,
+  onPickUp,
   children,
 }: {
   onPopOut?: (at: PopOutAt) => void;
+  onPickUp?: (event: React.PointerEvent<HTMLElement>) => void;
   children: ReactNode;
 }) {
-  const { outside, handlers } = useDragOut(onPopOut);
+  const { outside, handlers } = useDragOut(onPickUp ? undefined : onPopOut);
   return (
     <div
       className={cn(
         "flex shrink-0 items-center gap-2 px-2 py-1.5",
-        onPopOut && "touch-none select-none",
+        (onPopOut || onPickUp) && "touch-none select-none",
+        onPickUp && "cursor-grab active:cursor-grabbing",
         outside && "bg-primary/10 ring-primary ring-2 ring-inset",
       )}
-      {...handlers}
+      {...(onPickUp
+        ? {
+            onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+              if (e.button !== 0 || (e.target as Element).closest(NOT_A_GRIP)) return;
+              onPickUp(e);
+            },
+          }
+        : handlers)}
     >
       {children}
     </div>

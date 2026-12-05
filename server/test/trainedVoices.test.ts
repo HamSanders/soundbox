@@ -183,8 +183,12 @@ describe("trained singing voices", { timeout: 30_000 }, () => {
   let app: FastifyInstance;
   let dataDir: string;
   let fake: FakeApplio;
+  let savedSing: string | undefined;
 
   beforeAll(async () => {
+    // The trainer API is pulled from releases until singing is ready.
+    savedSing = process.env.MIRLI_SING;
+    process.env.MIRLI_SING = "1";
     dataDir = await mkdtemp(join(tmpdir(), "mirli-trained-voice-test-"));
     app = buildApp(new Config(dataDir), { serveUi: false });
     await app.ready();
@@ -203,6 +207,8 @@ describe("trained singing voices", { timeout: 30_000 }, () => {
   afterAll(async () => {
     await app.close();
     await rm(dataDir, { recursive: true, force: true });
+    if (savedSing === undefined) delete process.env.MIRLI_SING;
+    else process.env.MIRLI_SING = savedSing;
   });
 
   async function create(name: string): Promise<string> {
@@ -514,5 +520,24 @@ describe("trained singing voices", { timeout: 30_000 }, () => {
     const del = await app.inject({ method: "DELETE", url: `/api/voices/${id}`, headers: { "x-soundbox": "1" } });
     expect(del.statusCode).toBe(204);
     expect(existsSync(join(dataDir, "voice-models", id))).toBe(false);
+  });
+});
+
+describe("singing-voice training is off unless MIRLI_SING=1", () => {
+  it("serves no trainer API by default", async () => {
+    const saved = process.env.MIRLI_SING;
+    delete process.env.MIRLI_SING;
+    const dir = await mkdtemp(join(tmpdir(), "mirli-nosing-"));
+    const app = buildApp(new Config(dir), { serveUi: false });
+    try {
+      await app.ready();
+      expect((await app.inject({ url: "/api/trainer" })).statusCode).toBe(404);
+      const create = await app.inject({ method: "POST", url: "/api/voices/trained", payload: { name: "x", consent: true } });
+      expect(create.statusCode).toBe(404);
+    } finally {
+      await app.close();
+      await rm(dir, { recursive: true, force: true });
+      if (saved !== undefined) process.env.MIRLI_SING = saved;
+    }
   });
 });

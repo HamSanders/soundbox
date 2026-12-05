@@ -7,14 +7,15 @@ to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **audio.cpp updates itself when a model needs it.** Mirli used to install audio.cpp once and keep that version for good, so a newer model such as CosyVoice3 failed with "unsupported model family". Catalogue entries now carry the oldest audio.cpp they run on, a model on a runtime that is too old shows **Needs update**, and downloading it updates the runtime first. **Update runtime** in Models and Settings installs the newest release whenever one is out. The new version installs beside the old one and Mirli only switches once it starts, so a failed update leaves the old one working; `POST /api/models/audiocpp/engine/rollback` goes back.
 - **The daily update check is counted.** mirli.app now keeps the count it always described (per day, version and platform, nothing else) in its own database table, readable by the maintainer through a token-protected `/api/counts`. What the app sends is unchanged.
 - Contact addresses on the press page and an Investors link in the site footer.
 - **A privacy page.** /docs/privacy lists every request the app makes on its own, and the home footer links to it.
-- **Train your own singing voice.** Voice Lab → Singing voices trains a model of one singer's voice from 1 to 60 minutes of their recordings (about 10 is plenty): upload takes, record them, or add a folder, confirm it is your voice or the singer agreed, and train on your NVIDIA GPU (about 20 minutes for 7 minutes of singing). Singing Voices has its own place in the sidebar, and a trained voice shows up in Convert vocals, where "Match the voice's octave" shifts your vocal into the voice's range for you. Training needs a one-time install of about 7 GB; nothing leaves your computer.
-- **Convert vocals.** A new page beside the Voice Lab sings a recorded vocal again in another voice, keeping the melody, timing and words. Upload, record or pick a vocal, optionally strip the instrumental first, pick a cloned voice (Seed-VC singing) or one of RVC's voices, shift the pitch by semitones, set the strength, and run several conversions at once. Every take lands in your library. Voices you train under Singing voices appear there too. `POST /api/convert` takes the same new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
+- **Singing, off for now.** Training your own singing voice, Convert vocals and text to vocals are built but hidden until they're ready. Developers can turn them on with `VITE_SING=1` (app build) and `MIRLI_SING=1` (server), which otherwise serves no trainer or sing API. `POST /api/convert` works either way and takes new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
 
 ### Changed
 - **A sound's page has the same header as a music track's or a voice's:** a squircle cover as tall as the words beside it, the kicker, title, details line, prompt and actions. The extra play button above the waveform is gone; the waveform player plays.
+- **The home page leads with the agent section.** "Let your coding agent make the sounds" now comes right after the hero, and the game audio page links the Claude Code + Godot walkthrough from its sound-pass point.
 - **The home page, /mcp and the press kit mention the agent skills,** including the full game sound pass, and link the Claude Code + Godot walkthrough.
 - **Music track pages say "a rented 24 GB GPU"** for the tracks that weren't rendered on the desktop card.
 - **The sound effects page has a side rail, like the music page.** Jump straight to Games, Film & video, World & nature and the other families instead of scrolling one long page. The gap that sat under its panel is gone.
@@ -23,13 +24,19 @@ to follow [Semantic Versioning](https://semver.org/).
 - **A calmer home page under the hero.** The three picture cards after the hero are now one line of text and a row of chips, with more space around them.
 
 ### Fixed
+- **mirli.app shows its own page for a missing or broken page.** A link to an address that does not exist, or a page that fails while loading, now gets a "Page not found" or "This page failed to load" page in the site's own frame, with links back in, instead of the router's developer error screen. In `vite dev`, `/developers/index.md` and each `/docs/<page>/index.md` are now served too, so the "This page as Markdown" link works locally.
 - **The site's Linux, tool and model counts agree.** Linux has had an AppImage and .deb since 0.6.0, but several pages still said to run it from source. Every page now says 27 MCP tools and 63 opt-in models.
 - **The download count on the site counts installers only.** It used to add in update checks and signature files, which roughly tripled it.
-- **Long ACE-Step extends no longer go silent every 30 seconds.** Extending past the model's maximum runs in passes, and each pass wrote a song ending into its last few seconds, so the finished take had about 3 seconds of dead air at every seam. Each pass now renders a few seconds past what it keeps and drops that ending, and the next pass continues from the music before it. Lyrics are still given whole to every pass, so very long extends can repeat a chorus.
-- **The desktop app opens even while a development server is running.** `npm run dev` puts its server on the app's port, 17494, without the app's pages. The desktop app connected to it and showed a line of JSON saying the UI is not bundled. It now connects only to a server that serves the app. Otherwise it starts its own on the next free port.
 
 ### Removed
 - **The 'not confirmed on a Mac' caveats** are gone from the site, README and press kit, and the voices page no longer counts how many voice models were verified end to end. Each model page still shows its own status.
+
+## [0.7.4] - 2026-12-03
+
+### Fixed
+- **Voice cloning works on CosyVoice3, VoxCPM2 and Qwen3-TTS Base** ([#267](https://github.com/HamSanders/soundbox/issues/267)). VoxCPM2 and Qwen3-TTS Base now show up on the clone page. CosyVoice3 no longer fails with "flow requires generated speech tokens". Mirli now passes your clips' transcripts to the models that use them. When a clip has no transcript, CosyVoice3 and Qwen3-TTS clone from the audio alone instead.
+- **Long ACE-Step extends no longer go silent every 30 seconds.** Extending past the model's maximum runs in passes, and each pass wrote a song ending into its last few seconds, so the finished take had about 3 seconds of dead air at every seam. Each pass now renders a few seconds past what it keeps and drops that ending, and the next pass continues from the music before it. Lyrics are still given whole to every pass, so very long extends can repeat a chorus.
+- **The desktop app opens even while a development server is running.** `npm run dev` puts its server on the app's port, 17494, without the app's pages. The desktop app connected to it and showed a line of JSON saying the UI is not bundled. It now connects only to a server that serves the app. Otherwise it starts its own on the next free port.
 
 ## [0.7.3] - 2026-12-01
 

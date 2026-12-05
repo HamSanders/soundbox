@@ -6,10 +6,10 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { constants as fsConstants, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { constants as fsConstants, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { copyFile, mkdtemp, rename, rm, unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, join, resolve, extname } from "node:path";
 
 import * as dsp from "./audio/dsp.js";
 import { extendWindowed as extendInPasses } from "./audio/extendWindowed.js";
@@ -48,7 +48,9 @@ import { HistoryStore } from "./history.js";
 import { DOWNLOAD_FAILURES_FILE, DownloadFailureStore } from "./models/downloadFailures.js";
 import { ModelManager } from "./models/manager.js";
 import * as audiocppBinary from "./models/audiocppBinary.js";
+import { compareVersions, normalizeVersion, parseVersion } from "./models/audiocppVersion.js";
 import { migrateLayout } from "./models/audiocppMigrate.js";
+import { cloneTranscriptOptions } from "./models/cloneTranscript.js";
 import { withRequirements } from "./models/params.js";
 import { llmModelSpec } from "./models/llmCatalog.js";
 import { CancelledJob, ModelError, StreamUnsupported } from "./errors.js";
@@ -86,6 +88,16 @@ export interface AudioCppRuntimeStatus {
   /** MIRLI_AUDIOCPP_BIN when set. It outranks any install, so while it names
    *  a missing file the app offers to fix the variable, not an install. */
   env_override: string | null;
+  /** The newest audio.cpp release (`v0.9.7`), when the update check is on
+   *  and GitHub answered; null otherwise. */
+  latest_version: string | null;
+  /** A managed runtime older than `latest_version`: Update runtime installs it
+   *  beside the current one and switches once it starts. Never true for a
+   *  binary of the user's own, which Mirli does not replace. */
+  update_available: boolean;
+  /** Downloaded models the runtime in use is too old for. Updating fixes
+   *  them when the runtime is managed. */
+  outdated_models: string[];
 }
 import { coverArtPrompt, voiceAvatarPrompt } from "./image/prompts.js";
 import { imageModelSpec } from "./image/catalog.js";
@@ -1629,6 +1641,8 @@ export class MirliService {
         );
       }
       requestOptions.reference_text = samples.map((s) => s.reference_text!.trim()).join(" ");
+    } else {
+      Object.assign(requestOptions, cloneTranscriptOptions(family, voice.samples ?? [], requestOptions));
     }
     return { refPath, builtinId: null, requestOptions };
   }
@@ -1658,7 +1672,7 @@ export class MirliService {
   importSound(
     audio: dsp.Audio,
     sampleRate: number,
-    options: { name: string; source: string; projectId?: string | null },
+    options: { name: string; source: string; projectId?: string | null; normalize?: boolean },
   ): Sound {
     return this.writeSound(audio, sampleRate, {
       model: options.source,
@@ -1669,7 +1683,7 @@ export class MirliService {
       cfg: null,
       projectId: options.projectId ?? null,
       trim: false,
-      normalize: true,
+      normalize: options.normalize ?? true,
     });
   }
 
@@ -3021,6 +3035,75 @@ export class MirliService {
     }
   }
 
+  /**
+   * Make a trained voice from an RVC model that already exists: a `.pth`
+   * (with its `.index`, if there is one) trained elsewhere, in Applio or by
+   * hand. The files are copied in, the voice is ready at once, and nothing
+   * is trained. A portrait and a demo song can come along for the voice's
+   * card. Paths are on this machine; the route checks them.
+   */
+  async importTrainedModel(
+    voiceId: string,
+    files: {
+      model: string;
+      index?: string | null;
+      portrait?: string | null;
+      demo?: string | null;
+      f0_median_hz?: number | null;
+      epochs?: number | null;
+      dataset_s?: number | null;
+      sample_rate?: number | null;
+    },
+  ): Promise<Voice> {
+    const voice = this.trainedVoice(voiceId);
+    if (voice.trained.status === "training") throw new ModelError(`'${voice.name}' is training. Wait for it, then import.`);
+    const dir = this.trainedVoiceDir(voiceId);
+    mkdirSync(dir, { recursive: true });
+    await copyFile(files.model, join(dir, "model.pth"));
+    await rm(join(dir, "model.index"), { force: true });
+    if (files.index) await copyFile(files.index, join(dir, "model.index"));
+    for (const [what, from] of [["portrait", files.portrait], ["demo", files.demo]] as const) {
+      for (const old of readdirSync(dir).filter((n) => n.startsWith(`${what}.`))) await rm(join(dir, old), { force: true });
+      if (from) await copyFile(from, join(dir, `${what}${extname(from).toLowerCase()}`));
+    }
+    // The portrait is the voice's avatar too, wherever a voice is shown.
+    if (files.portrait) {
+      const name = `voice-${voiceId}${extname(files.portrait).toLowerCase()}`;
+      await copyFile(files.portrait, join(this.config.paths.artwork, name));
+      const previous = this.db.setVoiceArtwork(voiceId, name);
+      if (previous && previous !== name) await this.image.deleteArtwork(previous);
+    }
+    this.db.setTrainedInfo(voiceId, {
+      status: "ready",
+      f0_median_hz: files.f0_median_hz ?? null,
+      sample_rate: files.sample_rate ?? 40000,
+      epochs: files.epochs ?? null,
+      has_index: Boolean(files.index),
+      dataset_s: files.dataset_s ?? null,
+      train_s: null,
+      trained_at: now(),
+      last_error: null,
+    });
+    return this.db.getVoice(voiceId)!;
+  }
+
+  /** A ready trained voice, as the sing pipeline wants it (sing.ts). */
+  singVoice(voiceId: string): { id: string; name: string; slug: null; median_hz: number; pth: string; index: string | null } | null {
+    const voice = this.db.getVoice(voiceId);
+    if (!voice || voice.kind !== "trained" || voice.trained?.status !== "ready") return null;
+    const files = this.trainedModelFiles(voiceId);
+    if (!files) return null;
+    return { id: voiceId, name: voice.name, slug: null, median_hz: voice.trained.f0_median_hz ?? 0, pth: files.model, index: files.index };
+  }
+
+  /** A trained voice's portrait or demo song, if it has one. */
+  trainedVoiceAsset(voiceId: string, what: "portrait" | "demo"): string | null {
+    const dir = this.trainedVoiceDir(voiceId);
+    if (!existsSync(dir)) return null;
+    const name = readdirSync(dir).find((n) => n.startsWith(`${what}.`));
+    return name ? join(dir, name) : null;
+  }
+
   /** Paths a ready trained voice converts with. */
   private trainedModelFiles(voiceId: string): { model: string; index: string | null } | null {
     const dir = this.trainedVoiceDir(voiceId);
@@ -4293,6 +4376,19 @@ export class MirliService {
    */
   async audiocppRuntime(): Promise<AudioCppRuntimeStatus> {
     const engine = await audiocppBinary.status();
+    // The one GitHub request this makes goes under the update check's switch:
+    // off there means off here (docs/PRIVACY.md). Only a managed runtime is
+    // ours to update, so nothing is asked for anyone else's.
+    const latest =
+      engine.source === "managed" && this.updates.status().enabled
+        ? await audiocppBinary.latestReleaseTag()
+        : null;
+    const current = engine.runtime_version ?? normalizeVersion(engine.version);
+    const outdated: string[] = [];
+    for (const info of await this.models.listInfo()) {
+      // Downloaded and held back only by the runtime's age.
+      if (info.runtime_outdated && info.status === "needs_runtime") outdated.push(info.id);
+    }
     return {
       mode: this.config.settings.audiocpp_mode,
       engine,
@@ -4301,7 +4397,18 @@ export class MirliService {
       install_job_id:
         this.audiocppInstall?.jobId ?? this.jobs.findActive("download", "audiocpp-engine")?.id ?? null,
       env_override: audiocppBinary.binaryOverride(),
+      latest_version: latest,
+      update_available:
+        latest !== null && current !== null && parseVersion(latest) !== null && compareVersions(latest, current) > 0,
+      outdated_models: outdated,
     };
+  }
+
+  /** Go back to the runtime version an update replaced. */
+  async rollbackAudiocppEngine(): Promise<AudioCppRuntimeStatus> {
+    await audiocppBinary.rollback();
+    this.models.runtime.binaryChanged();
+    return await this.audiocppRuntime();
   }
 
   /**
@@ -4332,10 +4439,20 @@ export class MirliService {
    * names the variable as what to fix.
    */
   private async ensureAudiocppEngineFor(modelId: string, handle: JobHandle): Promise<void> {
-    if (!(this.models.get(modelId) instanceof AudioCppModel)) return;
+    const model = this.models.get(modelId);
+    if (!(model instanceof AudioCppModel)) return;
     if (audiocppBinary.binaryOverride() !== null) return;
-    if ((await audiocppBinary.findBinary()) !== null) return;
-    await this.installAudiocppEngine(handle);
+    const binary = await audiocppBinary.findBinary();
+    if (binary === null) {
+      await this.installAudiocppEngine(handle);
+      return;
+    }
+    // A managed runtime older than this model: update it on the way, the same
+    // as installing a missing one. A copy on PATH is the user's, so the
+    // download goes ahead and the model reports what to update.
+    if (audiocppBinary.isManagedPath(binary) && !(await model.depsInstalled())) {
+      await this.installAudiocppEngine(handle);
+    }
   }
 
   /**
@@ -4367,6 +4484,9 @@ export class MirliService {
     this.audiocppInstall = entry;
     try {
       await done;
+      // The running audiocpp_server is the old binary: the next request
+      // starts the new one.
+      this.models.runtime.binaryChanged();
     } finally {
       if (this.audiocppInstall === entry) this.audiocppInstall = null;
     }

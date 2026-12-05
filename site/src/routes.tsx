@@ -1,6 +1,7 @@
 import type { RouteRecord } from "vite-react-ssg";
 
 import { Layout } from "./layout";
+import { RouteError } from "./routes/route-error";
 import { DocsPage } from "./routes/docs";
 import { DocsIndexPage } from "./routes/docs-index";
 import { DocPageRoute } from "./routes/doc";
@@ -45,6 +46,9 @@ export const routes: RouteRecord[] = [
     path: "/",
     Component: Layout,
     entry: "src/layout.tsx",
+    // A miss or a render error gets the site's own page, not React Router's
+    // developer screen. See routes/route-error.tsx.
+    errorElement: <RouteError />,
     children: [
       {
         // The front door. This used to redirect to /sfx because the landing

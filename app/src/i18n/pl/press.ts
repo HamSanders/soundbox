@@ -41,7 +41,7 @@ const press: Messages["press"] = {
       runsOn: {
         term: "Działa na",
         detail:
-          "Twoim własnym komputerze. GPU NVIDIA korzystają z CUDA, a Apple silicon z Metal, choć żaden ze zweryfikowanych modeli nie został jeszcze potwierdzony na Macu. Bez obsługiwanego GPU działa na CPU, gdzie klip zajmuje minuty zamiast sekund. Po pobraniu wag działa offline.",
+          "Twoim własnym komputerze. GPU NVIDIA korzystają z CUDA, a Apple silicon z Metal. Bez obsługiwanego GPU działa na CPU, gdzie klip zajmuje minuty zamiast sekund. Po pobraniu wag działa offline.",
       },
       runtime: {
         term: "Środowisko uruchomieniowe",
@@ -61,12 +61,12 @@ const press: Messages["press"] = {
       install: {
         term: "Instalacja",
         detail:
-          "Instalatory na Windows 10 i 11 (x64) oraz macOS (Apple silicon i Intel). Docker dla serwera bez interfejsu graficznego, a Linux ze źródeł.",
+          "Instalatory na Windows 10 i 11 (x64) oraz macOS (Apple silicon i Intel). Linux x64 jako AppImage lub .deb oraz Docker dla serwera bez interfejsu graficznego.",
       },
       agents: {
         term: "Dla agentów",
         detail:
-          "Serwer MCP z narzędziami ({tools}) dla Claude Code, Cursor i każdego innego klienta MCP oraz lokalne HTTP API.",
+          "Serwer MCP z narzędziami ({tools}) dla Claude Code, Cursor i każdego innego klienta MCP, trzy skille agenta (w tym pełne udźwiękowienie gry) oraz lokalne HTTP API.",
       },
       data: {
         term: "Dane",
@@ -222,7 +222,7 @@ const press: Messages["press"] = {
   contact: {
     title: "Kontakt",
     email:
-      "W sprawie wywiadów, pytań do recenzji albo pliku w innym formacie napisz na <mail>{email}</mail>.",
+      "Założycielem Mirli jest Anthony Saviano. W sprawie wywiadów, pytań do recenzji albo pliku w innym formacie napisz na <mail>{email}</mail>. Inwestorzy i partnerzy mogą pisać na <invest>{investorEmail}</invest>.",
     issue:
       "W sprawie wywiadów, pytań do recenzji albo pliku w innym formacie <issue>otwórz zgłoszenie na GitHubie</issue>.",
   },

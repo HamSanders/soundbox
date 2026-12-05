@@ -40,6 +40,11 @@ const mcp: Messages["mcp"] = {
     hear: "Nghe một tiếng cửa tương tự",
     caption:
       "Bước thứ hai chỉ là lệnh sao chép shell thông thường, vì bước đầu đã trả về một đường dẫn trên cùng ổ đĩa. Lời thoại trong chat được viết cho minh họa này; lệnh gọi và dạng kết quả là thật.",
+    longer: "Muốn xem một phiên dài hơn, hãy xem <post>Claude Code làm sáu âm thanh cho một game Godot</post>, có cả các lệnh gọi thật, một đoạn jingle bị hỏng và lần làm lại.",
+  },
+  skills: {
+    title: "Kỹ năng",
+    body: "Mirli còn đi kèm ba kỹ năng agent. Một cái làm từng hiệu ứng âm thanh, một cái viết và lồng tiếng cho cảnh và câu chuyện, còn một cái làm trọn một lượt âm thanh: đọc mã của game, xác định mọi âm thanh cần có, tạo ra rồi gắn vào. Cài từ trang Agents của ứng dụng, hoặc bằng <code>soundbox skills install</code>, và Claude Code sẽ dùng được. Cursor và Codex dùng chung các kỹ năng này. <docs>Kỹ năng hoạt động thế nào</docs>.",
   },
   tools: {
     title: "Các công cụ agent nhận được",

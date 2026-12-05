@@ -4,14 +4,13 @@
 
 **ElevenLabs と Suno に代わる、無料・オープンソースのローカルアプリ。**
 
-AI による効果音の生成、作曲と歌の生成、音声合成、ボイスクローンを、オープンウェイトのモデルを使って自分の GPU で行うアプリです。すべてをマルチトラックのタイムラインに並べたり、音声をゲームやチャットエージェントにストリーミングしたり、Claude Code、Cursor などの MCP エージェントに操作を任せたりできます。アカウントもクレジットも不要で、オフラインでも動きます。MIT ライセンスです。
+AI による効果音の生成、作曲と歌の生成、音声合成、ボイスクローンを、オープンウェイトのモデルを使って自分のコンピューターで行うアプリです。すべてをマルチトラックのタイムラインに並べたり、音声をゲームやチャットエージェントにストリーミングしたり、Claude Code、Cursor などの MCP エージェントに操作を任せたりできます。アカウントもクレジットも不要で、オフラインでも動きます。MIT ライセンスです。
 
 [ダウンロード](#ダウンロード) · [機能](#機能) · [エージェント向け](#エージェント向け) · [モデル](#モデル) · [ドキュメント](#ドキュメント) · [Web サイト](https://mirli.app/ja/) · [Patreon](https://patreon.com/soundboxai)
 
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-br.md) · [简体中文](README.zh-cn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · **日本語** · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [Polski](README.pl.md)
 
 [![最新リリース](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
-[![ダウンロード数](https://img.shields.io/github/downloads/HamSanders/soundbox/total?label=downloads)](https://github.com/HamSanders/soundbox/releases)
 [![MIT ライセンス](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![MCP サーバー](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -26,7 +25,7 @@ AI による効果音の生成、作曲と歌の生成、音声合成、ボイ�
 
 ## 機能
 
-**効果音と環境音。** 素材、動作、空間を入力すると、フォーリー、ゲーム用の効果音、UI 音、継ぎ目のない環境音ループが WAV ファイルで手に入ります。[600 本のサンプルを聴く](https://mirli.app/ja/sfx/) · [プロンプトのガイド](../../docs/GENERATING.md)
+**効果音と環境音。** 素材、動作、空間を入力すると、フォーリー、ゲーム用の効果音、UI 音、継ぎ目のない環境音ループが WAV ファイルで手に入ります。[サンプルを聴く](https://mirli.app/ja/sfx/) · [プロンプトのガイド](../../docs/GENERATING.md)
 
 **音楽と歌。** スタイルのプロンプトからインスト曲やループを、歌詞からボーカル入りのフルソングを作れます。曲の延長、別スタイルでのカバー、一部分のリペイントもできます。[曲を聴く](https://mirli.app/ja/music/)
 
@@ -81,7 +80,7 @@ AI による効果音の生成、作曲と歌の生成、音声合成、ボイ�
 |---|---|
 | NVIDIA GPU (Windows、Linux) | CUDA。検証済みのモデルなら数 GB の VRAM で足ります。MiniMax Music 3 は約 10 GB 必要です。 |
 | AMD または Intel の GPU | `MIRLI_AUDIOCPP_BACKEND=vulkan` を設定しない限り CPU で動きます ([設定方法](../../docs/AUDIOCPP-BINARY.md#choose-a-backend))。検証済みモデルでの Vulkan の動作はまだ確認できていません。報告を歓迎します。 |
-| Apple シリコン | Metal。インストーラーはありますが、検証済みモデルの Mac での動作はまだ確認できていません。 |
+| Apple シリコン | Metal。 |
 | 専用 GPU なし | 動きますが遅く、GPU なら数秒のクリップが CPU では数分かかります。 |
 
 Docker とソースからの実行 (Linux arm64 を含む) は[ソースから実行](#ソースから実行)をご覧ください。
@@ -210,7 +209,7 @@ OpenAI のベース URL を設定できるものなら、Mirli を音声に使�
 
 **GPU は必要ですか?** いいえ。ただし CPU での生成は遅くなります。目安は上のハードウェアの表をご覧ください。
 
-**Mac で動きますか?** Apple シリコンと Intel 向けのインストーラーがあり、audio.cpp は Metal で動きます。ただし検証済みモデルの Mac での動作はまだ確認できていないため、報告を歓迎します。
+**Mac で動きますか?** Apple シリコンと Intel 向けのインストーラーがあり、audio.cpp は Metal で動きます。
 
 **アンインストールするには?** アプリと `~/.mirli` を削除してください。解約するアカウントはなく、アップロードされたものもありません。
 
@@ -226,6 +225,6 @@ OpenAI のベース URL を設定できるものなら、Mirli を音声に使�
 
 ## ライセンス
 
-Mirli は [MIT](../../LICENSE) です。モデルのウェイトは違います。各ウェイトには独自のライセンスがあり、生成した音声で何ができるかは、それを作ったモデルのライセンスで決まります。声をクローンするのは、使用の許可を得ている声だけにしてください。Mirli はあなたの指示でウェイトをダウンロードするだけで、再配布はしません。`site/public/` 以下のサンプル素材はサードパーティのモデルで生成したもので、その出所は [ASSETS.md](../../ASSETS.md) に記載しています。
+Mirli は [MIT](../../LICENSE) です。モデルのウェイトは違います ([詳細](../../MODEL-WEIGHTS.md))。各ウェイトには独自のライセンスがあり、生成した音声で何ができるかは、それを作ったモデルのライセンスで決まります。声をクローンするのは、使用の許可を得ている声だけにしてください。Mirli はあなたの指示でウェイトをダウンロードするだけで、再配布はしません。`site/public/` 以下のサンプル素材はサードパーティのモデルで生成したもので、その出所は [ASSETS.md](../../ASSETS.md) に記載しています。
 
 Mirli の名前とロゴは商標であり、MIT ライセンスの対象外です。使い方は [TRADEMARK.md](../../TRADEMARK.md) にあります。要するに、Mirli について話すのは自由ですが、フォークには別の名前を付けてください。

@@ -15,22 +15,17 @@ const home: Messages["home"] = {
     noGpu: "Nie masz karty graficznej? <cloud>Zapisz się na listę oczekujących Mirli Cloud</cloud>",
   },
   makes: {
-    eyebrow: "Co tworzy",
+    /** Screen-reader heading for the section; the visible text is `line`. */
     title: "Efekty dźwiękowe, muzyka i głosy AI",
-    sfx: {
-      title: "Efekty dźwiękowe",
-      body: "Opisz materiał, akcję i przestrzeń, a dostaniesz plik WAV z zapisanym obok promptem i seedem.",
-      cta: "Przeglądaj efekty dźwiękowe",
-    },
-    music: {
-      title: "Muzyka, z tekstem lub bez",
-      body: "Prompt stylu daje utwór instrumentalny. Dodaj tekst piosenki, a model, który śpiewa, zrobi resztę.",
-      cta: "Posłuchaj utworów",
-    },
-    voice: {
-      title: "Synteza mowy i klonowanie głosu",
-      body: "Przeczytaj scenariusz na głos albo sklonuj głos z krótkiego klipu i obsadź nim kwestie w scenariuszu.",
-      cta: "Jak działają głosy",
+    line: "Efekty dźwiękowe, muzyka i głosy AI, tworzone na twoim własnym komputerze.",
+    /** The first three link to their pages; the rest are plain facts. */
+    chips: {
+      sfx: "Efekty dźwiękowe",
+      music: "Muzyka",
+      voices: "Głosy",
+      gpu: "Działa na twoim GPU",
+      offline: "Działa offline",
+      openSource: "Open source",
     },
   },
   studio: {
@@ -45,6 +40,7 @@ const home: Messages["home"] = {
     body: "Mirli uruchamia serwer MCP, więc Claude Code, Cursor albo dowolny klient MCP może generować dźwięk i wrzucać pliki prosto do twojego projektu. Uruchom aplikację, a potem wpisz:",
     connect: "Podłącz agenta",
     reference: "Dokumentacja API i MCP",
+    skills: "Albo zleć mu całą robotę. Mirli ma trzy skille agenta dla Claude Code, więc jedno zdanie w rodzaju „dodaj dźwięk do mojej gry” daje listę potrzebnych dźwięków, a każdy z nich zostaje wygenerowany i podpięty. Ty sprawdzasz, co zrobił. <watch>Zobacz, jak Claude Code robi to w grze w Godot</watch>.",
   },
   compare: {
     eyebrow: "Porównanie",
@@ -93,12 +89,12 @@ const home: Messages["home"] = {
       mac: {
         question: "Czy działa na Macu?",
         answer:
-          "Są instalatory dla Maków z Apple silicon i z Intelem oraz dla Windows 10 i 11. Żaden ze zweryfikowanych modeli nie został jeszcze potwierdzony na Macu, więc traktuj aplikację na Macu jako nieprzetestowaną. Na Linuksie uruchamiasz ją ze źródeł.",
+          "Są instalatory dla Maków z Apple silicon i z Intelem oraz dla Windows 10 i 11. Są też instalatory na Linuksa, jako AppImage lub .deb.",
       },
       models: {
         question: "Jakie modele uruchamia?",
         answer:
-          "Cztery są zweryfikowane od początku do końca i włączone domyślnie: Stable Audio 3.0 SFX, Stable Audio 3.0 Small Music, ACE-Step 1.5 Turbo i MiniMax Music 3. Dziesiątki kolejnych możesz włączyć na stronie Models, a licencję każdego zobaczysz przed pobraniem.",
+          "Cztery są zweryfikowane od początku do końca i włączone domyślnie: Stable Audio 3.0 SFX, Stable Audio 3.0 Small Music, ACE-Step 1.5 Turbo i MiniMax Music 3. Kolejne 63 możesz włączyć na stronie Models, a licencję każdego zobaczysz przed pobraniem.",
       },
       renamed: {
         question: "Czy to nie nazywało się Soundbox?",
@@ -132,6 +128,8 @@ const home: Messages["home"] = {
     models: "Modele i licencje",
     api: "API i MCP",
     press: "Materiały prasowe",
+    investors: "Inwestorzy",
+    privacy: "Prywatność",
     install: "Instalacja",
     guides: "Poradniki",
     elevenlabs: "Alternatywa dla ElevenLabs",

@@ -37,6 +37,7 @@ import { TimelineBanner } from "@/components/timeline-banner";
 import { MARK_WEIGHT, M_HEIGHT, M_PATH, M_WIDTH } from "@/lib/brand-geometry";
 import {
   github,
+  isInstaller,
   LATEST_RELEASE_URL as LATEST_URL,
   megabytes,
   PLATFORMS,
@@ -304,9 +305,14 @@ function Lit({
   );
 }
 
-/** GitHub's download count for every file on a release, as its API reports it. */
+/**
+ * Installer downloads on a release. GitHub's count also includes update checks
+ * and signature files, which would roughly triple the number.
+ */
 function installCount(assets: ReleaseAsset[]): number {
-  return assets.reduce((sum, a) => sum + a.download_count, 0);
+  return assets
+    .filter((a) => isInstaller(a.name))
+    .reduce((sum, a) => sum + a.download_count, 0);
 }
 
 /** A meter readout: a mono caps label over a big display-face number. */
@@ -666,10 +672,10 @@ export function DownloadPage() {
 
           <p className="text-muted-foreground mt-6 text-sm">
             {rich(t.installers.linux, {
-              source: (text) => (
+              latest: (text) => (
                 <a
                   className="text-foreground underline underline-offset-4"
-                  href={`${REPO_URL}#run-from-source`}
+                  href={LATEST_URL}
                 >
                   {text}
                 </a>

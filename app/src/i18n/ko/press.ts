@@ -41,7 +41,7 @@ const press: Messages["press"] = {
       runsOn: {
         term: "실행 환경",
         detail:
-          "내 컴퓨터. NVIDIA GPU는 CUDA, Apple silicon은 Metal을 쓰지만, 검증된 모델 중 Mac에서 확인된 것은 아직 없습니다. 지원되는 GPU가 없으면 CPU에서 실행되며, 클립 하나에 몇 초가 아니라 몇 분이 걸립니다. 웨이트를 다운로드한 뒤에는 오프라인에서 작동합니다.",
+          "내 컴퓨터. NVIDIA GPU는 CUDA, Apple silicon은 Metal을 씁니다. 지원되는 GPU가 없으면 CPU에서 실행되며, 클립 하나에 몇 초가 아니라 몇 분이 걸립니다. 웨이트를 다운로드한 뒤에는 오프라인에서 작동합니다.",
       },
       runtime: {
         term: "런타임",
@@ -61,12 +61,12 @@ const press: Messages["press"] = {
       install: {
         term: "설치",
         detail:
-          "Windows 10 및 11(x64)과 macOS(Apple silicon 및 Intel)용 설치 프로그램. 헤드리스 서버용 Docker, Linux는 소스에서 실행.",
+          "Windows 10 및 11(x64)과 macOS(Apple silicon 및 Intel)용 설치 프로그램. Linux x64는 AppImage 또는 .deb, 헤드리스 서버용으로는 Docker.",
       },
       agents: {
         term: "에이전트용",
         detail:
-          "Claude Code, Cursor 등 모든 MCP 클라이언트를 위한 도구 {tools}개짜리 MCP 서버와 로컬 HTTP API.",
+          "Claude Code, Cursor 등 모든 MCP 클라이언트를 위한 도구 {tools}개짜리 MCP 서버, 에이전트 스킬 세 가지(게임 전체 사운드 작업 포함), 로컬 HTTP API.",
       },
       data: {
         term: "데이터",
@@ -222,7 +222,7 @@ const press: Messages["press"] = {
   contact: {
     title: "연락처",
     email:
-      "인터뷰, 리뷰 관련 문의, 다른 형식의 파일이 필요하시면 <mail>{email}</mail>로 이메일을 보내 주세요.",
+      "Mirli의 창업자는 Anthony Saviano입니다. 인터뷰, 리뷰 관련 문의, 다른 형식의 파일이 필요하시면 <mail>{email}</mail>로 이메일을 보내 주세요. 투자자와 파트너는 <invest>{investorEmail}</invest>로 연락하시면 됩니다.",
     issue:
       "인터뷰, 리뷰 관련 문의, 다른 형식의 파일이 필요하시면 <issue>GitHub에 이슈를 남겨 주세요</issue>.",
   },

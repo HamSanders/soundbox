@@ -50,6 +50,11 @@ export default {
     hear: "Hear a door like it",
     caption:
       "The second step is an ordinary shell copy, because the first step returned a path on the same disk. The chat wording is written for this illustration; the call and its result shape are real.",
+    longer: "For a longer run, see <post>Claude Code making six sounds for a Godot game</post>, with the real calls, a jingle that failed and the retake.",
+  },
+  skills: {
+    title: "Skills",
+    body: "Mirli also ships three agent skills. One makes single sound effects, one writes and voices scenes and stories, and one does a full sound pass: it reads a game's code, works out every sound it needs, generates them and wires them in. Install them from the app's Agents page, or with <code>soundbox skills install</code>, and Claude Code picks them up. Cursor and Codex take the same skills. <docs>How skills work</docs>.",
   },
   tools: {
     title: "The tools your agent gets",

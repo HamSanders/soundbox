@@ -14,22 +14,17 @@ const home: Messages["home"] = {
     noGpu: "没有显卡？<cloud>加入 Mirli Cloud 候补名单</cloud>",
   },
   makes: {
-    eyebrow: "能做什么",
+    /** Screen-reader heading for the section; the visible text is `line`. */
     title: "用 AI 生成音效、音乐和语音",
-    sfx: {
-      title: "音效",
-      body: "描述材质、动作和空间，就能得到一个 WAV 文件，提示词和种子一并保存。",
-      cta: "浏览音效",
-    },
-    music: {
-      title: "音乐，有无歌词都行",
-      body: "一句风格提示词就能生成纯音乐。加上歌词，交给会唱歌的模型完成剩下的部分。",
-      cta: "试听曲目",
-    },
-    voice: {
-      title: "文本转语音和声音克隆",
-      body: "把剧本读出来，或者用一小段音频克隆声音，再把它分配给剧本里的台词。",
-      cta: "了解语音功能",
+    line: "AI 音效、音乐和语音，在你自己的电脑上生成。",
+    /** The first three link to their pages; the rest are plain facts. */
+    chips: {
+      sfx: "音效",
+      music: "音乐",
+      voices: "语音",
+      gpu: "在你的 GPU 上运行",
+      offline: "离线可用",
+      openSource: "开源",
     },
   },
   studio: {
@@ -44,6 +39,7 @@ const home: Messages["home"] = {
     body: "Mirli 内置 MCP 服务器，Claude Code、Cursor 或任何 MCP 客户端都能生成音频，并把文件直接放进你的项目。先启动应用，然后运行：",
     connect: "连接智能体",
     reference: "API 和 MCP 参考",
+    skills: "也可以把整件事交给它。Mirli 为 Claude Code 提供三个智能体技能，只需一句“给我的游戏加上声音”，就能得到所需音效的清单，每个都会生成并接入项目。你只需检查它做了什么。<watch>观看 Claude Code 在 Godot 游戏中完成这一切</watch>。",
   },
   compare: {
     eyebrow: "对比",
@@ -92,12 +88,12 @@ const home: Messages["home"] = {
       mac: {
         question: "能在 Mac 上运行吗？",
         answer:
-          "提供 Apple 芯片和 Intel Mac 的安装包，也有 Windows 10 和 11 的安装包。目前还没有任何已验证的模型在 Mac 上确认可用，所以请把它视为未经测试。Linux 需要从源码运行。",
+          "提供 Apple 芯片和 Intel Mac 的安装包，也有 Windows 10 和 11 的安装包。Linux 同样有安装包，格式为 AppImage 或 .deb。",
       },
       models: {
         question: "支持哪些模型？",
         answer:
-          "有四个模型经过端到端验证并默认启用：Stable Audio 3.0 SFX、Stable Audio 3.0 Small Music、ACE-Step 1.5 Turbo 和 MiniMax Music 3。另外还有几十个可以在 Models 页面开启，下载前都会显示各自的许可证。",
+          "有四个模型经过端到端验证并默认启用：Stable Audio 3.0 SFX、Stable Audio 3.0 Small Music、ACE-Step 1.5 Turbo 和 MiniMax Music 3。另外还有 63 个可以在 Models 页面开启，下载前都会显示各自的许可证。",
       },
       renamed: {
         question: "它以前是不是叫 Soundbox？",
@@ -131,6 +127,8 @@ const home: Messages["home"] = {
     models: "模型与许可证",
     api: "API 与 MCP",
     press: "媒体资料包",
+    investors: "投资者",
+    privacy: "隐私",
     install: "安装",
     guides: "指南",
     elevenlabs: "ElevenLabs 替代品",

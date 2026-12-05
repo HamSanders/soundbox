@@ -24,7 +24,7 @@ const download: Messages["download"] = {
     yours: "你的系统",
     latestRelease: "最新版本",
     linux:
-      "用 Linux？<source>从源码运行</source>。旧版本可在<releases>发布页面</releases>找到。",
+      "用 Linux？<latest>最新版本</latest>提供 AppImage 和 .deb。旧版本可在<releases>发布页面</releases>找到。",
   },
   cloud: {
     soon: "即将推出",
@@ -39,7 +39,7 @@ const download: Messages["download"] = {
     video:
       "30 秒看懂 Mirli：输入提示词，听到音效、音乐和语音，切换模型",
     stars: "GitHub 星标",
-    downloads: "下载量（所有版本）",
+    downloads: "安装包下载量",
     latestDownloads: "最新版本 {count} 次",
     forks: "Fork",
     inside: {

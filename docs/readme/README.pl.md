@@ -6,7 +6,7 @@
 
 Generator efektów dźwiękowych AI, generator muzyki i piosenek AI, synteza mowy
 i klonowanie głosu w jednej aplikacji, która uruchamia modele o otwartych wagach
-na twoim własnym GPU. Ułóż wszystko na wielościeżkowej osi czasu, strumieniuj
+na twoim własnym komputerze. Ułóż wszystko na wielościeżkowej osi czasu, strumieniuj
 mowę do gry albo agenta czatowego, albo pozwól sterować nią Claude Code, Cursor
 lub dowolnemu agentowi MCP. Bez konta, bez kredytów, działa offline. Licencja MIT.
 
@@ -15,7 +15,6 @@ lub dowolnemu agentowi MCP. Bez konta, bez kredytów, działa offline. Licencja 
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-br.md) · [简体中文](README.zh-cn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · **Polski**
 
 [![Najnowsze wydanie](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
-[![Pobrania](https://img.shields.io/github/downloads/HamSanders/soundbox/total?label=downloads)](https://github.com/HamSanders/soundbox/releases)
 [![Licencja MIT](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![Serwer MCP](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -34,7 +33,7 @@ lub dowolnemu agentowi MCP. Bez konta, bez kredytów, działa offline. Licencja 
 
 **Efekty dźwiękowe i ambienty.** Wpisz materiał, akcję i przestrzeń, a dostaniesz
 foley, efekty do gier, dźwięki interfejsu i płynnie zapętlone ambienty jako pliki WAV.
-[Posłuchaj 600 próbek](https://mirli.app/pl/sfx/) · [Poradnik pisania promptów](../../docs/GENERATING.md)
+[Posłuchaj próbek](https://mirli.app/pl/sfx/) · [Poradnik pisania promptów](../../docs/GENERATING.md)
 
 **Muzyka i piosenki.** Utwory instrumentalne i pętle z promptu stylu albo całe
 piosenki z wokalem na podstawie tekstu. Przedłuż utwór, zrób jego cover w innym
@@ -111,7 +110,7 @@ się, gdy go wybierzesz, a najpierw zobaczysz jego licencję.
 |---|---|
 | GPU NVIDIA (Windows, Linux) | CUDA. Kilka GB VRAM wystarcza na zweryfikowane modele; MiniMax Music 3 potrzebuje około 10 GB. |
 | GPU AMD lub Intel | Działa na CPU, chyba że ustawisz `MIRLI_AUDIOCPP_BACKEND=vulkan` ([jak](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)). Vulkan nie jest jeszcze potwierdzony na zweryfikowanych modelach; zgłoszenia mile widziane. |
-| Apple silicon | Metal. Instalatory są; żaden ze zweryfikowanych modeli nie został jeszcze potwierdzony na Macu. |
+| Apple silicon | Metal. |
 | Bez dedykowanego GPU | Działa, ale wolno. Klip, który na GPU zajmuje sekundy, na CPU zajmuje minuty. |
 
 Docker i uruchamianie ze źródeł (także Linux arm64) opisuje sekcja [Uruchamianie ze źródeł](#uruchamianie-ze-źródeł).
@@ -271,8 +270,7 @@ są na jego karcie w aplikacji.
 powyżej mówi, czego się spodziewać.
 
 **Czy działa na Macu?** Są instalatory dla Apple silicon i Intela, a audio.cpp
-działa na Metal. Żaden ze zweryfikowanych modeli nie został jeszcze potwierdzony
-na Macu, więc zgłoszenia są mile widziane.
+działa na Metal.
 
 **Jak odinstalować Mirli?** Usuń aplikację i `~/.mirli`. Nie ma konta do zamknięcia
 i nic nie zostało wysłane.
@@ -289,7 +287,7 @@ i nic nie zostało wysłane.
 
 ## Licencja
 
-Mirli jest na licencji [MIT](../../LICENSE). Wagi modeli nie są: każdy model ma własną
+Mirli jest na licencji [MIT](../../LICENSE). Wagi modeli nie są ([szczegóły](../../MODEL-WEIGHTS.md)): każdy model ma własną
 licencję, a to, co możesz zrobić z wygenerowanym dźwiękiem, określa licencja modelu,
 który go stworzył. Klonuj tylko głosy, na których użycie masz zgodę. Mirli pobiera
 wagi na twoje polecenie i ich nie rozpowszechnia. Przykładowe materiały w

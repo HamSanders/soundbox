@@ -34,8 +34,16 @@ struct AppState {
 /// server process can die independently of this shell (OOM, a bad model
 /// load, `kill` from a terminal) without us finding out any other way.
 #[tauri::command]
-fn backend_health() -> bool {
-    backend::is_healthy(backend::port())
+fn backend_health(app: tauri::AppHandle) -> bool {
+    backend::is_healthy(backend_port(&app))
+}
+
+/// The port our server answers on: the one it started (or was adopted) on,
+/// which is not the configured port when that one was held by a dev server.
+fn backend_port(app: &tauri::AppHandle) -> u16 {
+    let state = app.state::<AppState>();
+    let guard = state.backend.lock().unwrap();
+    guard.as_ref().map_or_else(backend::port, |b| b.port)
 }
 
 /// (Re)start the backend, replacing anything we already own.
@@ -106,8 +114,8 @@ fn restart_backend(app: tauri::AppHandle) -> Result<(), String> {
          SOUNDBOX_PROJECT_ROOT to a checkout."
             .to_string()
     })?;
-    let port = backend::port();
-    let started = backend::start(&home, port)?;
+    let started = backend::start(&home, backend::port())?;
+    let port = started.port;
     *state.backend.lock().unwrap() = Some(started);
 
     if !backend::wait_until_healthy(port, STARTUP_TIMEOUT) {
@@ -353,17 +361,18 @@ pub fn run() {
                 };
 
                 notify("starting", "Starting up…");
-                let port = backend::port();
-                match backend::start(&home, port) {
+                let port = match backend::start(&home, backend::port()) {
                     Ok(handle_backend) => {
+                        let port = handle_backend.port;
                         let state = handle.state::<AppState>();
                         *state.backend.lock().unwrap() = Some(handle_backend);
+                        port
                     }
                     Err(e) => {
                         notify("error", &e);
                         return;
                     }
-                }
+                };
 
                 notify("waiting", "Loading models and starting up…");
                 if !backend::wait_until_healthy(port, STARTUP_TIMEOUT) {

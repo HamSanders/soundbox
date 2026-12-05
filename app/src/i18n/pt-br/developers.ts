@@ -185,7 +185,7 @@ const developers: Messages["developers"] = {
   },
   limits: [
     { label: "GPU NVIDIA", value: "CUDA. Alguns GB de VRAM bastam para os modelos verificados; o MiniMax Music 3 pede cerca de 10 GB." },
-    { label: "Apple silicon", value: "Metal. Há instaladores; nenhum dos modelos verificados foi confirmado no Mac ainda." },
+    { label: "Apple silicon", value: "Metal, com instaladores para Apple silicon e Intel." },
     {
       label: "GPU AMD ou Intel",
       value: "Roda na CPU a menos que `MIRLI_AUDIOCPP_BACKEND=vulkan` esteja definido. O Vulkan ainda não foi confirmado nos modelos verificados.",
@@ -195,7 +195,7 @@ const developers: Messages["developers"] = {
     { label: "Duração do clipe", value: "`duration_s` de 0,5 a 300, limitado ao `max_duration_s` de cada modelo (veja `soundbox.list_models`)." },
     { label: "Concorrência", value: "Um job por vez em uma GPU; o resto entra na fila. Streams nunca entram na fila e respondem `409` quando a GPU está ocupada." },
     { label: "Gerações longas", value: "`/api/render` mantém a requisição aberta. Atrás de um proxy com timeout de ~100 s, use `/api/generate` e acompanhe o job." },
-    { label: "Plataformas", value: "Instaladores desktop para Windows 10/11 x64 e macOS. No Linux, roda a partir do código-fonte ou via Docker. As imagens Docker são só amd64." },
+    { label: "Plataformas", value: "Instaladores de desktop para Windows 10/11 x64, macOS e Linux x64 (AppImage, .deb). Linux arm64 roda a partir do código-fonte ou via Docker. As imagens Docker são só amd64." },
   ],
   docs: {
     items: [

@@ -40,6 +40,11 @@ const mcp: Messages["mcp"] = {
     hear: "Dengarkan pintu seperti itu",
     caption:
       "Langkah kedua hanyalah perintah copy biasa di shell, karena langkah pertama mengembalikan path di disk yang sama. Kalimat chat ditulis untuk ilustrasi ini; panggilan dan bentuk hasilnya nyata.",
+    longer: "Untuk sesi yang lebih panjang, lihat <post>Claude Code membuat enam suara untuk game Godot</post>, lengkap dengan panggilan aslinya, jingle yang gagal, dan pengulangannya.",
+  },
+  skills: {
+    title: "Skill",
+    body: "Mirli juga menyertakan tiga skill agen. Satu membuat efek suara tunggal, satu menulis dan menyuarakan adegan dan cerita, dan satu lagi mengerjakan sound pass lengkap: membaca kode game, menentukan setiap suara yang dibutuhkan, membuatnya, lalu memasangnya. Pasang dari halaman Agents di aplikasi, atau dengan <code>soundbox skills install</code>, dan Claude Code akan memakainya. Cursor dan Codex memakai skill yang sama. <docs>Cara kerja skill</docs>.",
   },
   tools: {
     title: "Tool yang didapat agen Anda",

@@ -51,6 +51,9 @@ import type {
   Story,
   StorySegment,
   StoryTrack,
+  TrainedVoiceInfo,
+  TrainerStatus,
+  TrainingFolderResult,
   Voice,
   SettingsPatch,
   SkillInstallRequest,
@@ -76,6 +79,14 @@ const MOCK_SANDBOXED = import.meta.env.VITE_MOCK_SANDBOXED === "1";
  *  can be tried. */
 let audiocppEngineInstalled = import.meta.env.VITE_MOCK_NO_AUDIOCPP !== "1";
 let audiocppEngineJob: Job | null = null;
+/** `VITE_MOCK_OLD_AUDIOCPP=1`: start on an old managed runtime (0.6.1) with
+ *  v0.9.7 out, and one downloaded model (Chatterbox, standing in here) that
+ *  needs the newer one, so Update runtime can be tried. */
+const MOCK_LATEST_AUDIOCPP = "0.9.7";
+let audiocppRuntimeVersion = import.meta.env.VITE_MOCK_OLD_AUDIOCPP === "1" ? "0.6.1" : MOCK_LATEST_AUDIOCPP;
+const MOCK_OUTDATED_NEEDS: Record<string, string> = { "audiocpp-chatterbox": MOCK_LATEST_AUDIOCPP };
+const mockRuntimeTooOld = (id: string) =>
+  id in MOCK_OUTDATED_NEEDS && audiocppRuntimeVersion !== MOCK_LATEST_AUDIOCPP;
 import { clampDeviceParams, createDevice } from "./devices";
 import {
   catalogModel,
@@ -1800,6 +1811,132 @@ function startMockJob(
   return { job_id: job.id };
 }
 
+
+/* ------------------------------------------------------ trained voices */
+
+/**
+ * Trained singing voices, kept apart from `voices` the way the server lists
+ * them (`GET /api/voices?kind=trained`). Seeded with one ready voice so the
+ * Convert vocals picker has something to offer, and one draft to train.
+ */
+const trainedInfo = (over: Partial<TrainedVoiceInfo> = {}): TrainedVoiceInfo => ({
+  status: "draft",
+  f0_median_hz: null,
+  sample_rate: null,
+  epochs: null,
+  has_index: false,
+  dataset_s: null,
+  train_s: null,
+  trained_at: null,
+  last_error: null,
+  ...over,
+});
+
+const trainedVoices: Voice[] = [
+  {
+    id: "voice-trained-lighthouse",
+    name: "Lighthouse (trained)",
+    kind: "trained",
+    created_at: "2026-12-01T10:30:00.000Z",
+    model_id: "audiocpp-rvc",
+    notes: "Trained on 7 minutes of a Mirli-generated read. No real person.",
+    samples: [
+      { id: "train-clip-1", file: "", duration_s: 419.2, created_at: "2026-12-01T10:30:00.000Z" },
+    ],
+    trained: trainedInfo({
+      status: "ready",
+      f0_median_hz: 113.1,
+      sample_rate: 40000,
+      epochs: 200,
+      has_index: true,
+      dataset_s: 419.2,
+      train_s: 1320,
+      trained_at: "2026-12-01T10:54:00.000Z",
+    }),
+  },
+];
+
+/** The mock starts without the trainer, so the install step can be seen. */
+let mockTrainerInstalled = false;
+let mockInstallJob: string | null = null;
+
+/** Seconds in a 16-bit PCM WAV, read off its header; a rough guess for
+ *  anything else. The mock has no decoder. */
+async function wavSeconds(blob: Blob): Promise<number> {
+  const head = new DataView(await blob.slice(0, 44).arrayBuffer());
+  if (head.byteLength >= 44 && head.getUint32(0, false) === 0x52494646) {
+    const channels = head.getUint16(22, true) || 1;
+    const rate = head.getUint32(24, true) || 44100;
+    const bits = head.getUint16(34, true) || 16;
+    return Math.round(((blob.size - 44) / (channels * rate * (bits / 8))) * 10) / 10;
+  }
+  return Math.round((blob.size / 88200) * 10) / 10;
+}
+
+function trainedVoice(id: string): Voice {
+  const voice = trainedVoices.find((v) => v.id === id);
+  if (!voice?.trained) throw new Error(`'${id}' is not a trained singing voice.`);
+  return voice;
+}
+
+function addMockClip(voice: Voice, seconds: number, file = ""): void {
+  if (voice.trained?.status === "training") throw new Error(`'${voice.name}' is training. Cancel it before adding clips.`);
+  if (seconds < 1) throw new Error(`That clip is ${seconds.toFixed(1)}s. Training clips need at least 1s of singing.`);
+  voice.samples = [
+    ...(voice.samples ?? []),
+    { id: nextId("clip"), file, duration_s: seconds, created_at: new Date().toISOString() },
+  ];
+}
+
+/** A training run, compressed to a few seconds: epochs tick by, cancel puts
+ *  the voice back where it was. */
+async function runTrainJob(job: Job, voice: Voice, epochs: number): Promise<void> {
+  const before = { ...voice.trained! };
+  await wait(150);
+  if (cancelled.has(job.id)) return;
+  job.status = "running";
+  job.started_at = new Date().toISOString();
+  job.phase = "loading";
+  job.message = "Slicing the clips";
+  emit(job);
+  await wait(500);
+  job.message = "Reading pitch and features";
+  job.progress = 0.05;
+  emit(job);
+  await wait(500);
+  const steps = 20;
+  for (let i = 1; i <= steps; i++) {
+    await wait(250);
+    if (cancelled.has(job.id)) {
+      voice.trained = { ...before, status: before.trained_at ? "ready" : "draft", last_error: "Training was cancelled." };
+      return;
+    }
+    const epoch = Math.round((i / steps) * epochs);
+    job.phase = "generating";
+    job.progress = 0.1 + 0.86 * (i / steps);
+    job.message = `Training, epoch ${epoch} of ${epochs}`;
+    emit(job);
+  }
+  const total = (voice.samples ?? []).reduce((n, s) => n + (s.duration_s ?? 0), 0);
+  voice.trained = trainedInfo({
+    status: "ready",
+    f0_median_hz: 196.4,
+    sample_rate: 40000,
+    epochs,
+    has_index: true,
+    dataset_s: Math.round(total * 10) / 10,
+    train_s: Math.round((total / 420) * 1320),
+    trained_at: new Date().toISOString(),
+  });
+  job.status = "done";
+  job.phase = "done";
+  job.progress = 1;
+  job.message = "done";
+  job.result = { sounds: [], voices: [voice.id] };
+  job.finished_at = new Date().toISOString();
+  emit(job);
+}
+
 /** The canned failures behind a "fail: <topic>" prompt. Any other word
  *  after "fail:" gives an unclassified failure. */
 function mockFailure(prompt: string, job: Job): Failure | null {
@@ -2104,10 +2241,15 @@ async function runConvertJob(job: Job, req: ConvertRequest) {
     emit(job);
   }
 
-  const voice = voices.find((v) => v.id === req.voice_id);
+  const voice = voices.find((v) => v.id === req.voice_id) ?? trainedVoices.find((v) => v.id === req.voice_id);
   const builtIn = req.model_voice ? req.model_voice.charAt(0).toUpperCase() + req.model_voice.slice(1) : null;
   const who = voice?.name ?? builtIn ?? "converted";
-  const shift = req.semitones ? ` ${req.semitones > 0 ? "+" : ""}${req.semitones} st` : "";
+  // auto_octave: the mock has no pitch tracker, so it takes every source as
+  // a sung line around 220 Hz and picks the octave nearest the voice's own.
+  const voiceHz = voice?.kind === "trained" ? (voice.trained?.f0_median_hz ?? null) : null;
+  const semitones =
+    req.auto_octave && voiceHz ? Math.round(Math.log2(voiceHz / 220)) * 12 || 0 : (req.semitones ?? 0);
+  const shift = semitones ? ` ${semitones > 0 ? "+" : ""}${semitones} st` : "";
   const seed = source._seed + 991;
   const peaks = synthPeaks(seed, source._shape);
   const id = nextId("snd");
@@ -2131,7 +2273,7 @@ async function runConvertJob(job: Job, req: ConvertRequest) {
   job.progress = 1;
   job.message = "done";
   job.finished_at = new Date().toISOString();
-  job.result = { sounds: [id] };
+  job.result = voice?.kind === "trained" ? { sounds: [id], pitch_shift: semitones } : { sounds: [id] };
   emit(job);
 }
 
@@ -2260,8 +2402,8 @@ async function runRepaintJob(
 
 /** The runtime install, in whichever job asked for it first. Mirrors the
  *  server: one install at a time, and a later job waits for it. */
-async function installAudioCppEngineIn(job: Job): Promise<boolean> {
-  if (audiocppEngineInstalled) return true;
+async function installAudioCppEngineIn(job: Job, update = false): Promise<boolean> {
+  if (audiocppEngineInstalled && !update) return true;
   job.status = "running";
   job.phase = "installing";
   job.started_at ??= new Date().toISOString();
@@ -2279,11 +2421,12 @@ async function installAudioCppEngineIn(job: Job): Promise<boolean> {
       job.progress = i / 10;
       job.message =
         i < 3
-          ? "Installing audio.cpp v0.9.6 (audio-v0.9.6-bin-windows-x64-cuda12.4.zip)"
-          : `Downloading audio-v0.9.6-cudart-windows-x64-cuda12.4.zip — ${i * 52} MB of 520 MB`;
+          ? `Installing audio.cpp v${MOCK_LATEST_AUDIOCPP} (audio-v${MOCK_LATEST_AUDIOCPP}-bin-windows-x64-cuda12.4.zip)`
+          : `Downloading audio-v${MOCK_LATEST_AUDIOCPP}-cudart-windows-x64-cuda12.4.zip — ${i * 52} MB of 520 MB`;
       emit(job);
     }
     audiocppEngineInstalled = true;
+    audiocppRuntimeVersion = MOCK_LATEST_AUDIOCPP;
     return true;
   } finally {
     audiocppEngineJob = null;
@@ -2567,7 +2710,18 @@ export const mockApi: MirliApi = {
     return all.map((e) =>
       !audiocppEngineInstalled && e.id.startsWith("audiocpp-") && e.status === "installed"
         ? { ...e, status: "needs_runtime" as const, installed_deps: false }
-        : { ...e },
+        : e.status === "installed" && mockRuntimeTooOld(e.id)
+          ? {
+              ...e,
+              status: "needs_runtime" as const,
+              installed_deps: false,
+              runtime_outdated: true,
+              min_runtime_version: MOCK_OUTDATED_NEEDS[e.id],
+              // As the server reports a managed runtime: Mirli can fix it.
+              auto_installable: true,
+              manual_install_reason: null,
+            }
+          : { ...e },
     );
   },
 
@@ -2579,16 +2733,24 @@ export const mockApi: MirliApi = {
       engine: audiocppEngineInstalled
         ? {
             installed: true,
-            version: "release-0.6.1",
-            path: "C:\\Users\\you\\.soundbox\\bin\\audiocpp\\release-0.6.1\\audiocpp_cli.exe",
+            version: audiocppRuntimeVersion === "0.6.1" ? "release-0.6.1" : `v${audiocppRuntimeVersion}`,
+            path: `C:\\Users\\you\\.soundbox\\bin\\audiocpp\\${audiocppRuntimeVersion === "0.6.1" ? "release-0.6.1" : `v${audiocppRuntimeVersion}`}\\audiocpp_cli.exe`,
             backend: "cuda",
             source: "managed" as const,
+            runtime_version: audiocppRuntimeVersion,
+            older_than: null,
+            previous_version: null,
           }
         : { installed: false, version: null, path: null, backend: null, source: null },
       models_dir: settings.audiocpp_models_dir || managedDir,
       models_dir_default: managedDir,
       install_job_id: audiocppEngineJob?.id ?? null,
       env_override: null,
+      latest_version: `v${MOCK_LATEST_AUDIOCPP}`,
+      update_available: audiocppEngineInstalled && audiocppRuntimeVersion !== MOCK_LATEST_AUDIOCPP,
+      outdated_models: audiocppEngineInstalled
+        ? models.filter((m) => m.status === "installed" && mockRuntimeTooOld(m.id)).map((m) => m.id)
+        : [],
     };
   },
 
@@ -2597,11 +2759,11 @@ export const mockApi: MirliApi = {
     if (audiocppEngineJob) return { job_id: audiocppEngineJob.id };
     const job = newJob("download", { model: "audiocpp-engine" });
     void (async () => {
-      if (!(await installAudioCppEngineIn(job))) return;
+      if (!(await installAudioCppEngineIn(job, audiocppRuntimeVersion !== MOCK_LATEST_AUDIOCPP))) return;
       job.status = "done";
       job.phase = "done";
       job.progress = 1;
-      job.message = "Installed audio.cpp v0.9.6";
+      job.message = `Installed audio.cpp v${MOCK_LATEST_AUDIOCPP}`;
       job.finished_at = new Date().toISOString();
       emit(job);
     })();
@@ -3619,6 +3781,12 @@ export const mockApi: MirliApi = {
 
   async deleteVoiceSample(voiceId, sampleId): Promise<Voice> {
     await wait(100);
+    const trained = trainedVoices.find((v) => v.id === voiceId);
+    if (trained) {
+      if (trained.trained?.status === "training") throw new Error(`'${trained.name}' is training. Cancel it before changing its clips.`);
+      trained.samples = (trained.samples ?? []).filter((s) => s.id !== sampleId);
+      return { ...trained, samples: [...trained.samples] };
+    }
     const voice = voices.find((v) => v.id === voiceId);
     if (!voice) throw new Error(`Unknown voice ${voiceId}`);
     const samples = voice.samples ?? [];
@@ -3642,7 +3810,7 @@ export const mockApi: MirliApi = {
       exported_at: new Date().toISOString(),
       voice: {
         name: voice.name,
-        kind: voice.kind,
+        kind: voice.kind === "builtin" ? ("builtin" as const) : ("clone" as const),
         voice_id: voice.voice_id ?? null,
         model_id: voice.model_id ?? null,
         notes: voice.notes ?? null,
@@ -3690,6 +3858,12 @@ export const mockApi: MirliApi = {
 
   async deleteVoice(id) {
     await wait(100);
+    const t = trainedVoices.findIndex((v) => v.id === id);
+    if (t >= 0) {
+      if (trainedVoices[t]!.trained?.status === "training") throw new Error(`'${trainedVoices[t]!.name}' is training. Cancel it before deleting the voice.`);
+      trainedVoices.splice(t, 1);
+      return;
+    }
     const i = voices.findIndex((v) => v.id === id);
     if (i < 0) throw new Error(`Unknown voice ${id}`);
     voices.splice(i, 1);
@@ -3701,6 +3875,99 @@ export const mockApi: MirliApi = {
     const job = newJob("speak", req);
     void runSpeakJob(job, req);
     return { job_id: job.id };
+  },
+
+  async listTrainedVoices(): Promise<Voice[]> {
+    await wait(60);
+    return trainedVoices.map((v) => ({ ...v, samples: [...(v.samples ?? [])], trained: { ...v.trained! } }));
+  },
+
+  async createTrainedVoice(req): Promise<Voice> {
+    await wait(80);
+    if (req.consent !== true) {
+      throw new Error("Confirm this is your voice, or that its owner agreed, before training it.");
+    }
+    const voice: Voice = {
+      id: nextId("voice"),
+      name: req.name,
+      kind: "trained",
+      created_at: new Date().toISOString(),
+      model_id: "audiocpp-rvc",
+      notes: req.notes ?? null,
+      samples: [],
+      trained: trainedInfo(),
+    };
+    trainedVoices.unshift(voice);
+    return { ...voice };
+  },
+
+  async addTrainingClip(voiceId, source): Promise<Voice> {
+    await wait(120);
+    const voice = trainedVoice(voiceId);
+    if ("file" in source) {
+      addMockClip(voice, await wavSeconds(source.file), URL.createObjectURL(source.file));
+    } else {
+      const sound = sounds.find((s) => s.id === source.sourceSoundId);
+      if (!sound) throw new Error(`Unknown sound ${source.sourceSoundId}`);
+      addMockClip(voice, sound.duration_s, sound.file ?? "");
+    }
+    return { ...voice, samples: [...(voice.samples ?? [])] };
+  },
+
+  async addTrainingFolder(voiceId, path): Promise<TrainingFolderResult> {
+    await wait(400);
+    const voice = trainedVoice(voiceId);
+    // The mock has no disk: a folder is six two-minute takes and one dud.
+    const added: string[] = [];
+    for (let i = 1; i <= 6; i++) {
+      addMockClip(voice, 120);
+      added.push(`take-${String(i).padStart(2, "0")}.wav`);
+    }
+    return {
+      voice: { ...voice, samples: [...(voice.samples ?? [])] },
+      added,
+      skipped: [{ file: "notes.wav", reason: `That clip is 0.4s. Training clips need at least 1s of singing. (${path})` }],
+    };
+  },
+
+  async trainVoice(voiceId, opts): Promise<JobRef> {
+    await wait(80);
+    const voice = trainedVoice(voiceId);
+    if (!mockTrainerInstalled) throw new Error("The voice trainer is not installed yet. Install it first (about 7 GB).");
+    const total = (voice.samples ?? []).reduce((n, s) => n + (s.duration_s ?? 0), 0);
+    if (total < 60) {
+      throw new Error(
+        `'${voice.name}' has ${Math.round(total)}s of clips. Training needs at least 1 minute, and about 10 minutes sounds much better.`,
+      );
+    }
+    const epochs = opts?.epochs ?? 200;
+    const job = newJob("train_voice", { model: "rvc-trainer", voice_id: voiceId, epochs });
+    voice.trained = { ...voice.trained!, status: "training", last_error: null };
+    void runTrainJob(job, voice, epochs);
+    return { job_id: job.id };
+  },
+
+  async getTrainerStatus(): Promise<TrainerStatus> {
+    await wait(40);
+    const running = mockInstallJob ? jobs.get(mockInstallJob) : null;
+    return {
+      installed: mockTrainerInstalled,
+      source: "managed",
+      python: "~/.mirli/runtimes/rvc-train/venv/Scripts/python.exe",
+      applio_dir: "~/.mirli/runtimes/rvc-train/applio",
+      install_job_id: running && (running.status === "queued" || running.status === "running") ? running.id : null,
+      problem: null,
+    };
+  },
+
+  async installTrainer(): Promise<JobRef> {
+    await wait(60);
+    const ref = startMockJob("install_trainer", () => {
+      mockTrainerInstalled = true;
+      return { sounds: [], installed: true };
+    }, { model: "rvc-trainer" });
+    mockInstallJob = ref.job_id;
+    return ref;
   },
 
   async convert(req): Promise<JobRef> {

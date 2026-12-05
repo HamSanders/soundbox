@@ -185,7 +185,7 @@ const developers: Messages["developers"] = {
   },
   limits: [
     { label: "NVIDIA GPU", value: "CUDA. 검증된 모델은 VRAM 몇 GB면 충분하고, MiniMax Music 3는 약 10 GB가 필요합니다." },
-    { label: "Apple silicon", value: "Metal. 설치 프로그램은 있지만, 검증된 모델 중 Mac에서 확인된 것은 아직 없습니다." },
+    { label: "Apple silicon", value: "Metal. Apple silicon과 Intel용 설치 프로그램이 있습니다." },
     {
       label: "AMD 또는 Intel GPU",
       value: "`MIRLI_AUDIOCPP_BACKEND=vulkan`을 설정하지 않으면 CPU에서 실행됩니다. 검증된 모델에서 Vulkan은 아직 확인되지 않았습니다.",
@@ -195,7 +195,7 @@ const developers: Messages["developers"] = {
     { label: "클립 길이", value: "`duration_s`는 0.5–300이며, 모델별 `max_duration_s`로 제한됩니다(`soundbox.list_models` 참고)." },
     { label: "동시 실행", value: "GPU 하나에 작업 하나씩, 나머지는 대기열에 들어갑니다. 스트림은 대기열에 들어가지 않으며 GPU가 사용 중이면 `409`로 응답합니다." },
     { label: "긴 렌더링", value: "`/api/render`는 요청을 열어 둔 채 기다립니다. 타임아웃이 약 100초인 프록시 뒤에서는 `/api/generate`를 쓰고 작업을 추적하세요." },
-    { label: "플랫폼", value: "Windows 10/11 x64와 macOS용 데스크톱 설치 프로그램. Linux는 소스나 Docker로 실행합니다. Docker 이미지는 amd64 전용입니다." },
+    { label: "플랫폼", value: "Windows 10/11 x64, macOS, Linux x64(AppImage, .deb)용 데스크톱 설치 프로그램. Linux arm64는 소스나 Docker로 실행합니다. Docker 이미지는 amd64 전용입니다." },
   ],
   docs: {
     items: [

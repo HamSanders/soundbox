@@ -14,22 +14,17 @@ const home: Messages["home"] = {
     noGpu: "그래픽 카드가 없나요? <cloud>Mirli Cloud 대기자 명단에 등록하세요</cloud>",
   },
   makes: {
-    eyebrow: "만들 수 있는 것",
+    /** Screen-reader heading for the section; the visible text is `line`. */
     title: "AI 효과음, 음악, 음성",
-    sfx: {
-      title: "효과음",
-      body: "재질, 동작, 공간을 설명하면 WAV 파일이 만들어지고, 프롬프트와 시드도 함께 보관됩니다.",
-      cta: "효과음 둘러보기",
-    },
-    music: {
-      title: "가사가 있거나 없는 음악",
-      body: "스타일 프롬프트로 연주곡을 만듭니다. 가사를 추가하면 노래하는 모델이 나머지를 맡습니다.",
-      cta: "트랙 들어 보기",
-    },
-    voice: {
-      title: "텍스트 음성 변환과 음성 복제",
-      body: "대본을 소리 내어 읽게 하거나, 짧은 클립으로 음성을 복제해 대본의 대사마다 배역을 맡길 수 있습니다.",
-      cta: "음성 기능 알아보기",
+    line: "AI 효과음, 음악, 음성을 내 컴퓨터에서 직접 만듭니다.",
+    /** The first three link to their pages; the rest are plain facts. */
+    chips: {
+      sfx: "효과음",
+      music: "음악",
+      voices: "음성",
+      gpu: "내 GPU에서 실행",
+      offline: "오프라인에서 작동",
+      openSource: "오픈 소스",
     },
   },
   studio: {
@@ -44,6 +39,7 @@ const home: Messages["home"] = {
     body: "Mirli는 MCP 서버를 실행하므로 Claude Code, Cursor 등 모든 MCP 클라이언트가 오디오를 생성해 프로젝트에 바로 파일로 넣을 수 있습니다. 앱을 실행한 다음 아래 명령을 실행하세요.",
     connect: "에이전트 연결하기",
     reference: "API 및 MCP 레퍼런스",
+    skills: "아니면 작업 전체를 맡기세요. Mirli에는 Claude Code용 에이전트 스킬 세 가지가 들어 있어서, \"내 게임에 사운드 넣어 줘\" 같은 한 문장이면 필요한 사운드 목록이 나오고 각 사운드가 생성되어 연결됩니다. 결과는 직접 검토하면 됩니다. <watch>Claude Code가 Godot 게임에서 하는 모습 보기</watch>.",
   },
   compare: {
     eyebrow: "비교",
@@ -92,12 +88,12 @@ const home: Messages["home"] = {
       mac: {
         question: "Mac에서도 실행되나요?",
         answer:
-          "Apple silicon과 Intel Mac용, 그리고 Windows 10 및 11용 설치 프로그램이 있습니다. 다만 검증된 모델 중 Mac에서 확인된 것은 아직 없으니 테스트되지 않은 것으로 봐 주세요. Linux는 소스에서 실행합니다.",
+          "Apple silicon과 Intel Mac용, 그리고 Windows 10 및 11용 설치 프로그램이 있습니다. Linux용 설치 프로그램도 AppImage나 .deb로 제공됩니다.",
       },
       models: {
         question: "어떤 모델을 실행하나요?",
         answer:
-          "네 개는 처음부터 끝까지 검증되었고 기본으로 켜져 있습니다: Stable Audio 3.0 SFX, Stable Audio 3.0 Small Music, ACE-Step 1.5 Turbo, MiniMax Music 3. 그 밖에 수십 개를 모델 페이지에서 켤 수 있고, 각 모델의 라이선스는 다운로드 전에 표시됩니다.",
+          "네 개는 처음부터 끝까지 검증되었고 기본으로 켜져 있습니다: Stable Audio 3.0 SFX, Stable Audio 3.0 Small Music, ACE-Step 1.5 Turbo, MiniMax Music 3. 그 밖에 63개를 모델 페이지에서 켤 수 있고, 각 모델의 라이선스는 다운로드 전에 표시됩니다.",
       },
       renamed: {
         question: "예전 이름이 Soundbox 아니었나요?",
@@ -131,6 +127,8 @@ const home: Messages["home"] = {
     models: "모델과 라이선스",
     api: "API와 MCP",
     press: "보도 자료",
+    investors: "투자자",
+    privacy: "개인정보 보호",
     install: "설치",
     guides: "가이드",
     elevenlabs: "ElevenLabs 대안",

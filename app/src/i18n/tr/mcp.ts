@@ -40,6 +40,11 @@ const mcp: Messages["mcp"] = {
     hear: "Benzer bir kapı sesini dinleyin",
     caption:
       "İkinci adım sıradan bir kabuk kopyalama işlemidir, çünkü ilk adım aynı diskte bir yol döndürdü. Sohbet metni bu örnek için yazıldı; çağrı ve sonucunun biçimi gerçektir.",
+    longer: "Daha uzun bir çalışma için <post>Claude Code'un bir Godot oyunu için altı ses yapışına</post> bakın; gerçek çağrılar, başarısız olan bir jingle ve yeniden çekimi de orada.",
+  },
+  skills: {
+    title: "Beceriler",
+    body: "Mirli ayrıca üç ajan becerisiyle gelir. Biri tek tek ses efektleri yapar, biri sahneler ve hikâyeler yazıp seslendirir, biri de tam bir ses geçişi yapar: oyunun kodunu okur, gereken her sesi belirler, onları üretir ve yerine bağlar. Uygulamanın Agents sayfasından ya da <code>soundbox skills install</code> ile kurun, Claude Code onları kullanmaya başlar. Cursor ve Codex aynı becerileri kabul eder. <docs>Beceriler nasıl çalışır</docs>.",
   },
   tools: {
     title: "Ajanınızın aldığı araçlar",

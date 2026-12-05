@@ -48,7 +48,7 @@ const common: Messages["common"] = {
     yourSystem: "Sisteminiz",
     downloadForLabel: "{platform} için indir",
     linux:
-      "Linux'ta <source>kaynak koddan çalıştırın</source>. Eski sürümler <releases>sürümler sayfasında</releases>.",
+      "Linux'ta AppImage veya .deb dosyasını <latest>son sürümden</latest> indirin. Eski sürümler <releases>sürümler sayfasında</releases>.",
   },
   platforms: {
     windows: { label: "Windows", short: "Windows", detail: "Windows 10 ve 11, x64" },

@@ -41,7 +41,7 @@ const press: Messages["press"] = {
       runsOn: {
         term: "Fonctionne sur",
         detail:
-          "Votre propre ordinateur. Les GPU NVIDIA utilisent CUDA et Apple silicon utilise Metal, même si aucun des modèles vérifiés n'a encore été confirmé sur Mac. Sans GPU compatible, il tourne sur le CPU, où un extrait prend des minutes plutôt que des secondes. Il fonctionne hors ligne une fois les poids téléchargés.",
+          "Votre propre ordinateur. Les GPU NVIDIA utilisent CUDA et Apple silicon utilise Metal. Sans GPU compatible, il tourne sur le CPU, où un extrait prend des minutes plutôt que des secondes. Il fonctionne hors ligne une fois les poids téléchargés.",
       },
       runtime: {
         term: "Moteur d'exécution",
@@ -61,12 +61,12 @@ const press: Messages["press"] = {
       install: {
         term: "Installation",
         detail:
-          "Installateurs pour Windows 10 et 11 (x64) et macOS (Apple silicon et Intel). Docker pour un serveur sans écran, et Linux depuis les sources.",
+          "Installateurs pour Windows 10 et 11 (x64) et macOS (Apple silicon et Intel). Linux x64 en AppImage ou .deb, et Docker pour un serveur sans écran.",
       },
       agents: {
         term: "Pour les agents",
         detail:
-          "Un serveur MCP avec {tools} outils pour Claude Code, Cursor et tout autre client MCP, plus une API HTTP locale.",
+          "Un serveur MCP avec {tools} outils pour Claude Code, Cursor et tout autre client MCP, trois skills d'agent (dont une passe son complète pour un jeu), et une API HTTP locale.",
       },
       data: {
         term: "Données",
@@ -222,7 +222,7 @@ const press: Messages["press"] = {
   contact: {
     title: "Contact",
     email:
-      "Pour une interview, une question en vue d'un test ou un fichier dans un autre format, écrivez à <mail>{email}</mail>.",
+      "Anthony Saviano est le fondateur de Mirli. Pour une interview, une question en vue d'un test ou un fichier dans un autre format, écrivez à <mail>{email}</mail>. Investisseurs et partenaires peuvent écrire à <invest>{investorEmail}</invest>.",
     issue:
       "Pour une interview, une question en vue d'un test ou un fichier dans un autre format, <issue>ouvrez une issue sur GitHub</issue>.",
   },

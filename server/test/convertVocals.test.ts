@@ -9,7 +9,7 @@
  * 0.6.1 on real vocals; see docs/AUDIOCPP.md, "Voice conversion".
  */
 
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -287,20 +287,20 @@ describe("picking the voice", () => {
     expect(() => target({ model: RVC, voice_id: cloneId })).toThrow(/Train 'Me' first/);
   });
 
-  it("picks up a trained checkpoint written beside the voice", async () => {
-    expect(svc.getVoice(cloneId)?.trained).toBeUndefined();
-    const base = join(svc.config.paths.sounds, `voice-${cloneId}`);
-    await writeFile(`${base}.pth`, "");
-    await writeFile(`${base}.index`, "");
-    expect(svc.getVoice(cloneId)?.trained).toBe(true);
-    expect(svc.listVoices().find((v) => v.id === cloneId)?.trained).toBe(true);
-    expect(target({ model: RVC, voice_id: cloneId })).toEqual({
-      modelPath: `${base}.pth`,
-      indexPath: `${base}.index`,
-      label: "Me",
+  it("loads a trained voice's model and index from voice-models", async () => {
+    const voice = svc.createTrainedVoice({ name: "Mine", consent: true });
+    const dir = join(svc.config.paths.voiceModels, voice.id);
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, "model.pth"), "");
+    await writeFile(join(dir, "model.index"), "");
+    svc.db.setTrainedInfo(voice.id, { ...voice.trained!, status: "ready", f0_median_hz: 113 });
+    expect(target({ model: RVC, voice_id: voice.id })).toMatchObject({
+      modelPath: join(dir, "model.pth"),
+      indexPath: join(dir, "model.index"),
+      label: "Mine",
     });
-    // Seed-VC cannot load a checkpoint, so it keeps using the clip.
-    expect(target({ model: SINGING, voice_id: cloneId }).refPath).toBeTruthy();
+    // Seed-VC cannot load a checkpoint, and a trained voice has no clip.
+    expect(() => target({ model: SINGING, voice_id: voice.id })).toThrow(/cannot load a trained voice/);
   });
 
   it("refuses a request before queueing a job when the voice is wrong", () => {

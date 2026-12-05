@@ -15,22 +15,17 @@ const home: Messages["home"] = {
     noGpu: "Không có card đồ họa? <cloud>Đăng ký danh sách chờ Mirli Cloud</cloud>",
   },
   makes: {
-    eyebrow: "Mirli tạo được gì",
+    /** Screen-reader heading for the section; the visible text is `line`. */
     title: "Hiệu ứng âm thanh, nhạc và giọng nói bằng AI",
-    sfx: {
-      title: "Hiệu ứng âm thanh",
-      body: "Mô tả chất liệu, hành động và không gian, bạn sẽ nhận được file WAV kèm prompt và seed đã dùng.",
-      cta: "Xem hiệu ứng âm thanh",
-    },
-    music: {
-      title: "Âm nhạc, có lời hoặc không lời",
-      body: "Một prompt phong cách cho ra bản nhạc không lời. Thêm lời bài hát và một mô hình biết hát sẽ lo phần còn lại.",
-      cta: "Nghe các bản nhạc",
-    },
-    voice: {
-      title: "Chuyển văn bản thành giọng nói và nhân bản giọng",
-      body: "Đọc to một kịch bản, hoặc nhân bản giọng từ một đoạn ngắn rồi phân vai cho các câu thoại.",
-      cta: "Cách giọng nói hoạt động",
+    line: "Hiệu ứng âm thanh, nhạc và giọng nói bằng AI, làm ngay trên máy tính của bạn.",
+    /** The first three link to their pages; the rest are plain facts. */
+    chips: {
+      sfx: "Hiệu ứng âm thanh",
+      music: "Nhạc",
+      voices: "Giọng nói",
+      gpu: "Chạy trên GPU của bạn",
+      offline: "Dùng được ngoại tuyến",
+      openSource: "Mã nguồn mở",
     },
   },
   studio: {
@@ -45,6 +40,7 @@ const home: Messages["home"] = {
     body: "Mirli chạy một máy chủ MCP, nên Claude Code, Cursor hay bất kỳ MCP client nào cũng có thể tạo âm thanh và đưa file thẳng vào dự án của bạn. Mở ứng dụng, rồi chạy:",
     connect: "Kết nối agent",
     reference: "Tài liệu API và MCP",
+    skills: "Hoặc giao luôn cả việc. Mirli đi kèm ba kỹ năng agent cho Claude Code, nên chỉ một câu như \"thêm âm thanh cho game của tôi\" là bạn có danh sách âm thanh cần dùng, từng cái được tạo và gắn vào. Bạn chỉ cần xem lại kết quả. <watch>Xem Claude Code làm việc đó trong một game Godot</watch>.",
   },
   compare: {
     eyebrow: "So sánh",
@@ -93,12 +89,12 @@ const home: Messages["home"] = {
       mac: {
         question: "Có chạy trên Mac không?",
         answer:
-          "Có bộ cài cho Mac Apple silicon và Intel, cũng như cho Windows 10 và 11. Chưa mô hình đã kiểm chứng nào được xác nhận chạy trên Mac, nên hãy coi như chưa được thử nghiệm ở đó. Linux chạy từ mã nguồn.",
+          "Có bộ cài cho Mac Apple silicon và Intel, cũng như cho Windows 10 và 11. Linux cũng có bộ cài, dạng AppImage hoặc .deb.",
       },
       models: {
         question: "Mirli chạy những mô hình nào?",
         answer:
-          "Bốn mô hình đã được kiểm chứng đầy đủ và bật sẵn: Stable Audio 3.0 SFX, Stable Audio 3.0 Small Music, ACE-Step 1.5 Turbo và MiniMax Music 3. Hàng chục mô hình khác có thể bật từ trang Models, và giấy phép của từng mô hình đều hiện ra trước khi bạn tải.",
+          "Bốn mô hình đã được kiểm chứng đầy đủ và bật sẵn: Stable Audio 3.0 SFX, Stable Audio 3.0 Small Music, ACE-Step 1.5 Turbo và MiniMax Music 3. 63 mô hình khác có thể bật từ trang Models, và giấy phép của từng mô hình đều hiện ra trước khi bạn tải.",
       },
       renamed: {
         question: "Trước đây ứng dụng này tên là Soundbox phải không?",
@@ -132,6 +128,8 @@ const home: Messages["home"] = {
     models: "Mô hình và giấy phép",
     api: "API và MCP",
     press: "Bộ tài liệu báo chí",
+    investors: "Nhà đầu tư",
+    privacy: "Quyền riêng tư",
     install: "Cài đặt",
     guides: "Hướng dẫn",
     elevenlabs: "Thay thế ElevenLabs",

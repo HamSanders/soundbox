@@ -40,6 +40,11 @@ const mcp: Messages["mcp"] = {
     hear: "이런 문소리 들어 보기",
     caption:
       "첫 단계가 같은 디스크의 경로를 돌려줬기 때문에, 두 번째 단계는 평범한 셸 복사입니다. 채팅 문구는 설명을 위해 쓴 것이지만, 호출과 결과의 형태는 실제와 같습니다.",
+    longer: "더 긴 작업은 <post>Claude Code가 Godot 게임용 사운드 여섯 개를 만드는 과정</post>을 보세요. 실제 호출, 실패한 징글, 다시 만든 결과까지 담겨 있습니다.",
+  },
+  skills: {
+    title: "스킬",
+    body: "Mirli에는 에이전트 스킬 세 가지도 들어 있습니다. 하나는 효과음을 하나씩 만들고, 하나는 장면과 이야기를 쓰고 목소리를 입히며, 나머지 하나는 사운드 작업 전체를 맡습니다. 게임 코드를 읽고 필요한 사운드를 모두 찾아 생성한 뒤 연결합니다. 앱의 Agents 페이지나 <code>soundbox skills install</code>로 설치하면 Claude Code가 인식합니다. Cursor와 Codex도 같은 스킬을 씁니다. <docs>스킬 작동 방식</docs>.",
   },
   tools: {
     title: "에이전트가 받는 도구",

@@ -185,7 +185,7 @@ const developers: Messages["developers"] = {
   },
   limits: [
     { label: "GPU من NVIDIA", value: "CUDA. تكفي بضعة غيغابايتات من VRAM للنماذج المتحقق منها، ويحتاج MiniMax Music 3 إلى نحو 10 GB." },
-    { label: "Apple silicon", value: "Metal. المثبّتات موجودة، لكن لم يُؤكَّد تشغيل أي من النماذج المتحقق منها على Mac بعد." },
+    { label: "Apple silicon", value: "Metal، مع مثبّتات لـApple silicon و Intel." },
     {
       label: "GPU من AMD أو Intel",
       value: "يعمل على CPU ما لم يُضبط `MIRLI_AUDIOCPP_BACKEND=vulkan`. ولم يُؤكَّد Vulkan بعد على النماذج المتحقق منها.",
@@ -195,7 +195,7 @@ const developers: Messages["developers"] = {
     { label: "طول المقطع", value: "`duration_s` من 0.5 إلى 300، مقيّدًا بالحد `max_duration_s` الخاص بكل نموذج (انظر `soundbox.list_models`)." },
     { label: "التزامن", value: "مهمة واحدة في كل مرة على GPU واحد، والبقية تنتظر في الطابور. والبث لا يدخل الطابور أبدًا ويجيب بـ`409` حين يكون GPU مشغولًا." },
     { label: "التوليد الطويل", value: "يُبقي `/api/render` الطلب مفتوحًا. وخلف خادم وسيط بمهلة نحو 100 ثانية، استخدم `/api/generate` وتابع المهمة." },
-    { label: "الأنظمة", value: "مثبّتات سطح المكتب لـWindows 10/11 x64 و macOS. وعلى Linux يعمل من المصدر أو عبر Docker. صور Docker لـamd64 فقط." },
+    { label: "الأنظمة", value: "مثبّتات سطح المكتب لـWindows 10/11 x64 و macOS و Linux x64 (AppImage و ‎.deb). ويعمل Linux arm64 من المصدر أو عبر Docker. صور Docker لمعمارية amd64 فقط." },
   ],
   docs: {
     items: [

@@ -55,7 +55,7 @@ Screenshots kept in the repo: `shots/phone-dashboard.png`, `phone-sidebar-open.p
 How the studio is reached:
 
 - **Desktop app**: Tauri window, local server, audio.cpp on the local GPU.
-- **Browser studio**: one server per user built from `Dockerfile.hosted`. That file and the `MIRLI_HOSTED` / `useHosted()` flag live on the unmerged `claude/mirli-cloud-client` branch, not on `main`. `main` already hides host features through `/api/capabilities` and `useCan()` (`server/src/capabilities.ts`; `MIRLI_SANDBOXED=1` turns every host capability off), and the cloud branch gates mostly the same lines, so the two will conflict on merge. The matrix assumes the browser studio runs sandboxed.
+- **Browser studio**: the studio served to a browser. It runs sandboxed: `MIRLI_SANDBOXED=1` turns every host capability off through `/api/capabilities` and `useCan()` (`server/src/capabilities.ts`).
 - Phone and tablet only ever see the browser studio.
 
 Legend: **works**, **rework** (exists but needs a touch or size change), **no** (cannot exist there), **n/a**.
@@ -69,7 +69,7 @@ Legend: **works**, **rework** (exists but needs a touch or size change), **no** 
 | GPU and VRAM readout | works | no | no | no | Server runs `nvidia-smi` (`server/src/gpu.ts:70-82`); capability `gpu_status`; sidebar `DeviceStatus`. |
 | Folder picker, profile data paths, new profile folders | works | no | no | no | Browses the server's disk (`folder-picker.tsx`, `server/src/routes/fs.ts:81`); capability `filesystem`. |
 | Open in Finder / Explorer | works | no | no | no | Server spawns `explorer /select` or `open -R` (`server/src/routes/sounds.ts:24-30`); capability `reveal`. Replace with Download. |
-| Local MCP server (stdio command, `claude mcp add` for localhost) | works | no | no | no | `server/src/mcp/stdio.ts`, `routes/agents.tsx:101-107`; capability `agent_connect`. The browser studio has the gateway's remote MCP link with OAuth instead, which works from any device's agent. |
+| Local MCP server (stdio command, `claude mcp add` for localhost) | works | no | no | no | `server/src/mcp/stdio.ts`, `routes/agents.tsx:101-107`; capability `agent_connect`. |
 | Install agent skills into a client folder | works | no | no | no | Writes to this machine's disk; capability `skills_install`. |
 | Server log tail | works | no | no | no | Names host paths and hardware; capability `logs`. |
 | Custom endpoints | works | no | no | no | A hosted server must not fetch any URL a page gives it; capability `custom_endpoints`. |
@@ -149,8 +149,6 @@ Each step is its own PR to `main`, small enough to review, and none changes the 
 5. **Studio on tablet.** The side panels become a supporting pane: a bottom sheet in portrait, a side column in landscape. Pop-out is hidden on touch devices.
 6. **Studio on phone.** Track-focus timeline (hidden track headers, one lane tall), a selection toolbar at the bottom for the clip menu's actions, toolbar toggles for loop, repaint window, multi-select and snap, pinch to zoom, and "Add at playhead" from the library instead of drag. Script, Library and Mixer open as sheets.
 7. **Settings and the rest.** Settings section nav as a list-then-detail on compact; voice-clone file picker primary on touch; check `setSinkId` on iOS Safari and hide the output picker if it is missing.
-
-The hosted-mode branch (`claude/mirli-cloud-client`) needs its gating reconciled with `useCan()` before step 4 lands, or the two will conflict.
 
 ### Step 1 as built
 

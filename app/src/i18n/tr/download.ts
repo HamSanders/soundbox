@@ -24,7 +24,7 @@ const download: Messages["download"] = {
     yours: "Sizinki",
     latestRelease: "En son sürüm",
     linux:
-      "Linux mu kullanıyorsunuz? <source>Kaynak koddan çalıştırın</source>. Eski sürümler <releases>sürümler sayfasında</releases>.",
+      "Linux mu kullanıyorsunuz? <latest>Son sürümde</latest> bir AppImage ve bir .deb var. Eski sürümler <releases>sürümler sayfasında</releases>.",
   },
   cloud: {
     soon: "Yakında",
@@ -39,7 +39,7 @@ const download: Messages["download"] = {
     video:
       "Otuz saniyede Mirli: bir istem yazın, ses efektlerini, müziği ve sesleri dinleyin, model değiştirin",
     stars: "GitHub yıldızı",
-    downloads: "İndirme, tüm sürümler",
+    downloads: "Yükleyici indirmeleri",
     latestDownloads: "En son sürümden: {count}",
     forks: "Fork",
     inside: {

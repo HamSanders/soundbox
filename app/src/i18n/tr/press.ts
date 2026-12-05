@@ -41,7 +41,7 @@ const press: Messages["press"] = {
       runsOn: {
         term: "Nerede çalışır",
         detail:
-          "Kendi bilgisayarınızda. NVIDIA GPU'lar CUDA, Apple silicon ise Metal kullanır; ancak doğrulanmış modellerin hiçbiri henüz Mac'te teyit edilmedi. Desteklenen bir GPU yoksa CPU'da çalışır; orada bir klip saniyeler yerine dakikalar sürer. Ağırlıklar indirildikten sonra çevrimdışı çalışır.",
+          "Kendi bilgisayarınızda. NVIDIA GPU'lar CUDA, Apple silicon ise Metal kullanır. Desteklenen bir GPU yoksa CPU'da çalışır; orada bir klip saniyeler yerine dakikalar sürer. Ağırlıklar indirildikten sonra çevrimdışı çalışır.",
       },
       runtime: {
         term: "Çalışma ortamı",
@@ -61,12 +61,12 @@ const press: Messages["press"] = {
       install: {
         term: "Kurulum",
         detail:
-          "Windows 10 ve 11 (x64) ile macOS (Apple silicon ve Intel) için yükleyiciler. Ekransız bir sunucu için Docker, Linux için kaynak koddan kurulum.",
+          "Windows 10 ve 11 (x64) ile macOS (Apple silicon ve Intel) için yükleyiciler. Linux x64 için AppImage veya .deb, ekransız bir sunucu için Docker.",
       },
       agents: {
         term: "Ajanlar için",
         detail:
-          "Claude Code, Cursor ve diğer tüm MCP istemcileri için {tools} araçlı bir MCP sunucusu ve yerel bir HTTP API.",
+          "Claude Code, Cursor ve diğer tüm MCP istemcileri için {tools} araçlı bir MCP sunucusu, üç ajan becerisi (bir oyunun tüm ses geçişi dahil) ve yerel bir HTTP API.",
       },
       data: {
         term: "Veriler",
@@ -222,7 +222,7 @@ const press: Messages["press"] = {
   contact: {
     title: "İletişim",
     email:
-      "Röportajlar, inceleme soruları ya da başka bir biçimde dosya için <mail>{email}</mail> adresine e-posta gönderin.",
+      "Mirli'nin kurucusu Anthony Saviano'dur. Röportajlar, inceleme soruları ya da başka bir biçimde dosya için <mail>{email}</mail> adresine e-posta gönderin. Yatırımcılar ve iş ortakları <invest>{investorEmail}</invest> adresine yazabilir.",
     issue:
       "Röportajlar, inceleme soruları ya da başka bir biçimde dosya için <issue>GitHub'da bir issue açın</issue>.",
   },

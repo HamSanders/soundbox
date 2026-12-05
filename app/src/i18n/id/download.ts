@@ -24,7 +24,7 @@ const download: Messages["download"] = {
     yours: "Milik Anda",
     latestRelease: "Rilis terbaru",
     linux:
-      "Pakai Linux? <source>Jalankan dari kode sumber</source>. Build lama ada di <releases>halaman rilis</releases>.",
+      "Pakai Linux? <latest>Rilis terbaru</latest> menyediakan AppImage dan .deb. Build lama ada di <releases>halaman rilis</releases>.",
   },
   cloud: {
     soon: "Segera hadir",
@@ -39,7 +39,7 @@ const download: Messages["download"] = {
     video:
       "Mirli dalam tiga puluh detik: ketik prompt, dengarkan efek suara, musik, dan suara, lalu ganti model",
     stars: "Bintang GitHub",
-    downloads: "Unduhan, semua versi",
+    downloads: "Unduhan installer",
     latestDownloads: "{count} dari rilis terbaru",
     forks: "Fork",
     inside: {

@@ -4,7 +4,7 @@
 
 **ElevenLabs ve Suno'ya ücretsiz, açık kaynaklı ve yerel bir alternatif.**
 
-Açık ağırlıklı modelleri kendi GPU'nuzda çalıştıran bir yapay zekâ ses efekti
+Açık ağırlıklı modelleri kendi bilgisayarınızda çalıştıran bir yapay zekâ ses efekti
 üreticisi, yapay zekâ müzik ve şarkı üreticisi, metin okuma ve ses klonlama
 uygulaması. Hepsini çok kanallı bir zaman çizelgesinde düzenleyin, konuşmayı bir
 oyuna ya da sohbet ajanına akış olarak gönderin veya Claude Code, Cursor ya da
@@ -16,7 +16,6 @@ herhangi bir MCP ajanının onu yönetmesine izin verin. Hesap yok, kredi yok,
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-br.md) · [简体中文](README.zh-cn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Türkçe** · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [Polski](README.pl.md)
 
 [![En son sürüm](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
-[![İndirmeler](https://img.shields.io/github/downloads/HamSanders/soundbox/total?label=downloads)](https://github.com/HamSanders/soundbox/releases)
 [![MIT lisansı](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![MCP sunucusu](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -36,7 +35,7 @@ herhangi bir MCP ajanının onu yönetmesine izin verin. Hesap yok, kredi yok,
 **Ses efektleri ve ortam sesleri.** Malzemeyi, hareketi ve mekânı yazın; foley,
 oyun SFX'i, arayüz sesleri ve kesintisiz ortam sesi döngülerini WAV dosyaları
 olarak alın.
-[600 örneği dinleyin](https://mirli.app/tr/sfx/) · [İstem rehberi](../../docs/GENERATING.md)
+[Örnekleri dinleyin](https://mirli.app/tr/sfx/) · [İstem rehberi](../../docs/GENERATING.md)
 
 **Müzik ve şarkılar.** Bir stil isteminden enstrümantal parçalar ve döngüler ya
 da şarkı sözlerinden vokalli tam şarkılar. Bir parçayı uzatın, başka bir tarzda
@@ -114,7 +113,7 @@ seçtiğinizde ve lisansı gösterildikten sonra iner.
 |---|---|
 | NVIDIA GPU (Windows, Linux) | CUDA. Doğrulanmış modeller için birkaç GB VRAM yeterli; MiniMax Music 3 yaklaşık 10 GB ister. |
 | AMD ya da Intel GPU | `MIRLI_AUDIOCPP_BACKEND=vulkan` ayarlamadıkça CPU'da çalışır ([nasıl](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)). Vulkan, doğrulanmış modellerde henüz teyit edilmedi; geri bildirimlerinizi bekliyoruz. |
-| Apple silicon | Metal. Yükleyiciler var; doğrulanmış modellerin hiçbiri henüz Mac'te teyit edilmedi. |
+| Apple silicon | Metal. |
 | Ayrı GPU yok | Çalışır ama yavaş. GPU'da saniyeler süren bir klip CPU'da dakikalar sürer. |
 
 Docker ve kaynak koddan çalıştırma (Linux arm64 dahil) [Kaynak koddan çalıştırma](#kaynak-koddan-çalıştırma) bölümünde.
@@ -277,8 +276,7 @@ alır.
 tablosu ne bekleyeceğinizi anlatır.
 
 **Mac'te çalışır mı?** Apple silicon ve Intel için yükleyiciler var ve
-audio.cpp Metal üzerinde çalışır. Doğrulanmış modellerin hiçbiri henüz Mac'te
-teyit edilmedi, bu yüzden geri bildirimlerinizi bekliyoruz.
+audio.cpp Metal üzerinde çalışır.
 
 **Nasıl kaldırırım?** Uygulamayı ve `~/.mirli` klasörünü silin. Kapatılacak bir
 hesap yok ve hiçbir şey yüklenmedi.
@@ -295,7 +293,7 @@ hesap yok ve hiçbir şey yüklenmedi.
 
 ## Lisans
 
-Mirli [MIT](../../LICENSE) lisanslıdır. Model ağırlıkları değil: her birinin kendi
+Mirli [MIT](../../LICENSE) lisanslıdır. Model ağırlıkları değil ([ayrıntılar](../../MODEL-WEIGHTS.md)): her birinin kendi
 lisansı vardır ve üretilen sesle neler yapabileceğinizi, onu üreten modelin
 lisansı belirler. Yalnızca kullanma izniniz olan sesleri klonlayın. Mirli
 ağırlıkları sizin isteğinizle indirir ve yeniden dağıtmaz. `site/public/`

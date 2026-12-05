@@ -68,6 +68,15 @@ export const PLATFORMS: Platform[] = [
   },
 ];
 
+/**
+ * An installer a person downloads, as opposed to `latest.json` (fetched by
+ * every app launch's update check), `.sig` signatures, updater tarballs and
+ * checksums, which GitHub counts as downloads too.
+ */
+export function isInstaller(name: string): boolean {
+  return /(-setup\.exe|\.dmg|\.AppImage|\.deb)$/i.test(name);
+}
+
 export function megabytes(bytes: number): number {
   return Math.round(bytes / 1024 / 1024);
 }

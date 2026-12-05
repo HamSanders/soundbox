@@ -74,16 +74,30 @@ describe("singingModels", () => {
   });
 });
 
+const voices = [
+  voice("a"),
+  voice("b", {
+    kind: "trained",
+    trained: {
+      status: "ready",
+      f0_median_hz: 113,
+      sample_rate: 40000,
+      epochs: 200,
+      has_index: true,
+      dataset_s: 420,
+      train_s: 1320,
+      trained_at: "2026-12-01T00:00:00.000Z",
+      last_error: null,
+    },
+  }),
+  voice("n", { kind: "builtin", voice_id: "peter" }),
+];
+
 describe("voice sources", () => {
-  const voices = [
-    voice("a"),
-    voice("b", { trained: true }),
-    voice("n", { kind: "builtin", voice_id: "peter" }),
-  ];
 
   it("sings a clone through the zero-shot model", () => {
     const list = cloneVoices([RVC, SING], voices);
-    expect(list.map((v) => v.key)).toEqual(["clone:a", "clone:b"]);
+    expect(list.map((v) => v.key)).toEqual(["clone:a"]);
     expect(list[0].request).toEqual({ model: SING.id, voice_id: "a" });
   });
 
@@ -132,6 +146,18 @@ describe("convertRequest", () => {
     const fake = { ...cloneVoices([SING], [voice("a")])[0] };
     fake.model = { ...SING, vc_controls: { ...SING.vc_controls!, strength: null } };
     expect(convertRequest(fake, "s", { semitones: 0, strength: 0.9, isolateVocals: false }).strength).toBeNull();
+  });
+
+  it("asks the server to match a trained voice's octave instead of a fixed shift", () => {
+    const [mine] = trainedVoices([RVC, SING], voices);
+    const settings = { semitones: 5, strength: null, isolateVocals: false, autoOctave: true };
+    expect(convertRequest(mine, "s", settings)).toMatchObject({ auto_octave: true, semitones: 0 });
+    // Off, the slider's shift goes as given.
+    expect(convertRequest(mine, "s", { ...settings, autoOctave: false })).toMatchObject({ semitones: 5 });
+    expect(convertRequest(mine, "s", { ...settings, autoOctave: false })).not.toHaveProperty("auto_octave");
+    // Only a trained voice knows its range.
+    const [chocola] = modelVoices([RVC]).filter((v) => v.request.model_voice === "chocola");
+    expect(convertRequest(chocola, "s", settings)).not.toHaveProperty("auto_octave");
   });
 });
 

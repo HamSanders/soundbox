@@ -49,7 +49,7 @@ export default {
       runsOn: {
         term: "Runs on",
         detail:
-          "Your own computer. NVIDIA GPUs use CUDA and Apple silicon uses Metal, though none of the verified models has been confirmed on a Mac yet. Without a supported GPU it runs on the CPU, where a clip takes minutes rather than seconds. It works offline once the weights are downloaded.",
+          "Your own computer. NVIDIA GPUs use CUDA and Apple silicon uses Metal. Without a supported GPU it runs on the CPU, where a clip takes minutes rather than seconds. It works offline once the weights are downloaded.",
       },
       runtime: {
         term: "Runtime",
@@ -70,12 +70,12 @@ export default {
       install: {
         term: "Install",
         detail:
-          "Installers for Windows 10 and 11 (x64) and macOS (Apple silicon and Intel). Docker for a headless server, and Linux from source.",
+          "Installers for Windows 10 and 11 (x64) and macOS (Apple silicon and Intel). Linux x64 as an AppImage or .deb, and Docker for a headless server.",
       },
       agents: {
         term: "For agents",
         detail:
-          "An MCP server with {tools} tools for Claude Code, Cursor and any other MCP client, plus a local HTTP API.",
+          "An MCP server with {tools} tools for Claude Code, Cursor and any other MCP client, three agent skills (including a full game sound pass), and a local HTTP API.",
       },
       data: {
         term: "Data",
@@ -240,9 +240,9 @@ export default {
   },
   contact: {
     title: "Contact",
-    /** While a press address is set: `{email}` is it. */
+    /** While a press address is set: `{email}` is it, `{investorEmail}` the investors' address. */
     email:
-      "For interviews, review questions or a file in another format, email <mail>{email}</mail>.",
+      "Anthony Saviano is Mirli's founder. For interviews, review questions or a file in another format, email <mail>{email}</mail>. Investors and partners can write to <invest>{investorEmail}</invest>.",
     /** While there is no press address yet. */
     issue:
       "For interviews, review questions or a file in another format, <issue>open an issue on GitHub</issue>.",

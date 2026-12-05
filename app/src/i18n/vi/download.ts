@@ -24,7 +24,7 @@ const download: Messages["download"] = {
     yours: "Của bạn",
     latestRelease: "Bản phát hành mới nhất",
     linux:
-      "Dùng Linux? <source>Chạy từ mã nguồn</source>. Các bản cũ hơn có trên <releases>trang phát hành</releases>.",
+      "Dùng Linux? <latest>Bản phát hành mới nhất</latest> có AppImage và .deb. Các bản cũ hơn có trên <releases>trang phát hành</releases>.",
   },
   cloud: {
     soon: "Sắp ra mắt",
@@ -39,7 +39,7 @@ const download: Messages["download"] = {
     video:
       "Mirli trong ba mươi giây: gõ prompt, nghe hiệu ứng âm thanh, nhạc và giọng nói, đổi mô hình",
     stars: "Sao trên GitHub",
-    downloads: "Lượt tải, mọi phiên bản",
+    downloads: "Lượt tải trình cài đặt",
     latestDownloads: "Bản mới nhất: {count}",
     forks: "Fork",
     inside: {

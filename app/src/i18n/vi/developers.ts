@@ -185,7 +185,7 @@ const developers: Messages["developers"] = {
   },
   limits: [
     { label: "GPU NVIDIA", value: "CUDA. Vài GB VRAM là đủ cho các mô hình đã kiểm chứng; MiniMax Music 3 cần khoảng 10 GB." },
-    { label: "Apple silicon", value: "Metal. Đã có bộ cài; chưa mô hình đã kiểm chứng nào được xác nhận chạy trên Mac." },
+    { label: "Apple silicon", value: "Metal, có bộ cài cho Apple silicon và Intel." },
     {
       label: "GPU AMD hoặc Intel",
       value: "Chạy trên CPU trừ khi đặt `MIRLI_AUDIOCPP_BACKEND=vulkan`. Vulkan chưa được xác nhận với các mô hình đã kiểm chứng.",
@@ -195,7 +195,7 @@ const developers: Messages["developers"] = {
     { label: "Độ dài đoạn", value: "`duration_s` 0.5–300, bị giới hạn theo `max_duration_s` của từng mô hình (xem `soundbox.list_models`)." },
     { label: "Đồng thời", value: "Mỗi lúc một job trên một GPU; phần còn lại xếp hàng. Stream không bao giờ xếp hàng và trả `409` khi GPU bận." },
     { label: "Lượt tạo dài", value: "`/api/render` giữ yêu cầu mở. Nếu đứng sau proxy có timeout ~100 s, hãy dùng `/api/generate` và theo dõi job." },
-    { label: "Nền tảng", value: "Bộ cài desktop cho Windows 10/11 x64 và macOS. Linux chạy từ mã nguồn hoặc Docker. Docker image chỉ có cho amd64." },
+    { label: "Nền tảng", value: "Bộ cài desktop cho Windows 10/11 x64, macOS và Linux x64 (AppImage, .deb). Linux arm64 chạy từ mã nguồn hoặc Docker. Image Docker chỉ có bản amd64." },
   ],
   docs: {
     items: [

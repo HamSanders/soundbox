@@ -185,7 +185,7 @@ const developers: Messages["developers"] = {
   },
   limits: [
     { label: "NVIDIA GPU", value: "CUDA。検証済みのモデルなら数 GB の VRAM で足ります。MiniMax Music 3 は約 10 GB 必要です。" },
-    { label: "Apple シリコン", value: "Metal。インストーラーはありますが、検証済みモデルの Mac での動作はまだ確認できていません。" },
+    { label: "Apple シリコン", value: "Metal。Apple シリコンと Intel 向けのインストーラーがあります。" },
     {
       label: "AMD または Intel の GPU",
       value: "`MIRLI_AUDIOCPP_BACKEND=vulkan` を設定しない限り CPU で動きます。検証済みモデルでの Vulkan の動作はまだ確認できていません。",
@@ -195,7 +195,7 @@ const developers: Messages["developers"] = {
     { label: "クリップの長さ", value: "`duration_s` は 0.5〜300 で、各モデル自身の `max_duration_s` に丸められます (`soundbox.list_models` を参照)。" },
     { label: "同時実行", value: "GPU 1 つにつきジョブは 1 つずつで、残りはキューに入ります。ストリームはキューに入らず、GPU が使用中なら `409` を返します。" },
     { label: "長い生成", value: "`/api/render` はリクエストを開いたまま待ちます。タイムアウトが約 100 秒のプロキシの後ろでは、`/api/generate` を使ってジョブを追ってください。" },
-    { label: "プラットフォーム", value: "デスクトップ版のインストーラーは Windows 10/11 x64 と macOS 向け。Linux はソースか Docker で動きます。Docker イメージは amd64 のみです。" },
+    { label: "プラットフォーム", value: "Windows 10/11 x64、macOS、Linux x64 (AppImage、.deb) 向けのデスクトップインストーラー。Linux arm64 はソースか Docker で実行します。Docker イメージは amd64 のみです。" },
   ],
   docs: {
     items: [

@@ -5,7 +5,6 @@
  * draw the app's own English UI and the words a voice reads, so they stay in
  * the page and out of here.
  */
-import type { Plural } from "../format";
 
 export default {
   seo: {
@@ -79,14 +78,9 @@ export default {
     live: "The story page holds a live connection open, so lines an agent writes appear as they are written, without a refresh. The Agents page attributes every call to the client that made it.",
   },
   models: {
-    title: "{count} voice models, each with its licence and verified status",
+    title: "{count} voice models, each with its licence",
     lede: "Voice is the largest category in the catalog: {count} of {total} models are text-to-speech, voice conversion or cloning. Their licences also vary the most.",
-    /** `{count}` is how many voice models are verified, `{total}` how many there are. */
-    verified: {
-      one: "Every voice model in the catalog is opt-in: it appears in the app's picker only after you enable it on the Models page. One of the {total} has been verified end to end; the rest come from audio.cpp's shipped model list and are marked unverified. Each model page says which.",
-      other:
-        "Every voice model in the catalog is opt-in: it appears in the app's picker only after you enable it on the Models page. {count} of the {total} have been verified end to end; the rest come from audio.cpp's shipped model list and are marked unverified. Each model page says which.",
-    } as Plural,
+    optIn: "Every voice model in the catalog is opt-in: it appears in the app's picker only after you enable it on the Models page.",
     licences:
       "The licences vary widely. Of the {count}: {nonCommercial} are non-commercial, {conditional} permit commercial use only under conditions (revenue caps, attribution duties, per-speaker voice licences), and {unknown} have no confirmed licence and are treated as non-commercial. For commercial work, read the entry for the specific model before you generate anything you plan to ship.",
     cta: "Read the licence write-ups on /models",

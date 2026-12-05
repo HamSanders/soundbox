@@ -149,20 +149,21 @@ These live in GitHub, not in the repo:
 
 The app asks `https://mirli.app/api/update` once a day (see
 [PRIVACY.md](./PRIVACY.md)). The function in `api/update.ts` deploys with the
-site on Vercel and adds one to a Redis hash per request:
-`installs:<date>` → `<version>|<platform>` = count.
+site on Vercel and adds one to a row per day, version and platform in
+`metrics.update_checks`, in the Postgres database the Vercel project already
+has (`DATABASE_URL`). The table is created on the first count. Without a
+database the endpoint still answers and counts nothing.
 
-To turn counting on, add an Upstash Redis store to the Vercel project
-(Marketplace → Upstash) and let it set `UPSTASH_REDIS_REST_URL` and
-`UPSTASH_REDIS_REST_TOKEN` (the `KV_REST_API_*` names work too). Without them
-the endpoint still answers and counts nothing. Read a day back with
-`HGETALL installs:2026-11-17`. Keys expire after about 400 days.
+Read the counts back with `GET https://mirli.app/api/counts` and the header
+`Authorization: Bearer <COUNTS_TOKEN>` (a project environment variable; with it
+unset the endpoint answers 404). `?since=2026-12-01` limits the rows. Version
+`0.0.0` is the smoke test below, so leave it out of any total.
 
 Counts are requests, not people: with no install ID, a copy that runs for a
 week is about seven counts, and anyone can send junk that passes validation.
 Treat them as a trend by version.
 
-Check the deploy with `curl "https://mirli.app/api/update?v=0.4.1&p=win32-x64"`:
+Check the deploy with `curl "https://mirli.app/api/update?v=0.0.0&p=win32-x64"`:
 it should answer `{"latest":"…","url":"…"}`.
 
 ## Updater key

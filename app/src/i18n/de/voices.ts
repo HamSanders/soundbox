@@ -70,13 +70,9 @@ const voices: Messages["voices"] = {
     live: "Die Story-Seite hält eine Live-Verbindung offen, Zeilen, die ein Agent schreibt, erscheinen also sofort, ohne Neuladen. Die Agents-Seite ordnet jeden Aufruf dem Client zu, der ihn gemacht hat.",
   },
   models: {
-    title: "Stimmmodelle: {count}, jedes mit Lizenz und Prüfstatus",
+    title: "Stimmmodelle: {count}, jedes mit seiner Lizenz",
     lede: "Stimme ist die größte Kategorie im Katalog: {count} von {total} Modellen sind Text-to-Speech, Stimmkonvertierung oder Klonen. Auch ihre Lizenzen unterscheiden sich am stärksten.",
-    verified: {
-      one: "Jedes Stimmmodell im Katalog ist optional: Es erscheint erst in der Auswahl der App, nachdem du es auf der Modellseite aktiviert hast. Eines der {total} wurde vollständig verifiziert; die übrigen stammen aus der mitgelieferten Modellliste von audio.cpp und sind als nicht verifiziert markiert. Jede Modellseite sagt, was zutrifft.",
-      other:
-        "Jedes Stimmmodell im Katalog ist optional: Es erscheint erst in der Auswahl der App, nachdem du es auf der Modellseite aktiviert hast. {count} der {total} wurden vollständig verifiziert; die übrigen stammen aus der mitgelieferten Modellliste von audio.cpp und sind als nicht verifiziert markiert. Jede Modellseite sagt, was zutrifft.",
-    },
+    optIn: "Jedes Stimmmodell im Katalog ist optional: Es erscheint erst in der Auswahl der App, nachdem du es auf der Modellseite aktiviert hast.",
     licences:
       "Die Lizenzen gehen weit auseinander. Von den {count}: nicht kommerziell sind {nonCommercial}, nur unter Bedingungen kommerziell nutzbar (Umsatzgrenzen, Namensnennung, Lizenzen pro Sprecherstimme) sind {conditional}, und ohne bestätigte Lizenz, also als nicht kommerziell behandelt, sind {unknown}. Für kommerzielle Arbeit lies den Eintrag zum jeweiligen Modell, bevor du etwas generierst, das du veröffentlichen willst.",
     cta: "Die Lizenzauswertungen auf /models lesen",

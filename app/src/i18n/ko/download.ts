@@ -24,7 +24,7 @@ const download: Messages["download"] = {
     yours: "내 시스템",
     latestRelease: "최신 릴리스",
     linux:
-      "Linux를 쓰시나요? <source>소스에서 실행하세요</source>. 이전 빌드는 <releases>릴리스 페이지</releases>에 있습니다.",
+      "Linux를 쓰시나요? <latest>최신 릴리스</latest>에 AppImage와 .deb가 있습니다. 이전 빌드는 <releases>릴리스 페이지</releases>에 있습니다.",
   },
   cloud: {
     soon: "출시 예정",
@@ -39,7 +39,7 @@ const download: Messages["download"] = {
     video:
       "30초로 보는 Mirli: 프롬프트를 입력하고, 효과음·음악·음성을 듣고, 모델을 바꿔 봅니다",
     stars: "GitHub Star",
-    downloads: "다운로드(전체 버전)",
+    downloads: "설치 파일 다운로드",
     latestDownloads: "최신 릴리스 {count}회",
     forks: "포크",
     inside: {

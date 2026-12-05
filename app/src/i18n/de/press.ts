@@ -41,7 +41,7 @@ const press: Messages["press"] = {
       runsOn: {
         term: "Läuft auf",
         detail:
-          "Deinem eigenen Computer. NVIDIA-GPUs nutzen CUDA und Apple Silicon nutzt Metal, wobei bisher keines der verifizierten Modelle auf einem Mac bestätigt ist. Ohne unterstützte GPU läuft es auf der CPU, wo ein Clip Minuten statt Sekunden dauert. Sobald die Gewichte heruntergeladen sind, funktioniert es offline.",
+          "Deinem eigenen Computer. NVIDIA-GPUs nutzen CUDA und Apple Silicon nutzt Metal. Ohne unterstützte GPU läuft es auf der CPU, wo ein Clip Minuten statt Sekunden dauert. Sobald die Gewichte heruntergeladen sind, funktioniert es offline.",
       },
       runtime: {
         term: "Runtime",
@@ -61,12 +61,12 @@ const press: Messages["press"] = {
       install: {
         term: "Installation",
         detail:
-          "Installer für Windows 10 und 11 (x64) und macOS (Apple Silicon und Intel). Docker für einen Server ohne Bildschirm und Linux aus dem Quellcode.",
+          "Installer für Windows 10 und 11 (x64) und macOS (Apple Silicon und Intel). Linux x64 als AppImage oder .deb und Docker für einen Server ohne Bildschirm.",
       },
       agents: {
         term: "Für Agenten",
         detail:
-          "Ein MCP-Server mit {tools} Tools für Claude Code, Cursor und jeden anderen MCP-Client, dazu eine lokale HTTP-API.",
+          "Ein MCP-Server mit {tools} Tools für Claude Code, Cursor und jeden anderen MCP-Client, drei Agent-Skills (darunter ein kompletter Sound-Durchgang für Spiele) und eine lokale HTTP-API.",
       },
       data: {
         term: "Daten",
@@ -222,7 +222,7 @@ const press: Messages["press"] = {
   contact: {
     title: "Kontakt",
     email:
-      "Für Interviews, Fragen zu Rezensionen oder eine Datei in einem anderen Format schreib an <mail>{email}</mail>.",
+      "Anthony Saviano hat Mirli gegründet. Für Interviews, Fragen zu Rezensionen oder eine Datei in einem anderen Format schreib an <mail>{email}</mail>. Investoren und Partner erreichen uns unter <invest>{investorEmail}</invest>.",
     issue:
       "Für Interviews, Fragen zu Rezensionen oder eine Datei in einem anderen Format <issue>eröffne ein Issue auf GitHub</issue>.",
   },

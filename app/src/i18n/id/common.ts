@@ -48,7 +48,7 @@ const common: Messages["common"] = {
     yourSystem: "Sistem Anda",
     downloadForLabel: "Unduh untuk {platform}",
     linux:
-      "Di Linux, <source>jalankan dari kode sumber</source>. Build lama ada di <releases>halaman rilis</releases>.",
+      "Di Linux, unduh AppImage atau .deb dari <latest>rilis terbaru</latest>. Build lama ada di <releases>halaman rilis</releases>.",
   },
   platforms: {
     windows: { label: "Windows", short: "Windows", detail: "Windows 10 dan 11, x64" },

@@ -185,7 +185,7 @@ const developers: Messages["developers"] = {
   },
   limits: [
     { label: "GPU NVIDIA", value: "CUDA. VRAM beberapa GB sudah cukup untuk model yang terverifikasi; MiniMax Music 3 butuh sekitar 10 GB." },
-    { label: "Apple silicon", value: "Metal. Installer tersedia; belum ada model terverifikasi yang sudah dipastikan berjalan di Mac." },
+    { label: "Apple silicon", value: "Metal, dengan installer untuk Apple silicon dan Intel." },
     {
       label: "GPU AMD atau Intel",
       value: "Berjalan di CPU kecuali `MIRLI_AUDIOCPP_BACKEND=vulkan` disetel. Vulkan belum dipastikan untuk model yang terverifikasi.",
@@ -195,7 +195,7 @@ const developers: Messages["developers"] = {
     { label: "Panjang klip", value: "`duration_s` 0,5–300, dibatasi oleh `max_duration_s` milik masing-masing model (lihat `soundbox.list_models`)." },
     { label: "Konkurensi", value: "Satu job dalam satu waktu di satu GPU; sisanya masuk antrean. Stream tidak pernah masuk antrean dan menjawab `409` saat GPU sibuk." },
     { label: "Render panjang", value: "`/api/render` menahan request tetap terbuka. Di balik proxy dengan timeout ~100 detik, pakai `/api/generate` dan pantau job-nya." },
-    { label: "Platform", value: "Installer desktop untuk Windows 10/11 x64 dan macOS. Linux dijalankan dari kode sumber atau Docker. Image Docker hanya untuk amd64." },
+    { label: "Platform", value: "Installer desktop untuk Windows 10/11 x64, macOS, dan Linux x64 (AppImage, .deb). Linux arm64 dijalankan dari kode sumber atau Docker. Image Docker hanya untuk amd64." },
   ],
   docs: {
     items: [

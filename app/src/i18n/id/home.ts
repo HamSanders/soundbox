@@ -15,22 +15,17 @@ const home: Messages["home"] = {
     noGpu: "Tidak punya kartu grafis? <cloud>Gabung daftar tunggu Mirli Cloud</cloud>",
   },
   makes: {
-    eyebrow: "Apa yang bisa dibuat",
+    /** Screen-reader heading for the section; the visible text is `line`. */
     title: "Efek suara, musik, dan suara AI",
-    sfx: {
-      title: "Efek suara",
-      body: "Jelaskan bahannya, aksinya, dan ruangannya, lalu dapatkan file WAV dengan prompt dan seed yang tersimpan di sampingnya.",
-      cta: "Jelajahi efek suara",
-    },
-    music: {
-      title: "Musik, dengan atau tanpa lirik",
-      body: "Prompt gaya menghasilkan instrumental. Tambahkan lirik, dan model yang bisa bernyanyi akan mengerjakan sisanya.",
-      cta: "Dengarkan treknya",
-    },
-    voice: {
-      title: "Text-to-speech dan kloning suara",
-      body: "Bacakan naskah, atau kloning suara dari klip pendek lalu pakai untuk baris-baris dalam naskah.",
-      cta: "Cara kerja suara",
+    line: "Efek suara, musik, dan suara AI, dibuat di komputer Anda sendiri.",
+    /** The first three link to their pages; the rest are plain facts. */
+    chips: {
+      sfx: "Efek suara",
+      music: "Musik",
+      voices: "Suara",
+      gpu: "Berjalan di GPU Anda",
+      offline: "Bisa offline",
+      openSource: "Sumber terbuka",
     },
   },
   studio: {
@@ -45,6 +40,7 @@ const home: Messages["home"] = {
     body: "Mirli menjalankan server MCP, jadi Claude Code, Cursor, atau klien MCP apa pun bisa membuat audio dan langsung menaruh file-nya di proyek Anda. Jalankan aplikasinya, lalu ketik:",
     connect: "Hubungkan agen",
     reference: "Referensi API dan MCP",
+    skills: "Atau serahkan seluruh pekerjaannya. Mirli menyertakan tiga skill agen untuk Claude Code, jadi satu kalimat seperti \"tambahkan suara ke game saya\" memberi Anda daftar suara yang dibutuhkan, masing-masing dibuat dan dipasang. Anda tinggal meninjau hasilnya. <watch>Lihat Claude Code melakukannya di game Godot</watch>.",
   },
   compare: {
     eyebrow: "Perbandingan",
@@ -93,12 +89,12 @@ const home: Messages["home"] = {
       mac: {
         question: "Apakah bisa jalan di Mac?",
         answer:
-          "Ada installer untuk Mac Apple silicon dan Intel, serta untuk Windows 10 dan 11. Belum ada model terverifikasi yang sudah dipastikan berjalan di Mac, jadi anggap saja belum teruji di sana. Di Linux, jalankan dari kode sumber.",
+          "Ada installer untuk Mac Apple silicon dan Intel, serta untuk Windows 10 dan 11. Installer Linux juga tersedia, sebagai AppImage atau .deb.",
       },
       models: {
         question: "Model apa saja yang bisa dijalankan?",
         answer:
-          "Empat model sudah diverifikasi dari awal sampai akhir dan aktif secara default: Stable Audio 3.0 SFX, Stable Audio 3.0 Small Music, ACE-Step 1.5 Turbo, dan MiniMax Music 3. Puluhan lainnya bisa diaktifkan dari halaman Models, dan lisensi masing-masing ditampilkan sebelum Anda mengunduhnya.",
+          "Empat model sudah diverifikasi dari awal sampai akhir dan aktif secara default: Stable Audio 3.0 SFX, Stable Audio 3.0 Small Music, ACE-Step 1.5 Turbo, dan MiniMax Music 3. 63 lainnya bisa diaktifkan dari halaman Models, dan lisensi masing-masing ditampilkan sebelum Anda mengunduhnya.",
       },
       renamed: {
         question: "Bukankah dulu namanya Soundbox?",
@@ -132,6 +128,8 @@ const home: Messages["home"] = {
     models: "Model & lisensi",
     api: "API & MCP",
     press: "Kit pers",
+    investors: "Investor",
+    privacy: "Privasi",
     install: "Instalasi",
     guides: "Panduan",
     elevenlabs: "Alternatif ElevenLabs",

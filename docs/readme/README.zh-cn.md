@@ -4,14 +4,13 @@
 
 **免费、开源、本地运行的 ElevenLabs 和 Suno 替代品。**
 
-一款 AI 音效生成器、AI 音乐和歌曲生成器、文本转语音和声音克隆应用，在你自己的 GPU 上运行开放权重模型。可以在多轨时间线上编排所有内容，把语音实时流式传输到游戏或聊天智能体里，也可以让 Claude Code、Cursor 或任何 MCP 智能体来驱动它。无需账号，没有点数，可离线使用。采用 MIT 许可证。
+一款 AI 音效生成器、AI 音乐和歌曲生成器、文本转语音和声音克隆应用，在你自己的电脑上运行开放权重模型。可以在多轨时间线上编排所有内容，把语音实时流式传输到游戏或聊天智能体里，也可以让 Claude Code、Cursor 或任何 MCP 智能体来驱动它。无需账号，没有点数，可离线使用。采用 MIT 许可证。
 
 [下载](#下载) · [功能](#功能) · [面向智能体](#面向智能体) · [模型](#模型) · [文档](#文档) · [官网](https://mirli.app/zh-cn/) · [Patreon](https://patreon.com/soundboxai)
 
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-br.md) · **简体中文** · [Français](README.fr.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [Polski](README.pl.md)
 
 [![最新版本](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
-[![下载量](https://img.shields.io/github/downloads/HamSanders/soundbox/total?label=downloads)](https://github.com/HamSanders/soundbox/releases)
 [![MIT 许可证](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![MCP 服务器](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -26,7 +25,7 @@
 
 ## 功能
 
-**音效和环境音。** 写下材质、动作和空间，就能得到拟音、游戏音效、界面音效和无缝循环的环境音，格式为 WAV。[试听 600 个示例](https://mirli.app/zh-cn/sfx/) · [提示词指南](../../docs/GENERATING.md)
+**音效和环境音。** 写下材质、动作和空间，就能得到拟音、游戏音效、界面音效和无缝循环的环境音，格式为 WAV。[试听示例](https://mirli.app/zh-cn/sfx/) · [提示词指南](../../docs/GENERATING.md)
 
 **音乐和歌曲。** 用风格提示词生成纯音乐和循环，或根据歌词生成带人声的完整歌曲。可以延长曲目、换一种风格翻唱，或者重绘其中一段。[试听曲目](https://mirli.app/zh-cn/music/)
 
@@ -81,7 +80,7 @@
 |---|---|
 | NVIDIA GPU（Windows、Linux） | CUDA。几 GB 显存就能运行已验证的模型；MiniMax Music 3 需要约 10 GB。 |
 | AMD 或 Intel GPU | 除非设置 `MIRLI_AUDIOCPP_BACKEND=vulkan`，否则在 CPU 上运行（[设置方法](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)）。Vulkan 尚未在已验证的模型上确认可用，欢迎反馈。 |
-| Apple 芯片 | Metal。已有安装包；目前还没有任何已验证的模型在 Mac 上确认可用。 |
+| Apple 芯片 | Metal。 |
 | 没有独立显卡 | 能用，但很慢。在 GPU 上几秒钟的片段，在 CPU 上要几分钟。 |
 
 Docker 和从源码运行（包括 Linux arm64）见[从源码运行](#从源码运行)。
@@ -210,7 +209,7 @@ curl -X POST http://127.0.0.1:17494/api/generate \
 
 **需要 GPU 吗？** 不需要，但用 CPU 生成很慢。上面的硬件表格说明了预期表现。
 
-**能在 Mac 上用吗？** 提供 Apple 芯片和 Intel 的安装包，audio.cpp 也能在 Metal 上运行。目前还没有任何已验证的模型在 Mac 上确认可用，欢迎反馈。
+**能在 Mac 上用吗？** 提供 Apple 芯片和 Intel 的安装包，audio.cpp 也能在 Metal 上运行。
 
 **怎么卸载？** 删除应用和 `~/.mirli` 即可。没有账号需要注销，也没有上传过任何内容。
 
@@ -226,6 +225,6 @@ curl -X POST http://127.0.0.1:17494/api/generate \
 
 ## 许可证
 
-Mirli 采用 [MIT](../../LICENSE) 许可证。模型权重则不是：每个模型都有自己的许可证，你能如何使用生成的音频，由生成它的模型的许可证决定。只克隆你有权使用的声音。Mirli 按你的指示下载权重，不会再分发。`site/public/` 下的示例媒体是用第三方模型生成的，来源说明见 [ASSETS.md](../../ASSETS.md)。
+Mirli 采用 [MIT](../../LICENSE) 许可证。模型权重则不是（[详情](../../MODEL-WEIGHTS.md)）：每个模型都有自己的许可证，你能如何使用生成的音频，由生成它的模型的许可证决定。只克隆你有权使用的声音。Mirli 按你的指示下载权重，不会再分发。`site/public/` 下的示例媒体是用第三方模型生成的，来源说明见 [ASSETS.md](../../ASSETS.md)。
 
 Mirli 的名称和标志是商标，不在 MIT 许可证的覆盖范围内。[TRADEMARK.md](../../TRADEMARK.md) 说明了如何使用它们；简单来说，可以自由地谈论 Mirli，但给你的 fork 另起一个名字。

@@ -41,7 +41,7 @@ const press: Messages["press"] = {
       runsOn: {
         term: "يعمل على",
         detail:
-          "حاسوبك. تستخدم وحدات GPU من NVIDIA تقنية CUDA، وتستخدم Apple silicon تقنية Metal، وإن لم يُؤكَّد تشغيل أي من النماذج المتحقق منها على Mac بعد. ومن دون GPU مدعوم يعمل على CPU، حيث يستغرق المقطع دقائق بدل ثوانٍ. ويعمل دون اتصال بعد تنزيل الأوزان.",
+          "حاسوبك. تستخدم وحدات GPU من NVIDIA تقنية CUDA، وتستخدم Apple silicon تقنية Metal. ومن دون GPU مدعوم يعمل على CPU، حيث يستغرق المقطع دقائق بدل ثوانٍ. ويعمل دون اتصال بعد تنزيل الأوزان.",
       },
       runtime: {
         term: "بيئة التشغيل",
@@ -61,12 +61,12 @@ const press: Messages["press"] = {
       install: {
         term: "التثبيت",
         detail:
-          "مثبّتات لـWindows 10 و 11 (x64) و macOS (Apple silicon و Intel). و Docker لخادم بلا واجهة رسومية، وعلى Linux من المصدر.",
+          "مثبّتات لـWindows 10 و 11 (x64) و macOS (Apple silicon و Intel). و Linux x64 بصيغة AppImage أو ‎.deb، و Docker لخادم بلا واجهة رسومية.",
       },
       agents: {
         term: "للوكلاء",
         detail:
-          "خادم MCP يضم {tools} من الأدوات لـClaude Code و Cursor وأي عميل MCP آخر، إضافة إلى واجهة HTTP API محلية.",
+          "خادم MCP يضم {tools} من الأدوات لـClaude Code و Cursor وأي عميل MCP آخر، وثلاث مهارات وكيل (منها تمرير صوتي كامل للعبة)، وواجهة HTTP API محلية.",
       },
       data: {
         term: "البيانات",
@@ -222,7 +222,7 @@ const press: Messages["press"] = {
   contact: {
     title: "التواصل",
     email:
-      "للمقابلات أو أسئلة المراجعة أو طلب ملف بصيغة أخرى، راسلنا على <mail>{email}</mail>.",
+      "أنتوني سافيانو هو مؤسس Mirli. للمقابلات أو أسئلة المراجعة أو طلب ملف بصيغة أخرى، راسلنا على <mail>{email}</mail>. ويمكن للمستثمرين والشركاء الكتابة إلى <invest>{investorEmail}</invest>.",
     issue:
       "للمقابلات أو أسئلة المراجعة أو طلب ملف بصيغة أخرى، <issue>افتح مشكلة على GitHub</issue>.",
   },

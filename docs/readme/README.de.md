@@ -5,7 +5,7 @@
 **Kostenlose, quelloffene, lokale Alternative zu ElevenLabs und Suno.**
 
 Ein KI-Generator für Soundeffekte, Musik und Songs, mit Text-to-Speech und
-Stimmklonen, der Open-Weight-Modelle auf deiner eigenen GPU ausführt. Arrangiere
+Stimmklonen, der Open-Weight-Modelle auf deinem eigenen Computer ausführt. Arrangiere
 alles auf einer Mehrspur-Timeline, streame Sprache in ein Spiel oder einen
 Chat-Agenten, oder lass Claude Code, Cursor oder jeden anderen MCP-Agenten
 steuern. Kein Konto, keine Credits, funktioniert offline. MIT-lizenziert.
@@ -15,7 +15,6 @@ steuern. Kein Konto, keine Credits, funktioniert offline. MIT-lizenziert.
 [English](../../README.md) · [Español](README.es.md) · **Deutsch** · [Português (Brasil)](README.pt-br.md) · [简体中文](README.zh-cn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [Polski](README.pl.md)
 
 [![Neuestes Release](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/HamSanders/soundbox/total?label=downloads)](https://github.com/HamSanders/soundbox/releases)
 [![MIT-Lizenz](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![MCP-Server](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -35,7 +34,7 @@ steuern. Kein Konto, keine Credits, funktioniert offline. MIT-lizenziert.
 
 **Soundeffekte und Atmo.** Beschreib Material, Aktion und Raum und bekomm Foley,
 Game-SFX, UI-Sounds und nahtlose Atmo-Loops als WAV-Dateien.
-[600 Samples anhören](https://mirli.app/de/sfx/) · [Anleitung zum Prompten](../../docs/GENERATING.md)
+[Samples anhören](https://mirli.app/de/sfx/) · [Anleitung zum Prompten](../../docs/GENERATING.md)
 
 **Musik und Songs.** Instrumentals und Loops aus einem Style-Prompt oder ganze
 Songs mit Gesang aus einem Songtext. Verlängere einen Track, cover ihn in einem
@@ -114,7 +113,7 @@ wird heruntergeladen, wenn du es auswählst, und vorher wird seine Lizenz angeze
 |---|---|
 | NVIDIA-GPU (Windows, Linux) | CUDA. Für die verifizierten Modelle reichen ein paar GB VRAM; MiniMax Music 3 will etwa 10 GB. |
 | AMD- oder Intel-GPU | Läuft auf der CPU, außer du setzt `MIRLI_AUDIOCPP_BACKEND=vulkan` ([wie](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)). Vulkan ist für die verifizierten Modelle noch nicht bestätigt; Erfahrungsberichte sind willkommen. |
-| Apple Silicon | Metal. Installer gibt es; bisher ist keines der verifizierten Modelle auf einem Mac bestätigt. |
+| Apple Silicon | Metal. |
 | Keine eigene GPU | Funktioniert, nur langsam. Ein Clip, der auf einer GPU Sekunden dauert, braucht auf der CPU Minuten. |
 
 Docker und der Start aus dem Quellcode (auch Linux arm64) stehen unter [Aus dem Quellcode starten](#aus-dem-quellcode-starten).
@@ -278,8 +277,7 @@ jedes Modells stehen auf seiner Karte in der App.
 Die Hardwaretabelle oben sagt, was dich erwartet.
 
 **Läuft es auf einem Mac?** Es gibt Installer für Apple Silicon und Intel, und
-audio.cpp läuft auf Metal. Bisher ist keines der verifizierten Modelle auf einem
-Mac bestätigt, Erfahrungsberichte sind also willkommen.
+audio.cpp läuft auf Metal.
 
 **Wie entferne ich es?** Lösch die App und `~/.mirli`. Es gibt kein Konto zu
 schließen, und es wurde nichts hochgeladen.
@@ -296,7 +294,7 @@ schließen, und es wurde nichts hochgeladen.
 
 ## Lizenz
 
-Mirli steht unter [MIT](../../LICENSE). Die Modellgewichte nicht: Jedes hat seine
+Mirli steht unter [MIT](../../LICENSE). Die Modellgewichte nicht ([Details](../../MODEL-WEIGHTS.md)): Jedes hat seine
 eigene Lizenz, und was du mit generiertem Audio machen darfst, regelt die Lizenz
 des Modells, das es erzeugt hat. Klone nur Stimmen, für die du eine Erlaubnis
 hast. Mirli lädt die Gewichte auf deine Anweisung herunter und verbreitet sie

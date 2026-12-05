@@ -185,7 +185,7 @@ const developers: Messages["developers"] = {
   },
   limits: [
     { label: "NVIDIA GPU", value: "CUDA. Doğrulanmış modeller için birkaç GB VRAM yeterli; MiniMax Music 3 yaklaşık 10 GB ister." },
-    { label: "Apple silicon", value: "Metal. Yükleyiciler var; doğrulanmış modellerin hiçbiri henüz Mac'te teyit edilmedi." },
+    { label: "Apple silicon", value: "Metal; Apple silicon ve Intel için yükleyiciler var." },
     {
       label: "AMD ya da Intel GPU",
       value: "`MIRLI_AUDIOCPP_BACKEND=vulkan` ayarlanmadıkça CPU'da çalışır. Vulkan, doğrulanmış modellerde henüz teyit edilmedi.",
@@ -195,7 +195,7 @@ const developers: Messages["developers"] = {
     { label: "Klip uzunluğu", value: "`duration_s` 0.5–300, her modelin kendi `max_duration_s` değeriyle sınırlanır (bkz. `soundbox.list_models`)." },
     { label: "Eşzamanlılık", value: "Tek GPU'da aynı anda tek iş; diğerleri kuyruğa girer. Akışlar asla kuyruğa girmez ve GPU meşgulken `409` ile yanıt verir." },
     { label: "Uzun üretimler", value: "`/api/render` isteği açık tutar. Yaklaşık 100 sn zaman aşımı olan bir proxy'nin arkasında `/api/generate` kullanın ve işi takip edin." },
-    { label: "Platformlar", value: "Windows 10/11 x64 ve macOS için masaüstü yükleyicileri. Linux kaynak koddan ya da Docker ile çalışır. Docker imajları yalnızca amd64." },
+    { label: "Platformlar", value: "Windows 10/11 x64, macOS ve Linux x64 (AppImage, .deb) için masaüstü yükleyicileri. Linux arm64 kaynak koddan ya da Docker ile çalışır. Docker imajları yalnızca amd64." },
   ],
   docs: {
     items: [

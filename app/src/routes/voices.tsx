@@ -39,7 +39,7 @@ import { GENERATOR_HREF, MODELS_HUB_HREF } from "@/lib/marketing-links";
 import { SamplePlay } from "@/components/sample-play";
 import { MODELS } from "@/content/models/models";
 import { cn } from "@/lib/utils";
-import { useMessages, usePlural } from "@/i18n/context";
+import { useMessages } from "@/i18n/context";
 import { fmt, rich } from "@/i18n/format";
 
 /* ------------------------------------------------------------- derived */
@@ -304,7 +304,6 @@ function Close() {
 export function VoicesPage() {
   const m = useMessages();
   const t = m.voices;
-  const plural = usePlural();
   const num =(text: string) => <span className="text-foreground font-medium">{text}</span>;
   return (
     <div className="text-foreground overflow-x-clip">
@@ -449,7 +448,7 @@ export function VoicesPage() {
           >
             <div className="text-muted-foreground max-w-3xl space-y-4 text-sm leading-relaxed">
               <p>
-                {plural(t.models.verified, VOICE_STATS.verified, { total: VOICE_STATS.count })}
+                {t.models.optIn}
               </p>
               <p>
                 {fmt(t.models.licences, {

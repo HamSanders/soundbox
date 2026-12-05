@@ -38,7 +38,7 @@ export default {
     yours: "Yours",
     latestRelease: "Latest release",
     linux:
-      "On Linux? <source>Run it from source</source>. Older builds are on the <releases>releases page</releases>.",
+      "On Linux? The <latest>latest release</latest> has an AppImage and a .deb. Older builds are on the <releases>releases page</releases>.",
   },
   cloud: {
     /** After "Mirli Cloud /". */
@@ -54,7 +54,7 @@ export default {
     video:
       "Mirli in thirty seconds: type a prompt, hear sound effects, music and voices, switch models",
     stars: "GitHub stars",
-    downloads: "Downloads, all versions",
+    downloads: "Installer downloads",
     latestDownloads: "{count} of the latest release",
     forks: "Forks",
     /** What is in the installer, by id: `<title>` is set in bold, `<rest>` muted. */

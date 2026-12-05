@@ -5,7 +5,7 @@
 **Lựa chọn thay thế ElevenLabs và Suno miễn phí, mã nguồn mở, chạy cục bộ.**
 
 Ứng dụng tạo hiệu ứng âm thanh, nhạc và bài hát bằng AI, chuyển văn bản thành
-giọng nói và nhân bản giọng nói, chạy các mô hình trọng số mở trên GPU của chính
+giọng nói và nhân bản giọng nói, chạy các mô hình trọng số mở trên máy tính của chính
 bạn. Sắp xếp mọi thứ trên dòng thời gian nhiều track, phát trực tuyến giọng nói
 vào game hoặc chat agent, hoặc để Claude Code, Cursor hay bất kỳ MCP agent nào
 điều khiển. Không tài khoản, không tín dụng, chạy offline. Giấy phép MIT.
@@ -15,7 +15,6 @@ vào game hoặc chat agent, hoặc để Claude Code, Cursor hay bất kỳ MCP
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-br.md) · [简体中文](README.zh-cn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · **Tiếng Việt** · [Polski](README.pl.md)
 
 [![Bản phát hành mới nhất](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
-[![Lượt tải](https://img.shields.io/github/downloads/HamSanders/soundbox/total?label=downloads)](https://github.com/HamSanders/soundbox/releases)
 [![Giấy phép MIT](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![Máy chủ MCP](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -35,7 +34,7 @@ vào game hoặc chat agent, hoặc để Claude Code, Cursor hay bất kỳ MCP
 **Hiệu ứng âm thanh và âm nền.** Gõ chất liệu, hành động và không gian, bạn sẽ
 nhận được foley, SFX cho game, âm thanh giao diện và vòng lặp âm nền liền mạch
 dưới dạng file WAV.
-[Nghe 600 mẫu](https://mirli.app/vi/sfx/) · [Hướng dẫn viết prompt](../../docs/GENERATING.md)
+[Nghe các mẫu](https://mirli.app/vi/sfx/) · [Hướng dẫn viết prompt](../../docs/GENERATING.md)
 
 **Nhạc và bài hát.** Nhạc không lời và vòng lặp từ một prompt phong cách, hoặc
 trọn bài hát có giọng hát từ lời viết sẵn. Kéo dài một bản nhạc, cover nó theo
@@ -112,7 +111,7 @@ bạn chọn nó, và giấy phép hiện ra trước.
 |---|---|
 | GPU NVIDIA (Windows, Linux) | CUDA. Vài GB VRAM là đủ cho các mô hình đã kiểm chứng; MiniMax Music 3 cần khoảng 10 GB. |
 | GPU AMD hoặc Intel | Chạy trên CPU trừ khi bạn đặt `MIRLI_AUDIOCPP_BACKEND=vulkan` ([cách làm](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)). Vulkan chưa được xác nhận với các mô hình đã kiểm chứng; rất mong nhận được phản hồi. |
-| Apple silicon | Metal. Đã có bộ cài; chưa mô hình đã kiểm chứng nào được xác nhận chạy trên Mac. |
+| Apple silicon | Metal. |
 | Không có GPU rời | Vẫn chạy, nhưng chậm. Một đoạn mất vài giây trên GPU sẽ mất vài phút trên CPU. |
 
 Docker và chạy từ mã nguồn (gồm cả Linux arm64) có trong phần [Chạy từ mã nguồn](#chạy-từ-mã-nguồn).
@@ -274,8 +273,7 @@ hình có trên thẻ của nó trong ứng dụng.
 trên cho biết bạn nên kỳ vọng gì.
 
 **Có chạy trên Mac không?** Có bộ cài cho Apple silicon và Intel, và audio.cpp
-chạy trên Metal. Chưa mô hình đã kiểm chứng nào được xác nhận chạy trên Mac, nên
-rất mong nhận được phản hồi.
+chạy trên Metal.
 
 **Gỡ cài đặt thế nào?** Xóa ứng dụng và thư mục `~/.mirli`. Không có tài khoản
 nào phải đóng và không có gì đã được tải lên.
@@ -292,7 +290,7 @@ nào phải đóng và không có gì đã được tải lên.
 
 ## Giấy phép
 
-Mirli dùng giấy phép [MIT](../../LICENSE). Trọng số mô hình thì không: mỗi mô hình có
+Mirli dùng giấy phép [MIT](../../LICENSE). Trọng số mô hình thì không ([chi tiết](../../MODEL-WEIGHTS.md)): mỗi mô hình có
 giấy phép riêng, và những gì bạn được làm với âm thanh đã tạo là do giấy phép của
 mô hình tạo ra nó quy định. Chỉ nhân bản những giọng bạn được phép sử dụng.
 Mirli tải trọng số theo yêu cầu của bạn và không phân phối lại. Các file media

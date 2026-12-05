@@ -24,7 +24,7 @@ const download: Messages["download"] = {
     yours: "جهازك",
     latestRelease: "أحدث إصدار",
     linux:
-      "تستخدم Linux؟ <source>شغّله من المصدر</source>. الإصدارات الأقدم موجودة في <releases>صفحة الإصدارات</releases>.",
+      "تستخدم Linux؟ في <latest>أحدث إصدار</latest> ملف AppImage وحزمة ‎.deb. الإصدارات الأقدم موجودة في <releases>صفحة الإصدارات</releases>.",
   },
   cloud: {
     soon: "قريبًا",
@@ -39,7 +39,7 @@ const download: Messages["download"] = {
     video:
       "Mirli في ثلاثين ثانية: اكتب وصفًا، واستمع إلى مؤثرات صوتية وموسيقى وأصوات، وبدّل بين النماذج",
     stars: "نجوم GitHub",
-    downloads: "التنزيلات، كل الإصدارات",
+    downloads: "تنزيلات المثبّت",
     latestDownloads: "{count} لأحدث إصدار",
     forks: "النسخ المتفرعة",
     inside: {

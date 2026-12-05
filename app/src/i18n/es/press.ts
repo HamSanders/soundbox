@@ -41,7 +41,7 @@ const press: Messages["press"] = {
       runsOn: {
         term: "Funciona en",
         detail:
-          "Tu propio equipo. Las GPU NVIDIA usan CUDA y Apple silicon usa Metal, aunque ninguno de los modelos verificados se ha confirmado todavía en Mac. Sin una GPU compatible se ejecuta en la CPU, donde un clip tarda minutos en lugar de segundos. Funciona sin conexión una vez descargados los pesos.",
+          "Tu propio equipo. Las GPU NVIDIA usan CUDA y Apple silicon usa Metal. Sin una GPU compatible se ejecuta en la CPU, donde un clip tarda minutos en lugar de segundos. Funciona sin conexión una vez descargados los pesos.",
       },
       runtime: {
         term: "Runtime",
@@ -61,12 +61,12 @@ const press: Messages["press"] = {
       install: {
         term: "Instalación",
         detail:
-          "Instaladores para Windows 10 y 11 (x64) y macOS (Apple silicon e Intel). Docker para un servidor sin pantalla, y Linux desde el código fuente.",
+          "Instaladores para Windows 10 y 11 (x64) y macOS (Apple silicon e Intel). Linux x64 como AppImage o .deb, y Docker para un servidor sin pantalla.",
       },
       agents: {
         term: "Para agentes",
         detail:
-          "Un servidor MCP para Claude Code, Cursor y cualquier otro cliente MCP (herramientas: {tools}), además de una API HTTP local.",
+          "Un servidor MCP para Claude Code, Cursor y cualquier otro cliente MCP (herramientas: {tools}), tres skills de agente (entre ellas un pase de sonido completo para juegos) y una API HTTP local.",
       },
       data: {
         term: "Datos",
@@ -222,7 +222,7 @@ const press: Messages["press"] = {
   contact: {
     title: "Contacto",
     email:
-      "Para entrevistas, preguntas sobre reseñas o un archivo en otro formato, escribe a <mail>{email}</mail>.",
+      "Anthony Saviano es el fundador de Mirli. Para entrevistas, preguntas sobre reseñas o un archivo en otro formato, escribe a <mail>{email}</mail>. Inversores y socios pueden escribir a <invest>{investorEmail}</invest>.",
     issue:
       "Para entrevistas, preguntas sobre reseñas o un archivo en otro formato, <issue>abre una incidencia en GitHub</issue>.",
   },

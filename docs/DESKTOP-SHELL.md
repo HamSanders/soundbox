@@ -54,8 +54,14 @@ it as `frontendDist`, so the shell compiles without a web build.
 ## Starting, adopting and stopping
 
 If a server already answers on the shell's port (17494, or
-`MIRLI_DESKTOP_PORT`), the shell adopts it instead of starting a second one.
-That lets the desktop app and `npm run dev` share a server.
+`MIRLI_DESKTOP_PORT`) and serves the UI at `/`, the shell adopts it instead
+of starting a second one.
+
+A server that answers but has no UI is not adopted. `npm run dev` runs one
+like that on 17494, because Vite serves its UI on 5174. Adopting it showed
+the "not bundled" stub in the window. The shell now leaves that server
+running and starts its own on the next free port, so the app opens normally.
+MCP clients set to 17494 still reach the dev server until it stops.
 
 When the window closes, the shell stops the server it started. On Windows
 it also does so after a crash or a force-kill, through a job object, because

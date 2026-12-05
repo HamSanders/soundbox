@@ -70,13 +70,9 @@ const voices: Messages["voices"] = {
     live: "Hikâye sayfası açık bir canlı bağlantı tutar; bir ajanın yazdığı satırlar sayfayı yenilemeden, yazıldıkları anda görünür. Agents sayfası her çağrıyı onu yapan istemciyle eşleştirir.",
   },
   models: {
-    title: "{count} ses modeli, her biri lisansı ve doğrulama durumuyla",
+    title: "{count} ses modeli, her biri lisansıyla",
     lede: "Ses, katalogdaki en büyük kategoridir: {total} modelden {count} tanesi metin okuma, ses dönüştürme ya da klonlama modelidir. Lisansları da en çok bunlarda değişir.",
-    verified: {
-      one: "Katalogdaki her ses modeli isteğe bağlıdır: Models sayfasında açtıktan sonra uygulamanın seçicisinde görünür. {total} modelden biri baştan sona doğrulandı; geri kalanı audio.cpp'nin sunduğu model listesinden gelir ve doğrulanmamış olarak işaretlidir. Her model sayfası hangisi olduğunu belirtir.",
-      other:
-        "Katalogdaki her ses modeli isteğe bağlıdır: Models sayfasında açtıktan sonra uygulamanın seçicisinde görünür. {total} modelden {count} tanesi baştan sona doğrulandı; geri kalanı audio.cpp'nin sunduğu model listesinden gelir ve doğrulanmamış olarak işaretlidir. Her model sayfası hangisi olduğunu belirtir.",
-    },
+    optIn: "Katalogdaki her ses modeli isteğe bağlıdır: Models sayfasında açtıktan sonra uygulamanın seçicisinde görünür.",
     licences:
       "Lisanslar çok farklıdır. {count} modelden {nonCommercial} tanesi ticari olmayan kullanım içindir, {conditional} tanesi ticari kullanıma yalnızca belirli koşullarla izin verir (gelir sınırları, atıf yükümlülükleri, konuşmacı başına ses lisansları) ve {unknown} tanesinin teyit edilmiş bir lisansı yoktur, ticari olmayan kabul edilir. Ticari bir iş için, yayımlamayı planladığınız bir şeyi üretmeden önce o modelin sayfasını okuyun.",
     cta: "Lisans değerlendirmelerini /models sayfasında okuyun",

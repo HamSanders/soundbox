@@ -70,12 +70,9 @@ const voices: Messages["voices"] = {
     live: "Trang story giữ một kết nối trực tiếp, nên các câu agent viết hiện ra ngay khi được viết, không cần tải lại. Trang Agents ghi nhận mỗi lệnh gọi theo client đã thực hiện nó.",
   },
   models: {
-    title: "{count} mô hình giọng nói, mỗi mô hình kèm giấy phép và trạng thái kiểm chứng",
+    title: "{count} mô hình giọng nói, mỗi mô hình kèm giấy phép",
     lede: "Giọng nói là hạng mục lớn nhất trong danh mục: {count}/{total} mô hình là chuyển văn bản thành giọng nói, chuyển đổi giọng hoặc nhân bản giọng. Giấy phép của chúng cũng khác nhau nhiều nhất.",
-    verified: {
-      other:
-        "Mọi mô hình giọng nói trong danh mục đều phải tự bật: nó chỉ xuất hiện trong bộ chọn của ứng dụng sau khi bạn bật trên trang Models. Đã kiểm chứng đầy đủ: {count}/{total} mô hình; số còn lại lấy từ danh sách mô hình đi kèm audio.cpp và được đánh dấu chưa kiểm chứng. Trang của mỗi mô hình đều ghi rõ.",
-    },
+    optIn: "Mọi mô hình giọng nói trong danh mục đều phải tự bật: nó chỉ xuất hiện trong bộ chọn của ứng dụng sau khi bạn bật trên trang Models.",
     licences:
       "Giấy phép rất khác nhau. Trong {count} mô hình: {nonCommercial} chỉ dùng phi thương mại, {conditional} cho phép sử dụng thương mại kèm điều kiện (giới hạn doanh thu, nghĩa vụ ghi công, giấy phép theo từng giọng), và {unknown} chưa xác nhận được giấy phép nên được coi là phi thương mại. Với công việc thương mại, hãy đọc mục của đúng mô hình đó trước khi tạo bất cứ thứ gì bạn định phát hành.",
     cta: "Đọc phân tích giấy phép trên /models",

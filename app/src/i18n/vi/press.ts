@@ -41,7 +41,7 @@ const press: Messages["press"] = {
       runsOn: {
         term: "Chạy trên",
         detail:
-          "Máy tính của chính bạn. GPU NVIDIA dùng CUDA và Apple silicon dùng Metal, dù chưa mô hình đã kiểm chứng nào được xác nhận trên Mac. Không có GPU được hỗ trợ thì chạy trên CPU, khi đó mỗi đoạn mất vài phút thay vì vài giây. Chạy offline được sau khi đã tải trọng số.",
+          "Máy tính của chính bạn. GPU NVIDIA dùng CUDA và Apple silicon dùng Metal. Không có GPU được hỗ trợ thì chạy trên CPU, khi đó mỗi đoạn mất vài phút thay vì vài giây. Chạy offline được sau khi đã tải trọng số.",
       },
       runtime: {
         term: "Runtime",
@@ -61,12 +61,12 @@ const press: Messages["press"] = {
       install: {
         term: "Cài đặt",
         detail:
-          "Bộ cài cho Windows 10 và 11 (x64) và macOS (Apple silicon và Intel). Docker cho máy chủ không màn hình, và Linux từ mã nguồn.",
+          "Bộ cài cho Windows 10 và 11 (x64) và macOS (Apple silicon và Intel). Linux x64 dạng AppImage hoặc .deb, và Docker cho máy chủ không màn hình.",
       },
       agents: {
         term: "Cho agent",
         detail:
-          "Một máy chủ MCP với {tools} công cụ cho Claude Code, Cursor và mọi MCP client khác, cùng một HTTP API cục bộ.",
+          "Một máy chủ MCP với {tools} công cụ cho Claude Code, Cursor và mọi MCP client khác, ba kỹ năng agent (gồm cả một lượt làm âm thanh trọn vẹn cho game), cùng một HTTP API cục bộ.",
       },
       data: {
         term: "Dữ liệu",
@@ -222,7 +222,7 @@ const press: Messages["press"] = {
   contact: {
     title: "Liên hệ",
     email:
-      "Để phỏng vấn, hỏi về bài đánh giá hoặc cần file ở định dạng khác, hãy gửi email tới <mail>{email}</mail>.",
+      "Anthony Saviano là người sáng lập Mirli. Để phỏng vấn, hỏi về bài đánh giá hoặc cần file ở định dạng khác, hãy gửi email tới <mail>{email}</mail>. Nhà đầu tư và đối tác có thể viết tới <invest>{investorEmail}</invest>.",
     issue:
       "Để phỏng vấn, hỏi về bài đánh giá hoặc cần file ở định dạng khác, hãy <issue>mở một issue trên GitHub</issue>.",
   },

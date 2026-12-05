@@ -4,7 +4,7 @@
 
 **ElevenLabs와 Suno를 대신할 무료 오픈소스 로컬 앱.**
 
-오픈 웨이트 모델을 내 GPU에서 실행하는 AI 효과음 생성기, AI 음악·노래 생성기,
+오픈 웨이트 모델을 내 컴퓨터에서 실행하는 AI 효과음 생성기, AI 음악·노래 생성기,
 텍스트 음성 변환·음성 복제 앱입니다. 모든 것을 멀티트랙 타임라인에 배치하고,
 음성을 게임이나 채팅 에이전트로 스트리밍하고, Claude Code, Cursor 등 MCP
 에이전트에게 조작을 맡길 수 있습니다. 계정도 크레딧도 필요 없고 오프라인에서
@@ -15,7 +15,6 @@
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-br.md) · [简体中文](README.zh-cn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · **한국어** · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [Polski](README.pl.md)
 
 [![Latest release](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/HamSanders/soundbox/total?label=downloads)](https://github.com/HamSanders/soundbox/releases)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![MCP server](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -34,7 +33,7 @@
 
 **효과음과 앰비언스.** 재질, 동작, 공간을 입력하면 폴리, 게임 효과음, UI
 사운드, 끊김 없는 앰비언스 루프를 WAV 파일로 받을 수 있습니다.
-[샘플 600개 듣기](https://mirli.app/ko/sfx/) · [프롬프트 가이드](../../docs/GENERATING.md)
+[샘플 듣기](https://mirli.app/ko/sfx/) · [프롬프트 가이드](../../docs/GENERATING.md)
 
 **음악과 노래.** 스타일 프롬프트로 연주곡과 루프를, 가사로 보컬이 있는 완성된
 노래를 만듭니다. 트랙을 늘리거나, 다른 스타일로 커버하거나, 일부 구간을 다시
@@ -111,7 +110,7 @@ HTTP API, 그리고 OpenAI 호환 `/v1/audio/speech`와
 |---|---|
 | NVIDIA GPU(Windows, Linux) | CUDA. 검증된 모델은 VRAM 몇 GB면 충분하고, MiniMax Music 3는 약 10 GB가 필요합니다. |
 | AMD 또는 Intel GPU | `MIRLI_AUDIOCPP_BACKEND=vulkan`을 설정하지 않으면 CPU에서 실행됩니다([방법](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)). 검증된 모델에서 Vulkan은 아직 확인되지 않았으니 결과를 알려 주세요. |
-| Apple silicon | Metal. 설치 프로그램은 있지만, 검증된 모델 중 Mac에서 확인된 것은 아직 없습니다. |
+| Apple silicon | Metal. |
 | 전용 GPU 없음 | 작동하지만 느립니다. GPU에서 몇 초 걸리는 클립이 CPU에서는 몇 분 걸립니다. |
 
 Docker와 소스에서 실행하는 방법(Linux arm64 포함)은 [소스에서 실행](#소스에서-실행)에 있습니다.
@@ -271,8 +270,7 @@ OpenAI 기본 URL 설정이 있는 도구라면 무엇이든 Mirli를 음성용�
 표에서 예상 성능을 확인하세요.
 
 **Mac에서도 작동하나요?** Apple silicon과 Intel용 설치 프로그램이 있고,
-audio.cpp는 Metal에서 실행됩니다. 검증된 모델 중 Mac에서 확인된 것은 아직 없으니
-결과를 알려 주시면 반갑겠습니다.
+audio.cpp는 Metal에서 실행됩니다.
 
 **어떻게 삭제하나요?** 앱과 `~/.mirli`를 지우면 됩니다. 해지할 계정도, 업로드된
 것도 없습니다.
@@ -289,7 +287,7 @@ audio.cpp는 Metal에서 실행됩니다. 검증된 모델 중 Mac에서 확인�
 
 ## 라이선스
 
-Mirli는 [MIT](../../LICENSE)입니다. 모델 웨이트는 그렇지 않습니다. 각 웨이트에는 자체
+Mirli는 [MIT](../../LICENSE)입니다. 모델 웨이트는 그렇지 않습니다([자세히](../../MODEL-WEIGHTS.md)). 각 웨이트에는 자체
 라이선스가 있으며, 생성한 오디오로 할 수 있는 일은 그 오디오를 만든 모델의
 라이선스가 정합니다. 사용 허락을 받은 목소리만 복제하세요. Mirli는 사용자의
 지시에 따라 웨이트를 다운로드할 뿐 재배포하지 않습니다. `site/public/` 아래의

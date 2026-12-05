@@ -8,6 +8,10 @@
  * All of them follow one job, the one the runtime status names
  * (`install_job_id`), so an install started anywhere, including by a model
  * download, shows its progress everywhere at once.
+ *
+ * The same button updates a managed runtime: the server installs the newest
+ * release beside the current one and switches only once it starts, so the
+ * old version keeps working if the update fails.
  */
 
 import { useEffect, useState } from "react";
@@ -76,6 +80,11 @@ export function useAudioCppEngine() {
     job: installing ? job : null,
     installing,
     progressPct: Math.round((installing ? (job?.progress ?? 0) : 0) * 100),
+    /** Installed and managed, with a newer release out or models that need one. */
+    updateWanted:
+      Boolean(runtime?.engine.installed) &&
+      runtime?.engine.source === "managed" &&
+      (Boolean(runtime?.update_available) || (runtime?.outdated_models?.length ?? 0) > 0),
     failed,
     pending: install.isPending,
     start: () => {
@@ -93,19 +102,23 @@ type AudioCppEngine = ReturnType<typeof useAudioCppEngine>;
  * runs and a failure card if it fails. Without the `downloads` capability it
  * says who can install it instead.
  */
-export function AudioCppRuntimeInstall({ className }: { className?: string }) {
-  return <InstallControl engine={useAudioCppEngine()} className={className} />;
+export function AudioCppRuntimeInstall({ className, update }: { className?: string; update?: boolean }) {
+  return <InstallControl engine={useAudioCppEngine()} className={className} update={update} />;
 }
 
 function InstallControl({
   engine,
   className,
   buttonClassName,
+  update,
 }: {
   engine: AudioCppEngine;
   className?: string;
   buttonClassName?: string;
+  /** Label it as an update of the runtime already there. */
+  update?: boolean;
 }) {
+  const verb = update ? "Updating" : "Installing";
   const can = useCan();
 
   if (!can.downloads) {
@@ -121,16 +134,16 @@ function InstallControl({
       {engine.installing ? (
         <div className="space-y-1.5" role="status">
           <div className="text-muted-foreground flex items-center justify-between gap-3 text-xs">
-            <span className="truncate">{engine.job?.message ?? "Installing the audio.cpp runtime"}</span>
+            <span className="truncate">{engine.job?.message ?? `${verb} the audio.cpp runtime`}</span>
             <span className="readout">{engine.progressPct}%</span>
           </div>
-          <Progress value={engine.progressPct} aria-label="Installing the audio.cpp runtime" />
+          <Progress value={engine.progressPct} aria-label={`${verb} the audio.cpp runtime`} />
         </div>
       ) : (
         <div className={cn("flex", buttonClassName)}>
           <Button size="sm" variant="outline" onClick={engine.start} disabled={engine.pending}>
             <DownloadIcon />
-            Install runtime
+            {update ? "Update runtime" : "Install runtime"}
           </Button>
         </div>
       )}
@@ -139,7 +152,7 @@ function InstallControl({
           compact
           failure={engine.failed.failure}
           error={engine.failed.error ?? "The install failed."}
-          context="Installing the audio.cpp runtime"
+          context={`${verb} the audio.cpp runtime`}
           onRetry={engine.start}
           onDismiss={engine.dismiss}
         />
@@ -158,6 +171,9 @@ export function AudioCppRuntimeNotice() {
   const engine = useAudioCppEngine();
   const { runtime, installing, installed } = engine;
   if (!can.local_models || !runtime) return null;
+  if (runtime.engine.installed && (engine.updateWanted || installing)) {
+    return <AudioCppUpdateNotice engine={engine} />;
+  }
   if (installed && !installing) return null;
 
   if (runtime.env_override) {
@@ -193,6 +209,54 @@ export function AudioCppRuntimeNotice() {
           </p>
         </div>
         <InstallControl engine={engine} className="@lg:w-64 @lg:shrink-0" buttonClassName="@lg:justify-end" />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Top of Models when a managed runtime has a newer release, or is too old for
+ * a model already downloaded. The current version stays in use until the new
+ * one has installed and started.
+ */
+function AudioCppUpdateNotice({ engine }: { engine: AudioCppEngine }) {
+  const { data: models } = useModels();
+  const { runtime, installing } = engine;
+  if (!runtime) return null;
+  const current = runtime.engine.runtime_version ?? runtime.engine.version;
+  const latest = runtime.latest_version?.replace(/^v/, "") ?? null;
+  const needing = (runtime.outdated_models ?? [])
+    .map((id) => models?.find((m) => m.id === id)?.name ?? id)
+    .slice(0, 4);
+  const more = (runtime.outdated_models?.length ?? 0) - needing.length;
+
+  return (
+    <section
+      id="audiocpp-runtime"
+      aria-label="audio.cpp runtime update"
+      className="border-border bg-card @container rounded-xl border px-4 py-3"
+    >
+      <div className="flex flex-col gap-3 @lg:flex-row @lg:items-start">
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <h2 className="text-sm font-medium">
+            {installing
+              ? "Updating the audio.cpp runtime"
+              : latest
+                ? `audio.cpp ${latest} available`
+                : "Some models need a newer audio.cpp"}
+          </h2>
+          <p className="text-muted-foreground readout text-xs leading-relaxed">
+            {current ? `Installed: ${current}` : null}
+            {needing.length > 0 && (
+              <>
+                {current ? " · " : null}
+                Needed by {needing.join(", ")}
+                {more > 0 ? ` and ${more} more` : null}
+              </>
+            )}
+          </p>
+        </div>
+        <InstallControl engine={engine} update className="@lg:w-64 @lg:shrink-0" buttonClassName="@lg:justify-end" />
       </div>
     </section>
   );

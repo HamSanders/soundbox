@@ -5,7 +5,7 @@
 **بديل مجاني ومفتوح المصدر يعمل محليًا لـElevenLabs و Suno.**
 
 تطبيق لتوليد المؤثرات الصوتية والموسيقى والأغاني بالذكاء الاصطناعي، ولتحويل النص إلى كلام
-واستنساخ الصوت، يشغّل نماذج مفتوحة الأوزان على GPU الخاص بك. رتّب كل شيء
+واستنساخ الصوت، يشغّل نماذج مفتوحة الأوزان على حاسوبك. رتّب كل شيء
 على خط زمني متعدد المسارات، أو ابثّ الكلام إلى لعبة أو وكيل محادثة، أو دع
 Claude Code أو Cursor أو أي وكيل MCP يتولى القيادة. بلا حساب ولا رصيد، ويعمل
 دون اتصال. مرخّص بموجب MIT.
@@ -15,7 +15,6 @@ Claude Code أو Cursor أو أي وكيل MCP يتولى القيادة. بلا
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-br.md) · [简体中文](README.zh-cn.md) · [Français](README.fr.md) · **العربية** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [Polski](README.pl.md)
 
 [![أحدث إصدار](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
-[![التنزيلات](https://img.shields.io/github/downloads/HamSanders/soundbox/total?label=downloads)](https://github.com/HamSanders/soundbox/releases)
 [![ترخيص MIT](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![خادم MCP](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -34,7 +33,7 @@ Claude Code أو Cursor أو أي وكيل MCP يتولى القيادة. بلا
 
 **المؤثرات الصوتية والأجواء المحيطة.** اكتب المادة والحركة والمكان، واحصل على
 مؤثرات فولي ومؤثرات ألعاب وأصوات واجهات وحلقات أجواء محيطة متصلة بلا فواصل، كلها ملفات WAV.
-[استمع إلى 600 عينة](https://mirli.app/ar/sfx/) · [دليل كتابة الأوصاف](../../docs/GENERATING.md)
+[استمع إلى العينات](https://mirli.app/ar/sfx/) · [دليل كتابة الأوصاف](../../docs/GENERATING.md)
 
 **الموسيقى والأغاني.** مقطوعات آلية وحلقات من وصف للأسلوب، أو أغانٍ كاملة
 بغناء من ورقة كلمات. أطِل مقطوعة، أو أعد أداءها بأسلوب آخر، أو أعد رسم
@@ -111,7 +110,7 @@ SFX، وصِف المادة والحركة والمكان، ثم ولّد: يُ�
 |---|---|
 | GPU من NVIDIA (Windows، Linux) | CUDA. تكفي بضعة غيغابايتات من VRAM للنماذج المتحقق منها، ويحتاج MiniMax Music 3 إلى نحو 10 GB. |
 | GPU من AMD أو Intel | يعمل على CPU ما لم تضبط `MIRLI_AUDIOCPP_BACKEND=vulkan` ([كيف](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)). لم يُؤكَّد Vulkan بعد على النماذج المتحقق منها، ونرحب بتقاريركم. |
-| Apple silicon | Metal. المثبّتات موجودة، لكن لم يُؤكَّد تشغيل أي من النماذج المتحقق منها على Mac بعد. |
+| Apple silicon | Metal. |
 | بلا GPU مخصص | يعمل، لكن ببطء. المقطع الذي يستغرق ثواني على GPU يستغرق دقائق على CPU. |
 
 التشغيل عبر Docker ومن المصدر (بما في ذلك Linux arm64) مشروح في [التشغيل من المصدر](#التشغيل-من-المصدر).
@@ -270,8 +269,7 @@ curl -X POST http://127.0.0.1:17494/api/generate \
 يوضح ما تتوقعه.
 
 **هل يعمل على Mac؟** توجد مثبّتات لـApple silicon و Intel،
-و audio.cpp يعمل على Metal. لم يُؤكَّد تشغيل أي من النماذج المتحقق منها على
-Mac بعد، لذا نرحب بتقاريركم.
+و audio.cpp يعمل على Metal.
 
 **كيف أزيله؟** احذف التطبيق والمجلد `~/.mirli`. لا يوجد حساب
 لإغلاقه ولم يُرفع أي شيء.
@@ -288,7 +286,7 @@ Mac بعد، لذا نرحب بتقاريركم.
 
 ## الترخيص
 
-Mirli مرخّص بموجب [MIT](../../LICENSE). أما أوزان النماذج فلا: لكل منها ترخيصه
+Mirli مرخّص بموجب [MIT](../../LICENSE). أما أوزان النماذج فلا ([التفاصيل](../../MODEL-WEIGHTS.md)): لكل منها ترخيصه
 الخاص، وما يحق لك فعله بالصوت المولَّد يحكمه ترخيص
 النموذج الذي صنعه. لا تستنسخ إلا الأصوات التي لديك إذن باستخدامها. ينزّل Mirli
 الأوزان بناءً على طلبك ولا يعيد توزيعها. والوسائط التوضيحية

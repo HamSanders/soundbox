@@ -27,6 +27,7 @@ const FIX = {
   smallerModel: { label: "Pick a smaller model", to: "/models" },
   downloadModel: { label: "Download it in Models", to: "/models" },
   installRuntime: { label: "Install the runtime in Models", to: "/models" },
+  updateRuntime: { label: "Update the runtime in Models", to: "/models" },
   storage: { label: "Check storage in Settings", to: "/settings" },
   hfToken: { label: "Add a Hugging Face token in Settings", to: "/settings" },
   activity: { label: "See the server log", to: "/activity" },
@@ -91,6 +92,19 @@ const RULES: Rule[] = [
       "Update the driver, or install the CPU or Vulkan runtime instead. Models and " +
       "sounds are untouched.",
     fixes: [FIX.installRuntime],
+    terminal: true,
+  },
+  {
+    // Before runtime_missing: "unsupported model family" is a runtime that
+    // runs fine and is simply older than the model.
+    topic: "runtime_outdated",
+    all: [/needs audio\.cpp \S+ or newer|unsupported model family/i],
+    title: "This model needs a newer audio.cpp",
+    hint:
+      "The audio.cpp runtime on this machine is older than this model. Update the " +
+      "runtime from Models: the current version keeps working until the new one is " +
+      "installed. Your sounds and settings are not affected.",
+    fixes: [FIX.updateRuntime],
     terminal: true,
   },
   {

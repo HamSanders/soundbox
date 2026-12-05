@@ -215,7 +215,7 @@ export default {
   /** `LIMITS` in content.ts. */
   limits: [
     { label: "NVIDIA GPU", value: "CUDA. A few GB of VRAM covers the verified models; MiniMax Music 3 wants about 10 GB." },
-    { label: "Apple silicon", value: "Metal. Installers exist; none of the verified models has been confirmed on a Mac yet." },
+    { label: "Apple silicon", value: "Metal, with installers for Apple silicon and Intel." },
     {
       label: "AMD or Intel GPU",
       value: "Runs on the CPU unless `MIRLI_AUDIOCPP_BACKEND=vulkan` is set. Vulkan is not yet confirmed on the verified models.",
@@ -225,7 +225,7 @@ export default {
     { label: "Clip length", value: "`duration_s` 0.5–300, clamped to each model's own `max_duration_s` (see `soundbox.list_models`)." },
     { label: "Concurrency", value: "One job at a time on one GPU; the rest queue. Streams never queue and answer `409` when the GPU is busy." },
     { label: "Long renders", value: "`/api/render` holds the request open. Behind a proxy with a ~100 s timeout, use `/api/generate` and follow the job." },
-    { label: "Platforms", value: "Desktop installers for Windows 10/11 x64 and macOS. Linux runs from source or Docker. Docker images are amd64 only." },
+    { label: "Platforms", value: "Desktop installers for Windows 10/11 x64, macOS and Linux x64 (AppImage, .deb). Linux arm64 runs from source or Docker. Docker images are amd64 only." },
   ],
   docs: {
     /** `DOCS` in content.ts, in order. */

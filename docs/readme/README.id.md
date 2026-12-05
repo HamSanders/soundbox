@@ -5,7 +5,7 @@
 **Alternatif ElevenLabs dan Suno yang gratis, open source, dan lokal.**
 
 Aplikasi generator efek suara AI, generator musik dan lagu AI, text-to-speech,
-dan kloning suara yang menjalankan model open-weight di GPU Anda sendiri.
+dan kloning suara yang menjalankan model open-weight di komputer Anda sendiri.
 Susun semuanya di timeline multi-trek, streaming ucapan ke game atau agen chat,
 atau biarkan Claude Code, Cursor, atau agen MCP apa pun yang mengendalikannya.
 Tanpa akun, tanpa kredit, bisa offline. Berlisensi MIT.
@@ -15,7 +15,6 @@ Tanpa akun, tanpa kredit, bisa offline. Berlisensi MIT.
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-br.md) · [简体中文](README.zh-cn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · **Bahasa Indonesia** · [Tiếng Việt](README.vi.md) · [Polski](README.pl.md)
 
 [![Rilis terbaru](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
-[![Unduhan](https://img.shields.io/github/downloads/HamSanders/soundbox/total?label=downloads)](https://github.com/HamSanders/soundbox/releases)
 [![Lisensi MIT](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![Server MCP](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -34,7 +33,7 @@ Tanpa akun, tanpa kredit, bisa offline. Berlisensi MIT.
 
 **Efek suara dan ambience.** Ketik bahannya, aksinya, dan ruangannya, lalu
 dapatkan foley, SFX game, suara UI, dan loop ambience tanpa jeda sebagai file WAV.
-[Dengarkan 600 sampel](https://mirli.app/id/sfx/) · [Panduan menulis prompt](../../docs/GENERATING.md)
+[Dengarkan sampelnya](https://mirli.app/id/sfx/) · [Panduan menulis prompt](../../docs/GENERATING.md)
 
 **Musik dan lagu.** Instrumental dan loop dari prompt gaya, atau lagu utuh
 bervokal dari lirik. Perpanjang trek, buat cover dalam gaya lain, atau
@@ -112,7 +111,7 @@ pertama diunduh saat Anda memilihnya, dengan lisensinya ditampilkan lebih dulu.
 |---|---|
 | GPU NVIDIA (Windows, Linux) | CUDA. VRAM beberapa GB sudah cukup untuk model yang terverifikasi; MiniMax Music 3 butuh sekitar 10 GB. |
 | GPU AMD atau Intel | Berjalan di CPU kecuali Anda menyetel `MIRLI_AUDIOCPP_BACKEND=vulkan` ([caranya](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)). Vulkan belum dipastikan untuk model yang terverifikasi; laporan sangat diterima. |
-| Apple silicon | Metal. Installer tersedia; belum ada model terverifikasi yang sudah dipastikan berjalan di Mac. |
+| Apple silicon | Metal. |
 | Tanpa GPU khusus | Bisa, tetapi lambat. Klip yang butuh beberapa detik di GPU bisa makan waktu beberapa menit di CPU. |
 
 Docker dan menjalankan dari kode sumber (termasuk Linux arm64) ada di [Menjalankan dari kode sumber](#menjalankan-dari-kode-sumber).
@@ -276,8 +275,7 @@ ada di kartunya di dalam aplikasi.
 keras di atas menjelaskan apa yang bisa diharapkan.
 
 **Apakah bisa jalan di Mac?** Ada installer untuk Apple silicon dan Intel, dan
-audio.cpp berjalan di Metal. Belum ada model terverifikasi yang sudah dipastikan
-berjalan di Mac, jadi laporan sangat diterima.
+audio.cpp berjalan di Metal.
 
 **Bagaimana cara menghapusnya?** Hapus aplikasinya dan `~/.mirli`. Tidak ada akun
 yang perlu ditutup dan tidak ada yang pernah diunggah.
@@ -294,7 +292,7 @@ yang perlu ditutup dan tidak ada yang pernah diunggah.
 
 ## Lisensi
 
-Mirli berlisensi [MIT](../../LICENSE). Bobot modelnya tidak: masing-masing punya
+Mirli berlisensi [MIT](../../LICENSE). Bobot modelnya tidak ([detail](../../MODEL-WEIGHTS.md)): masing-masing punya
 lisensi sendiri, dan apa yang boleh Anda lakukan dengan audio hasil generate
 diatur oleh lisensi model yang membuatnya. Kloning hanya suara yang sudah Anda
 dapatkan izinnya. Mirli mengunduh bobot atas perintah Anda dan tidak

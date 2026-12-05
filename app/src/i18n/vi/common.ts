@@ -48,7 +48,7 @@ const common: Messages["common"] = {
     yourSystem: "Hệ thống của bạn",
     downloadForLabel: "Tải cho {platform}",
     linux:
-      "Trên Linux, hãy <source>chạy từ mã nguồn</source>. Các bản cũ hơn có trên <releases>trang phát hành</releases>.",
+      "Trên Linux, hãy tải AppImage hoặc .deb từ <latest>bản phát hành mới nhất</latest>. Các bản cũ hơn có trên <releases>trang phát hành</releases>.",
   },
   platforms: {
     windows: { label: "Windows", short: "Windows", detail: "Windows 10 và 11, x64" },

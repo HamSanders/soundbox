@@ -15,22 +15,17 @@ const home: Messages["home"] = {
     noGpu: "グラフィックボードがない場合は<cloud>Mirli Cloud のウェイトリストに登録</cloud>",
   },
   makes: {
-    eyebrow: "作れるもの",
+    /** Screen-reader heading for the section; the visible text is `line`. */
     title: "AI で効果音、音楽、音声を",
-    sfx: {
-      title: "効果音",
-      body: "素材、動作、空間を言葉で伝えると、WAV ができあがります。プロンプトとシードも一緒に保存されます。",
-      cta: "効果音を見る",
-    },
-    music: {
-      title: "音楽 (歌詞あり・なし)",
-      body: "スタイルのプロンプトだけならインスト曲に。歌詞を書けば、歌えるモデルが歌ってくれます。",
-      cta: "曲を聴く",
-    },
-    voice: {
-      title: "音声合成とボイスクローン",
-      body: "台本を読み上げたり、短いクリップから声をクローンして台本の各セリフに割り当てたりできます。",
-      cta: "音声のしくみ",
+    line: "AI の効果音、音楽、音声を、あなた自身のコンピューターで。",
+    /** The first three link to their pages; the rest are plain facts. */
+    chips: {
+      sfx: "効果音",
+      music: "音楽",
+      voices: "音声",
+      gpu: "手元の GPU で動作",
+      offline: "オフラインで動作",
+      openSource: "オープンソース",
     },
   },
   studio: {
@@ -45,6 +40,7 @@ const home: Messages["home"] = {
     body: "Mirli は MCP サーバーを内蔵しているので、Claude Code、Cursor などの MCP クライアントが音声を生成し、ファイルをそのままプロジェクトに置けます。アプリを起動してから、次を実行してください:",
     connect: "エージェントを接続する",
     reference: "API と MCP のリファレンス",
+    skills: "作業をまるごと任せることもできます。Mirli には Claude Code 用のエージェントスキルが 3 つ付属しているので、「ゲームにサウンドを入れて」のような一文で、必要なサウンドの一覧ができ、それぞれが生成されて組み込まれます。あなたは結果を確認するだけです。<watch>Claude Code が Godot のゲームでそれを行う様子を見る</watch>。",
   },
   compare: {
     eyebrow: "比較",
@@ -93,12 +89,12 @@ const home: Messages["home"] = {
       mac: {
         question: "Mac で動きますか?",
         answer:
-          "Apple シリコンと Intel Mac 向け、そして Windows 10 / 11 向けのインストーラーがあります。ただし検証済みモデルの Mac での動作はまだ確認できていないため、未検証と考えてください。Linux はソースから実行できます。",
+          "Apple シリコンと Intel Mac 向け、そして Windows 10 / 11 向けのインストーラーがあります。Linux 向けにも AppImage と .deb のインストーラーがあります。",
       },
       models: {
         question: "どのモデルが動きますか?",
         answer:
-          "最初から有効になっている 4 つは、エンドツーエンドで検証済みです: Stable Audio 3.0 SFX、Stable Audio 3.0 Small Music、ACE-Step 1.5 Turbo、MiniMax Music 3。ほかにも数十のモデルを Models ページから有効にでき、どれもダウンロード前にライセンスが表示されます。",
+          "最初から有効になっている 4 つは、エンドツーエンドで検証済みです: Stable Audio 3.0 SFX、Stable Audio 3.0 Small Music、ACE-Step 1.5 Turbo、MiniMax Music 3。ほかにも 63 のモデルを Models ページから有効にでき、どれもダウンロード前にライセンスが表示されます。",
       },
       renamed: {
         question: "以前は Soundbox という名前でしたか?",
@@ -132,6 +128,8 @@ const home: Messages["home"] = {
     models: "モデルとライセンス",
     api: "API と MCP",
     press: "プレスキット",
+    investors: "投資家の方へ",
+    privacy: "プライバシー",
     install: "インストール",
     guides: "ガイド",
     elevenlabs: "ElevenLabs の代替",

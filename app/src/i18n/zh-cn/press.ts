@@ -41,7 +41,7 @@ const press: Messages["press"] = {
       runsOn: {
         term: "运行环境",
         detail:
-          "你自己的电脑。NVIDIA GPU 使用 CUDA，Apple 芯片使用 Metal，不过目前还没有任何已验证的模型在 Mac 上确认可用。没有受支持的 GPU 时会在 CPU 上运行，一段音频要几分钟而不是几秒。下载权重后可离线使用。",
+          "你自己的电脑。NVIDIA GPU 使用 CUDA，Apple 芯片使用 Metal。没有受支持的 GPU 时会在 CPU 上运行，一段音频要几分钟而不是几秒。下载权重后可离线使用。",
       },
       runtime: {
         term: "运行时",
@@ -61,12 +61,12 @@ const press: Messages["press"] = {
       install: {
         term: "安装",
         detail:
-          "提供 Windows 10 和 11（x64）以及 macOS（Apple 芯片和 Intel）安装包。无界面服务器可用 Docker，Linux 需从源码运行。",
+          "提供 Windows 10 和 11（x64）以及 macOS（Apple 芯片和 Intel）安装包。Linux x64 提供 AppImage 或 .deb，无界面服务器可用 Docker。",
       },
       agents: {
         term: "面向智能体",
         detail:
-          "一个带有 {tools} 个工具的 MCP 服务器，支持 Claude Code、Cursor 和其他任何 MCP 客户端，另有一个本地 HTTP API。",
+          "一个带有 {tools} 个工具的 MCP 服务器，支持 Claude Code、Cursor 和其他任何 MCP 客户端；三个智能体技能（包括为整个游戏配音效）；以及一个本地 HTTP API。",
       },
       data: {
         term: "数据",
@@ -222,7 +222,7 @@ const press: Messages["press"] = {
   contact: {
     title: "联系方式",
     email:
-      "如需采访、咨询评测相关问题或获取其他格式的文件，请发邮件至 <mail>{email}</mail>。",
+      "Mirli 的创始人是 Anthony Saviano。如需采访、咨询评测相关问题或获取其他格式的文件，请发邮件至 <mail>{email}</mail>。投资者和合作伙伴可以写信至 <invest>{investorEmail}</invest>。",
     issue:
       "如需采访、咨询评测相关问题或获取其他格式的文件，请<issue>在 GitHub 上提交 issue</issue>。",
   },

@@ -40,6 +40,11 @@ const mcp: Messages["mcp"] = {
     hear: "Escucha una puerta parecida",
     caption:
       "El segundo paso es una simple copia en la terminal, porque el primero devolvió una ruta en el mismo disco. El texto del chat está escrito para esta ilustración; la llamada y la forma de su resultado son reales.",
+    longer: "Para una sesión más larga, mira a <post>Claude Code haciendo seis sonidos para un juego de Godot</post>, con las llamadas reales, un jingle que falló y la repetición.",
+  },
+  skills: {
+    title: "Skills",
+    body: "Mirli también incluye tres skills de agente. Uno crea efectos de sonido sueltos, otro escribe y pone voz a escenas e historias, y otro hace un pase de sonido completo: lee el código de un juego, deduce cada sonido que necesita, los genera y los conecta. Instálalos desde la página Agents de la app o con <code>soundbox skills install</code>, y Claude Code los detecta. Cursor y Codex usan los mismos skills. <docs>Cómo funcionan los skills</docs>.",
   },
   tools: {
     title: "Las herramientas que recibe tu agente",

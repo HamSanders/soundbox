@@ -70,12 +70,9 @@ const voices: Messages["voices"] = {
     live: "Halaman story menjaga koneksi langsung, jadi baris yang ditulis agen langsung muncul tanpa perlu refresh. Halaman Agents mencatat setiap panggilan beserta klien yang membuatnya.",
   },
   models: {
-    title: "{count} model suara, masing-masing dengan lisensi dan status verifikasinya",
+    title: "{count} model suara, masing-masing dengan lisensinya",
     lede: "Suara adalah kategori terbesar di katalog: {count} dari {total} model adalah text-to-speech, konversi suara, atau kloning. Lisensinya juga paling beragam.",
-    verified: {
-      other:
-        "Setiap model suara di katalog bersifat opt-in: model baru muncul di pemilih aplikasi setelah Anda mengaktifkannya di halaman Models. {count} dari {total} model sudah diverifikasi dari awal sampai akhir; sisanya berasal dari daftar model bawaan audio.cpp dan ditandai belum terverifikasi. Setiap halaman model menyebutkan statusnya.",
-    },
+    optIn: "Setiap model suara di katalog bersifat opt-in: model baru muncul di pemilih aplikasi setelah Anda mengaktifkannya di halaman Models.",
     licences:
       "Lisensinya sangat beragam. Dari {count} model: {nonCommercial} nonkomersial, {conditional} mengizinkan penggunaan komersial hanya dengan syarat (batas pendapatan, kewajiban atribusi, lisensi suara per pembicara), dan {unknown} belum punya lisensi yang dipastikan sehingga dianggap nonkomersial. Untuk pekerjaan komersial, baca entri model yang bersangkutan sebelum membuat apa pun yang akan Anda rilis.",
     cta: "Baca ulasan lisensi di /models",

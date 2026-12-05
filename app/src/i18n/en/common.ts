@@ -48,7 +48,7 @@ export default {
     yourSystem: "Your system",
     downloadForLabel: "Download for {platform}",
     linux:
-      "On Linux, <source>run it from source</source>. Older builds are on the <releases>releases page</releases>.",
+      "On Linux, get the AppImage or .deb from the <latest>latest release</latest>. Older builds are on the <releases>releases page</releases>.",
   },
   /** `PLATFORMS` in lib/installers.ts, by id. */
   platforms: {

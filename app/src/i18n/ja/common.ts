@@ -48,7 +48,7 @@ const common: Messages["common"] = {
     yourSystem: "お使いのシステム",
     downloadForLabel: "{platform} 版をダウンロード",
     linux:
-      "Linux では<source>ソースから実行</source>してください。過去のビルドは<releases>リリースページ</releases>にあります。",
+      "Linux では<latest>最新リリース</latest>から AppImage または .deb を入手してください。過去のビルドは<releases>リリースページ</releases>にあります。",
   },
   platforms: {
     windows: { label: "Windows", short: "Windows", detail: "Windows 10 / 11、x64" },

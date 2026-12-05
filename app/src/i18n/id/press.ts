@@ -41,7 +41,7 @@ const press: Messages["press"] = {
       runsOn: {
         term: "Berjalan di",
         detail:
-          "Komputer Anda sendiri. GPU NVIDIA memakai CUDA dan Apple silicon memakai Metal, meski belum ada model terverifikasi yang sudah dipastikan berjalan di Mac. Tanpa GPU yang didukung, aplikasi berjalan di CPU, dan satu klip butuh beberapa menit, bukan detik. Bisa dipakai offline setelah bobot model diunduh.",
+          "Komputer Anda sendiri. GPU NVIDIA memakai CUDA dan Apple silicon memakai Metal. Tanpa GPU yang didukung, aplikasi berjalan di CPU, dan satu klip butuh beberapa menit, bukan detik. Bisa dipakai offline setelah bobot model diunduh.",
       },
       runtime: {
         term: "Runtime",
@@ -61,12 +61,12 @@ const press: Messages["press"] = {
       install: {
         term: "Instalasi",
         detail:
-          "Installer untuk Windows 10 dan 11 (x64) dan macOS (Apple silicon dan Intel). Docker untuk server tanpa layar, dan Linux dari kode sumber.",
+          "Installer untuk Windows 10 dan 11 (x64) dan macOS (Apple silicon dan Intel). Linux x64 sebagai AppImage atau .deb, dan Docker untuk server tanpa layar.",
       },
       agents: {
         term: "Untuk agen",
         detail:
-          "Server MCP dengan {tools} tool untuk Claude Code, Cursor, dan klien MCP lainnya, ditambah HTTP API lokal.",
+          "Server MCP dengan {tools} tool untuk Claude Code, Cursor, dan klien MCP lainnya, tiga skill agen (termasuk sound pass lengkap untuk game), dan HTTP API lokal.",
       },
       data: {
         term: "Data",
@@ -222,7 +222,7 @@ const press: Messages["press"] = {
   contact: {
     title: "Kontak",
     email:
-      "Untuk wawancara, pertanyaan ulasan, atau file dalam format lain, kirim email ke <mail>{email}</mail>.",
+      "Anthony Saviano adalah pendiri Mirli. Untuk wawancara, pertanyaan ulasan, atau file dalam format lain, kirim email ke <mail>{email}</mail>. Investor dan mitra bisa menghubungi <invest>{investorEmail}</invest>.",
     issue:
       "Untuk wawancara, pertanyaan ulasan, atau file dalam format lain, <issue>buka issue di GitHub</issue>.",
   },

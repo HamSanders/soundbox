@@ -15,22 +15,17 @@ const home: Messages["home"] = {
     noGpu: "Ekran kartınız yok mu? <cloud>Mirli Cloud bekleme listesine katılın</cloud>",
   },
   makes: {
-    eyebrow: "Neler üretir",
+    /** Screen-reader heading for the section; the visible text is `line`. */
     title: "Yapay zekâ ile ses efektleri, müzik ve sesler",
-    sfx: {
-      title: "Ses efektleri",
-      body: "Malzemeyi, hareketi ve mekânı anlatın; istemi ve seed değeri yanında saklanan bir WAV alın.",
-      cta: "Ses efektlerine göz atın",
-    },
-    music: {
-      title: "Sözlü ya da sözsüz müzik",
-      body: "Bir stil istemi enstrümantal bir parça üretir. Şarkı sözlerini ekleyin, şarkı söyleyebilen bir model gerisini halletsin.",
-      cta: "Parçaları dinleyin",
-    },
-    voice: {
-      title: "Metin okuma ve ses klonlama",
-      body: "Bir metni sesli okutun ya da kısa bir klipten ses klonlayıp bir senaryonun replikleri arasında dağıtın.",
-      cta: "Sesler nasıl çalışır",
+    line: "Yapay zekâ ile ses efektleri, müzik ve sesler, kendi bilgisayarınızda.",
+    /** The first three link to their pages; the rest are plain facts. */
+    chips: {
+      sfx: "Ses efektleri",
+      music: "Müzik",
+      voices: "Sesler",
+      gpu: "Kendi GPU'nuzda çalışır",
+      offline: "Çevrimdışı çalışır",
+      openSource: "Açık kaynak",
     },
   },
   studio: {
@@ -45,6 +40,7 @@ const home: Messages["home"] = {
     body: "Mirli bir MCP sunucusu çalıştırır; böylece Claude Code, Cursor ya da herhangi bir MCP istemcisi ses üretip dosyaları doğrudan projenize koyabilir. Uygulamayı başlatın, ardından şunu çalıştırın:",
     connect: "Bir ajan bağlayın",
     reference: "API ve MCP başvurusu",
+    skills: "Ya da işin tamamını ona bırakın. Mirli, Claude Code için üç ajan becerisiyle gelir; \"oyunuma ses ekle\" gibi tek bir cümleyle gereken seslerin listesini alırsınız, her biri üretilip yerine bağlanır. Siz yalnızca yaptığını gözden geçirirsiniz. <watch>Claude Code'un bunu bir Godot oyununda yapışını izleyin</watch>.",
   },
   compare: {
     eyebrow: "Karşılaştırma",
@@ -93,12 +89,12 @@ const home: Messages["home"] = {
       mac: {
         question: "Mac'te çalışır mı?",
         answer:
-          "Apple silicon ve Intel Mac'ler için, ayrıca Windows 10 ve 11 için yükleyiciler var. Doğrulanmış modellerin hiçbiri henüz Mac'te teyit edilmedi, o yüzden orada test edilmemiş sayın. Linux'ta kaynak koddan çalışır.",
+          "Apple silicon ve Intel Mac'ler için, ayrıca Windows 10 ve 11 için yükleyiciler var. Linux için de AppImage veya .deb olarak yükleyiciler var.",
       },
       models: {
         question: "Hangi modelleri çalıştırır?",
         answer:
-          "Dördü baştan sona doğrulanmış ve varsayılan olarak açık: Stable Audio 3.0 SFX, Stable Audio 3.0 Small Music, ACE-Step 1.5 Turbo ve MiniMax Music 3. Onlarcası daha Models sayfasından açılabilir ve her birinin lisansı indirmeden önce gösterilir.",
+          "Dördü baştan sona doğrulanmış ve varsayılan olarak açık: Stable Audio 3.0 SFX, Stable Audio 3.0 Small Music, ACE-Step 1.5 Turbo ve MiniMax Music 3. 63 tanesi daha Models sayfasından açılabilir ve her birinin lisansı indirmeden önce gösterilir.",
       },
       renamed: {
         question: "Bunun adı Soundbox değil miydi?",
@@ -132,6 +128,8 @@ const home: Messages["home"] = {
     models: "Modeller ve lisanslar",
     api: "API ve MCP",
     press: "Basın kiti",
+    investors: "Yatırımcılar",
+    privacy: "Gizlilik",
     install: "Kurulum",
     guides: "Rehberler",
     elevenlabs: "ElevenLabs alternatifi",

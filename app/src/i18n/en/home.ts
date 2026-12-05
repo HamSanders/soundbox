@@ -14,22 +14,17 @@ export default {
     noGpu: "No graphics card? <cloud>Join the Mirli Cloud waitlist</cloud>",
   },
   makes: {
-    eyebrow: "What it makes",
+    /** Screen-reader heading for the section; the visible text is `line`. */
     title: "AI sound effects, music and voices",
-    sfx: {
-      title: "Sound effects",
-      body: "Describe the material, the action and the space, and get a WAV with its prompt and seed kept beside it.",
-      cta: "Browse sound effects",
-    },
-    music: {
-      title: "Music, with or without lyrics",
-      body: "A style prompt makes an instrumental. Add a lyric sheet and a model that sings does the rest.",
-      cta: "Listen to the tracks",
-    },
-    voice: {
-      title: "Text to speech and voice cloning",
-      body: "Read a script aloud, or clone a voice from a short clip and cast it across the lines of a script.",
-      cta: "How voices work",
+    line: "AI sound effects, music and voices, made on your own computer.",
+    /** The first three link to their pages; the rest are plain facts. */
+    chips: {
+      sfx: "Sound effects",
+      music: "Music",
+      voices: "Voices",
+      gpu: "Runs on your GPU",
+      offline: "Works offline",
+      openSource: "Open source",
     },
   },
   studio: {
@@ -44,6 +39,7 @@ export default {
     body: "Mirli runs an MCP server, so Claude Code, Cursor or any MCP client can generate audio and put the files straight into your project. Start the app, then run:",
     connect: "Connect an agent",
     reference: "API and MCP reference",
+    skills: "Or hand it the whole job. Mirli ships three agent skills for Claude Code, so one sentence like “add sound to my game” gets you a list of the sounds it needs, each one generated and wired in. You review what it did. <watch>Watch Claude Code do it in a Godot game</watch>.",
   },
   compare: {
     eyebrow: "Compare",
@@ -94,12 +90,12 @@ export default {
       mac: {
         question: "Does it run on a Mac?",
         answer:
-          "There are installers for Apple silicon and Intel Macs, and for Windows 10 and 11. None of the verified models has been confirmed on a Mac yet, so treat it as untested there. Linux runs from source.",
+          "There are installers for Apple silicon and Intel Macs, and for Windows 10 and 11. There are Linux installers too, as an AppImage or a .deb.",
       },
       models: {
         question: "Which models does it run?",
         answer:
-          "Four are verified end to end and on by default: Stable Audio 3.0 SFX, Stable Audio 3.0 Small Music, ACE-Step 1.5 Turbo and MiniMax Music 3. Dozens more can be switched on from the Models page, and each one's licence is shown before you download it.",
+          "Four are verified end to end and on by default: Stable Audio 3.0 SFX, Stable Audio 3.0 Small Music, ACE-Step 1.5 Turbo and MiniMax Music 3. Another 63 can be switched on from the Models page, and each one's licence is shown before you download it.",
       },
       renamed: {
         question: "Wasn't this called Soundbox?",
@@ -134,6 +130,8 @@ export default {
     models: "Models & licences",
     api: "API & MCP",
     press: "Press kit",
+    investors: "Investors",
+    privacy: "Privacy",
     install: "Install",
     guides: "Guides",
     elevenlabs: "ElevenLabs alternative",

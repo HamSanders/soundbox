@@ -6,7 +6,7 @@
 
 Un générateur d'effets sonores par IA, un générateur de musique et de chansons,
 une application de synthèse vocale et de clonage de voix qui fait tourner des
-modèles à poids ouverts sur votre propre GPU. Assemblez le tout sur une timeline
+modèles à poids ouverts sur votre propre ordinateur. Assemblez le tout sur une timeline
 multipiste, diffusez de la voix en streaming dans un jeu ou un agent
 conversationnel, ou laissez Claude Code, Cursor ou n'importe quel agent MCP le
 piloter. Sans compte, sans crédits, fonctionne hors ligne. Sous licence MIT.
@@ -16,7 +16,6 @@ piloter. Sans compte, sans crédits, fonctionne hors ligne. Sous licence MIT.
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-br.md) · [简体中文](README.zh-cn.md) · **Français** · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [Polski](README.pl.md)
 
 [![Dernière version](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
-[![Téléchargements](https://img.shields.io/github/downloads/HamSanders/soundbox/total?label=downloads)](https://github.com/HamSanders/soundbox/releases)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![Serveur MCP](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -37,7 +36,7 @@ piloter. Sans compte, sans crédits, fonctionne hors ligne. Sous licence MIT.
 **Effets sonores et ambiances.** Décrivez la matière, l'action et l'espace, et
 obtenez des bruitages, des effets pour le jeu vidéo, des sons d'interface et des
 boucles d'ambiance sans couture, en fichiers WAV.
-[Écouter 600 extraits](https://mirli.app/fr/sfx/) · [Guide des prompts](../../docs/GENERATING.md)
+[Écouter les extraits](https://mirli.app/fr/sfx/) · [Guide des prompts](../../docs/GENERATING.md)
 
 **Musique et chansons.** Des instrumentaux et des boucles à partir d'un prompt de
 style, ou des chansons complètes avec voix à partir de paroles. Prolongez un
@@ -119,7 +118,7 @@ après affichage de sa licence.
 |---|---|
 | GPU NVIDIA (Windows, Linux) | CUDA. Quelques Go de VRAM suffisent pour les modèles vérifiés ; MiniMax Music 3 demande environ 10 Go. |
 | GPU AMD ou Intel | Tourne sur le CPU sauf si vous définissez `MIRLI_AUDIOCPP_BACKEND=vulkan` ([comment](../../docs/AUDIOCPP-BINARY.md#choose-a-backend)). Vulkan n'est pas encore confirmé sur les modèles vérifiés ; vos retours sont les bienvenus. |
-| Apple silicon | Metal. Des installateurs existent ; aucun des modèles vérifiés n'a encore été confirmé sur Mac. |
+| Apple silicon | Metal. |
 | Sans GPU dédié | Fonctionne, mais lentement. Un extrait qui prend quelques secondes sur un GPU prend plusieurs minutes sur le CPU. |
 
 Docker et le lancement depuis les sources (Linux arm64 compris) sont décrits dans [Lancer depuis les sources](#lancer-depuis-les-sources).
@@ -283,8 +282,7 @@ conditions de chaque modèle figurent sur sa fiche dans l'application.
 tableau du matériel ci-dessus indique à quoi s'attendre.
 
 **Est-ce que ça marche sur Mac ?** Il existe des installateurs pour Apple
-silicon et Intel, et audio.cpp tourne sur Metal. Aucun des modèles vérifiés n'a
-encore été confirmé sur Mac : vos retours sont les bienvenus.
+silicon et Intel, et audio.cpp tourne sur Metal.
 
 **Comment le désinstaller ?** Supprimez l'application et `~/.mirli`. Il n'y a
 aucun compte à fermer et rien n'a été envoyé en ligne.
@@ -301,7 +299,7 @@ aucun compte à fermer et rien n'a été envoyé en ligne.
 
 ## Licence
 
-Mirli est sous licence [MIT](../../LICENSE). Les poids des modèles, non : chacun a sa
+Mirli est sous licence [MIT](../../LICENSE). Les poids des modèles, non ([détails](../../MODEL-WEIGHTS.md)) : chacun a sa
 propre licence, et ce que vous pouvez faire de l'audio généré dépend de la
 licence du modèle qui l'a créé. Ne clonez que des voix que vous avez
 l'autorisation d'utiliser. Mirli télécharge les poids à votre demande et ne les

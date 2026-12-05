@@ -15,22 +15,17 @@ const home: Messages["home"] = {
     noGpu: "لا تملك بطاقة رسوميات؟ <cloud>انضم إلى قائمة انتظار Mirli Cloud</cloud>",
   },
   makes: {
-    eyebrow: "ما الذي يصنعه",
+    /** Screen-reader heading for the section; the visible text is `line`. */
     title: "مؤثرات صوتية وموسيقى وأصوات بالذكاء الاصطناعي",
-    sfx: {
-      title: "المؤثرات الصوتية",
-      body: "صِف المادة والحركة والمكان، واحصل على ملف WAV مع وصفه وبذرته محفوظين بجانبه.",
-      cta: "تصفّح المؤثرات الصوتية",
-    },
-    music: {
-      title: "موسيقى، بكلمات أو بدونها",
-      body: "وصف للأسلوب يكفي لصنع مقطوعة آلية. أضف ورقة كلمات، ويتولى نموذج يغني الباقي.",
-      cta: "استمع إلى المقطوعات",
-    },
-    voice: {
-      title: "تحويل النص إلى كلام واستنساخ الصوت",
-      body: "حوّل نصًا إلى كلام مسموع، أو استنسخ صوتًا من مقطع قصير وأسند إليه سطورًا في السيناريو.",
-      cta: "كيف تعمل الأصوات",
+    line: "مؤثرات صوتية وموسيقى وأصوات بالذكاء الاصطناعي، تُصنع على حاسوبك أنت.",
+    /** The first three link to their pages; the rest are plain facts. */
+    chips: {
+      sfx: "مؤثرات صوتية",
+      music: "موسيقى",
+      voices: "أصوات",
+      gpu: "يعمل على بطاقة الرسوميات لديك",
+      offline: "يعمل دون اتصال",
+      openSource: "مفتوح المصدر",
     },
   },
   studio: {
@@ -45,6 +40,7 @@ const home: Messages["home"] = {
     body: "يشغّل Mirli خادم MCP، فيستطيع Claude Code أو Cursor أو أي عميل MCP توليد الصوت ووضع الملفات مباشرة في مشروعك. شغّل التطبيق، ثم نفّذ:",
     connect: "اربط وكيلًا",
     reference: "مرجع الـAPI و MCP",
+    skills: "أو سلّمه المهمة كلها. يأتي Mirli مع ثلاث مهارات وكيل لـ Claude Code، فتكفي جملة واحدة مثل «أضف أصواتًا إلى لعبتي» لتحصل على قائمة بالأصوات التي تحتاجها، وكل صوت منها مولَّد وموصول في مكانه. وأنت تراجع ما فعله. <watch>شاهد Claude Code يفعل ذلك في لعبة Godot</watch>.",
   },
   compare: {
     eyebrow: "مقارنة",
@@ -93,12 +89,12 @@ const home: Messages["home"] = {
       mac: {
         question: "هل يعمل على Mac؟",
         answer:
-          "توجد مثبّتات لأجهزة Mac بشرائح Apple silicon أو معالجات Intel، ولـWindows 10 و 11. لم يُؤكَّد تشغيل أي من النماذج المتحقق منها على Mac بعد، فاعتبره غير مُختبر هناك. وعلى Linux يعمل من المصدر.",
+          "توجد مثبّتات لأجهزة Mac بشرائح Apple silicon أو معالجات Intel، ولـWindows 10 و 11. وتوجد مثبّتات لـLinux أيضًا، بصيغة AppImage أو ‎.deb.",
       },
       models: {
         question: "ما النماذج التي يشغّلها؟",
         answer:
-          "أربعة نماذج متحقق منها بالكامل ومفعّلة افتراضيًا: Stable Audio 3.0 SFX و Stable Audio 3.0 Small Music و ACE-Step 1.5 Turbo و MiniMax Music 3. ويمكن تفعيل عشرات غيرها من صفحة النماذج، ويُعرض ترخيص كل منها قبل تنزيله.",
+          "أربعة نماذج متحقق منها بالكامل ومفعّلة افتراضيًا: Stable Audio 3.0 SFX و Stable Audio 3.0 Small Music و ACE-Step 1.5 Turbo و MiniMax Music 3. ويمكن تفعيل 63 نموذجًا آخر من صفحة النماذج، ويُعرض ترخيص كل منها قبل تنزيله.",
       },
       renamed: {
         question: "ألم يكن اسمه Soundbox؟",
@@ -132,6 +128,8 @@ const home: Messages["home"] = {
     models: "النماذج والتراخيص",
     api: "الـAPI و MCP",
     press: "الملف الصحفي",
+    investors: "المستثمرون",
+    privacy: "الخصوصية",
     install: "التثبيت",
     guides: "الأدلة",
     elevenlabs: "بديل ElevenLabs",

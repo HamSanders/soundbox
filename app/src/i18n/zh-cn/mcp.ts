@@ -40,6 +40,11 @@ const mcp: Messages["mcp"] = {
     hear: "听一个类似的关门声",
     caption:
       "第二步只是普通的 shell 复制，因为第一步返回的是同一块磁盘上的路径。对话文字是为了演示而写的，但调用和返回结果的结构都是真实的。",
+    longer: "想看更长的流程，可以看看 <post>Claude Code 为一款 Godot 游戏制作六个音效</post>，里面有真实的调用、一段失败的短曲和重做的过程。",
+  },
+  skills: {
+    title: "技能",
+    body: "Mirli 还附带三个智能体技能。一个制作单个音效，一个编写场景和故事并配音，还有一个完成整套音效流程：读取游戏代码，找出所需的每个声音，生成并接入。可以在应用的 Agents 页面安装，也可以运行 <code>soundbox skills install</code>，Claude Code 就会加载它们。Cursor 和 Codex 也能使用同样的技能。<docs>技能如何运作</docs>。",
   },
   tools: {
     title: "智能体能用的工具",

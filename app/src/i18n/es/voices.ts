@@ -70,13 +70,9 @@ const voices: Messages["voices"] = {
     live: "La página de la historia mantiene una conexión abierta, así que las líneas que escribe un agente aparecen a medida que las escribe, sin recargar. La página Agents atribuye cada llamada al cliente que la hizo.",
   },
   models: {
-    title: "Modelos de voz ({count}), cada uno con su licencia y su estado de verificación",
+    title: "Modelos de voz ({count}), cada uno con su licencia",
     lede: "La voz es la categoría más grande del catálogo, con {count} de los {total} modelos entre texto a voz, conversión de voz y clonación. Sus licencias son también las que más varían.",
-    verified: {
-      one: "Todos los modelos de voz del catálogo son opcionales: solo aparecen en el selector de la app después de activarlos en la página Models. Uno de los {total} se ha verificado de principio a fin; el resto viene de la lista de modelos que incluye audio.cpp y está marcado como no verificado. La página de cada modelo indica cuál es el caso.",
-      other:
-        "Todos los modelos de voz del catálogo son opcionales: solo aparecen en el selector de la app después de activarlos en la página Models. {count} de los {total} se han verificado de principio a fin; el resto viene de la lista de modelos que incluye audio.cpp y está marcado como no verificado. La página de cada modelo indica cuál es el caso.",
-    },
+    optIn: "Todos los modelos de voz del catálogo son opcionales: solo aparecen en el selector de la app después de activarlos en la página Models.",
     licences:
       "Las licencias varían mucho. De los {count}: no comerciales, {nonCommercial}; con uso comercial solo bajo condiciones (límites de ingresos, obligación de atribución, licencias por voz), {conditional}; sin licencia confirmada y, por tanto, tratados como no comerciales, {unknown}. Para un trabajo comercial, lee la ficha del modelo concreto antes de generar nada que pienses publicar.",
     cta: "Lee los análisis de licencias en /models",

@@ -34,9 +34,35 @@ it can't read the driver version, it picks the oldest, which runs on the most
 drivers. Linux assets are named `ubuntu`. The `lib`, `server-config` and
 Colab packages contain no `audiocpp_cli`, so the installer never picks them.
 
-Some catalogue entries need audio.cpp 0.9.2 or newer. An unknown-family
-error usually means the installed runtime is older than the catalogue; running
-`soundbox model install audiocpp` again fetches the latest release.
+## Keeping it up to date
+
+A catalogue entry can name the oldest audio.cpp release that runs it
+(`min_audiocpp_version`, for example `0.7.2` for CosyVoice3). It is the first
+upstream tag whose `model_specs/<family>.json` lists the entry's package. Mirli
+asks the binary its version with `audiocpp_cli --version`, which exists from
+0.7.3. A binary that rejects the flag is older than that.
+
+When the runtime is older than a model needs:
+
+- The model shows **Needs update** in Models instead of **Installed**, and
+  rendering with it fails with "needs audio.cpp 0.7.2 or newer" rather than
+  audio.cpp's "unsupported model family".
+- Downloading that model updates a managed runtime first, in the same job.
+- **Update runtime**, at the top of Models and in Settings, installs the newest
+  release. Models also offers it whenever a newer release is out, if update
+  checks are on.
+
+An update installs the new version beside the current one and runs
+`--version` on both `audiocpp_cli` and `audiocpp_server` before switching. The
+switch is one write to `<DATA_DIR>/bin/audiocpp/active.json`, so a download or
+a build that won't start on this machine leaves the current version in use.
+Mirli keeps the version it replaced and deletes older ones.
+`POST /api/models/audiocpp/engine/rollback` goes back to it. A render already
+running finishes on the old binary; the next one starts the new server.
+
+Mirli doesn't replace a binary you set with `MIRLI_AUDIOCPP_BIN` or one it
+found on your PATH. A model that needs a newer version names the binary and
+the version it found.
 
 ## Where the weights live
 
@@ -92,9 +118,9 @@ a setting the family cannot honour.
 What was measured:
 
 - RVC ignores `--voice-ref`: its output is byte-identical with and without
-  one. A voice is a trained checkpoint. A saved voice with
-  `voice-<id>.pth` (and optionally `voice-<id>.index`) beside its clip in the
-  sounds folder is offered to RVC as a trained voice.
+  one. A voice is a trained checkpoint. A trained voice (Voice Lab → Singing
+  voices) keeps its `model.pth` and `model.index` in `voice-models/<id>/`, and
+  RVC loads them from there ([API-VOICES.md](API-VOICES.md)).
 - Seed-VC's `svc` route needs `f0_condition=true`. Without it, 1 frame in 299
   of a sung line came out pitched. With it, the melody tracks at 94%.
   `auto_f0_adjust` moves the key toward the reference's speaking pitch, so it

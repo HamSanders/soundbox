@@ -41,7 +41,7 @@ const press: Messages["press"] = {
       runsOn: {
         term: "動作環境",
         detail:
-          "あなた自身のパソコン。NVIDIA GPU では CUDA、Apple シリコンでは Metal を使いますが、検証済みモデルの Mac での動作はまだ確認できていません。対応 GPU がない場合は CPU で動き、クリップ 1 つに数秒ではなく数分かかります。ウェイトをダウンロードしたあとはオフラインで使えます。",
+          "あなた自身のパソコン。NVIDIA GPU では CUDA、Apple シリコンでは Metal を使います。対応 GPU がない場合は CPU で動き、クリップ 1 つに数秒ではなく数分かかります。ウェイトをダウンロードしたあとはオフラインで使えます。",
       },
       runtime: {
         term: "ランタイム",
@@ -61,12 +61,12 @@ const press: Messages["press"] = {
       install: {
         term: "インストール",
         detail:
-          "Windows 10 / 11 (x64) と macOS (Apple シリコンと Intel) 向けのインストーラー。ヘッドレスサーバー向けの Docker、Linux はソースから。",
+          "Windows 10 / 11 (x64) と macOS (Apple シリコンと Intel) 向けのインストーラー。Linux x64 は AppImage または .deb、ヘッドレスサーバー向けには Docker。",
       },
       agents: {
         term: "エージェント向け",
         detail:
-          "Claude Code、Cursor などの MCP クライアント向けに {tools} 種のツールを備えた MCP サーバーと、ローカルの HTTP API。",
+          "Claude Code、Cursor などの MCP クライアント向けに {tools} 種のツールを備えた MCP サーバー、3 つのエージェントスキル (ゲーム全体のサウンドパスを含む)、そしてローカルの HTTP API。",
       },
       data: {
         term: "データ",
@@ -222,7 +222,7 @@ const press: Messages["press"] = {
   contact: {
     title: "お問い合わせ",
     email:
-      "取材、レビューに関するご質問、別形式のファイルのご希望は <mail>{email}</mail> までメールでどうぞ。",
+      "Mirli の創業者は Anthony Saviano です。取材、レビューに関するご質問、別形式のファイルのご希望は <mail>{email}</mail> までメールでどうぞ。投資家・パートナーの方は <invest>{investorEmail}</invest> までご連絡ください。",
     issue:
       "取材、レビューに関するご質問、別形式のファイルのご希望は、<issue>GitHub で Issue を作成</issue>してください。",
   },

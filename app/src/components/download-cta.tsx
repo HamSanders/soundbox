@@ -112,8 +112,8 @@ export function PlatformPicker({ className }: { className?: string }) {
       </ul>
       <p className="text-muted-foreground mt-3 text-xs">
         {rich(t.linux, {
-          source: (text) => (
-            <a className="underline underline-offset-4" href={`${REPO_URL}#run-from-source`}>
+          latest: (text) => (
+            <a className="underline underline-offset-4" href={LATEST_RELEASE_URL}>
               {text}
             </a>
           ),

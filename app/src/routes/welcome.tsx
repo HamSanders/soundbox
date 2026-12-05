@@ -264,38 +264,64 @@ function Hero() {
 /* ------------------------------------------------------------ what it makes */
 
 /**
- * The three things the app makes, one sentence each, each handing off to the
- * page that covers it in full. The hero already plays one of each, so these
- * cards carry no players of their own; the headings are the plain phrases
- * people search for.
+ * A quiet beat between agents and the studio: one plain line and a row of
+ * chips. The hero already plays one of each kind of sound, so this only says
+ * what Mirli makes and hands off: the first three chips are links to the
+ * pages that cover each in full, the rest are plain facts. It used to be three
+ * picture cards, which made the top of the page compete with itself.
  */
-const MAKES: { art: ArtSlot; key: "sfx" | "music" | "voice"; href: string }[] = [
-  { art: "sfx", key: "sfx", href: "/sfx" },
-  { art: "music", key: "music", href: "/music" },
-  { art: "voice", key: "voice", href: "/voices" },
+const MAKES: { key: "sfx" | "music" | "voices" | "gpu" | "offline" | "openSource"; href?: string }[] = [
+  { key: "sfx", href: "/sfx" },
+  { key: "music", href: "/music" },
+  { key: "voices", href: "/voices" },
+  { key: "gpu" },
+  { key: "offline" },
+  { key: "openSource" },
 ];
+
+const CHIP = "inline-flex h-8 items-center rounded-full border px-3.5 text-sm";
 
 function WhatItMakes() {
   const t = useMessages().home.makes;
   return (
-    <Section id="what" labelledBy="what-heading">
-      <SectionHead id="what-heading" eyebrow={t.eyebrow} title={t.title} />
-      <ul className="mt-8 grid gap-x-8 gap-y-12 md:grid-cols-3">
-        {MAKES.map((m) => (
-          <li key={m.key} className="flex flex-col gap-3">
-            <SiteArt slot={m.art} shape="card" />
-            <h3 className="text-base font-semibold tracking-tight">{t[m.key].title}</h3>
-            <p className="text-muted-foreground text-sm leading-relaxed">{t[m.key].body}</p>
-            <Link
-              to={m.href}
-              className="text-muted-foreground hover:text-foreground mt-auto pt-2 text-sm underline underline-offset-4"
-            >
-              {t[m.key].cta}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Section>
+    <section
+      id="what"
+      aria-labelledby="what-heading"
+      className="border-border/60 border-t px-4 py-24 sm:py-32"
+    >
+      <div className="mx-auto w-full max-w-3xl text-center">
+        {/* The site sets every h2 as a display title (site/src/site.css), and
+            this beat is meant to be quiet, so the heading is for screen
+            readers and the visible line is plain text. */}
+        <h2 id="what-heading" className="sr-only">
+          {t.title}
+        </h2>
+        <p className="text-muted-foreground text-lg leading-relaxed text-balance sm:text-xl">
+          {t.line}
+        </p>
+        <ul className="mt-8 flex flex-wrap justify-center gap-2">
+          {MAKES.map((m) => (
+            <li key={m.key}>
+              {m.href ? (
+                <Link
+                  to={m.href}
+                  className={cn(
+                    CHIP,
+                    "border-border-strong text-foreground hover:bg-accent focus-visible:ring-ring/50 outline-none transition-colors focus-visible:ring-3",
+                  )}
+                >
+                  {t.chips[m.key]}
+                </Link>
+              ) : (
+                <span className={cn(CHIP, "border-border/60 text-muted-foreground")}>
+                  {t.chips[m.key]}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -343,6 +369,15 @@ function ForAgents() {
           <div className="mt-6 max-w-3xl">
             <Code label="Claude Code">{MCP_ADD}</Code>
           </div>
+          <p className="text-muted-foreground mt-6 max-w-2xl leading-relaxed">
+            {rich(t.skills, {
+              watch: (text) => (
+                <Link to="/blog/bring-your-games-to-life" className="text-foreground underline underline-offset-4">
+                  {text}
+                </Link>
+              ),
+            })}
+          </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <Link to="/mcp">{t.connect}</Link>
@@ -576,6 +611,22 @@ function Footer() {
               </Link>
             </li>
             <li>
+              <a
+                href="mailto:investors@mirli.app"
+                className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
+              >
+                {t.investors}
+              </a>
+            </li>
+            <li>
+              <Link
+                to="/docs/privacy"
+                className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
+              >
+                {t.privacy}
+              </Link>
+            </li>
+            <li>
               <Link
                 to="/docs/install"
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
@@ -662,9 +713,9 @@ export function WelcomePage() {
       <main id="main">
         <Hero />
 
+        <ForAgents />
         <WhatItMakes />
         <Studio />
-        <ForAgents />
         <Compare />
         <Questions />
         <Download />

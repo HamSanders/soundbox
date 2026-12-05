@@ -289,6 +289,30 @@ export function McpPage() {
           <div className="mt-6">
             <ExampleTranscript />
           </div>
+          <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed">
+            {rich(t.example.longer, {
+              post: (text) => (
+                <Link to="/blog/bring-your-games-to-life" className="text-primary underline underline-offset-4">
+                  {text}
+                </Link>
+              ),
+            })}
+          </p>
+        </section>
+
+        {/* ---------------------------------------------------------- skills */}
+        <section className="mt-16 border-t pt-12">
+          <h2 className="font-heading text-2xl font-semibold tracking-tight">{t.skills.title}</h2>
+          <p className="text-muted-foreground mt-3 max-w-2xl leading-relaxed">
+            {rich(t.skills.body, {
+              code: (text) => <C>{text}</C>,
+              docs: (text) => (
+                <Link to="/docs/mcp-skills" className="text-primary underline underline-offset-4">
+                  {text}
+                </Link>
+              ),
+            })}
+          </p>
         </section>
 
         {/* ----------------------------------------------------------- tools */}

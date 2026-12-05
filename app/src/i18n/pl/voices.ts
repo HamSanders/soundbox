@@ -70,15 +70,9 @@ const voices: Messages["voices"] = {
     live: "Strona historii utrzymuje otwarte połączenie na żywo, więc kwestie pisane przez agenta pojawiają się na bieżąco, bez odświeżania. Strona Agents przypisuje każde wywołanie do klienta, który je wykonał.",
   },
   models: {
-    title: "Modele głosowe ({count}), każdy z licencją i statusem weryfikacji",
+    title: "Modele głosowe ({count}), każdy z licencją",
     lede: "Głos to największa kategoria w katalogu: synteza mowy, konwersja głosu i klonowanie to {count} z {total} modeli. Ich licencje też różnią się najbardziej.",
-    verified: {
-      one: "Każdy model głosowy w katalogu trzeba włączyć samemu: pojawia się w wyborze modeli w aplikacji dopiero po włączeniu go na stronie Models. Od początku do końca zweryfikowano jeden z {total}; reszta pochodzi z listy modeli dołączonej do audio.cpp i jest oznaczona jako niezweryfikowana. Strona każdego modelu mówi, który jest który.",
-      few: "Każdy model głosowy w katalogu trzeba włączyć samemu: pojawia się w wyborze modeli w aplikacji dopiero po włączeniu go na stronie Models. Od początku do końca zweryfikowano {count} z {total}; reszta pochodzi z listy modeli dołączonej do audio.cpp i jest oznaczona jako niezweryfikowana. Strona każdego modelu mówi, który jest który.",
-      many: "Każdy model głosowy w katalogu trzeba włączyć samemu: pojawia się w wyborze modeli w aplikacji dopiero po włączeniu go na stronie Models. Od początku do końca zweryfikowano {count} z {total}; reszta pochodzi z listy modeli dołączonej do audio.cpp i jest oznaczona jako niezweryfikowana. Strona każdego modelu mówi, który jest który.",
-      other:
-        "Każdy model głosowy w katalogu trzeba włączyć samemu: pojawia się w wyborze modeli w aplikacji dopiero po włączeniu go na stronie Models. Od początku do końca zweryfikowano {count} z {total}; reszta pochodzi z listy modeli dołączonej do audio.cpp i jest oznaczona jako niezweryfikowana. Strona każdego modelu mówi, który jest który.",
-    },
+    optIn: "Każdy model głosowy w katalogu trzeba włączyć samemu: pojawia się w wyborze modeli w aplikacji dopiero po włączeniu go na stronie Models.",
     licences:
       "Licencje bardzo się różnią. Spośród wszystkich ({count}): niekomercyjne: {nonCommercial}; dopuszczające użytek komercyjny tylko pod warunkami (limity przychodów, obowiązek podania autorstwa, licencje na głos każdego mówcy): {conditional}; bez potwierdzonej licencji, traktowane jako niekomercyjne: {unknown}. Przy pracy komercyjnej przeczytaj opis konkretnego modelu, zanim wygenerujesz cokolwiek, co zamierzasz wydać.",
     cta: "Przeczytaj opisy licencji na /models",

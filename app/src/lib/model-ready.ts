@@ -40,6 +40,9 @@ export function notReadyReason(model: Model): string {
     case "not_installed":
       return `${model.name} isn't installed yet. Download it from Models before generating.`;
     case "needs_runtime":
+      if (model.runtime_outdated) {
+        return `${model.name} needs audio.cpp ${model.min_runtime_version ?? "a newer version"} or newer. Update the runtime from Models.`;
+      }
       return model.extras.length
         ? `${model.name} needs ${model.extras.join(", ")} installed. See Models for the install command.`
         : `${model.name} is missing its runtime. See Models for the install command.`;

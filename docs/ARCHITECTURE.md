@@ -36,9 +36,10 @@ removes a class of problems:
   one does, the other sees.
 
 Your prompts and audio stay on the machine unless you export them or add a
-[custom endpoint](./ENDPOINTS.md). The one request Mirli makes on its own is
-a daily update check that carries the version and the platform;
-[PRIVACY.md](./PRIVACY.md) covers it and how to turn it off.
+[custom endpoint](./ENDPOINTS.md). On its own, Mirli makes a daily update
+check that carries the version and the platform, and asks GitHub for the
+newest audio.cpp release when it manages the runtime;
+[PRIVACY.md](./PRIVACY.md) covers both and how to turn them off.
 
 ## A sound is a file plus a row
 

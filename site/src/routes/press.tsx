@@ -40,20 +40,21 @@ import { fmt, rich } from "@/i18n/format";
 import type { Messages } from "@/i18n/en";
 
 /**
- * The address press enquiries go to. Not chosen yet: while it is still the
- * placeholder, the contact section points at GitHub instead of printing a
- * `mailto:` to nowhere. Set it here and nowhere else.
+ * The address press enquiries go to, and the one for investors. If
+ * CONTACT_EMAIL is ever set back to a `{placeholder}`, the contact section
+ * points at GitHub instead of printing a `mailto:` to nowhere.
  */
-const CONTACT_EMAIL = "{CONTACT_EMAIL}";
+const CONTACT_EMAIL = "anthony@mirli.app";
+const INVESTOR_EMAIL = "investors@mirli.app";
 const HAS_CONTACT_EMAIL = !CONTACT_EMAIL.startsWith("{");
 
-/* Counted from audiocpp_models_catalog.json: 4 under `models`, 61 under
+/* Counted from audiocpp_models_catalog.json: 4 under `models`, 63 under
    `catalog_extra`. Not imported, because the file is 119 KB and would ship in
    this page's bundle to print two integers. The one-paragraph description
    (`press.describe.paragraph` in app/src/i18n) spells the 4 out as "Four",
    since it opens a sentence; change both together. */
 const VERIFIED_MODELS = 4;
-const OPT_IN_MODELS = 61;
+const OPT_IN_MODELS = 63;
 
 const RELEASES_URL = `${REPO_URL}/releases/latest`;
 
@@ -628,8 +629,16 @@ export function PressPage() {
                           {text}
                         </a>
                       ),
+                      invest: (text) => (
+                        <a
+                          href={`mailto:${INVESTOR_EMAIL}`}
+                          className="text-primary underline underline-offset-4"
+                        >
+                          {text}
+                        </a>
+                      ),
                     },
-                    { email: CONTACT_EMAIL },
+                    { email: CONTACT_EMAIL, investorEmail: INVESTOR_EMAIL },
                   )
                 : rich(t.contact.issue, {
                     issue: (text) => (

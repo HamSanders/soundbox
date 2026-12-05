@@ -70,13 +70,9 @@ const voices: Messages["voices"] = {
     live: "La page de l'histoire garde une connexion ouverte en direct : les répliques qu'écrit un agent apparaissent au fur et à mesure, sans rafraîchir. La page Agents attribue chaque appel au client qui l'a fait.",
   },
   models: {
-    title: "{count} modèles vocaux, chacun avec sa licence et son statut de vérification",
+    title: "{count} modèles vocaux, chacun avec sa licence",
     lede: "La voix est la plus grande catégorie du catalogue : {count} des {total} modèles font de la synthèse vocale, de la conversion ou du clonage de voix. Ce sont aussi eux dont les licences varient le plus.",
-    verified: {
-      one: "Tous les modèles vocaux du catalogue sont optionnels : un modèle n'apparaît dans le sélecteur de l'application qu'une fois activé sur la page Models. Sur les {total}, {count} a été vérifié de bout en bout ; les autres viennent de la liste de modèles fournie par audio.cpp et sont marqués non vérifiés. La page de chaque modèle l'indique.",
-      other:
-        "Tous les modèles vocaux du catalogue sont optionnels : un modèle n'apparaît dans le sélecteur de l'application qu'une fois activé sur la page Models. Sur les {total}, {count} ont été vérifiés de bout en bout ; les autres viennent de la liste de modèles fournie par audio.cpp et sont marqués non vérifiés. La page de chaque modèle l'indique.",
-    },
+    optIn: "Tous les modèles vocaux du catalogue sont optionnels : un modèle n'apparaît dans le sélecteur de l'application qu'une fois activé sur la page Models.",
     licences:
       "Les licences varient beaucoup. Sur les {count} : usage non commercial uniquement pour {nonCommercial}, usage commercial seulement sous conditions pour {conditional} (plafonds de revenus, obligations d'attribution, licences par voix), et licence non confirmée pour {unknown}, ce qui revient à un usage non commercial. Pour un projet commercial, lisez la fiche du modèle concerné avant de générer quoi que ce soit que vous comptez publier.",
     cta: "Lire les analyses de licences sur /models",

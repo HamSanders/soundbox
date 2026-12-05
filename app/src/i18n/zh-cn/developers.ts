@@ -185,7 +185,7 @@ const developers: Messages["developers"] = {
   },
   limits: [
     { label: "NVIDIA GPU", value: "CUDA。几 GB 显存就能运行已验证的模型；MiniMax Music 3 需要约 10 GB。" },
-    { label: "Apple 芯片", value: "Metal。已有安装包；目前还没有任何已验证的模型在 Mac 上确认可用。" },
+    { label: "Apple 芯片", value: "Metal，提供 Apple 芯片和 Intel 的安装包。" },
     {
       label: "AMD 或 Intel GPU",
       value: "除非设置了 `MIRLI_AUDIOCPP_BACKEND=vulkan`，否则在 CPU 上运行。Vulkan 尚未在已验证的模型上确认可用。",
@@ -195,7 +195,7 @@ const developers: Messages["developers"] = {
     { label: "片段长度", value: "`duration_s` 为 0.5–300，并受限于每个模型自己的 `max_duration_s`（见 `soundbox.list_models`）。" },
     { label: "并发", value: "一块 GPU 一次只运行一个任务，其余排队。流式传输从不排队，GPU 忙时返回 `409`。" },
     { label: "长时间生成", value: "`/api/render` 会一直保持请求打开。如果前面有超时约 100 秒的代理，请改用 `/api/generate` 并跟踪任务。" },
-    { label: "平台", value: "提供 Windows 10/11 x64 和 macOS 桌面安装包。Linux 需要从源码或 Docker 运行。Docker 镜像仅支持 amd64。" },
+    { label: "平台", value: "提供 Windows 10/11 x64、macOS 和 Linux x64（AppImage、.deb）的桌面安装包。Linux arm64 需从源码或通过 Docker 运行。Docker 镜像仅支持 amd64。" },
   ],
   docs: {
     items: [

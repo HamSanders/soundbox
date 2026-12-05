@@ -20,7 +20,10 @@ import { SiteDock, useSiteAudio, type SiteTrack } from "@/components/site/site-t
 import { EXAMPLE_STILLS } from "@/content/example-stills";
 import { EXAMPLES, type Example, type ExampleId } from "@/content/examples";
 import { assetUrl } from "@/lib/asset-url";
-import { KIND_WORD, MODEL_NAMES } from "@/lib/example-player";
+import { MODEL_NAMES } from "@/lib/example-player";
+import { useMessages } from "@/i18n/context";
+import type { Messages } from "@/i18n/en";
+import { fmt } from "@/i18n/format";
 import { PauseIcon, PlayIcon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
@@ -42,20 +45,23 @@ const SLOTS = [
   "xl:top-[640px] xl:left-[62%] xl:w-[16%]",
 ];
 
-/** The word in a card's corner: short, since the cards are small. */
-const CARD_KIND = { sfx: "SFX", music: "Music", voice: "Voice" } as const;
-
 /** The squircle cut for a card this size (see `lib/squircle.ts`). */
 const SQUIRCLE =
   "rounded-2xl supports-[corner-shape:squircle]:[corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[3rem]";
 
-function trackFor(id: ExampleId): SiteTrack {
+/** A card's title in the page's language, or the catalogue's English one. */
+function titleFor(id: ExampleId, m: Messages["common"]): string {
+  const titles: Partial<Record<string, string>> = m.examples;
+  return titles[id] ?? EXAMPLES[id].title;
+}
+
+function trackFor(id: ExampleId, m: Messages["common"]): SiteTrack {
   const example: Example = EXAMPLES[id];
   const still = EXAMPLE_STILLS[id];
   return {
     id,
-    title: example.title,
-    sub: `${KIND_WORD[example.kind]} · ${MODEL_NAMES[example.model] ?? example.model}`,
+    title: titleFor(id, m),
+    sub: `${m.clips.kinds[example.kind]} · ${MODEL_NAMES[example.model] ?? example.model}`,
     url: assetUrl(example.file),
     href: example.page,
     tile: still ? <img src={assetUrl(still.src)} alt="" className="size-full object-cover" /> : null,
@@ -64,6 +70,7 @@ function trackFor(id: ExampleId): SiteTrack {
 
 /** What was typed to make the playing card, beside the dock's close button. */
 function DockPrompt({ id }: { id: string | undefined }) {
+  const copyLabel = useMessages().common.clips.copyPrompt;
   const example: Example | undefined = id ? EXAMPLES[id as ExampleId] : undefined;
   const words = example?.prompt ?? example?.text;
   if (!words) return null;
@@ -75,14 +82,14 @@ function DockPrompt({ id }: { id: string | undefined }) {
       >
         {words}
       </p>
-      <CopyButton value={words} label="Copy what was typed to make this" className="shrink-0" />
+      <CopyButton value={words} label={copyLabel} className="shrink-0" />
     </>
   );
 }
 
 export function HeroClips({
   ids,
-  label = "Sounds made with Mirli",
+  label,
   showKind = true,
   className,
 }: {
@@ -94,15 +101,18 @@ export function HeroClips({
   showKind?: boolean;
   className?: string;
 }) {
+  const m = useMessages().common;
   const shown = ids.slice(0, SLOTS.length);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the ids are a constant per page
-  const queue = useMemo(() => shown.map(trackFor), [ids.join()]);
+  const queue = useMemo(() => shown.map((id) => trackFor(id, m)), [ids.join(), m]);
+  const alts: Partial<Record<string, string>> = m.stills.alt;
+  const tags: Partial<Record<string, string>> = m.stills.tag;
   const player = useSiteAudio(queue);
 
   return (
     <>
       <ul
-        aria-label={label}
+        aria-label={label ?? m.clips.list}
         className={cn(
           "grid grid-cols-2 gap-3 px-4 pb-10 sm:grid-cols-3",
           // Above the headline's box (which is z-10 and taller than its text),
@@ -114,6 +124,7 @@ export function HeroClips({
         {shown.map((id, i) => {
           const example: Example = EXAMPLES[id];
           const still = EXAMPLE_STILLS[id];
+          const title = titleFor(id, m);
           const playing = player.playing && player.current?.id === id;
           const Icon = playing ? PauseIcon : PlayIcon;
           return (
@@ -123,7 +134,7 @@ export function HeroClips({
                 onClick={() => player.toggle(id)}
                 // The label carries the state, so no aria-pressed: both
                 // together are read out as "Pause, pressed".
-                aria-label={`${playing ? "Pause" : "Play"}: ${example.title}`}
+                aria-label={fmt(playing ? m.clips.pause : m.clips.play, { title })}
                 title={example.prompt ?? example.text}
                 className={cn(
                   "group border-border hover:border-border-strong focus-visible:ring-ring bg-dusk relative block aspect-video w-full cursor-pointer overflow-hidden border text-left transition-[border-color,scale,box-shadow] duration-300 ease-out focus-visible:ring-2 focus-visible:outline-none motion-safe:hover:scale-[1.04] motion-safe:hover:shadow-2xl",
@@ -133,7 +144,7 @@ export function HeroClips({
                 {still ? (
                   <img
                     src={assetUrl(still.src)}
-                    alt={still.alt}
+                    alt={alts[id] ?? still.alt}
                     width={640}
                     height={360}
                     className={cn(
@@ -149,7 +160,7 @@ export function HeroClips({
                 />
                 {showKind ? (
                   <span className="label-caps absolute top-2.5 left-3 text-white/80">
-                    {still?.tag ?? CARD_KIND[example.kind]}
+                    {(still?.tag ? (tags[id] ?? still.tag) : null) ?? m.clips.cardKinds[example.kind]}
                   </span>
                 ) : null}
                 <span
@@ -162,7 +173,7 @@ export function HeroClips({
                   <Icon className={cn("size-4", !playing && "translate-x-px")} />
                 </span>
                 <span className="absolute inset-x-3 bottom-2.5 truncate text-sm font-semibold text-white">
-                  {example.title}
+                  {title}
                 </span>
               </button>
             </li>

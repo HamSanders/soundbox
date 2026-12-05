@@ -20,6 +20,8 @@ import {
   PLATFORMS,
   useInstallers,
 } from "@/lib/installers";
+import { useMessages } from "@/i18n/context";
+import { fmt, rich } from "@/i18n/format";
 import { REPO_URL } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +34,8 @@ export function DownloadButton({
   className?: string;
 }) {
   const { release, primary, primaryAsset } = useInstallers();
+  const m = useMessages().common;
+  const t = m.downloadCta;
   const direct = primary && primaryAsset;
 
   return (
@@ -40,21 +44,21 @@ export function DownloadButton({
         {direct ? (
           <a href={primaryAsset.browser_download_url}>
             <ArrowDownIcon aria-hidden="true" />
-            Download for {primary.short}
+            {fmt(t.downloadFor, { os: m.platforms[primary.id].short })}
           </a>
         ) : (
           <Link to="/download">
             <ArrowDownIcon aria-hidden="true" />
-            Download
+            {t.download}
           </Link>
         )}
       </Button>
       <p className="text-muted-foreground text-xs">
         {direct
           ? `${release?.tag_name} · ${megabytes(primaryAsset.size)} MB · `
-          : "Windows and macOS · "}
+          : `${t.windowsAndMac} · `}
         <a href={pickerHref} className="hover:text-foreground underline underline-offset-4">
-          {direct ? "other platforms" : "pick a platform"}
+          {direct ? t.otherPlatforms : t.pickPlatform}
         </a>
       </p>
     </div>
@@ -63,6 +67,8 @@ export function DownloadButton({
 
 export function PlatformPicker({ className }: { className?: string }) {
   const { mine, assetFor } = useInstallers();
+  const m = useMessages().common;
+  const t = m.downloadCta;
 
   return (
     <div className={className}>
@@ -70,6 +76,7 @@ export function PlatformPicker({ className }: { className?: string }) {
         {PLATFORMS.map((platform) => {
           const asset = assetFor(platform);
           const isMine = platform.id === mine;
+          const names = m.platforms[platform.id];
           return (
             <li
               key={platform.id}
@@ -79,12 +86,12 @@ export function PlatformPicker({ className }: { className?: string }) {
               )}
             >
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="font-heading font-semibold tracking-tight">{platform.label}</h3>
+                <h3 className="font-heading font-semibold tracking-tight">{names.label}</h3>
                 {isMine ? (
-                  <span className="label-caps text-foreground">Your system</span>
+                  <span className="label-caps text-foreground">{t.yourSystem}</span>
                 ) : null}
               </div>
-              <p className="text-muted-foreground mt-1 text-sm">{platform.detail}</p>
+              <p className="text-muted-foreground mt-1 text-sm">{names.detail}</p>
               <div className="mt-4 flex items-center justify-between gap-3">
                 <span className="readout text-muted-foreground text-xs">
                   {asset ? `${megabytes(asset.size)} MB` : " "}
@@ -92,10 +99,10 @@ export function PlatformPicker({ className }: { className?: string }) {
                 <Button size="sm" variant={isMine ? "default" : "outline"} asChild>
                   <a
                     href={asset?.browser_download_url ?? LATEST_RELEASE_URL}
-                    aria-label={`Download for ${platform.label}`}
+                    aria-label={fmt(t.downloadForLabel, { platform: names.label })}
                   >
                     <ArrowDownIcon aria-hidden="true" />
-                    Download
+                    {t.download}
                   </a>
                 </Button>
               </div>
@@ -104,15 +111,18 @@ export function PlatformPicker({ className }: { className?: string }) {
         })}
       </ul>
       <p className="text-muted-foreground mt-3 text-xs">
-        On Linux, get the AppImage or .deb from the{" "}
-        <a className="underline underline-offset-4" href={LATEST_RELEASE_URL}>
-          latest release
-        </a>
-        . Older builds are on the{" "}
-        <a className="underline underline-offset-4" href={`${REPO_URL}/releases`}>
-          releases page
-        </a>
-        .
+        {rich(t.linux, {
+          latest: (text) => (
+            <a className="underline underline-offset-4" href={LATEST_RELEASE_URL}>
+              {text}
+            </a>
+          ),
+          releases: (text) => (
+            <a className="underline underline-offset-4" href={`${REPO_URL}/releases`}>
+              {text}
+            </a>
+          ),
+        })}
       </p>
     </div>
   );

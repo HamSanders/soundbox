@@ -36,29 +36,27 @@ import { cn } from "@/lib/utils";
  *  plus a final step that plays the result rather than adding to it. */
 const BEATS: StageStep[] = [
   {
-    title: "Start with the room",
-    detail:
-      "One long ambience bed. It places every other sound in a space.",
+    title: "Ambience",
+    detail: "A long bed of rain on a tin roof sets the room everything else happens in.",
   },
   {
-    title: "Put someone in it",
+    title: "Footsteps",
     detail:
-      "Footsteps on their own lane, spaced by hand. They are three generations of the same prompt, so no loop can be heard.",
+      "They're three takes of the same prompt, placed by hand, so you never hear a loop.",
   },
   {
-    title: "Give it a moment",
+    title: "Impacts",
     detail:
-      "The impacts the scene is built around. They have their own lane, so moving the door slam a beat later does not disturb anything under it.",
+      "The door slam and the breaking glass get a lane of their own, so you can nudge one later without moving anything under it.",
   },
   {
-    title: "Design underneath",
-    detail:
-      "A riser and a hull groan: designed sounds that nobody could go out and record.",
+    title: "Sound design",
+    detail: "A low riser and a groaning ship's hull sit underneath to build tension.",
   },
   {
-    title: "Play it back",
+    title: "Playback",
     detail:
-      "Keep scrolling to scrub the playhead. Every clip is a file on your disk with the prompt and seed that made it. Regenerate any one of them without touching the rest.",
+      "Keep scrolling to move the playhead. Every clip remembers the prompt and seed that made it, so you can redo any one of them and leave the others as they are.",
   },
 ];
 
@@ -111,9 +109,8 @@ export function RevealStudio() {
   return (
     <ScrollStage
       id="studio"
-      eyebrow="The studio"
-      title="Arrange what you generate on a timeline"
-      intro="Every generation lands on a timeline you can arrange. Scroll to build one up a lane at a time, then scrub the playhead across it."
+      title="Build a scene on the timeline"
+      intro="Everything you generate lands on a lane. Scroll down and watch a scene come together one lane at a time."
       steps={BEATS}
       layout="text-right"
       lane={3}
@@ -128,7 +125,7 @@ export function RevealStudio() {
 
         return (
           <figure className="border-border/60 bg-card/80 overflow-hidden rounded-xl border shadow-sm">
-            <WindowChrome label="Studio: every sound you generate, arranged" />
+            <WindowChrome label="Timeline" />
 
             <div className="relative flex">
               {/* The lane names are the control here. A reader who wants to

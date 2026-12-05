@@ -49,6 +49,12 @@ with a prompt. They send [progress notifications](./MCP-CONNECT.md#progress-and-
 remove something for good: `delete_line`, `remove_track`, `delete_chapter`, and `studio_apply` when it carries
 `delete_clip` with `allow_delete`.
 
+Every tool carries MCP annotations that clients use to decide when to ask before a call. Nine only read
+(`readOnlyHint`). Nine add something new and change nothing already there (`destructiveHint: false`): `generate`,
+`separate`, `speak`, `create_story`, `add_lines`, `speak_story`, `open_in_studio`, `add_device` and `export_story`.
+The other nine change or delete something that exists (`destructiveHint: true`). The table is `TOOL_ANNOTATIONS` in
+`server/src/mcp/server.ts`.
+
 The authority is `server/src/mcp/server.ts`: the `MCP_TOOLS` table for names and descriptions, and the zod
 `inputSchema` on each `registerTool` call for arguments. Where these pages and that file disagree, the file is right.
 The site's tool list and the app's MCP reference read `app/src/content/mcp/tools.ts`, which is derived from it.

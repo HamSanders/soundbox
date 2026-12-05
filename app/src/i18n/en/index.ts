@@ -18,7 +18,6 @@ import common from "./common";
 import home from "./home";
 import sfx from "./sfx";
 import music from "./music";
-import voices from "./voices";
 import studio from "./studio";
 import models from "./models";
 import mcp from "./mcp";
@@ -32,7 +31,6 @@ export const en = {
   home,
   sfx,
   music,
-  voices,
   studio,
   models,
   mcp,

@@ -41,7 +41,6 @@ import { RevealAgenticChat } from "@/components/reveal-agentic-chat";
 import { RevealWorkspace } from "@/components/reveal-workspace";
 import { GENERATOR_HREF, MODELS_HUB_HREF } from "@/lib/marketing-links";
 import { useMessages } from "@/i18n/context";
-import { rich } from "@/i18n/format";
 
 /* ----------------------------------------------------------------- close */
 
@@ -61,21 +60,14 @@ function Close() {
     >
       <div className="mx-auto w-full max-w-5xl">
         <div className="max-w-2xl">
-          <p className="label-caps text-primary">
-            {t.eyebrow}
-          </p>
           <h2
             id="studio-close-heading"
-            className="font-heading mt-2 text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
+            className="font-heading text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
           >
             {t.title}
           </h2>
           <p className="text-muted-foreground mt-3 leading-relaxed">
-            {rich(
-              t.body,
-              { code: (text) => <code className="font-mono text-xs">{text}</code> },
-              { address: "127.0.0.1:17494" },
-            )}
+            {t.body}
           </p>
         </div>
 

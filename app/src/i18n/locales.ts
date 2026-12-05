@@ -73,7 +73,6 @@ export const TRANSLATED_PATHS = [
   "/",
   "/sfx",
   "/music",
-  "/voices",
   "/studio",
   "/models",
   "/mcp",

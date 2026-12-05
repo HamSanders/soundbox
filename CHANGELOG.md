@@ -6,6 +6,8 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-05
+
 ### Added
 - **Walkthroughs.** The first time a new version opens, a **What's new** dialog lists short guided tours of what changed; the same list stays under **What's new** in the sidebar, and a new tour is offered once the first time you open the page it covers. Starting a tour from anywhere takes you to the page it needs and starts it there. The first one walks through the audiobook editor: chapters, voices for each character, pronunciation, rendering, the timeline and export. A book's **⋯** menu has **Take the tour** as well.
 - **Audiobooks.** Build a book from chapters and paragraphs at **Audiobooks**: each chapter is a script you can also open in the studio timeline, each paragraph shows whether it is voiced, unvoiced, stale or locked, and characters give paragraphs their own voices. Each voice reads on the model it was made on, shown beside it in the pickers (pin an older clone to one in Voice Lab under Edit → Reads on); a single paragraph can be read on another model under Advanced. Find and replace works across the whole book and leaves locked paragraphs alone. The API is under `/api/audiobooks`.
@@ -515,7 +517,8 @@ Initial public release, MIT-licensed. Everything below is new.
   `SOUNDBOX_ALLOWED_HOSTS`), and requires JSON or an `X-Soundbox` header on
   mutating API requests.
 
-[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.7.3...HEAD
+[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/HamSanders/soundbox/compare/v0.7.3...v0.8.0
 [0.7.3]: https://github.com/HamSanders/soundbox/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/HamSanders/soundbox/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/HamSanders/soundbox/compare/v0.7.0...v0.7.1

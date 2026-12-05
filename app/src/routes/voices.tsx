@@ -496,18 +496,13 @@ export function VoicesPage() {
 
           <Section
             id="models"
-            title={`${VOICE_STATS.count} voice models, each with its licence and verified status`}
+            title={`${VOICE_STATS.count} voice models, each with its licence`}
             lede={`Voice is the largest category in the catalog: ${VOICE_STATS.count} of ${VOICE_STATS.total} models are text-to-speech, voice conversion or cloning. Their licences also vary the most.`}
           >
             <div className="text-muted-foreground max-w-3xl space-y-4 text-sm leading-relaxed">
               <p>
                 Every voice model in the catalog is opt-in: it appears in the app&apos;s picker
-                only after you enable it on the Models page.{" "}
-                {VOICE_STATS.verified === 1
-                  ? "One of the " + VOICE_STATS.count + " has been verified end to end"
-                  : VOICE_STATS.verified + " of the " + VOICE_STATS.count + " have been verified end to end"}
-                ; the rest come from audio.cpp&apos;s shipped model list and are marked
-                unverified. Each model page says which.
+                only after you enable it on the Models page.
               </p>
               <p>
                 The licences vary widely. Of the {VOICE_STATS.count}:{" "}

@@ -832,3 +832,32 @@ h1 {
 .driver-popover.mirli-tour .driver-popover-arrow {
   display: none;
 }
+
+/* Singing voices runs full screen (routes/singing-voices.tsx): while it is
+   open the app's own title bar, with its breadcrumb and history buttons,
+   steps aside. The page draws its own bar, window buttons included. */
+body[data-booth] [data-slot="window-title-bar"] {
+  display: none;
+}
+
+/* The singing booth's surfaces (components/coach/booth-layout.tsx): the
+   app's own panel, solid card and hairline border, on the moving ground. */
+@layer components {
+  .booth-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  /* Continuous corners where the engine draws them (Chromium 139+, so the
+     Windows app and Chrome); a plain round corner everywhere else. */
+  /* About the app's panel corner (rounded-xl); a squircle reads smaller than
+     a round corner of the same radius, so it gets a little more. */
+  .squircle {
+    border-radius: var(--radius-xl);
+  }
+  @supports (corner-shape: squircle) {
+    .squircle {
+      corner-shape: squircle;
+      border-radius: calc(var(--radius-xl) * 1.6);
+    }
+  }
+}

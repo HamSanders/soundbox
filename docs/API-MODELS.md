@@ -37,6 +37,8 @@ The model endpoints return this object:
 | `status` | string | Whether it can be used now; see [the status values](#status-values) |
 | `installed_deps` | boolean | Whether the runtime half is installed, on its own |
 | `auto_installable`, `manual_install_reason`, `install_command` | boolean, string or null | Whether the runtime installs itself, and what to do when not |
+| `min_runtime_version` | string or null | audio.cpp models: the oldest audio.cpp release that runs this one, such as `0.7.2` |
+| `runtime_outdated` | boolean | Present and `true` when the runtime in use is older than `min_runtime_version`. The status is then `needs_runtime`, and updating the runtime fixes it |
 | `extras` | string[] | `["audio-cpp"]` for a local model |
 | `error`, `failure` | string, object | Why `status` is `error`; `failure` is a [failure object](./API-ERRORS.md#failure-object) |
 | `download_failure` | object or null | Why the last download failed: a failure object plus `at` (ISO 8601). Kept across restarts until a download succeeds, the weights are deleted, or it is dismissed. Set only while `status` is `not_installed` or `incomplete` |

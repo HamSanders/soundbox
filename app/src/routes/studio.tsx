@@ -1348,10 +1348,10 @@ export function StudioEditor({
     // What the assistant may cast a written line to. Sent every time rather
     // than once, because a voice cloned mid-conversation should be castable
     // in the next sentence.
-    voices: (voices.data ?? []).map((v) => ({
+    voices: (voices.data ?? []).filter((v) => v.kind !== "trained").map((v) => ({
       id: v.id,
       name: v.name,
-      kind: v.kind,
+      kind: v.kind === "builtin" ? ("builtin" as const) : ("clone" as const),
       notes: v.notes ?? null,
     })),
   });

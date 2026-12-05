@@ -25,8 +25,6 @@ import {
   CircleHelpIcon,
   LayoutGridIcon,
   SparklesIcon,
-  TerminalIcon,
-  WifiOffIcon,
 } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
@@ -43,7 +41,7 @@ import {
   useSiteAudio,
 } from "@/components/site/site-tracks";
 import type { SiteRailGroup } from "@/components/site/site-tracks";
-import { ProjectThumb } from "@/components/project-thumb";
+import { DuskTile } from "@/components/site/dusk-tile";
 import { formatDuration } from "@/lib/format";
 import { MarketingLink } from "@/components/marketing-link";
 import { SeoHead, breadcrumbJsonLd, faqJsonLd } from "@/components/seo-head";
@@ -54,12 +52,6 @@ import { GENERATOR_HREF, REPO_URL, WELCOME_HREF } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
 import { assetUrl } from "@/lib/asset-url";
 
-
-const MCP_SNIPPET = `claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp`;
-
-const CURL_SNIPPET = `curl -X POST http://127.0.0.1:17494/api/generate \\
-  -H 'Content-Type: application/json' \\
-  -d '{"model":"audiocpp-stable-audio-3-sfx","prompt":"8-bit coin pickup blip","duration_s":1}'`;
 
 /* ------------------------------------------------------------ primitives */
 
@@ -87,20 +79,6 @@ function Section({
       {lede && <p className="text-muted-foreground mt-3 max-w-2xl text-base leading-relaxed">{lede}</p>}
       <div className="mt-6">{children}</div>
     </section>
-  );
-}
-
-function Code({ label, children }: { label: string; children: string }) {
-  return (
-    <div className="bg-muted/50 ring-border min-w-0 overflow-hidden rounded-xl ring-1 ring-inset">
-      <div className="text-muted-foreground border-border/60 flex items-center gap-2 border-b px-3 py-1.5 text-xs font-medium">
-        <TerminalIcon className="size-3.5 shrink-0" aria-hidden="true" />
-        {label}
-      </div>
-      <pre className="overflow-x-auto px-3 py-3 text-xs leading-relaxed">
-        <code className="font-mono">{children}</code>
-      </pre>
-    </div>
   );
 }
 
@@ -156,7 +134,7 @@ function CategoryBody({ category }: { category: PublishedCategory }) {
               className="size-full object-cover"
             />
           ) : (
-            <ProjectThumb name={category.name} className="size-full [&>span]:text-4xl" />
+            <DuskTile name={category.name} className="size-full" />
           )
         }
         kicker="Sound effect collection"
@@ -229,33 +207,6 @@ function CategoryBody({ category }: { category: PublishedCategory }) {
         </div>
       </Section>
 
-      <Section id="why-local" title="Free, open source and yours to keep">
-        <div className="text-muted-foreground max-w-2xl space-y-4 text-base leading-relaxed">
-          <p>
-            Mirli is MIT-licensed and free, with no account and no per-sound
-            cost. The models run on your own machine: weights are fetched
-            once, and after that generation, the library and the API all work
-            with the network off. Nothing is uploaded.
-          </p>
-          <p>
-            An agent can use it too. Mirli runs an MCP server in the same
-            process, with tools for generating and listing sounds, and
-            generated files come back as absolute paths an agent can copy
-            into a project.
-          </p>
-          <p>
-            Every model&rsquo;s terms are shown before you download it, and
-            the licence of the model that made a sound governs what you may
-            do with it.
-          </p>
-        </div>
-
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          <Code label="Connect a coding agent">{MCP_SNIPPET}</Code>
-          <Code label="Generate over HTTP">{CURL_SNIPPET}</Code>
-        </div>
-      </Section>
-
       <Section id="faq" title="Frequently asked questions">
         <dl className="max-w-2xl space-y-6">
           {content.faqs.map((f) => (
@@ -312,15 +263,11 @@ function railGroups(category: PublishedCategory): SiteRailGroup[] {
     .filter((c): c is NonNullable<typeof c> => Boolean(c && isPublished(c)));
   return [
     {
-      heading: "Listen",
-      links: [{ href: "#samples", label: `${category.content.samples.length} samples`, icon: AudioLinesIcon }],
-    },
-    {
-      heading: "Learn",
+      heading: "On this page",
       links: [
+        { href: "#samples", label: `${category.content.samples.length} samples`, icon: AudioLinesIcon },
         { href: "#recipes", label: "Prompts that work", icon: SparklesIcon },
         { href: "#craft", label: "Making them fit", icon: BookOpenIcon },
-        { href: "#why-local", label: "Free and open", icon: WifiOffIcon },
         { href: "#faq", label: "Questions", icon: CircleHelpIcon },
       ],
     },

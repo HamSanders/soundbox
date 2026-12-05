@@ -24,6 +24,60 @@ to follow [Semantic Versioning](https://semver.org/).
 - **Explore in Listen.** A second Listen tab for finding what to listen to next, among your books and the classics you haven't added: a Top picks carousel, collections built from your library (short listens, poems, fairy tales, series and more), rows with View all, filters for genre, tags, narration, language, length and sort, and Add to library on any classic. The shelf also gains an All books row, so a book with no genre or series still shows.
 - **Import a manuscript as an audiobook.** Drop in an EPUB, PDF, Word, OpenDocument, RTF or FB2 file, a text or Markdown file, an HTML page or a web address, or paste text. Books in German, French, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Chinese and Japanese get their chapters and front matter detected too, and DRM-protected EPUB and Kindle files are refused with an explanation. Chapters, title, author, cover and other details are read from the file; copyright pages, tables of contents and similar front and back matter are detected and can be left out. Review the sections (rename, change kind, merge, split, reorder), check the details and cover, pick a narrator and model, and the book opens ready to voice. Web imports only reach public addresses unless `MIRLI_IMPORT_PRIVATE_HOSTS` allows a private one.
 - **Cast, pronunciation, takes and rendering for audiobooks.** **Detect** finds who speaks each quoted line (with the prompt assistant, or from "said X" tags without it), can split dialogue into its own paragraphs, and suggests a different voice for each character from your saved voices; preview any voice on a real line from the book, merge characters, or replace a voice across the book. A pronunciation dictionary per book, plus one shared by every book, holds alias, IPA and CMU rules (first match wins), suggests names and unusual words from the text, plays a term in its sentence, imports and exports PLS and TXT, and marks affected paragraphs stale. Every generation of a paragraph is kept as a take you can play, put back or delete, and you can select a few words and regenerate only those. **Render** voices a book or chapter in order with the book's pacing, shows an estimate first, can be paused, resumed or cancelled, picks up after a restart, and re-voices a paragraph up to twice when it comes out silent, clipped, the wrong length, or (with a speech-recognition model installed) with the wrong words, logging why. In a paragraph cast to a character, the character reads the quoted words and the narrator the rest; a tag that only says who is talking ("she said", "said Scrooge") is left out and the quotes either side are read as one line in one take (the book setting `narrate_tags` has the narrator read them instead).
+- **audio.cpp updates itself when a model needs it.** Mirli used to install audio.cpp once and keep that version for good, so a newer model such as CosyVoice3 failed with "unsupported model family". Catalogue entries now carry the oldest audio.cpp they run on, a model on a runtime that is too old shows **Needs update**, and downloading it updates the runtime first. **Update runtime** in Models and Settings installs the newest release whenever one is out. The new version installs beside the old one and Mirli only switches once it starts, so a failed update leaves the old one working; `POST /api/models/audiocpp/engine/rollback` goes back.
+- **The daily update check is counted.** mirli.app now keeps the count it always described (per day, version and platform, nothing else) in its own database table, readable by the maintainer through a token-protected `/api/counts`. What the app sends is unchanged.
+- Contact addresses on the press page and an Investors link in the site footer.
+- **A privacy page.** /docs/privacy lists every request the app makes on its own, and the home footer links to it.
+- **Singing, off for now.** Training your own singing voice, Convert vocals and text to vocals are built but hidden until they're ready. Developers can turn them on with `VITE_SING=1` (app build) and `MIRLI_SING=1` (server), which otherwise serves no trainer or sing API. `POST /api/convert` works either way and takes new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
+
+### Changed
+- **The home page leads with the agent section.** "Let your coding agent make the sounds" now comes right after the hero, and the game audio page links the Claude Code + Godot walkthrough from its sound-pass point.
+- **The home page, /mcp and the press kit mention the agent skills,** including the full game sound pass, and link the Claude Code + Godot walkthrough.
+- **Music track pages say "a rented 24 GB GPU"** for the tracks that weren't rendered on the desktop card.
+- **The sound effects page has a side rail, like the music page.** Jump straight to Games, Film & video, World & nature and the other families instead of scrolling one long page. The gap that sat under its panel is gone.
+- **Sound effect covers match the rest of the site.** The 30 collection covers on /sfx were pink, teal and purple. They are now quiet dusk photographs in charcoal and slate with one small amber light, like the homepage pictures. The 26 collections that have no photo yet show the same dusk with one amber dot instead of a coloured gradient.
+- **Music comes first in the site nav,** then Sound effects.
+- **A calmer home page under the hero.** The three picture cards after the hero are now one line of text and a row of chips, with more space around them.
+
+### Fixed
+- **mirli.app shows its own page for a missing or broken page.** A link to an address that does not exist, or a page that fails while loading, now gets a "Page not found" or "This page failed to load" page in the site's own frame, with links back in, instead of the router's developer error screen. In `vite dev`, `/developers/index.md` and each `/docs/<page>/index.md` are now served too, so the "This page as Markdown" link works locally.
+- **The site's Linux, tool and model counts agree.** Linux has had an AppImage and .deb since 0.6.0, but several pages still said to run it from source. Every page now says 27 MCP tools and 63 opt-in models.
+- **The download count on the site counts installers only.** It used to add in update checks and signature files, which roughly tripled it.
+
+### Removed
+- **The 'not confirmed on a Mac' caveats** are gone from the site, README and press kit, and the voices page no longer counts how many voice models were verified end to end. Each model page still shows its own status.
+
+## [0.7.4] - 2026-12-03
+
+### Fixed
+- **Voice cloning works on CosyVoice3, VoxCPM2 and Qwen3-TTS Base** ([#267](https://github.com/HamSanders/soundbox/issues/267)). VoxCPM2 and Qwen3-TTS Base now show up on the clone page. CosyVoice3 no longer fails with "flow requires generated speech tokens". Mirli now passes your clips' transcripts to the models that use them. When a clip has no transcript, CosyVoice3 and Qwen3-TTS clone from the audio alone instead.
+- **Long ACE-Step extends no longer go silent every 30 seconds.** Extending past the model's maximum runs in passes, and each pass wrote a song ending into its last few seconds, so the finished take had about 3 seconds of dead air at every seam. Each pass now renders a few seconds past what it keeps and drops that ending, and the next pass continues from the music before it. Lyrics are still given whole to every pass, so very long extends can repeat a chorus.
+- **The desktop app opens even while a development server is running.** `npm run dev` puts its server on the app's port, 17494, without the app's pages. The desktop app connected to it and showed a line of JSON saying the UI is not bundled. It now connects only to a server that serves the app. Otherwise it starts its own on the next free port.
+
+## [0.7.3] - 2026-12-01
+
+### Added
+- **Join Mirli Cloud without leaving the app.** Mirli Cloud in the sidebar and in the "You" sheet now opens a small sign-up dialog: type your email, press Join, and you're on the waitlist. The dialog remembers that you joined.
+
+### Fixed
+- **Star and About open in your browser for real this time.** In 0.7.1 and 0.7.2 the desktop app's links to other sites were still dead: the app page wasn't allowed to call the command that opens the browser, and the refusal was silent. It is allowed now, and if opening ever fails the link falls back to the shell's own handler rather than doing nothing. The Activity page's backend check and Restart button had the same problem and work again too.
+- **Updating no longer looks like a crash.** On Windows the app closes while an update installs. Until now nothing was on screen during that time, so it looked like Mirli had quit. A small progress window now shows while the update installs, and when Mirli reopens its window comes to the front.
+- **One Mirli at a time.** Opening the desktop app while it's already running brings the open window forward instead of opening a second one.
+
+## [0.7.2] - 2026-12-01
+
+### Fixed
+- **Links open in front.** On Windows, Star, Mirli Cloud and About could open your browser behind the app, so pressing them looked like nothing happened. The browser now comes to the front.
+- **The star count keeps up.** The Star button's number was a snapshot from the once-a-day update check. It now refreshes every 15 minutes while update checks are on, from a separate request that sends nothing and is not counted.
+
+## [0.7.1] - 2026-12-01
+
+### Fixed
+- **Star, Mirli Cloud and About open your browser again in the desktop app.** In 0.7.0 on Windows these links did nothing when pressed. The app now hands any link to another site straight to your default browser.
+
+## [0.7.0] - 2026-12-01
+
+### Added
 - **"You" on phones and tablets.** A profile button at the top right of a phone, and "You" at the foot of the tablet rail, open a sheet with your profile, Projects, Models, Agents, Activity, Settings, Theme and About.
 - **Phones get a bottom tab bar.** Below 600 px wide, Home, Library, Create, Studio and Voices sit in a bar along the bottom, with Create in the middle. The player sits just above it.
 - **Tablets get a rail.** From 600 to 839 px, the same places run down the left edge with their labels, and a menu button at the top opens the full sidebar.
@@ -456,7 +510,11 @@ Initial public release, MIT-licensed. Everything below is new.
   `SOUNDBOX_ALLOWED_HOSTS`), and requires JSON or an `X-Soundbox` header on
   mutating API requests.
 
-[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.6.4...HEAD
+[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.7.3...HEAD
+[0.7.3]: https://github.com/HamSanders/soundbox/compare/v0.7.2...v0.7.3
+[0.7.2]: https://github.com/HamSanders/soundbox/compare/v0.7.1...v0.7.2
+[0.7.1]: https://github.com/HamSanders/soundbox/compare/v0.7.0...v0.7.1
+[0.7.0]: https://github.com/HamSanders/soundbox/compare/v0.6.4...v0.7.0
 [0.6.4]: https://github.com/HamSanders/soundbox/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/HamSanders/soundbox/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/HamSanders/soundbox/compare/v0.6.0...v0.6.2

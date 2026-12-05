@@ -14,12 +14,12 @@
  * From `md` up the panel is one screen tall, as the app's is: it stops above
  * the dock, the bar stays put along its top, and the page scrolls inside it.
  * The prerendered HTML is the same either way, and `#anchor` links scroll the
- * panel. Below `md` the document scrolls, under the site's own top nav. The
- * site's other pages pass `fit="content"` and keep scrolling the document
- * (the homepage's scroll-driven product shots read the window's scroll).
+ * panel. Below `md` the document scrolls, under the site's own top nav. Every
+ * site page uses this; `fit="content"` (the document scrolls, the bar sticks)
+ * is kept for a page that has to run on past the fold.
  */
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronLeftIcon, ChevronRightIcon, CloudIcon } from "@/lib/icons";
 
@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { getCategory } from "@/content/sfx/categories";
 import { isPublished } from "@/content/sfx/types";
 import { trackBySlug } from "@/content/music/tracks";
+import { familyBySlug } from "@/content/music/families";
 import { cloudWaitlistHref } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
 
@@ -50,6 +51,11 @@ function siteCrumbs(pathname: string): Crumb[] {
   }
   if (root === "music") {
     const trail: Crumb[] = [{ label: "Music", to: "/music" }];
+    if (slug === "library") return [...trail, { label: "Library", to: "/music/library" }];
+    if (slug === "genre") {
+      const family = familyBySlug(leaf);
+      return family ? [...trail, { label: family.name, to: `/music/genre/${family.slug}` }] : trail;
+    }
     const track = slug ? trackBySlug(slug) : undefined;
     if (track) trail.push({ label: track.title, to: `/music/${track.slug}` });
     return trail;
@@ -62,10 +68,22 @@ function siteCrumbs(pathname: string): Crumb[] {
 export function SitePanelBar({ trail: given, sticky = false }: { trail?: Crumb[]; sticky?: boolean }) {
   const { pathname } = useLocation();
   const trail = given ?? siteCrumbs(pathname);
+  // Clear over the page until the page scrolls under it: a sticky bar only
+  // needs its frosted fill once there is content behind it. A bar that does
+  // not stick never has anything behind it, so it stays clear.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!sticky) return;
+    const update = () => setScrolled(window.scrollY > 4);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [sticky]);
   return (
     <div
       className={cn(
-        "bg-background/85 supports-[backdrop-filter]:bg-background/70 z-30 flex h-12 shrink-0 items-center gap-1 px-3 backdrop-blur-md md:rounded-t-xl",
+        "z-30 flex h-12 shrink-0 items-center gap-1 px-3 transition-[background-color,backdrop-filter] duration-300 md:rounded-t-xl",
+        scrolled && "bg-background/85 supports-[backdrop-filter]:bg-background/70 backdrop-blur-md",
         sticky && "md:sticky md:top-0",
       )}
     >

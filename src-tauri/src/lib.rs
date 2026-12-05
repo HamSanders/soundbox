@@ -34,8 +34,16 @@ struct AppState {
 /// server process can die independently of this shell (OOM, a bad model
 /// load, `kill` from a terminal) without us finding out any other way.
 #[tauri::command]
-fn backend_health() -> bool {
-    backend::is_healthy(backend::port())
+fn backend_health(app: tauri::AppHandle) -> bool {
+    backend::is_healthy(backend_port(&app))
+}
+
+/// The port our server answers on: the one it started (or was adopted) on,
+/// which is not the configured port when that one was held by a dev server.
+fn backend_port(app: &tauri::AppHandle) -> u16 {
+    let state = app.state::<AppState>();
+    let guard = state.backend.lock().unwrap();
+    guard.as_ref().map_or_else(backend::port, |b| b.port)
 }
 
 /// (Re)start the backend, replacing anything we already own.
@@ -45,6 +53,52 @@ fn backend_health() -> bool {
 /// Adopted servers (`owned` empty) are left alone rather than killed, same as
 /// at launch — we didn't start it, so we don't get to stop it either; the
 /// user should restart it themselves in that case.
+/// Open an off-machine web page (GitHub, mirli.app, Mirli Cloud) in the
+/// default browser.
+///
+/// The app's outbound links (the star, Mirli Cloud, About) call this directly
+/// rather than leaning on `target="_blank"` alone: WebView2's new-window
+/// request did not reliably reach `popout_handler`, and those links did
+/// nothing. It is async so the open runs off the UI thread, the same way the
+/// opener plugin's own command does. Only http(s) pages on another host are
+/// opened; anything else is refused, so the page cannot use this to launch
+/// local files or programs.
+#[tauri::command]
+async fn open_in_browser(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    let parsed: Url = url.parse().map_err(|_| format!("not a URL: {url}"))?;
+    if !is_off_machine_web_page(&parsed) {
+        return Err(format!("not an off-machine web page: {url}"));
+    }
+    open_in_default_browser(&app, &parsed)
+}
+
+/// Hand a page to the default browser, and let it come to the front.
+///
+/// Windows only lets the foreground process raise a window. A browser that is
+/// already running gets the URL passed to it by a short-lived launcher, and
+/// without leave from us it opens the tab in a window behind the app, so the
+/// press looks like it did nothing. `AllowSetForegroundWindow` gives that
+/// leave; it only works because we are the foreground process, which we are,
+/// since the person just pressed something in our window.
+fn open_in_default_browser(app: &tauri::AppHandle, url: &Url) -> Result<(), String> {
+    #[cfg(windows)]
+    unsafe {
+        use windows::Win32::UI::WindowsAndMessaging::{AllowSetForegroundWindow, ASFW_ANY};
+        let _ = AllowSetForegroundWindow(ASFW_ANY);
+    }
+    match app.opener().open_url(url.as_str(), None::<&str>) {
+        Ok(()) => {
+            backend::log_line(&format!("opened {url} in the browser"));
+            Ok(())
+        }
+        Err(e) => {
+            let msg = format!("could not open {url} in the browser: {e}");
+            backend::log_line(&msg);
+            Err(msg)
+        }
+    }
+}
+
 #[tauri::command]
 fn restart_backend(app: tauri::AppHandle) -> Result<(), String> {
     let state = app.state::<AppState>();
@@ -60,8 +114,8 @@ fn restart_backend(app: tauri::AppHandle) -> Result<(), String> {
          SOUNDBOX_PROJECT_ROOT to a checkout."
             .to_string()
     })?;
-    let port = backend::port();
-    let started = backend::start(&home, port)?;
+    let started = backend::start(&home, backend::port())?;
+    let port = started.port;
     *state.backend.lock().unwrap() = Some(started);
 
     if !backend::wait_until_healthy(port, STARTUP_TIMEOUT) {
@@ -160,9 +214,12 @@ fn popout_handler(
     static NEXT: AtomicU32 = AtomicU32::new(1);
     move |url, features| {
         if is_off_machine_web_page(&url) {
-            if let Err(e) = app.opener().open_url(url.as_str(), None::<&str>) {
-                backend::log_line(&format!("could not open {url} in the browser: {e}"));
-            }
+            // Off the UI thread: this runs inside WebView2's new-window
+            // callback, and the shell launch has no reason to block it.
+            let app = app.clone();
+            std::thread::spawn(move || {
+                let _ = open_in_default_browser(&app, &url);
+            });
             return NewWindowResponse::Deny;
         }
         if url.as_str() != "about:blank" {
@@ -218,16 +275,39 @@ fn is_off_machine_web_page(url: &Url) -> bool {
     }
 }
 
+/// Bring the main window to the front: restored if minimized, shown if hidden.
+///
+/// Windows may still refuse to raise a window for a process that isn't in the
+/// foreground; it flashes the taskbar button instead, which still says where
+/// the app went.
+fn bring_to_front(app: &tauri::AppHandle) {
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.unminimize();
+        let _ = win.show();
+        let _ = win.set_focus();
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    // Registered first, as the plugin requires, so a second launch exits
+    // before it builds a window or touches the server. Without it, opening
+    // Mirli while it runs (easy to do while an update is reopening it) gave
+    // two windows sharing one server.
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        backend::log_line("another launch while running; bringing the window forward");
+        bring_to_front(app);
+    }));
+    let app = builder
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(AppState {
             backend: Mutex::new(None),
         })
-        .invoke_handler(tauri::generate_handler![backend_health, restart_backend])
+        .invoke_handler(tauri::generate_handler![backend_health, restart_backend, open_in_browser])
         .setup(|app| {
             let window = WebviewWindowBuilder::new(
                 app,
@@ -281,17 +361,18 @@ pub fn run() {
                 };
 
                 notify("starting", "Starting up…");
-                let port = backend::port();
-                match backend::start(&home, port) {
+                let port = match backend::start(&home, backend::port()) {
                     Ok(handle_backend) => {
+                        let port = handle_backend.port;
                         let state = handle.state::<AppState>();
                         *state.backend.lock().unwrap() = Some(handle_backend);
+                        port
                     }
                     Err(e) => {
                         notify("error", &e);
                         return;
                     }
-                }
+                };
 
                 notify("waiting", "Loading models and starting up…");
                 if !backend::wait_until_healthy(port, STARTUP_TIMEOUT) {
@@ -323,6 +404,14 @@ pub fn run() {
                         }
                         Err(e) => notify("error", &format!("Bad server URL: {e}")),
                     }
+                }
+
+                // The installer started this launch, not a click, so the window
+                // would otherwise come up behind whatever the person has open
+                // and the update looks like the app closed for good.
+                if updater::just_updated() {
+                    backend::log_line("reopened after an update; bringing the window forward");
+                    bring_to_front(&handle);
                 }
 
             });

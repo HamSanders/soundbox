@@ -39,7 +39,9 @@ import type {
   TimelineClip,
   TrackPatch,
   TagCount,
+  TrainedVoiceInfo,
   Voice,
+  VoiceKind,
   VoicePatch,
   VoiceSample,
   EditKind,
@@ -393,6 +395,8 @@ interface VoiceRow {
   voice_id: string | null;
   model_id: string | null;
   notes: string | null;
+  /** `trained` voices: TrainedVoiceInfo as JSON. */
+  trained?: string | null;
   /** Bare filename of a generated avatar in `<data dir>/artwork/`, or null.
    *  Stored as a filename, not a URL, for the same reason `filename` is: the
    *  route prefix is the API's business, not the database's. */
@@ -568,6 +572,9 @@ export class Database {
       "ALTER TABLE sounds ADD COLUMN artwork TEXT",
       "ALTER TABLE sounds ADD COLUMN voice_id TEXT",
       "ALTER TABLE voices ADD COLUMN artwork TEXT",
+      // A trained singing voice's state, as JSON (TrainedVoiceInfo). Null for
+      // every other kind.
+      "ALTER TABLE voices ADD COLUMN trained TEXT",
       "ALTER TABLE voice_samples ADD COLUMN reference_text TEXT",
       "ALTER TABLE story_segments ADD COLUMN kind TEXT NOT NULL DEFAULT 'line'",
       "ALTER TABLE story_segments ADD COLUMN trim_start_s REAL NOT NULL DEFAULT 0",
@@ -1604,8 +1611,8 @@ export class Database {
 
   createVoice(voice: Voice, filename: string | null): Voice {
     this.prep(
-      `INSERT INTO voices (id, name, kind, created_at, filename, voice_id, model_id, notes)
-       VALUES (?,?,?,?,?,?,?,?)`,
+      `INSERT INTO voices (id, name, kind, created_at, filename, voice_id, model_id, notes, trained)
+       VALUES (?,?,?,?,?,?,?,?,?)`,
     ).run(
       voice.id,
       voice.name,
@@ -1615,14 +1622,22 @@ export class Database {
       voice.voice_id ?? null,
       voice.model_id ?? null,
       voice.notes ?? null,
+      voice.trained ? JSON.stringify(voice.trained) : null,
     );
     return voice;
   }
 
-  listVoices(): Voice[] {
+  /**
+   * Saved voices, newest first.
+   *
+   * Speech voices (clone and builtin) by default, which is what every surface
+   * that reads a script wants. Trained singing voices only convert, so they
+   * are asked for by name: `kinds: ["trained"]`.
+   */
+  listVoices(kinds: readonly VoiceKind[] = ["clone", "builtin"]): Voice[] {
     const rows = this.prep(
-      `${VOICE_SELECT} ORDER BY v.created_at DESC`,
-    ).all() as VoiceRow[];
+      `${VOICE_SELECT} WHERE v.kind IN (${kinds.map(() => "?").join(",")}) ORDER BY v.created_at DESC`,
+    ).all(...kinds) as VoiceRow[];
     const samples = new Map<string, VoiceSample[]>();
     const all = this.prep(
       "SELECT * FROM voice_samples ORDER BY created_at, id",
@@ -1719,6 +1734,34 @@ export class Database {
        SELECT filename FROM voice_samples`,
     ).all() as { filename: string }[];
     return rows.map((r) => r.filename);
+  }
+
+  /** Replace a trained voice's state. */
+  setTrainedInfo(voiceId: string, info: TrainedVoiceInfo): void {
+    this.prep("UPDATE voices SET trained=? WHERE id=? AND kind='trained'")
+      .run(JSON.stringify(info), voiceId);
+  }
+
+  /** Trained voices left mid-run by a server that stopped. No job survives a
+   *  restart, so they go back to draft with a note rather than reading
+   *  "training" for ever. Returns how many were reset. */
+  resetInterruptedTraining(): number {
+    const rows = this.prep("SELECT id, trained FROM voices WHERE kind='trained'").all() as {
+      id: string;
+      trained: string | null;
+    }[];
+    let n = 0;
+    for (const row of rows) {
+      const info = parseTrainedInfo(row.trained);
+      if (info.status !== "training") continue;
+      this.setTrainedInfo(row.id, {
+        ...info,
+        status: info.trained_at ? "ready" : "draft",
+        last_error: "Mirli stopped while this voice was training. Train it again.",
+      });
+      n += 1;
+    }
+    return n;
   }
 
   updateVoice(voiceId: string, patch: VoicePatch): Voice | null {
@@ -2332,11 +2375,41 @@ function rowToSample(row: VoiceSampleRow): VoiceSample {
   };
 }
 
+/** The empty state a trained voice starts in. */
+export function emptyTrainedInfo(): TrainedVoiceInfo {
+  return {
+    status: "draft",
+    f0_median_hz: null,
+    sample_rate: null,
+    epochs: null,
+    has_index: false,
+    dataset_s: null,
+    train_s: null,
+    trained_at: null,
+    last_error: null,
+  };
+}
+
+/** A stored `trained` column, tolerating null or a malformed value. */
+export function parseTrainedInfo(raw: string | null | undefined): TrainedVoiceInfo {
+  if (!raw) return emptyTrainedInfo();
+  try {
+    return { ...emptyTrainedInfo(), ...(JSON.parse(raw) as Partial<TrainedVoiceInfo>) };
+  } catch {
+    return emptyTrainedInfo();
+  }
+}
+
+function rowKind(kind: string): VoiceKind {
+  return kind === "builtin" || kind === "trained" ? kind : "clone";
+}
+
 function rowToVoice(row: VoiceRow, samples: VoiceSample[] = []): Voice {
+  const kind = rowKind(row.kind);
   return {
     id: row.id,
     name: row.name,
-    kind: row.kind === "builtin" ? "builtin" : "clone",
+    kind,
     created_at: row.created_at,
     // Same `/files/<name>` convention sounds use, so the app can play a
     // reference clip back with the ordinary audio element.
@@ -2346,7 +2419,8 @@ function rowToVoice(row: VoiceRow, samples: VoiceSample[] = []): Voice {
     notes: row.notes,
     artwork: row.artwork ? `/artwork/${row.artwork}` : null,
     read_count: row.read_count ?? 0,
-    samples: row.kind === "builtin" ? [] : samples,
+    samples: kind === "builtin" ? [] : samples,
+    ...(kind === "trained" ? { trained: parseTrainedInfo(row.trained) } : {}),
   };
 }
 

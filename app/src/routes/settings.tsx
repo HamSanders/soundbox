@@ -332,10 +332,13 @@ function ModelsGroup({ settings }: { settings: Settings }) {
                   Using{" "}
                   <span className="text-foreground">
                     {runtime.engine.source === "managed"
-                      ? `the managed runtime ${runtime.engine.version ?? ""}`
+                      ? `the managed runtime ${runtime.engine.runtime_version ?? runtime.engine.version ?? ""}`
                       : runtime.engine.source === "env"
                         ? "your own binary (MIRLI_AUDIOCPP_BIN)"
                         : "an audiocpp_cli found on your PATH"}
+                    {runtime.engine.source !== "managed" && runtime.engine.runtime_version
+                      ? `, version ${runtime.engine.runtime_version}`
+                      : ""}
                   </span>
                   {runtime.engine.backend ? ` on the ${runtime.engine.backend} backend.` : "."}
                 </>
@@ -355,6 +358,18 @@ function ModelsGroup({ settings }: { settings: Settings }) {
         {runtime && !runtime.engine.installed && !runtime.env_override && (
           <AudioCppRuntimeInstall className="pt-2" />
         )}
+        {runtime?.engine.installed &&
+          runtime.engine.source === "managed" &&
+          (runtime.update_available || (runtime.outdated_models?.length ?? 0) > 0) && (
+            <div className="space-y-1 pt-2">
+              {runtime.latest_version && (
+                <p className="readout text-muted-foreground">
+                  {runtime.latest_version.replace(/^v/, "")} available
+                </p>
+              )}
+              <AudioCppRuntimeInstall update />
+            </div>
+          )}
       </SettingRow>
 
       <SettingRow

@@ -14,17 +14,8 @@ import { PauseIcon, PlayIcon } from "@/lib/icons";
 import { Link } from "react-router-dom";
 
 import { type ExampleId } from "@/content/examples";
-import { KIND_WORD, useExamplePlayer } from "@/lib/example-player";
+import { KIND_WORD, MODEL_NAMES, useExamplePlayer } from "@/lib/example-player";
 import { cn } from "@/lib/utils";
-
-const MODEL_NAMES: Record<string, string> = {
-  "audiocpp-stable-audio-3-sfx": "Stable Audio 3.0 SFX",
-  "audiocpp-stable-audio-3-small-music": "Stable Audio 3.0 Small Music",
-  "audiocpp-ace-step": "ACE-Step 1.5 Turbo",
-  "audiocpp-chatterbox": "Chatterbox",
-  "audiocpp-kokoro": "Kokoro",
-  "audiocpp-voxcpm2": "VoxCPM2",
-};
 
 export function SamplePlay({
   id,

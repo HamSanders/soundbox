@@ -1,6 +1,7 @@
 import type { RouteRecord } from "vite-react-ssg";
 
 import { Layout } from "./layout";
+import { RouteError } from "./routes/route-error";
 import { DocsPage } from "./routes/docs";
 import { DocsIndexPage } from "./routes/docs-index";
 import { DocPageRoute } from "./routes/doc";
@@ -18,6 +19,10 @@ import { SfxHubPage } from "@/routes/sfx/hub";
 import { WelcomePage } from "@/routes/welcome";
 import { MusicHubPage } from "@/routes/music/hub";
 import { MusicTrackPage } from "@/routes/music/track";
+import { MusicLibraryPage } from "@/routes/music/library";
+import { MusicGenrePage } from "@/routes/music/genre";
+import { MUSIC_FAMILIES, MIN_FAMILY_TRACKS, familySize } from "@/content/music/families";
+import { gameMusic } from "@/content/sfx/game-music";
 import { SfxCategoryPage } from "@/routes/sfx/category";
 import { SfxSamplePage } from "@/routes/sfx/sample";
 import { StudioMarketingPage } from "@/routes/studio-marketing";
@@ -41,6 +46,9 @@ export const routes: RouteRecord[] = [
     path: "/",
     Component: Layout,
     entry: "src/layout.tsx",
+    // A miss or a render error gets the site's own page, not React Router's
+    // developer screen. See routes/route-error.tsx.
+    errorElement: <RouteError />,
     children: [
       {
         // The front door. This used to redirect to /sfx because the landing
@@ -71,11 +79,31 @@ export const routes: RouteRecord[] = [
         getStaticPaths: () => sampleStaticPaths,
       },
       {
-        // The music landing page: one route, twelve tracks, no dynamic
-        // children — everything it shows is on the page itself.
+        // The music landing page. The library, the genre families and the
+        // track pages are routes of their own below.
         path: "music",
         Component: MusicHubPage,
         entry: "../app/src/routes/music/hub.tsx",
+      },
+      {
+        // Every piece of music on the site, with kind and model filters in
+        // the query string. One prerendered page; filtered views are not.
+        path: "music/library",
+        Component: MusicLibraryPage,
+        entry: "../app/src/routes/music/library.tsx",
+      },
+      {
+        // One page per genre family with enough tracks to stand on its own
+        // (see MIN_FAMILY_TRACKS); a thinner family is not prerendered.
+        path: "music/genre/:slug",
+        Component: MusicGenrePage,
+        entry: "../app/src/routes/music/genre.tsx",
+        getStaticPaths: () => {
+          const games = gameMusic().length;
+          return MUSIC_FAMILIES.filter((f) => familySize(f, games) >= MIN_FAMILY_TRACKS).map(
+            (f) => `music/genre/${f.slug}`,
+          );
+        },
       },
       {
         path: "music/:slug",

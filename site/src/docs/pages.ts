@@ -10,6 +10,7 @@
 import * as getStarted from "../../../docs/GET-STARTED.md?doc";
 import * as models from "../../../docs/MODELS.md?doc";
 import * as troubleshooting from "../../../docs/TROUBLESHOOTING.md?doc";
+import * as privacy from "../../../docs/PRIVACY.md?doc";
 import * as requirements from "../../../docs/REQUIREMENTS.md?doc";
 import * as modelsByTask from "../../../docs/MODELS-BY-TASK.md?doc";
 import * as modelsLicences from "../../../docs/MODELS-LICENCES.md?doc";
@@ -182,6 +183,14 @@ export const DOC_PAGES: DocPage[] = [
     kind: "how-to",
     blurb: "Quick fixes by symptom, the app's error messages, where the logs are, and what to put in a bug report.",
     ...troubleshooting,
+  },
+  {
+    slug: "privacy",
+    label: "Privacy",
+    section: "Help",
+    kind: "reference",
+    blurb: "Every request the app makes on its own, what it sends, and how to turn each one off.",
+    ...privacy,
   },
   {
     slug: "generating",

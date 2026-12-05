@@ -209,25 +209,27 @@ function LanderPage({ lander }: { lander: Lander }) {
         <Block id="what" label="What it does" title={lander.tricksTitle}>
           <ol className="border-border grid border-t border-l sm:grid-cols-2 lg:grid-cols-3">
             {lander.tricks.map((trick, i) => (
-              <li
-                key={trick.title}
-                className="border-border flex flex-col gap-3 border-r border-b p-5"
-              >
-                <span
-                  className="readout text-muted-foreground text-xs"
-                  aria-hidden="true"
-                >
+              <li key={trick.title} className="border-border flex flex-col gap-3 border-r border-b p-5">
+                <span className="readout text-muted-foreground text-xs" aria-hidden="true">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="text-base font-semibold tracking-tight">
-                  {trick.title}
-                </h3>
+                <h3 className="text-base font-semibold tracking-tight">{trick.title}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   {trick.body}
+                  {trick.link ? (
+                    <>
+                      {" "}
+                      <Link
+                        to={trick.link.to}
+                        className="text-foreground underline underline-offset-4"
+                      >
+                        {trick.link.label}
+                      </Link>
+                      .
+                    </>
+                  ) : null}
                 </p>
-                {trick.sample ? (
-                  <SamplePlay id={trick.sample} className="mt-auto pt-2" />
-                ) : null}
+                {trick.sample ? <SamplePlay id={trick.sample} className="mt-auto pt-2" /> : null}
               </li>
             ))}
           </ol>

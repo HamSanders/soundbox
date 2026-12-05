@@ -290,14 +290,15 @@ export function SiteInlinePlayer({ audio, id, label }: { audio: SiteAudio; id: s
  *  edges lined up with theirs. Below `md` the page scrolls under it, so there
  *  it keeps a frosted fill. The close button stops the sound and puts the
  *  dock away, and the panels take the room back (`--site-dock-live`, read by
- *  the frame's `--site-dock`). */
+ *  the frame's `--site-dock`). The hero cards on the homepage and /video
+ *  open the same dock, so it claims its room on any page. */
 export function SiteDock({ audio, trailing }: { audio: SiteAudio; trailing?: ReactNode }) {
   const { current, playing } = audio;
   const open = current != null;
   useEffect(() => {
     const root = document.documentElement.style;
-    if (open) root.removeProperty("--site-dock-live");
-    else root.setProperty("--site-dock-live", "0px");
+    // Claimed while open, on any page: the frame reads it to leave room.
+    root.setProperty("--site-dock-live", open ? "72px" : "0px");
     return () => {
       root.removeProperty("--site-dock-live");
     };
@@ -402,7 +403,9 @@ export function SiteTrackRow({
   id?: string;
   tile: ReactNode;
   title: string;
-  href: string;
+  /** The piece's own page. A piece without one (a style sample) shows its
+   *  title as plain text. */
+  href?: string;
   log: string;
   /** A second readout line (a prompt), clamped. */
   detail?: ReactNode;
@@ -445,12 +448,16 @@ export function SiteTrackRow({
         </span>
       </button>
       <div className="flex min-w-0 flex-col gap-0.5">
-        <Link
-          to={href}
-          className="focus-visible:ring-ring/50 block max-w-full truncate rounded text-[15px] leading-snug font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3"
-        >
-          {title}
-        </Link>
+        {href ? (
+          <Link
+            to={href}
+            className="focus-visible:ring-ring/50 block max-w-full truncate rounded text-[15px] leading-snug font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+          >
+            {title}
+          </Link>
+        ) : (
+          <p className="block max-w-full truncate text-[15px] leading-snug font-semibold">{title}</p>
+        )}
         <p className="readout text-muted-foreground truncate" title={log}>
           {log}
         </p>
@@ -707,7 +714,8 @@ export function SiteCollectionHeader({
 }: {
   tile: ReactNode;
   kicker: ReactNode;
-  title: string;
+  /** Plain text, or an in-place editor (the sound page renames here). */
+  title: ReactNode;
   log: ReactNode;
   lede?: ReactNode;
   children?: ReactNode;
@@ -723,7 +731,7 @@ export function SiteCollectionHeader({
           {title}
         </h1>
         <span className="readout text-muted-foreground">{log}</span>
-        {lede && <p className="text-muted-foreground mt-1 max-w-xl text-base leading-relaxed">{lede}</p>}
+        {lede && <div className="text-muted-foreground mt-1 max-w-xl text-base leading-relaxed">{lede}</div>}
         {children && <div className="flex flex-wrap items-center gap-2 pt-2">{children}</div>}
       </div>
     </header>

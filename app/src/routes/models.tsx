@@ -173,7 +173,7 @@ function ModelRow({ row, selected }: { row: Row; selected: boolean }) {
         type="button"
         onClick={() => open(row.id)}
         className="focus-visible:ring-ring absolute inset-0 z-0 outline-none focus-visible:ring-2 focus-visible:ring-inset"
-        aria-label={`${f.name} by ${f.vendor}, ${model ? modelStatusLabel(model.status) : "not in your list"}. Show details`}
+        aria-label={`${f.name} by ${f.vendor}, ${model ? modelStatusLabel(model.status, model.runtime_outdated) : "not in your list"}. Show details`}
         aria-current={selected || undefined}
       />
       {model ? <ModelRowBody model={model} entry={entry} /> : <CatalogRowBody entry={entry!} />}
@@ -237,12 +237,12 @@ function ModelRowBody({ model, entry }: { model: Model; entry?: AudioCppCatalogE
           <span>{KIND_LABEL[modelKind(model)]}</span>
           <span className="@2xl:hidden" aria-hidden="true">·</span>
           <span className="readout @2xl:hidden">{vram}</span>
-          <ModelStatusPill status={model.status} className="ml-1 @md:hidden" />
+          <ModelStatusPill status={model.status} runtimeOutdated={model.runtime_outdated} className="ml-1 @md:hidden" />
         </>
       }
       vram={vram}
       license={<LicenseChip license={model.license} />}
-      status={<ModelStatusPill status={model.status} />}
+      status={<ModelStatusPill status={model.status} runtimeOutdated={model.runtime_outdated} />}
       action={<ModelPrimaryAction model={model} downloading={downloading} />}
       below={
         downloading ? (

@@ -155,6 +155,14 @@ export const EXAMPLES = {
     model: "audiocpp-voxcpm2",
     file: "/examples/audiobook-carol.mp3",
   },
+  "voice-narrator-carol": {
+    origin: "render",
+    kind: "voice",
+    title: "A Christmas Carol, narrated",
+    text: "He had so heated himself with rapid walking in the fog and frost, this nephew of Scrooge’s, that he was all in a glow; his face was ruddy and handsome; his eyes sparkled, and his breath smoked again.",
+    model: "audiocpp-voxcpm2",
+    file: "/examples/voice-narrator-carol.mp3",
+  },
 } as const satisfies Record<string, Example>;
 
 export type ExampleId = keyof typeof EXAMPLES;

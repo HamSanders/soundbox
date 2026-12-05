@@ -15,12 +15,15 @@
 import type { ExampleId } from "@/content/examples";
 import { MCP_TOOLS } from "@/content/mcp/tools";
 import { COMMERCIAL, FREE, GPU, MAC, OFFLINE, type Faq } from "@/content/faq";
+import { MCP_TOOLS } from "@/content/mcp/tools";
 
 export interface Trick {
   title: string;
   body: string;
   /** A real render that shows this off. */
   sample?: ExampleId;
+  /** A page that shows it being done, linked after the body. */
+  link?: { to: string; label: string };
 }
 
 export interface Lander {
@@ -263,6 +266,7 @@ export const LANDERS: Lander[] = [
       {
         title: "A sound pass, by an agent",
         body: "A bundled skill reads your project, works out which events need a sound, generates each one and wires the files in. You review what it did.",
+        link: { to: "/blog/bring-your-games-to-life", label: "Watch Claude Code do it" },
       },
       {
         title: "A library per game",

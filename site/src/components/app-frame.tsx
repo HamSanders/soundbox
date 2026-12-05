@@ -15,12 +15,13 @@
  * panels run edge to edge, as the app does on a phone.
  */
 
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { useTheme } from "next-themes";
 import { CloudIcon, DownloadIcon, MoonIcon, NewspaperIcon, ChartNoAxesGanttIcon, SunIcon, type LucideIcon } from "@/lib/icons";
 
 import { AmbientBackground } from "@/components/ambient-background";
+import { ThemeDialog } from "@/components/theme-dialog";
+import { preferBackground } from "@/lib/ui-prefs";
 import { BrandMark } from "@/components/brand-mark";
 import { SitePanel, type Crumb } from "@/components/site/site-frame";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -33,9 +34,18 @@ import { docBySlug } from "../docs/pages";
 import { getLander } from "../landers/content";
 import { GROUPS, SiteHeader } from "./site-header";
 
+// The site starts on the Liquid background for anyone who has not picked one
+// (the app starts on Pixel). Browser only: the prerender draws no background.
+if (typeof window !== "undefined") preferBackground("liquid");
+
 /** /sfx and /music: pages that draw their own panels and dock a player. */
 function drawsOwnPanel(pathname: string): boolean {
   return /^\/(sfx|music)(\/|$)/.test(pathname);
+}
+
+/** /music and its track pages: the dock is open (a track loaded) on arrival. */
+function opensWithDock(pathname: string): boolean {
+  return /^\/music(\/|$)/.test(pathname);
 }
 
 // The top-level pages' names, as the nav names them.
@@ -75,10 +85,11 @@ function pageCrumbs(pathname: string): Crumb[] {
 export function FramedPage() {
   const pathname = useLocation().pathname.replace(/\/+$/, "") || "/";
   if (drawsOwnPanel(pathname)) return <Outlet />;
-  // Clipped so a page's full-bleed band keeps to the panel's rounded corners;
-  // `clip` makes no scroll box, so the bar and the docs' sidebars still stick.
+  // One screen tall, as /music and /sfx are: the page scrolls inside the
+  // panel, the bar stays along its top, and the panel stops above the docked
+  // player (`--site-dock`) instead of running on under it.
   return (
-    <SitePanel trail={pageCrumbs(pathname)} fit="content" className="md:overflow-clip">
+    <SitePanel trail={pageCrumbs(pathname)}>
       <Outlet />
     </SitePanel>
   );
@@ -136,18 +147,23 @@ function RailButton({
   );
 }
 
+/** Theme: the app's own dialog (light or dark, and the moving background
+ *  behind the panels), opened from the rail as the app's sidebar opens it.
+ *  The icon shows the mode you are in. */
 function ThemeButton() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const dark = resolvedTheme !== "light";
+  const [open, setOpen] = useState(false);
   return (
-    <RailButton label={dark ? "Light theme" : "Dark theme"}>
-      <button type="button" aria-label={dark ? "Switch to the light theme" : "Switch to the dark theme"} onClick={() => setTheme(dark ? "light" : "dark")}>
-        {/* Both drawn and one hidden by the theme class, so the prerendered
-            HTML is right before next-themes knows the theme. */}
-        <SunIcon className="hidden dark:block" aria-hidden="true" />
-        <MoonIcon className="dark:hidden" aria-hidden="true" />
-      </button>
-    </RailButton>
+    <>
+      <RailButton label="Theme">
+        <button type="button" aria-label="Theme" onClick={() => setOpen(true)}>
+          {/* Both drawn and one hidden by the theme class, so the prerendered
+              HTML is right before next-themes knows the theme. */}
+          <MoonIcon className="hidden dark:block" aria-hidden="true" />
+          <SunIcon className="dark:hidden" aria-hidden="true" />
+        </button>
+      </RailButton>
+      <ThemeDialog open={open} onOpenChange={setOpen} />
+    </>
   );
 }
 
@@ -202,8 +218,13 @@ function IconRail() {
 export function AppFrame({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   // The docked player's height, which the rail and the panels stop above.
-  // `--site-dock-live` is set to 0px by the dock itself once it is closed.
-  const dock = drawsOwnPanel(pathname.replace(/\/+$/, "")) ? "var(--site-dock-live, 72px)" : "0px";
+  // The dock sets `--site-dock-live` itself: 72px while it is open, 0px once
+  // closed. Before it mounts, /music (which opens with a track in the dock)
+  // assumes it is there. Everywhere else, /sfx included, the dock starts
+  // closed (the /sfx hub and sample pages never mount it), so no room is held.
+  const dock = opensWithDock(pathname.replace(/\/+$/, ""))
+    ? "var(--site-dock-live, 72px)"
+    : "var(--site-dock-live, 0px)";
   return (
     <TooltipProvider delayDuration={200}>
       <div style={{ "--site-dock": dock } as CSSProperties} className="contents">

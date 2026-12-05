@@ -64,7 +64,14 @@ export function registerVoices(app: FastifyInstance, svc: MirliService): void {
     });
   }
 
-  app.get("/api/voices", async () => svc.listVoices());
+  /** Speech voices (clone and builtin). `?kind=trained` lists the trained
+   *  singing voices instead, which only convert. */
+  app.get("/api/voices", async (request) => {
+    const kind = strQuery((request.query as Record<string, RawQuery>)["kind"]);
+    if (kind === "trained") return svc.listTrainedVoices();
+    if (kind !== null) throw new HttpError(422, "kind must be 'trained', or left off");
+    return svc.listVoices();
+  });
 
   /**
    * Transcribe a clip: the words in it and, when the model says, its language.

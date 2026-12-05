@@ -47,7 +47,14 @@ jobs:
         env:
           SITE_ORIGIN: https://mirli.app
       - name: Turn every page into a redirect to mirli.app
-        run: node scripts/pages-redirect.mjs site/dist https://mirli.app /soundbox/
+        run: node scripts/pages-redirect.mjs site/dist https://mirli.app /soundbox/ https://hamsanders.github.io
+      # Search Console ownership of https://hamsanders.github.io/soundbox/ (a
+      # URL-prefix property), so the old-URL sitemap can be submitted there.
+      # Written after the redirect step, which would otherwise turn it into a
+      # stub. Removing it un-verifies the property.
+      - name: Search Console verification file for the old address
+        run: |
+          echo "google-site-verification: google40d169036002c10d.html" > site/dist/google40d169036002c10d.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

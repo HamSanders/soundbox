@@ -15,6 +15,8 @@ import { join } from "node:path";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { handleCounts } from "../../api/counts.js";
+import { handleStars } from "../../api/stars.js";
 import { handle, resetCache, type Deps } from "../../api/update.js";
 import { buildApp } from "../src/app.js";
 import { Config } from "../src/config.js";
@@ -169,6 +171,46 @@ describe("UpdateChecker", () => {
     expect((await fresh.check()).stars).toBeNull();
   });
 
+  it("refreshes stars from /api/stars, which counts nothing, and keeps them over the daily answer", async () => {
+    const config = new Config(dataDir);
+    const daily = new UpdateChecker(config, { fetch: answer("9.9.9", undefined, 254) as unknown as typeof fetch });
+    await daily.check();
+    const urls: string[] = [];
+    const checker = new UpdateChecker(config, {
+      fetch: (async (input: RequestInfo | URL) => {
+        urls.push(String(input));
+        return new Response(JSON.stringify({ stars: 279 }), { status: 200 });
+      }) as typeof fetch,
+    });
+    expect(await checker.refreshStars()).toBe(279);
+    expect(urls).toEqual(["https://mirli.app/api/stars"]);
+    expect(checker.status().stars).toBe(279);
+    // Saved, so a restart starts from the fresh count.
+    expect(new UpdateChecker(config).status().stars).toBe(279);
+  });
+
+  it("keeps the last count when /api/stars fails, and asks nothing when the check is off", async () => {
+    const config = new Config(dataDir);
+    await new UpdateChecker(config, { fetch: answer("9.9.9", undefined, 254) as unknown as typeof fetch }).check();
+    const down = vi.fn(async () => new Response("nope", { status: 500 }));
+    const checker = new UpdateChecker(config, { fetch: down as unknown as typeof fetch });
+    await checker.refreshStars();
+    expect(checker.status().stars).toBe(254);
+    config.updateSettings({ update_check: false });
+    down.mockClear();
+    expect(await checker.refreshStars()).toBeNull();
+    expect(down).not.toHaveBeenCalled();
+  });
+
+  it("has no stars endpoint for an update URL not shaped like /api/update", () => {
+    process.env.MIRLI_UPDATE_URL = "https://fork.example/check";
+    try {
+      expect(new UpdateChecker(new Config(dataDir)).starsEndpoint()).toBeNull();
+    } finally {
+      delete process.env.MIRLI_UPDATE_URL;
+    }
+  });
+
   it("counts a double click once", async () => {
     const fetchFn = answer("9.9.9");
     const checker = new UpdateChecker(new Config(dataDir), { fetch: fetchFn as unknown as typeof fetch });
@@ -208,6 +250,8 @@ describe("the settings and routes", () => {
 
 describe("the endpoint", () => {
   const NOW = Date.parse("2026-11-17T12:00:00Z");
+  const DB = "postgresql://u:p@ep-quiet-1.us-east-1.aws.neon.tech/neondb?sslmode=require";
+  const DB_HOST = "api.us-east-1.aws.neon.tech";
 
   function deps(over: Partial<Deps> = {}): { deps: Deps; calls: { url: string; init?: RequestInit }[] } {
     const calls: { url: string; init?: RequestInit }[] = [];
@@ -223,13 +267,13 @@ describe("the endpoint", () => {
       if (hostOf(url) === "api.github.com") {
         return new Response(JSON.stringify({ stargazers_count: 1284 }), { status: 200 });
       }
-      return new Response("[]", { status: 200 });
+      return new Response(JSON.stringify({ results: [{ rows: [] }] }), { status: 200 });
     }) as typeof fetch;
     return {
       deps: {
         fetch: f,
         now: () => NOW,
-        env: { UPSTASH_REDIS_REST_URL: "https://redis.example", UPSTASH_REDIS_REST_TOKEN: "t" },
+        env: { DATABASE_URL: DB },
         ...over,
       },
       calls,
@@ -247,13 +291,12 @@ describe("the endpoint", () => {
       stars: 1284,
     });
     expect(res.headers.get("cache-control")).toBe("no-store");
-    const store = calls.find((c) => hostOf(c.url) === "redis.example")!;
-    expect(JSON.parse(String(store.init!.body))[0]).toEqual([
-      "HINCRBY",
-      "installs:2026-11-17",
-      "0.4.1|win32-x64",
-      1,
-    ]);
+    const store = calls.find((c) => hostOf(c.url) === DB_HOST)!;
+    expect(store.url).toBe(`https://${DB_HOST}/sql`);
+    expect((store.init!.headers as Record<string, string>)["neon-connection-string"]).toBe(DB);
+    const [q] = JSON.parse(String(store.init!.body)).queries;
+    expect(q.query).toMatch(/^insert into metrics\.update_checks/);
+    expect(q.params).toEqual(["2026-11-17", "0.4.1", "win32-x64"]);
   });
 
   it("rejects anything that is not a plain version and a known platform, counting nothing", async () => {
@@ -272,14 +315,17 @@ describe("the endpoint", () => {
     }
   });
 
-  it("asks GitHub for stars at most once an hour, and still answers when it cannot", async () => {
+  it("asks GitHub for stars at most once every ten minutes, and still answers when it cannot", async () => {
     let t = NOW;
     const { deps: d, calls } = deps({ now: () => t });
     const ask = () => handle(new Request("https://mirli.app/api/update?v=0.4.1&p=linux-x64"), d);
     await ask();
-    t += 30 * 60 * 1000;
+    t += 5 * 60 * 1000;
     expect((await (await ask()).json()).stars).toBe(1284);
     expect(calls.filter((c) => hostOf(c.url) === "api.github.com")).toHaveLength(1);
+    t += 6 * 60 * 1000;
+    await ask();
+    expect(calls.filter((c) => hostOf(c.url) === "api.github.com")).toHaveLength(2);
 
     resetCache();
     const limited = deps();
@@ -293,20 +339,71 @@ describe("the endpoint", () => {
     expect(await res.json()).toMatchObject({ latest: "0.5.1", stars: null });
   });
 
+  it("answers /api/stars with the count alone, counting nothing, cacheable for a minute", async () => {
+    const { deps: d, calls } = deps();
+    const res = await handleStars(d);
+    expect(await res.json()).toEqual({ stars: 1284 });
+    expect(res.headers.get("cache-control")).toContain("s-maxage=60");
+    expect(calls.some((c) => hostOf(c.url) === DB_HOST)).toBe(false);
+  });
+
   it("still answers when no counter is configured or the counter is down", async () => {
     const none = deps({ env: {} });
     expect((await handle(new Request("https://mirli.app/api/update?v=0.4.1&p=darwin-arm64"), none.deps)).status).toBe(200);
-    expect(none.calls.some((c) => hostOf(c.url) === "redis.example")).toBe(false);
+    expect(none.calls.some((c) => hostOf(c.url) === DB_HOST)).toBe(false);
 
     resetCache();
     const down = deps();
     const base = down.deps.fetch;
     down.deps.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-      if (hostOf(String(input)) === "redis.example") throw new Error("down");
+      if (hostOf(String(input)) === DB_HOST) throw new Error("down");
       return base(input, init);
     }) as typeof fetch;
     const res = await handle(new Request("https://mirli.app/api/update?v=0.4.1&p=darwin-arm64"), down.deps);
     expect(res.status).toBe(200);
     expect((await res.json()).latest).toBe("0.5.1");
+  });
+
+  it("creates the table and counts again when the first write finds no table", async () => {
+    const { deps: d, calls } = deps();
+    const base = d.fetch;
+    let writes = 0;
+    d.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (hostOf(String(input)) === DB_HOST && String(init?.body).includes("insert into") && writes++ === 0) {
+        calls.push({ url: String(input), init });
+        return new Response('{"code":"42P01"}', { status: 400 });
+      }
+      return base(input, init);
+    }) as typeof fetch;
+    await handle(new Request("https://mirli.app/api/update?v=0.7.3&p=linux-x64"), d);
+    const bodies = calls.filter((c) => hostOf(c.url) === DB_HOST).map((c) => String(c.init!.body));
+    expect(bodies).toHaveLength(3);
+    expect(bodies[1]).toContain("create table if not exists metrics.update_checks");
+    expect(bodies[2]).toContain("insert into metrics.update_checks");
+  });
+
+  it("reads the counts back only with the token, and not at all when no token is set", async () => {
+    const rows = [{ day: "2026-11-17", version: "0.7.3", platform: "win32-x64", count: "41" }];
+    const { deps: d, calls } = deps({ env: { DATABASE_URL: DB, COUNTS_TOKEN: "s3cret" } });
+    const base = d.fetch;
+    d.fetch = (async (input: RequestInfo | URL, init?: RequestInit) =>
+      hostOf(String(input)) === DB_HOST
+        ? (calls.push({ url: String(input), init }), new Response(JSON.stringify({ results: [{ rows }] })))
+        : base(input, init)) as typeof fetch;
+    const ask = (auth?: string, q = "") =>
+      handleCounts(new Request(`https://mirli.app/api/counts${q}`, { headers: auth ? { authorization: auth } : {} }), d);
+
+    expect((await ask()).status).toBe(401);
+    expect((await ask("Bearer wrong")).status).toBe(401);
+    expect((await ask("Bearer s3cret", "?since=yesterday")).status).toBe(400);
+    expect(calls).toHaveLength(0);
+
+    const ok = await ask("Bearer s3cret", "?since=2026-11-01");
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toEqual({ rows: [{ ...rows[0], count: 41 }] });
+    expect(JSON.parse(String(calls[0]!.init!.body)).queries[0].params).toEqual(["2026-11-01"]);
+
+    const off = deps({ env: { DATABASE_URL: DB } });
+    expect((await handleCounts(new Request("https://mirli.app/api/counts", { headers: { authorization: "Bearer x" } }), off.deps)).status).toBe(404);
   });
 });

@@ -179,8 +179,8 @@ Qwen3-TTS has open weights, and its authors report the best English word error
 of any open model on Seed-TTS-eval. That's their own number, not an independent
 one. On fal it lists at $0.09 per 1,000 characters, which is more than
 ElevenLabs v4 Turbo. fal also scales open-weight models to zero when nobody is
-using them, so a first call waits for a cold GPU. Running open weights on
-someone else's machine turned out to be neither cheap nor quick.
+using them, so a first call waits for a cold GPU. Hosted open weights are
+only cheap if the host keeps them warm and doesn't mark them up much.
 
 ![Fun-CosyVoice3 cloning the designed voice and reading the English script, rendered on a local GPU](/media/voices/clone_selfhost-cosyvoice3_en.mp4 "/media/posters/voices/clone_selfhost-cosyvoice3_en.jpg")
 

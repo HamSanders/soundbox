@@ -1,7 +1,7 @@
 {
   "name": "app",
   "private": true,
-  "version": "0.6.4",
+  "version": "0.7.3",
   "license": "MIT",
   "homepage": "https://github.com/HamSanders/soundbox#readme",
   "bugs": {
@@ -21,6 +21,7 @@
     "dev:mock": "cross-env VITE_MOCK=1 vite",
     "dev:mock:sandboxed": "cross-env VITE_MOCK=1 VITE_MOCK_SANDBOXED=1 vite",
     "dev:mock:no-runtime": "cross-env VITE_MOCK=1 VITE_MOCK_NO_AUDIOCPP=1 vite",
+    "dev:mock:old-runtime": "cross-env VITE_MOCK=1 VITE_MOCK_OLD_AUDIOCPP=1 vite",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },
   "dependencies": {

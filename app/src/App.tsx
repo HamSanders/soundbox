@@ -16,7 +16,7 @@ import { AccessGate } from "@/components/access-gate";
 import { AppCommandPalette } from "@/components/app-command-palette";
 import { AppHeader } from "@/components/app-header";
 import { WindowTitleBar, WINDOW_TITLE_BAR_HEIGHT_PX } from "@/components/window-title-bar";
-import { isDesktop } from "@/lib/desktop";
+import { isDesktop, routeExternalLinksToBrowser } from "@/lib/desktop";
 import { SidebarPeekEdge } from "@/components/sidebar-peek";
 import { HeaderSlotProvider } from "@/components/header-slot";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -35,7 +35,7 @@ import { useCapabilities } from "@/lib/queries";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { DashboardPage } from "@/routes/dashboard";
-import { CALLS_ENABLED } from "@/lib/features";
+import { CALLS_ENABLED, SING_ENABLED } from "@/lib/features";
 
 /*
  * Every page but the landing one loads on first visit. As one bundle the app
@@ -55,6 +55,14 @@ const VoiceCreatePage = lazy(() => import("@/routes/voice-create").then((m) => (
 const VoiceCloneCreatePage = lazy(() => import("@/routes/voice-create").then((m) => ({ default: m.VoiceCloneCreatePage })));
 const VoiceBuiltinCreatePage = lazy(() => import("@/routes/voice-create").then((m) => ({ default: m.VoiceBuiltinCreatePage })));
 const VoiceLabPage = lazy(() => import("@/routes/voice-lab").then((m) => ({ default: m.VoiceLabPage })));
+const SingingVoicesPage = lazy(() => import("@/routes/singing-voices").then((m) => ({ default: m.SingingVoicesPage })));
+const SingingVoicePage = lazy(() => import("@/routes/singing-voice-page").then((m) => ({ default: m.SingingVoicePage })));
+const SingingVoicesIndexPage = lazy(() =>
+  import("@/routes/singing-voices-index").then((m) => ({ default: m.SingingVoicesIndexPage })),
+);
+const ConvertVocalsPage = lazy(() =>
+  import("@/routes/convert-vocals").then((m) => ({ default: m.ConvertVocalsPage })),
+);
 const ModelsPage = lazy(() => import("@/routes/models").then((m) => ({ default: m.ModelsPage })));
 const AgentsPage = lazy(() => import("@/routes/agents").then((m) => ({ default: m.AgentsPage })));
 const SettingsPage = lazy(() => import("@/routes/settings").then((m) => ({ default: m.SettingsPage })));
@@ -98,10 +106,12 @@ function ScrollToTop() {
  *  every pixel — capping it at 1152px wastes half a wide monitor. */
 function isFullBleed(pathname: string): boolean {
   // A call fills the window: the reply's big type wants every pixel.
+  // Convert vocals is two panels of its own (In, Out) on the ground.
   return (
     pathname.startsWith("/studio/") ||
     pathname.startsWith("/audiobooks/") || // [audiobooks:core]
-    pathname.startsWith("/calls/voice")
+    pathname.startsWith("/calls/voice") ||
+    pathname === "/voice/convert"
   );
 }
 
@@ -135,6 +145,8 @@ function AppShellReady() {
   // of the window, and every panel starts below it.
   const desktop = isDesktop();
   const topPx = desktop ? WINDOW_TITLE_BAR_HEIGHT_PX : 0;
+  // Outbound links (the star, Mirli Cloud, About) open in the default browser.
+  useEffect(() => (desktop ? routeExternalLinksToBrowser() : undefined), [desktop]);
   return (
     // Floating shell: the sidebar and the page are two panels on the
     // sidebar's ground (the `inset` variant), and the player runs full width
@@ -235,6 +247,23 @@ function AppShellReady() {
                 what comes out of it is an input to the Script Builder rather
                 than a piece of work in it. */}
             <Route path="/voice/lab" element={<VoiceLabPage />} />
+            {/* Singing: pulled from releases until it is ready
+                (lib/features.ts); without the flag an old link lands on the
+                Lab. Convert sits beside the Lab rather than in it: the Lab
+                makes voices, Convert sings an existing vocal in one of them. */}
+            {SING_ENABLED ? (
+              <>
+                <Route path="/voice/singing" element={<SingingVoicesIndexPage />} />
+                <Route path="/voice/singing/:voiceId" element={<SingingVoicePage />} />
+                <Route path="/voice/singing/:voiceId/booth" element={<SingingVoicesPage />} />
+                <Route path="/voice/convert" element={<ConvertVocalsPage />} />
+              </>
+            ) : (
+              <>
+                <Route path="/voice/singing/*" element={<Navigate to="/voice/lab" replace />} />
+                <Route path="/voice/convert" element={<Navigate to="/voice/lab" replace />} />
+              </>
+            )}
             <Route path="/voice/new" element={<VoiceCreatePage />} />
             <Route path="/voice/new/clone" element={<VoiceCloneCreatePage />} />
             <Route path="/voice/new/builtin" element={<VoiceBuiltinCreatePage />} />

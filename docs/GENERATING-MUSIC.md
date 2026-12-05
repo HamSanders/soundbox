@@ -46,7 +46,9 @@ Insert coin, insert coin
 - Tags in brackets, such as `[verse]` and `[chorus]`, mark the structure and are
   not sung.
 - A short track has room for a few lines only. Two or four lines per section
-  fit.
+  fit. A three-minute song takes about forty lines.
+- Repeat the chorus word for word each time it comes back, so it lands as a
+  hook.
 
 If the prompt assistant is on, click **Write lyrics** to draft a lyric sheet
 from your styles.

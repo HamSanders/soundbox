@@ -102,11 +102,39 @@ A successful response is `200 OK` with the [track object](#track-object).
 | `404` | No story has this id |
 | `422` | `<TRACK_INDEX>` is not an integer |
 
+## Insert a track
+
+`POST /api/stories/<STORY_ID>/tracks/<TRACK_INDEX>`
+
+Opens an empty lane at this index with the settings given. The lane at that
+index and every lane above it move up one. It is the inverse of
+[Delete a track](#delete-a-track), and the studio uses it to undo one.
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `<STORY_ID>`, `<TRACK_INDEX>` | string, integer | Yes | The story's id and the new lane's index, 0 or more |
+| `name`, `muted`, `soloed`, `gain_db`, `devices` | mixed | No | As in [Update a track](#update-a-track) |
+
+This request opens a lane at index 1 named Dialogue:
+
+```bash
+curl -X POST "http://127.0.0.1:17494/api/stories/<STORY_ID>/tracks/1"   -H 'Content-Type: application/json'   -d '{"name": "Dialogue"}'
+```
+
+A successful response is `201 Created` with the new
+[track object](#track-object).
+
+| Status | Cause |
+|---|---|
+| `404` | No story has this id |
+| `422` | `<TRACK_INDEX>` is not a whole number, 0 or more |
+
 ## Delete a track
 
 `DELETE /api/stories/<STORY_ID>/tracks/<TRACK_INDEX>`
 
-Deletes a lane and its clips. Higher lanes move down one.
+Deletes a lane and its clips. Higher lanes move down one. The clips' sounds
+stay in the library.
 
 | Name | Type | Required | Description |
 |---|---|---|---|

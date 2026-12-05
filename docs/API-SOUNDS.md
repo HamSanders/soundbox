@@ -177,14 +177,17 @@ A successful response is `200 OK` with the updated
 
 `DELETE /api/sounds/<SOUND_ID>`
 
-Deletes a sound's row and its file. Sounds derived from it are kept, and their
+Moves a sound to the [trash](./API-TRASH.md). It leaves every list and is
+deleted for good, file included, after 30 days. With `?permanent=true` it
+deletes the row and the file now; sounds derived from it are kept, and their
 `parent_id` becomes `null`.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `<SOUND_ID>` | string | Yes | The sound's id |
+| `?permanent` | boolean | No | `true` deletes now, skipping the trash |
 
-This request deletes one sound:
+This request moves one sound to the trash:
 
 ```bash
 curl -X DELETE -H 'X-Soundbox: 1' \
@@ -195,8 +198,8 @@ A successful response is `204 No Content`.
 
 | Status | Cause |
 |---|---|
-| `404` | No sound has this id |
-| `409` | The sound is on a story's timeline. `detail` names the story, for example: `This sound is on the timeline of the story "Gate scene". Remove it from that timeline first, then delete it.` |
+| `404` | No sound has this id, or it is already in the trash |
+| `409` | The sound is on a story's timeline, whether it is going to the trash or with `permanent=true`. `detail` names the story, for example: `This sound is on the timeline of the story "Gate scene". Remove it from that timeline first, then delete it.` |
 
 ## Upload a sound
 

@@ -67,12 +67,28 @@ export const useUiPrefs = create<UiPrefs>((set, get) => ({
   },
 }));
 
+/**
+ * A different starting background for a build that wants one (the public
+ * site starts on Liquid; the app on Pixel). It only applies to a browser that
+ * has never saved a choice, and it saves nothing: the visitor's first pick in
+ * the Theme dialog is what gets stored.
+ */
+export function preferBackground(background: UiPrefs["background"]) {
+  try {
+    if (localStorage.getItem(KEY)) return;
+  } catch {
+    /* storage blocked: nothing saved to defer to */
+  }
+  useUiPrefs.setState({ background });
+}
+
 /** Pages that want the width more than they want the nav: the studios with a
  *  timeline, and the Voice Lab with its clip rows. The sidebar folds to its
  *  rail on these unless the "keep expanded" preference says otherwise. */
 export function wantsRail(pathname: string): boolean {
   return (
     pathname.startsWith("/studio/") ||
+    pathname.startsWith("/audiobooks/") || // [audiobooks:core]
     pathname === "/voice/lab" ||
     pathname.startsWith("/voice/lab/") ||
     pathname === "/library/music"

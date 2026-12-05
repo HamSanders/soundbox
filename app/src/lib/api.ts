@@ -141,6 +141,23 @@ export interface ModelDefaults {
   cfg?: number | null;
 }
 
+/** How a voice-conversion model is steered; see server/src/schemas.ts. */
+export interface VcControls {
+  /** Takes a reference clip. False for RVC, whose voices are trained models. */
+  voice_reference: boolean;
+  /** Has voices of its own to pick (its `voice_ids`). */
+  voice_option: string | null;
+  /** Can load a voice trained from your recordings. */
+  voice_model_option: string | null;
+  voice_index_option: string | null;
+  /** Can shift the sung pitch by semitones. */
+  semitones_option: string | null;
+  /** The knob behind "strength", with its default on a 0-1 scale (min-max). */
+  strength: { option: string; min: number; max: number; default: number; note: string } | null;
+  /** Keeps a sung melody through the conversion. */
+  singing: boolean;
+}
+
 export interface Model {
   id: string;
   name: string;
@@ -173,6 +190,9 @@ export interface Model {
    *  (e.g. Chatterbox) — pickers must not offer a "Model default" choice for
    *  one of these. */
   requires_voice_reference?: boolean;
+  /** "vc" models: what a conversion can be steered with. Null or absent for
+   *  every other task, and on an older server. */
+  vc_controls?: VcControls | null;
   /** What kind of model this is, for the Generate composer's category tabs.
    *  "sfx"/"music"/"voice" are prompt-driven generation flavours, "utility"
    *  covers non-generative engines like stem separation. */
@@ -207,6 +227,12 @@ export interface Model {
   auto_installable?: boolean;
   /** Plain-language explanation shown when auto_installable is false. */
   manual_install_reason?: string | null;
+  /** audio.cpp models: the oldest runtime that runs this one (`0.7.2`).
+   *  Absent from older servers. */
+  min_runtime_version?: string | null;
+  /** The runtime in use is older than `min_runtime_version`; the status is
+   *  then "needs_runtime", and updating the runtime fixes it. */
+  runtime_outdated?: boolean;
   /** The equivalent shell command, for display and copy-to-clipboard. */
   install_command?: string | null;
   error?: string | null;
@@ -271,10 +297,57 @@ export interface ModelParam {
  * every speech surface can offer one control — pick the voice, and the model
  * comes with it — instead of two that can be put out of step.
  */
+/**
+ * "clone" and "builtin" speak scripts. "trained" is a singing voice trained
+ * on the user's own clips: it only converts recordings (the Convert vocals
+ * page), never reads a script, and is listed apart (`listTrainedVoices`).
+ */
+export type VoiceKind = "clone" | "builtin" | "trained";
+
+/** Draft (gathering clips), training, or ready to convert with. A failed or
+ *  cancelled run goes back to where it was, with `last_error` set. */
+export type TrainedVoiceStatus = "draft" | "training" | "ready";
+
+/** What a trained voice carries beyond the common fields. */
+export interface TrainedVoiceInfo {
+  status: TrainedVoiceStatus;
+  /** Median pitch of the training audio: the server suggests an octave
+   *  shift from it when converting. */
+  f0_median_hz: number | null;
+  sample_rate: number | null;
+  epochs: number | null;
+  has_index: boolean;
+  /** Seconds of clips the current model was trained on. */
+  dataset_s: number | null;
+  /** Wall time of the last successful run. */
+  train_s: number | null;
+  trained_at: string | null;
+  last_error: string | null;
+}
+
+/** Can this machine train voices? `GET /api/trainer`. */
+export interface TrainerStatus {
+  installed: boolean;
+  source: "env" | "managed";
+  python: string;
+  applio_dir: string;
+  install_job_id: string | null;
+  /** Why training is unavailable here (e.g. a Mac), or null. */
+  problem: string | null;
+}
+
+/** What adding a folder of takes did: the ones it used and the ones it
+ *  could not, with why. */
+export interface TrainingFolderResult {
+  voice: Voice;
+  added: string[];
+  skipped: { file: string; reason: string }[];
+}
+
 export interface Voice {
   id: string;
   name: string;
-  kind: "clone" | "builtin";
+  kind: VoiceKind;
   created_at: string;
   /** clone: served URL of the reference clip, playable directly. */
   reference_file?: string | null;
@@ -296,6 +369,8 @@ export interface Voice {
   /** clone: the clips this voice is made from, oldest first. With one, it is
    *  `reference_file`; with several, `reference_file` is them joined. */
   samples?: VoiceSample[];
+  /** trained only: the model's state. `samples` are its training clips. */
+  trained?: TrainedVoiceInfo | null;
 }
 
 /** One clip a clone voice is made from. */
@@ -336,6 +411,8 @@ export interface VoiceCreate {
 export interface VoicePatch {
   name?: string;
   notes?: string | null;
+  /** A clone's model; null unpins it. A built-in voice can't move. */
+  model_id?: string | null;
   samples?: { id: string; reference_text?: string | null }[];
 }
 
@@ -370,8 +447,24 @@ export interface SpeakRequest {
 export interface ConvertRequest {
   model: string;
   source_sound_id: string;
-  /** Must be a "clone" voice — conversion needs reference audio to match. */
-  voice_id: string;
+  /** A saved voice: a clone's reference clip, or a ready "trained" voice
+   *  (its own model; the server runs it on the rvc family whatever `model`
+   *  says). */
+  voice_id?: string | null;
+  /** Instead of a saved voice, one the model ships (RVC's own voices). */
+  model_voice?: string | null;
+  /** Shift the sung pitch, -24 to 24 semitones. */
+  semitones?: number;
+  /** trained voices: ignore `semitones` and use the server's suggestion, the
+   *  octave nearest the voice's own register. `result.pitch_shift` reports
+   *  what was used. */
+  auto_octave?: boolean;
+  /** 0-1 onto the model's strength knob; null keeps its default. */
+  strength?: number | null;
+  /** Split the source first and convert only its vocal. */
+  isolate_vocals?: boolean;
+  /** Which separator to split with; the server picks when absent. */
+  separator?: string | null;
   seed?: number | null;
   session_id?: string | null;
   project_id?: string | null;
@@ -665,6 +758,35 @@ export interface AssistantLink {
   label: string;
 }
 
+/** How much a proposed tool call asks of the person: reads run at once,
+ *  the rest wait for Accept. See `server/src/llm/agent.ts`. */
+export type AgentRisk = "read" | "write" | "costly" | "destructive";
+
+/** One MCP tool call, by the tool's own name and arguments. */
+export interface AgentCall {
+  tool: string;
+  arguments: Record<string, unknown>;
+}
+
+export interface AgentPlanRequest {
+  instruction: string;
+  messages: { role: "user" | "assistant"; content: string }[];
+  /** What is open: the server reads the rest itself. */
+  scope: { book_id: string; chapter_id?: string | null; selected_ids?: string[] };
+}
+
+export interface AgentPlan {
+  reply: string;
+  calls: (AgentCall & { risk: AgentRisk })[];
+  dropped: { tool: string; reason: string }[];
+}
+
+export interface AgentRunResult {
+  result: unknown;
+  /** The calls that put it back, or null when MCP has no inverse. */
+  undo: AgentCall[] | null;
+}
+
 export interface AssistantChatResponse {
   reply: string;
   /** Where to go next. Empty when the answer does not point anywhere. */
@@ -699,6 +821,27 @@ export interface EnhanceLyricsRequest {
 
 export interface EnhanceLyricsResponse {
   lyrics: string;
+}
+
+/** What can be in the trash. See server/src/trash.ts. */
+export type TrashKind = "sound" | "session" | "book";
+
+export interface TrashItem {
+  kind: TrashKind;
+  id: string;
+  name: string;
+  /** "12 sounds", "Jane Austen · 64 chapters". */
+  detail: string | null;
+  deleted_at: string;
+  /** When it will be deleted for good. */
+  purge_at: string;
+  size_bytes: number | null;
+}
+
+export interface TrashList {
+  /** How long things stay. */
+  days: number;
+  items: TrashItem[];
 }
 
 export interface Sound {
@@ -760,6 +903,8 @@ export interface Sound {
    *  renders. Null/absent for sounds it never ran on (older sounds, imports,
    *  stems, splits and mixes). */
   qa?: SoundQa | null;
+  /** When it went to the trash, or null. Lists leave trashed sounds out. */
+  deleted_at?: string | null;
 }
 
 /** What the automatic check found about one sound (server `audio/qa.ts`). */
@@ -1205,7 +1350,12 @@ export type JobKind =
   /** A model self-test: one short render, timed, nothing saved. */
   | "selftest"
   /** Speech to text for a voice clip's transcript. */
-  | "transcribe";
+  | "transcribe"
+  /** Training a singing voice from its clips. */
+  | "train_voice"
+  /** Setting up the voice trainer's Python environment. */
+  | "install_trainer"
+  | "sing";
 /** What `POST /api/transcribe` answers. */
 export interface Transcription {
   text: string;
@@ -1231,6 +1381,7 @@ export type FailureTopic =
   | "paging_file"
   | "backend_mismatch"
   | "runtime_missing"
+  | "runtime_outdated"
   | "disk_full"
   | "hf_gated"
   | "hf_unreachable"
@@ -1706,6 +1857,12 @@ export interface AudioCppRuntimeStatus {
     backend: string | null;
     /** "managed" is Mirli's own install; "env" and "path" are the user's. */
     source: "managed" | "env" | "path" | null;
+    /** What the binary reports (`0.9.7`). Absent on older servers. */
+    runtime_version?: string | null;
+    /** Set when the binary is too old to report its version. */
+    older_than?: string | null;
+    /** The managed version an update replaced, kept for a rollback. */
+    previous_version?: string | null;
   };
   models_dir: string;
   /** What a managed install would use, so an override can be labelled as one. */
@@ -1716,6 +1873,12 @@ export interface AudioCppRuntimeStatus {
   /** MIRLI_AUDIOCPP_BIN when set: it outranks any install, so while it names a
    *  missing file, installing would not help. Absent on older servers. */
   env_override?: string | null;
+  /** Newest audio.cpp release, when the update check is on. */
+  latest_version?: string | null;
+  /** A managed runtime older than `latest_version`. */
+  update_available?: boolean;
+  /** Downloaded models the runtime in use is too old for. */
+  outdated_models?: string[];
 }
 
 export interface MirliApi {
@@ -1786,7 +1949,14 @@ export interface MirliApi {
   getSession(id: string): Promise<Session>;
   renameSession(id: string, title: string): Promise<Session>;
   setSessionProject(id: string, projectId: string | null): Promise<Session>;
+  /** To the trash, with its sounds. */
   deleteSession(id: string): Promise<void>;
+  listTrash(): Promise<TrashList>;
+  restoreFromTrash(kind: TrashKind, id: string): Promise<void>;
+  /** Delete one thing in the trash for good. */
+  purgeTrashItem(kind: TrashKind, id: string): Promise<void>;
+  /** Delete everything in the trash for good. */
+  emptyTrash(): Promise<{ deleted: number }>;
   listStories(limit?: number): Promise<Story[]>;
   getStory(id: string): Promise<Story>;
   createStory(
@@ -1824,6 +1994,9 @@ export interface MirliApi {
   /** Upsert — a track's first setting is also its row's creation. */
   updateTrack(storyId: string, trackIndex: number, patch: TrackPatch): Promise<StoryTrack>;
   /** Remove a lane and the clips on it. Lanes above slide down. */
+  /** Open a lane at `trackIndex` (the lanes at and above it slide up) with
+   *  these settings: how an undone lane removal comes back. */
+  insertTrack(storyId: string, trackIndex: number, patch: TrackPatch): Promise<StoryTrack>;
   deleteTrack(storyId: string, trackIndex: number): Promise<{ removed_clips: number }>;
   /** Mix the whole timeline down to one sound. Async: returns a job. */
   exportStory(storyId: string): Promise<JobRef>;
@@ -1885,6 +2058,20 @@ export interface MirliApi {
   speak(req: SpeakRequest): Promise<JobRef>;
   /** Re-voice an existing sound through a "vc"-task model. */
   convert(req: ConvertRequest): Promise<JobRef>;
+  /** Trained singing voices, newest first. Not in `listVoices`, which is
+   *  the voices a script can be read in. */
+  listTrainedVoices(): Promise<Voice[]>;
+  /** Start a trained voice. `consent` must be true or the server refuses. */
+  createTrainedVoice(req: { name: string; notes?: string | null; consent: true }): Promise<Voice>;
+  /** Add a training clip: a WAV (any length up to an hour) or a library sound. */
+  addTrainingClip(voiceId: string, source: { file: Blob } | { sourceSoundId: string }): Promise<Voice>;
+  /** Add every .wav in a folder on the server's disk. */
+  addTrainingFolder(voiceId: string, path: string): Promise<TrainingFolderResult>;
+  /** Train (or retrain) a voice from its clips. */
+  trainVoice(voiceId: string, opts?: { epochs?: number; batch_size?: number }): Promise<JobRef>;
+  getTrainerStatus(): Promise<TrainerStatus>;
+  /** Install the trainer (about 7 GB): a job. */
+  installTrainer(): Promise<JobRef>;
   /** List the folders inside `path` on the server's disk, for the "Browse…"
    *  pickers. Omit `path` to start at the server user's home directory. */
   browseDirectories(path?: string | null): Promise<DirectoryListing>;
@@ -1895,6 +2082,9 @@ export interface MirliApi {
   getUpdateStatus(): Promise<UpdateStatus>;
   /** Ask now, whatever the once-a-day throttle says. A no-op when the check is off. */
   checkForUpdate(): Promise<UpdateStatus>;
+  /** Put an email on the Mirli Cloud waitlist (the app's sign-up dialog). The
+   *  server passes it to cloud.mirli.app; nothing else goes with it. */
+  joinCloudWaitlist(email: string): Promise<{ status: "joined" }>;
   listProfiles(): Promise<ProfileList>;
   /** Creates without switching — making a library and opening it are separate
    *  decisions. */
@@ -1917,6 +2107,11 @@ export interface MirliApi {
   /** Empty-thread chips from the prompt assistant. Throws when the LLM is
    *  off, same as `assistantChat` — the chat falls back silently. */
   assistantOpeners(req: AssistantOpenersRequest): Promise<AssistantOpenersResponse>;
+  /** An instruction about the open book, answered with MCP tool calls to
+   *  propose. Needs the prompt assistant on. */
+  agentPlan(req: AgentPlanRequest): Promise<AgentPlan>;
+  /** Run one accepted tool call through Mirli's own MCP server. */
+  agentRun(call: AgentCall): Promise<AgentRunResult>;
   getLlmStatus(): Promise<LlmStatus>;
   installLlmEngine(): Promise<JobRef>;
   downloadLlmModel(id: string): Promise<JobRef>;
@@ -1973,7 +2168,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> { // [audiobooks:core] exported
   let res: Response;
   try {
     res = await fetch(path, {
@@ -2250,6 +2445,16 @@ export const httpApi: MirliApi = {
   deleteSession: (id) =>
     request<void>(`/api/sessions/${encodeURIComponent(id)}`, { method: "DELETE" }),
 
+  listTrash: () => request<TrashList>("/api/trash"),
+
+  restoreFromTrash: (kind, id) =>
+    request<void>(`/api/trash/${kind}/${encodeURIComponent(id)}/restore`, { method: "POST" }),
+
+  purgeTrashItem: (kind, id) =>
+    request<void>(`/api/trash/${kind}/${encodeURIComponent(id)}`, { method: "DELETE" }),
+
+  emptyTrash: () => request<{ deleted: number }>("/api/trash", { method: "DELETE" }),
+
   listStories: (limit = 50) => request<Story[]>(`/api/stories?limit=${limit}`),
 
   getStory: (id) => request<Story>(`/api/stories/${encodeURIComponent(id)}`),
@@ -2340,6 +2545,12 @@ export const httpApi: MirliApi = {
     request<StoryTrack>(
       `/api/stories/${encodeURIComponent(storyId)}/tracks/${trackIndex}`,
       { method: "PATCH", body: JSON.stringify(patch) },
+    ),
+
+  insertTrack: (storyId, trackIndex, patch) =>
+    request<StoryTrack>(
+      `/api/stories/${encodeURIComponent(storyId)}/tracks/${trackIndex}`,
+      { method: "POST", body: JSON.stringify(patch) },
     ),
 
   deleteTrack: (storyId, trackIndex) =>
@@ -2458,6 +2669,30 @@ export const httpApi: MirliApi = {
   convert: (req) =>
     request<JobRef>("/api/convert", { method: "POST", body: JSON.stringify(req) }),
 
+  listTrainedVoices: () => request<Voice[]>("/api/voices?kind=trained"),
+  createTrainedVoice: (req) =>
+    request<Voice>("/api/voices/trained", { method: "POST", body: JSON.stringify(req) }),
+  // Raw WAV body like uploadVoice, or JSON naming a library sound.
+  addTrainingClip: (voiceId, source) =>
+    request<Voice>(
+      `/api/voices/${encodeURIComponent(voiceId)}/training-clips`,
+      "file" in source
+        ? { method: "POST", body: source.file, headers: { "Content-Type": "audio/wav" } }
+        : { method: "POST", body: JSON.stringify({ source_sound_id: source.sourceSoundId }) },
+    ),
+  addTrainingFolder: (voiceId, path) =>
+    request<TrainingFolderResult>(
+      `/api/voices/${encodeURIComponent(voiceId)}/training-clips/folder`,
+      { method: "POST", body: JSON.stringify({ path }) },
+    ),
+  trainVoice: (voiceId, opts) =>
+    request<JobRef>(`/api/voices/${encodeURIComponent(voiceId)}/train`, {
+      method: "POST",
+      body: JSON.stringify(opts ?? {}),
+    }),
+  getTrainerStatus: () => request<TrainerStatus>("/api/trainer"),
+  installTrainer: () => request<JobRef>("/api/trainer/install", { method: "POST", body: "{}" }),
+
   browseDirectories: (path) =>
     request<DirectoryListing>(
       path ? `/api/fs/dirs?path=${encodeURIComponent(path)}` : "/api/fs/dirs",
@@ -2481,6 +2716,9 @@ export const httpApi: MirliApi = {
   getUpdateStatus: () => request<UpdateStatus>("/api/update"),
 
   checkForUpdate: () => request<UpdateStatus>("/api/update/check", { method: "POST" }),
+
+  joinCloudWaitlist: (email) =>
+    request<{ status: "joined" }>("/api/cloud/waitlist", { method: "POST", body: JSON.stringify({ email }) }),
 
   listProfiles: () => request<ProfileList>("/api/profiles"),
 
@@ -2510,6 +2748,12 @@ export const httpApi: MirliApi = {
       method: "POST",
       body: JSON.stringify(req),
     }),
+
+  agentPlan: (req) =>
+    request<AgentPlan>("/api/agent/plan", { method: "POST", body: JSON.stringify(req) }),
+
+  agentRun: (call) =>
+    request<AgentRunResult>("/api/agent/run", { method: "POST", body: JSON.stringify(call) }),
 
   assistantOpeners: (req) =>
     request<AssistantOpenersResponse>("/api/assistant/openers", {

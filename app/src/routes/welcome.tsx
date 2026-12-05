@@ -38,13 +38,16 @@ import { SeoHead, faqJsonLd, softwareAppJsonLd } from "@/components/seo-head";
 import { Button } from "@/components/ui/button";
 import { ProductShots } from "@/components/product-shots";
 import { DownloadButton, PlatformPicker } from "@/components/download-cta";
-import { COMPARISON, COMPARISON_HEAD } from "@/content/comparison";
-import { COMMERCIAL, FREE, GPU, MAC, MODELS_FAQ, OFFLINE, RENAMED } from "@/content/faq";
 import { HeroClips } from "@/components/hero-clips";
 import { type ExampleId } from "@/content/examples";
+import { assetUrl } from "@/lib/asset-url";
 import { cloudWaitlistHref, MODELS_HUB_HREF, REPO_URL, repoFile } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
 import { SiteArt, type ArtSlot } from "@/components/site-art";
+import { useLocale, useMessages } from "@/i18n/context";
+import { intlLocale } from "@/i18n/locales";
+import { rich } from "@/i18n/format";
+import { LanguageLinks } from "@/i18n/language-links";
 
 /* ------------------------------------------------------------------- data */
 
@@ -59,7 +62,7 @@ const HERO_SAMPLES: ExampleId[] = [
   "song-own-machine",
   "chip-ambience",
   "inst-lofi",
-  "voice-intro",
+  "voice-narrator-carol",
   "door-heavy-vault",
 ];
 
@@ -187,12 +190,14 @@ function useStars(): number | null {
  */
 function Hero() {
   const stars = useStars();
+  const m = useMessages().home.hero;
+  const numbers = intlLocale(useLocale());
 
   return (
     <>
       <section
         aria-labelledby="hero-heading"
-        className="border-border/60 relative overflow-hidden border-b"
+        className="relative overflow-x-clip"
       >
         {/* Decorative only: a soft wash behind the headline, drawn from the
             accent token. Hidden from assistive tech. */}
@@ -207,18 +212,18 @@ function Hero() {
           <div className="relative z-10 mx-auto max-w-[41rem] px-4 pt-16 pb-10 text-center xl:px-0 xl:pt-44 xl:pb-0">
             <p className="label-caps text-muted-foreground inline-flex items-center gap-2">
               <span aria-hidden="true" className="bg-signal size-1.5 rounded-full" />
-              Press play on any card
+              {m.eyebrow}
             </p>
 
             <h1
               id="hero-heading"
               className="font-heading mt-4 text-5xl leading-[0.98] font-semibold tracking-tight text-balance xl:text-7xl"
             >
-              A free, open-source alternative to ElevenLabs and Suno
+              {m.title}
             </h1>
 
             <p className="text-muted-foreground mx-auto mt-5 max-w-xl text-base leading-relaxed text-pretty sm:text-lg">
-              Sound effects, music and voices.
+              {m.lede}
             </p>
 
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row sm:items-start">
@@ -226,23 +231,26 @@ function Hero() {
               <Button size="lg" variant="outline" asChild>
                 <a href={REPO_URL} target="_blank" rel="noreferrer noopener">
                   <StarIcon aria-hidden="true" />
-                  Star on GitHub
+                  {m.star}
                   {stars !== null ? (
                     <span className="text-muted-foreground tabular-nums">
-                      {stars.toLocaleString("en")}
+                      {stars.toLocaleString(numbers)}
                     </span>
                   ) : null}
                 </a>
               </Button>
             </div>
             <p className="text-muted-foreground mt-4 text-sm">
-              No graphics card?{" "}
-              <a
-                href={cloudWaitlistHref("home-hero")}
-                className="text-foreground underline underline-offset-4"
-              >
-                Join the Mirli Cloud waitlist
-              </a>
+              {rich(m.noGpu, {
+                cloud: (text) => (
+                  <a
+                    href={cloudWaitlistHref("home-hero")}
+                    className="text-foreground underline underline-offset-4"
+                  >
+                    {text}
+                  </a>
+                ),
+              })}
             </p>
           </div>
 
@@ -257,55 +265,65 @@ function Hero() {
 /* ------------------------------------------------------------ what it makes */
 
 /**
- * The three things the app makes, one sentence each, each handing off to the
- * page that covers it in full. The hero already plays one of each, so these
- * cards carry no players of their own; the headings are the plain phrases
- * people search for.
+ * A quiet beat between agents and the studio: one plain line and a row of
+ * chips. The hero already plays one of each kind of sound, so this only says
+ * what Mirli makes and hands off: the first four chips are links to the
+ * pages that cover each in full, the rest are plain facts. It used to be three
+ * picture cards, which made the top of the page compete with itself.
  */
-const MAKES: { art: ArtSlot; title: string; body: string; href: string; cta: string }[] = [
-  {
-    art: "sfx",
-    title: "Sound effects",
-    body: "Describe the material, the action and the space, and get a WAV with its prompt and seed kept beside it.",
-    href: "/sfx",
-    cta: "Browse sound effects",
-  },
-  {
-    art: "music",
-    title: "Music, with or without lyrics",
-    body: "A style prompt makes an instrumental. Add a lyric sheet and a model that sings does the rest.",
-    href: "/music",
-    cta: "Listen to the tracks",
-  },
-  {
-    art: "voice",
-    title: "Text to speech and voice cloning",
-    body: "Read a script aloud, or clone a voice from a short clip and cast it across the lines of a script.",
-    href: "/voices",
-    cta: "How voices work",
-  },
+const MAKES: { key: "sfx" | "music" | "voices" | "audiobooks" | "gpu" | "offline" | "openSource"; href?: string }[] = [
+  { key: "sfx", href: "/sfx" },
+  { key: "music", href: "/music" },
+  { key: "voices", href: "/voices" },
+  { key: "audiobooks", href: "/audiobooks" },
+  { key: "gpu" },
+  { key: "offline" },
+  { key: "openSource" },
 ];
 
+const CHIP = "inline-flex h-8 items-center rounded-full border px-3.5 text-sm";
+
 function WhatItMakes() {
+  const t = useMessages().home.makes;
   return (
-    <Section id="what" labelledBy="what-heading">
-      <SectionHead id="what-heading" eyebrow="What it makes" title="AI sound effects, music and voices" />
-      <ul className="mt-8 grid gap-x-8 gap-y-12 md:grid-cols-3">
-        {MAKES.map((m) => (
-          <li key={m.title} className="flex flex-col gap-3">
-            <SiteArt slot={m.art} shape="card" />
-            <h3 className="text-base font-semibold tracking-tight">{m.title}</h3>
-            <p className="text-muted-foreground text-sm leading-relaxed">{m.body}</p>
-            <Link
-              to={m.href}
-              className="text-muted-foreground hover:text-foreground mt-auto pt-2 text-sm underline underline-offset-4"
-            >
-              {m.cta}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Section>
+    <section
+      id="what"
+      aria-labelledby="what-heading"
+      className="border-border/60 border-t px-4 py-24 sm:py-32"
+    >
+      <div className="mx-auto w-full max-w-3xl text-center">
+        {/* The site sets every h2 as a display title (site/src/site.css), and
+            this beat is meant to be quiet, so the heading is for screen
+            readers and the visible line is plain text. */}
+        <h2 id="what-heading" className="sr-only">
+          {t.title}
+        </h2>
+        <p className="text-muted-foreground text-lg leading-relaxed text-balance sm:text-xl">
+          {t.line}
+        </p>
+        <ul className="mt-8 flex flex-wrap justify-center gap-2">
+          {MAKES.map((m) => (
+            <li key={m.key}>
+              {m.href ? (
+                <Link
+                  to={m.href}
+                  className={cn(
+                    CHIP,
+                    "border-border-strong text-foreground hover:bg-accent focus-visible:ring-ring/50 outline-none transition-colors focus-visible:ring-3",
+                  )}
+                >
+                  {t.chips[m.key]}
+                </Link>
+              ) : (
+                <span className={cn(CHIP, "border-border/60 text-muted-foreground")}>
+                  {t.chips[m.key]}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -314,19 +332,64 @@ function WhatItMakes() {
 /** The running app, captured rather than drawn. Everything else about the
  *  studio lives on /studio. */
 function Studio() {
+  const t = useMessages().home.studio;
   return (
     <Section id="screens" labelledBy="screens-heading">
-      <SectionHead id="screens-heading" eyebrow="Studio" title="Arrange it all on one timeline">
-        Lay sound effects, music and spoken lines on a multi-track timeline, add
-        effects and mix down to one file.
+      <SectionHead id="screens-heading" eyebrow={t.eyebrow} title={t.title}>
+        {t.body}
       </SectionHead>
       <div className="mt-8">
         <ProductShots />
       </div>
       <div className="mt-6">
         <Button variant="outline" asChild>
-          <Link to="/studio">See the studio</Link>
+          <Link to="/studio">{t.cta}</Link>
         </Button>
+      </div>
+    </Section>
+  );
+}
+
+/* -------------------------------------------------------------- audiobooks */
+
+/**
+ * The audiobook editor, captured rather than drawn, and what it does in one
+ * list. Everything else about it lives on /audiobooks.
+ */
+const BOOK_POINTS = [
+  "Import EPUB, PDF, Word, text or a web page, or start from one of 42 bundled public-domain classics.",
+  "Give the narrator and each character a voice, and fix names with a pronunciation dictionary.",
+  "Lay music and ambience under a chapter, ducked under the narration.",
+  "Check each chapter against ACX's published numbers, then export MP3, M4B, FLAC or WAV.",
+  "Listen with the text highlighted as it is read, or ask the editor's assistant to make changes you accept or undo.",
+];
+
+function Audiobooks() {
+  return (
+    <Section id="audiobooks" labelledBy="audiobooks-heading">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-center lg:gap-10">
+        <div>
+          <SectionHead id="audiobooks-heading" eyebrow="New · Audiobooks" title="Turn a manuscript into an audiobook" />
+          <ul className="text-muted-foreground mt-5 list-disc space-y-2 pl-5 text-sm leading-relaxed">
+            {BOOK_POINTS.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+          <div className="mt-6">
+            <Button variant="outline" asChild>
+              <Link to="/audiobooks">See audiobooks</Link>
+            </Button>
+          </div>
+        </div>
+        <img
+          src={assetUrl("/product/app-audiobook-cast.webp")}
+          alt="The Mirli audiobook editor: a chapter list, the chapter's paragraphs each tagged with who reads it and whether it is voiced, the cast with a voice for the narrator and each character, and the chapter's timeline."
+          width={1440}
+          height={900}
+          loading="lazy"
+          decoding="async"
+          className="ring-border/70 aspect-[16/10] w-full min-w-0 rounded-xl object-cover object-top shadow-lg ring-1"
+        />
       </div>
     </Section>
   );
@@ -342,24 +405,32 @@ const MCP_ADD = "claude mcp add --transport http soundbox http://127.0.0.1:17494
  * The detail is on /mcp and in the API reference.
  */
 function ForAgents() {
+  const t = useMessages().home.agents;
   return (
     <Section id="agents" labelledBy="agents-heading" className="bg-muted/20">
       <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
-          <SectionHead id="agents-heading" eyebrow="For agents" title="Let your coding agent make the sounds">
-            Mirli runs an MCP server, so Claude Code, Cursor or any MCP client can
-            generate audio and put the files straight into your project. Start the
-            app, then run:
+          <SectionHead id="agents-heading" eyebrow={t.eyebrow} title={t.title}>
+            {t.body}
           </SectionHead>
           <div className="mt-6 max-w-3xl">
             <Code label="Claude Code">{MCP_ADD}</Code>
           </div>
+          <p className="text-muted-foreground mt-6 max-w-2xl leading-relaxed">
+            {rich(t.skills, {
+              watch: (text) => (
+                <Link to="/blog/bring-your-games-to-life" className="text-foreground underline underline-offset-4">
+                  {text}
+                </Link>
+              ),
+            })}
+          </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Button variant="outline" asChild>
-              <Link to="/mcp">Connect an agent</Link>
+              <Link to="/mcp">{t.connect}</Link>
             </Button>
             <Button variant="ghost" asChild>
-              <Link to="/docs/reference">API and MCP reference</Link>
+              <Link to="/docs/reference">{t.reference}</Link>
             </Button>
           </div>
         </div>
@@ -373,15 +444,17 @@ function ForAgents() {
 
 /* ----------------------------------------------------------------- compare */
 
-/** Rows the home page leaves out: "Account" is in the hero and "Agents" has
- *  its own section. The landing pages keep the full table. */
-const HOME_SKIP_ROWS = new Set(["Account", "Agents"]);
+/** The rows the home page shows, in order. "Account" is in the hero and
+ *  "Agents" has its own section, so they are left out; the landing pages keep
+ *  the full table (content/comparison.ts). */
+const HOME_ROWS = ["runsOn", "cost", "models", "rights", "offline", "source"] as const;
 
 function Compare() {
+  const t = useMessages().home.compare;
   return (
     <Section id="compare" labelledBy="compare-heading">
-      <SectionHead id="compare-heading" eyebrow="Compare" title="Mirli or a hosted service" art="compare">
-        Open models trade consistency for ownership.
+      <SectionHead id="compare-heading" eyebrow={t.eyebrow} title={t.title} art="compare">
+        {t.body}
       </SectionHead>
       <div className="border-border mt-8 overflow-x-auto rounded-md border">
         <table className="w-full min-w-[32rem] text-left text-sm">
@@ -389,15 +462,15 @@ function Compare() {
             <tr className="border-border border-b">
               <th scope="col" className="p-3" />
               <th scope="col" className="label-caps text-muted-foreground p-3 font-normal">
-                {COMPARISON_HEAD[0]}
+                {t.hosted}
               </th>
               <th scope="col" className="label-caps p-3 font-normal">
-                {COMPARISON_HEAD[1]}
+                Mirli
               </th>
             </tr>
           </thead>
           <tbody>
-            {COMPARISON.filter(([row]) => !HOME_SKIP_ROWS.has(row)).map(([row, hosted, ours]) => (
+            {HOME_ROWS.map((key) => t.rows[key]).map(([row, hosted, ours]) => (
               <tr key={row} className="border-border border-b last:border-b-0">
                 <th scope="row" className="text-muted-foreground p-3 font-normal">
                   {row}
@@ -410,9 +483,7 @@ function Compare() {
         </table>
       </div>
       <p className="text-muted-foreground mt-3 max-w-2xl text-xs leading-relaxed">
-        Hosted services differ and change their terms, so this compares them in
-        general. If you want one tuned voice with no setup, a hosted service is
-        the better fit.
+        {t.note}
       </p>
     </Section>
   );
@@ -420,14 +491,22 @@ function Compare() {
 
 /* --------------------------------------------------------------- questions */
 
-const HOME_FAQ = [FREE, GPU, OFFLINE, COMMERCIAL, MAC, MODELS_FAQ, RENAMED];
+/** The questions the home page answers, from content/faq.ts, in order. */
+const HOME_FAQ = ["free", "gpu", "offline", "commercial", "mac", "models", "renamed"] as const;
+
+function useHomeFaq() {
+  const items = useMessages().home.faq.items;
+  return HOME_FAQ.map((key) => items[key]);
+}
 
 function Questions() {
+  const t = useMessages().home.faq;
+  const faq = useHomeFaq();
   return (
     <Section id="questions" labelledBy="questions-heading">
-      <SectionHead id="questions-heading" eyebrow="FAQ" title="Questions" art="questions" />
+      <SectionHead id="questions-heading" eyebrow={t.eyebrow} title={t.title} art="questions" />
       <dl className="mt-8 grid max-w-5xl gap-x-12 gap-y-7 md:grid-cols-2">
-        {HOME_FAQ.map((f) => (
+        {faq.map((f) => (
           <div key={f.question}>
             <dt className="font-semibold tracking-tight">{f.question}</dt>
             <dd className="text-muted-foreground mt-1.5 text-sm leading-relaxed">{f.answer}</dd>
@@ -435,15 +514,18 @@ function Questions() {
         ))}
       </dl>
       <p className="text-muted-foreground mt-8 text-sm">
-        More in the{" "}
-        <Link to="/docs" className="text-foreground underline underline-offset-4">
-          docs
-        </Link>{" "}
-        and on the{" "}
-        <Link to={MODELS_HUB_HREF} className="text-foreground underline underline-offset-4">
-          models page
-        </Link>
-        .
+        {rich(t.more, {
+          docs: (text) => (
+            <Link to="/docs" className="text-foreground underline underline-offset-4">
+              {text}
+            </Link>
+          ),
+          models: (text) => (
+            <Link to={MODELS_HUB_HREF} className="text-foreground underline underline-offset-4">
+              {text}
+            </Link>
+          ),
+        })}
       </p>
     </Section>
   );
@@ -451,32 +533,30 @@ function Questions() {
 
 /* ---------------------------------------------------------------- download */
 
-const AGENT_INSTALL = `Install Mirli on this machine and confirm it works, following
-${repoFile("docs/INSTALL-AGENT.md")}`;
+const AGENT_INSTALL_URL = repoFile("docs/INSTALL-AGENT.md");
 
 function Download() {
+  const t = useMessages().home.download;
   return (
     <Section id="install" className="scroll-mt-16" labelledBy="install-heading">
-      <SectionHead id="install-heading" eyebrow="Download" title="Download Mirli" art="download">
-        One installer for Windows or macOS. Models download inside the app the
-        first time you pick one. The builds are not signed yet, so the first
-        launch asks you to confirm.
+      <SectionHead id="install-heading" eyebrow={t.eyebrow} title={t.title} art="download">
+        {t.body}
       </SectionHead>
 
       <PlatformPicker className="mt-8" />
 
       <div className="mt-8 max-w-3xl">
-        <Code label="Or let your agent install it">{AGENT_INSTALL}</Code>
+        <Code label={t.agentLabel}>{`${t.agentPrompt}\n${AGENT_INSTALL_URL}`}</Code>
       </div>
       <div className="mt-6 flex flex-wrap gap-2">
         <Button asChild>
           <a href={REPO_URL} target="_blank" rel="noreferrer noopener">
             <BookOpenIcon aria-hidden="true" />
-            Read the README
+            {t.readme}
           </a>
         </Button>
         <Button variant="outline" asChild>
-          <Link to="/docs/install">Install guide</Link>
+          <Link to="/docs/install">{t.guide}</Link>
         </Button>
       </div>
     </Section>
@@ -491,19 +571,18 @@ function Download() {
  * off to its waitlist. It sits after Download because the free app comes first.
  */
 function Cloud() {
+  const t = useMessages().home.cloud;
   return (
     <Section id="cloud" labelledBy="cloud-heading" className="bg-muted/20">
       <SiteArt slot="cloud" shape="band" />
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <SectionHead id="cloud-heading" eyebrow="Mirli Cloud · Coming soon" title="No graphics card? Use Mirli Cloud">
-          The models, run for you. Make sound effects, music and voices
-          from your browser or the Mirli app and pay only for what you make.
-          Join the waitlist and we'll email you once, when it opens.
+        <SectionHead id="cloud-heading" eyebrow={t.eyebrow} title={t.title}>
+          {t.body}
         </SectionHead>
         <Button size="lg" asChild className="shrink-0 self-start md:self-auto">
           <a href={cloudWaitlistHref("home")}>
             <CloudIcon aria-hidden="true" />
-            Join the waitlist
+            {t.cta}
             <ArrowUpRightIcon aria-hidden="true" />
           </a>
         </Button>
@@ -515,6 +594,7 @@ function Cloud() {
 /* ---------------------------------------------------------------- footer */
 
 function Footer() {
+  const t = useMessages().home.footer;
   return (
     <footer className="border-border/60 border-t px-4 py-12">
       <div className="mx-auto grid w-full max-w-5xl gap-8 sm:grid-cols-[1.5fr_1fr]">
@@ -526,18 +606,13 @@ function Footer() {
             <span className="font-heading font-semibold tracking-tight">Mirli</span>
           </div>
           <p className="text-muted-foreground mt-4 max-w-md text-sm leading-relaxed">
-            <strong className="text-foreground font-medium">
-              Mirli is MIT licensed. The model weights are not.
-            </strong>{" "}
-            Each model carries its own licence and several forbid commercial
-            use. Mirli downloads weights from Hugging Face at your direction
-            and does not redistribute them. What you may do with a generated
-            sound is governed by the licence of the model that produced it.
+            <strong className="text-foreground font-medium">{t.licenceLead}</strong>{" "}
+            {t.licence}
           </p>
         </div>
 
-        <nav aria-label="Footer">
-          <h2 className="text-sm font-semibold tracking-tight">Elsewhere</h2>
+        <nav aria-label={t.label}>
+          <h2 className="text-sm font-semibold tracking-tight">{t.elsewhere}</h2>
           <ul className="text-muted-foreground mt-3 space-y-2 text-sm">
             <li>
               <a
@@ -555,7 +630,7 @@ function Footer() {
                 href={cloudWaitlistHref("home-footer")}
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
               >
-                Mirli Cloud waitlist
+                {t.waitlist}
               </a>
             </li>
             <li>
@@ -563,7 +638,7 @@ function Footer() {
                 to={MODELS_HUB_HREF}
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
               >
-                Models &amp; licences
+                {t.models}
               </Link>
             </li>
             <li>
@@ -571,7 +646,7 @@ function Footer() {
                 to="/docs/reference"
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
               >
-                API &amp; MCP
+                {t.api}
               </Link>
             </li>
             <li>
@@ -579,7 +654,23 @@ function Footer() {
                 to="/press"
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
               >
-                Press kit
+                {t.press}
+              </Link>
+            </li>
+            <li>
+              <a
+                href="mailto:investors@mirli.app"
+                className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
+              >
+                {t.investors}
+              </a>
+            </li>
+            <li>
+              <Link
+                to="/docs/privacy"
+                className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
+              >
+                {t.privacy}
               </Link>
             </li>
             <li>
@@ -587,18 +678,18 @@ function Footer() {
                 to="/docs/install"
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
               >
-                Install
+                {t.install}
               </Link>
             </li>
           </ul>
-          <h2 className="mt-6 text-sm font-semibold tracking-tight">Guides</h2>
+          <h2 className="mt-6 text-sm font-semibold tracking-tight">{t.guides}</h2>
           <ul className="text-muted-foreground mt-3 space-y-2 text-sm">
             <li>
               <Link
                 to="/alternatives/elevenlabs"
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
               >
-                ElevenLabs alternative
+                {t.elevenlabs}
               </Link>
             </li>
             <li>
@@ -606,7 +697,7 @@ function Footer() {
                 to="/alternatives/suno"
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
               >
-                Suno alternative
+                {t.suno}
               </Link>
             </li>
             <li>
@@ -614,7 +705,7 @@ function Footer() {
                 to="/make/sound-effects"
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
               >
-                Sound effects generator
+                {t.sfx}
               </Link>
             </li>
             <li>
@@ -622,7 +713,7 @@ function Footer() {
                 to="/make/game-audio"
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
               >
-                Game audio
+                {t.gameAudio}
               </Link>
             </li>
             <li>
@@ -630,10 +721,12 @@ function Footer() {
                 to="/make/voiceovers"
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
               >
-                Text to speech and cloning
+                {t.voiceovers}
               </Link>
             </li>
           </ul>
+          <h2 className="mt-6 text-sm font-semibold tracking-tight">{t.languages}</h2>
+          <LanguageLinks className="text-muted-foreground mt-3 flex flex-wrap gap-x-3 gap-y-2 text-sm" />
         </nav>
       </div>
     </footer>
@@ -643,31 +736,34 @@ function Footer() {
 /* ------------------------------------------------------------------ page */
 
 export function WelcomePage() {
+  const m = useMessages();
+  const faq = useHomeFaq();
   return (
     <div className="text-foreground overflow-x-clip">
       {/* A new name says nothing on its own, so the title carries what it
           is as well as what it is called. */}
       <SeoHead
-        title="Mirli: free local ElevenLabs and Suno alternative for AI sound effects, music and voices"
-        description="Free, open-source alternative to ElevenLabs and Suno that runs on your own GPU: AI sound effects, music with lyrics, text-to-speech and voice cloning. No account, no credits, works offline, with an MCP server for Claude Code and Cursor."
+        title={m.home.seo.title}
+        description={m.home.seo.description}
         path="/"
         jsonLd={[
           softwareAppJsonLd(),
-          faqJsonLd(HOME_FAQ.map((f) => ({ question: f.question, answer: f.answer }))),
+          faqJsonLd(faq.map((f) => ({ question: f.question, answer: f.answer }))),
         ]}
       />
       <a
         href="#main"
         className="bg-card ring-ring sr-only rounded-lg px-3 py-2 text-sm font-medium focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:ring-2"
       >
-        Skip to content
+        {m.common.skipToContent}
       </a>
       <main id="main">
         <Hero />
 
+        <ForAgents />
         <WhatItMakes />
         <Studio />
-        <ForAgents />
+        <Audiobooks />
         <Compare />
         <Questions />
         <Download />

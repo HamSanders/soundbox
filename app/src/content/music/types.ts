@@ -37,7 +37,7 @@ export type MusicRenderHost = "desktop" | "cloud";
 
 export const MUSIC_RENDER_HOSTS: Record<MusicRenderHost, string> = {
   desktop: "One desktop GPU (RTX 5080, 16 GB)",
-  cloud: "A rented RTX 4090 (RunPod serverless), same open weights",
+  cloud: "A rented 24 GB GPU, same open weights",
 };
 
 /** Presentational grouping. Also the sidebar's section list. */

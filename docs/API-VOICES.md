@@ -16,14 +16,15 @@ The voice endpoints return this object:
 | Field | Type | Description |
 |---|---|---|
 | `id`, `name`, `created_at` | string | Id, display name, ISO 8601 creation time |
-| `kind` | string | `clone` or `builtin` |
+| `kind` | string | `clone`, `builtin` or `trained` (see [Trained singing voices](#trained-singing-voices)) |
 | `reference_file` | string or null | `clone`: the file the model reads, `/files/<FILE>.wav` |
 | `voice_id` | string or null | `builtin`: the model's own voice id |
 | `model_id` | string or null | The model it speaks through. Null on old clones |
 | `notes` | string or null | Free text; its avatar's prompt |
 | `artwork` | string or null | Avatar URL, `/artwork/<FILE>.png` |
 | `read_count` | integer | Its single-voice reads and conversions |
-| `samples` | object[] | `clone`: its clips, oldest first, each with `id`, `file` (`/files/<FILE>.wav`), `duration_s`, `created_at` and `reference_text` |
+| `samples` | object[] | `clone`: its clips, oldest first, each with `id`, `file` (`/files/<FILE>.wav`), `duration_s`, `created_at` and `reference_text`. `trained`: its training clips |
+| `trained` | object | `trained` only: `status` (`draft`, `training` or `ready`), `f0_median_hz`, `sample_rate`, `epochs`, `has_index`, `dataset_s`, `train_s`, `trained_at` and `last_error` |
 
 A clip's `reference_text` is its exact transcript, up to 20,000 characters
 (**Reference Transcript** in Voice Lab). `duration_s` is null on old clips.
@@ -49,7 +50,9 @@ is rechecked.
 
 `GET /api/voices`
 
-Returns every voice, newest first. This endpoint takes no parameters.
+Returns every voice a script can be read in (`clone` and `builtin`), newest
+first. `?kind=trained` returns the trained singing voices instead; nothing
+else is accepted for `kind`.
 
 This request lists the voices:
 
@@ -181,13 +184,15 @@ A successful response is `201 Created` with the new
 
 `PATCH /api/voices/<VOICE_ID>`
 
-Changes a voice's name, notes or clip transcripts, not its audio.
+Changes a voice's name, notes, clip transcripts or the model that reads it,
+not its audio.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `<VOICE_ID>` | string | Yes | The voice's id |
 | `name` | string | No | 1 to 120 characters |
 | `notes` | string or null | No | Up to 2,000 characters; `null` clears |
+| `model_id` | string or null | No | Clones only. The model that reads this voice (in Voice Lab, **Model** in the voice's details). It must be a text-to-speech model with `supports.voice_reference`. `null` unpins it, and an unpinned clone reads on the first ready model |
 | `samples` | object[] | No | Up to 5 `{ "id", "reference_text" }` transcript changes |
 
 This request sets one clip's transcript:
@@ -203,7 +208,7 @@ A successful response is `200 OK` with the updated
 
 | Status | Cause |
 |---|---|
-| `400` | A clip id in `samples` is not this voice's |
+| `400` | A clip id in `samples` is not this voice's, `model_id` is set on a built-in voice (it belongs to its model), or the model is not a text-to-speech model that reads from a reference clip |
 | `404` | No voice has this id |
 
 ## Delete a voice
@@ -364,3 +369,42 @@ A successful response is `201 Created` with the new
 |---|---|
 | `400` | A `builtin`'s model or `voice_id` is not on this Mirli, a clone has no clips, or a clip is unreadable or breaks the clip rules |
 | `413` | The body is over 64 MB |
+
+## Trained singing voices
+
+A `trained` voice is a model of one singer's voice, trained on this machine
+from their recordings. It only [converts](./API-SPEECH.md#convert-a-voice)
+recordings; speaking or reading a script in one is refused. It is listed with
+`GET /api/voices?kind=trained`, not with the speech voices. Training runs
+[Applio](https://github.com/IAHispano/Applio)'s RVC v2 trainer in its own
+Python environment; conversion runs on `audiocpp-rvc`. Measurements and
+licences: [singing-voice-training.md](./singing-voice-training.md).
+
+A trained voice moves from `draft` (gathering clips) to `training` to
+`ready`. A run that fails or is cancelled goes back to where it was, with
+`trained.last_error` set, and keeps the clips; a retrain that fails keeps the
+previous model. Deleting one is refused while it trains.
+
+Training is off until singing is ready: the endpoints below exist only when
+the server runs with `MIRLI_SING=1`, and answer `404` otherwise.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /api/trainer` | Whether training can run here: `installed`, `source` (`env` or `managed`), `python`, `applio_dir`, `install_job_id`, and `problem` (why it can't, or null) |
+| `POST /api/trainer/install` | `202` with a `job_id`: sets up the trainer under `<data dir>/runtimes/rvc-train` with [uv](https://docs.astral.sh/uv/), about 7 GB. Needs the `downloads` capability |
+| `POST /api/voices/trained` | `201` with a new `draft` voice. Body: `name`, optional `notes`, and `consent`, which must be `true`. Anything else is `422` |
+| `POST /api/voices/<VOICE_ID>/training-clips` | `201` with the voice. Body: a WAV (up to 1 GB), or JSON `{ "source_sound_id": ... }`. A clip under 1 s, or a set over 60 minutes, is refused |
+| `POST /api/voices/<VOICE_ID>/training-clips/folder` | Adds every `.wav` in a folder on this machine, in name order. Body: `{ "path": ... }`. Answers `{ voice, added, skipped }`. Needs the `filesystem` capability |
+| `DELETE /api/voices/<VOICE_ID>/samples/<SAMPLE_ID>` | Removes a training clip, as for a clone's clip |
+| `POST /api/voices/<VOICE_ID>/train` | `202` with a `job_id` (kind `train_voice`). Body, optional: `epochs` (10 to 1000, default 200) and `batch_size` (1 to 32, default 8). Needs at least 60 s of clips and an installed trainer. Cancel it with `POST /api/jobs/<JOB_ID>/cancel` |
+
+`MIRLI_RVC_PYTHON` and `MIRLI_RVC_APPLIO_DIR` point Mirli at a Python and an
+Applio checkout you installed yourself, instead of its own.
+
+This request trains a voice from a folder of takes:
+
+```bash
+VOICE=$(curl -s -X POST http://127.0.0.1:17494/api/voices/trained   -H 'Content-Type: application/json'   -d '{"name": "My voice", "consent": true}' | jq -r .id)
+curl -X POST "http://127.0.0.1:17494/api/voices/$VOICE/training-clips/folder"   -H 'Content-Type: application/json' -d '{"path": "C:/takes"}'
+curl -X POST "http://127.0.0.1:17494/api/voices/$VOICE/train"   -H 'Content-Type: application/json' -d '{"epochs": 200}'
+```

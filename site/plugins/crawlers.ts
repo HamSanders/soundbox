@@ -34,6 +34,7 @@
 
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import type { Plugin } from "vite";
 
 import { readDeveloperFacts } from "./developer-facts";
 import { PAGE, REPO, developersMarkdown } from "../src/developers/content";
@@ -196,7 +197,7 @@ export function writeCrawlerFiles(
     const p = byRel.get(`docs/${slug}/`)!;
     return line(p, url(`docs/${slug}/index.md`));
   });
-  const PRODUCT = ["", "download/", "mcp/", "studio/", "voices/", "models/", "sfx/", "music/", "press/", "blog/"];
+  const PRODUCT = ["", "download/", "mcp/", "studio/", "voices/", "audiobooks/", "models/", "sfx/", "music/", "press/", "blog/"];
   const optional = all.filter(
     (p) =>
       /^(sfx|models|music|blog)\/[^/]+\/$/.test(p.rel) ||
@@ -255,4 +256,47 @@ export function writeCrawlerFiles(
   console.log(
     `[crawlers] robots.txt${preview ? " (preview, disallow all)" : ""} + llms.txt + llms-full.txt + ${mirrors.size} Markdown pages (${facts.tools.length} MCP tools)`,
   );
+}
+
+/**
+ * `vite dev` has no prerender, so nothing writes the Markdown versions and a
+ * request for one fell through to the app shell, where no route matches
+ * `/developers/index.md`. This serves them from the same sources the build
+ * writes them from, with links made absolute against the dev server's own
+ * origin. Dev only: the build still writes real files in `writeCrawlerFiles`.
+ */
+export function devMarkdownVersions(): Plugin {
+  return {
+    name: "mirli:dev-markdown-versions",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.method !== "GET" && req.method !== "HEAD") return next();
+        const pathname = (req.url ?? "").split("?")[0];
+        const origin = `http://${req.headers.host ?? "localhost"}`;
+        let md: string | undefined;
+        try {
+          if (pathname === "/developers/index.md") {
+            md = developersMarkdown(readDeveloperFacts(REPO_ROOT), origin);
+          } else {
+            const slug = /^\/docs\/([^/]+)\/index\.md$/.exec(pathname)?.[1];
+            const file = slug && docSource(slug);
+            if (file) {
+              const published = new Set(
+                readdirSync(DOCS_DIR)
+                  .filter((f) => f.endsWith(".md"))
+                  .map((f) => f.slice(0, -3).toLowerCase()),
+              );
+              md = absoluteDoc(file, origin, published);
+            }
+          }
+        } catch (err) {
+          return next(err);
+        }
+        if (md === undefined) return next();
+        res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+        res.end(req.method === "HEAD" ? undefined : md);
+      });
+    },
+  };
 }

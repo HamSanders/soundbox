@@ -26,18 +26,26 @@ import {
   type To,
 } from "react-router-dom";
 
+import { useLocale } from "@/i18n/context";
+import { localePath, type Locale } from "@/i18n/locales";
 import { pagePath } from "@/lib/asset-url";
 
 export * from "react-router-dom";
 
-function withSlash(to: To): To {
-  if (typeof to === "string") return pagePath(to);
-  return to.pathname ? { ...to, pathname: pagePath(to.pathname) } : to;
+/**
+ * The trailing slash, and the page's language: on a Spanish page `/sfx`
+ * becomes `/es/sfx/`. A path with no translation (the docs, a blog post) is
+ * left in English; see `localePath`.
+ */
+function withSlash(to: To, locale: Locale): To {
+  if (typeof to === "string") return pagePath(localePath(to, locale));
+  return to.pathname ? { ...to, pathname: pagePath(localePath(to.pathname, locale)) } : to;
 }
 
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link({ to, ...rest }, ref) {
-  if (to === "/") return <HomeLink ref={ref} {...rest} />;
-  return <RouterLink ref={ref} to={withSlash(to)} {...rest} />;
+  const locale = useLocale();
+  if (to === "/") return <HomeLink ref={ref} to={localePath("/", locale)} {...rest} />;
+  return <RouterLink ref={ref} to={withSlash(to, locale)} {...rest} />;
 });
 
 /**
@@ -45,12 +53,12 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link({ to,
  * "/" into "/soundbox", which is the one href `to` cannot fix, so this builds
  * the anchor itself and borrows the router's click handling.
  */
-const HomeLink = forwardRef<HTMLAnchorElement, Omit<LinkProps, "to">>(function HomeLink(
-  { replace, state, target, preventScrollReset, relative, viewTransition, reloadDocument, onClick, ...rest },
+const HomeLink = forwardRef<HTMLAnchorElement, LinkProps & { to: string }>(function HomeLink(
+  { to, replace, state, target, preventScrollReset, relative, viewTransition, reloadDocument, onClick, ...rest },
   ref,
 ) {
-  const href = useHref("/");
-  const handleClick = useLinkClickHandler("/", {
+  const href = useHref(to);
+  const handleClick = useLinkClickHandler(to, {
     replace,
     state,
     target,
@@ -76,5 +84,6 @@ export const NavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(function NavL
   { to, ...rest },
   ref,
 ) {
-  return <RouterNavLink ref={ref} to={withSlash(to)} {...rest} />;
+  const locale = useLocale();
+  return <RouterNavLink ref={ref} to={withSlash(to, locale)} {...rest} />;
 });

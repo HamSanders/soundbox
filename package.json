@@ -1,6 +1,6 @@
 {
   "name": "soundbox-monorepo",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "private": true,
   "description": "Open-source AI sound effects, music and text-to-speech that run on your own machine, with an MCP server for coding agents",
   "license": "MIT",
@@ -53,7 +53,7 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.12.6",
-    "playwright": "^1.65.1",
+    "playwright": "^1.65.2",
     "react-router-dom": "^6.30.6",
     "turbo": "^2.11.13"
   }

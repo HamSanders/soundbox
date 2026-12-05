@@ -42,6 +42,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useJobStream } from "@/hooks/use-job-stream";
 import { formatBytes, formatMb } from "@/lib/format";
+import { useDockId } from "@/lib/dock";
 import { AudioCppRuntimeNotice } from "@/components/audiocpp-runtime";
 import { useModelDetailStore } from "@/lib/model-detail-store";
 import {
@@ -172,7 +173,7 @@ function ModelRow({ row, selected }: { row: Row; selected: boolean }) {
         type="button"
         onClick={() => open(row.id)}
         className="focus-visible:ring-ring absolute inset-0 z-0 outline-none focus-visible:ring-2 focus-visible:ring-inset"
-        aria-label={`${f.name} by ${f.vendor}, ${model ? modelStatusLabel(model.status) : "not in your list"}. Show details`}
+        aria-label={`${f.name} by ${f.vendor}, ${model ? modelStatusLabel(model.status, model.runtime_outdated) : "not in your list"}. Show details`}
         aria-current={selected || undefined}
       />
       {model ? <ModelRowBody model={model} entry={entry} /> : <CatalogRowBody entry={entry!} />}
@@ -236,12 +237,12 @@ function ModelRowBody({ model, entry }: { model: Model; entry?: AudioCppCatalogE
           <span>{KIND_LABEL[modelKind(model)]}</span>
           <span className="@2xl:hidden" aria-hidden="true">·</span>
           <span className="readout @2xl:hidden">{vram}</span>
-          <ModelStatusPill status={model.status} className="ml-1 @md:hidden" />
+          <ModelStatusPill status={model.status} runtimeOutdated={model.runtime_outdated} className="ml-1 @md:hidden" />
         </>
       }
       vram={vram}
       license={<LicenseChip license={model.license} />}
-      status={<ModelStatusPill status={model.status} />}
+      status={<ModelStatusPill status={model.status} runtimeOutdated={model.runtime_outdated} />}
       action={<ModelPrimaryAction model={model} downloading={downloading} />}
       below={
         downloading ? (
@@ -306,8 +307,7 @@ export function ModelsPage() {
   const { data: settings } = useSettings();
   const { data: health } = useHealth();
   const can = useCan();
-  const selectedId = useModelDetailStore((s) => s.modelId);
-  const closePanel = useModelDetailStore((s) => s.close);
+  const selectedId = useDockId("model");
 
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<ModelKind | null>(null);
@@ -315,10 +315,6 @@ export function ModelsPage() {
   const [commercialOnly, setCommercialOnly] = useState(false);
   const [fitsOnly, setFitsOnly] = useState(false);
   const vramTotal = health?.vram_total_mb ?? null;
-
-  // Leaving the page closes the panel (it closes itself on a route change,
-  // but the page can also unmount another way).
-  useEffect(() => () => closePanel(), [closePanel]);
 
   const rows = useMemo<Row[]>(() => {
     const byId = new Map((catalog ?? []).map((e) => [e.id, e]));

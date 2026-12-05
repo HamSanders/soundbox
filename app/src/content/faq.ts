@@ -4,6 +4,8 @@
  * hardware table) or from copy already on the site.
  */
 
+import { MCP_TOOLS } from "@/content/mcp/tools";
+
 export interface Faq {
   question: string;
   answer: string;
@@ -36,13 +38,13 @@ export const COMMERCIAL: Faq = {
 export const MAC: Faq = {
   question: "Does it run on a Mac?",
   answer:
-    "There are installers for Apple silicon and Intel Macs, and for Windows 10 and 11. None of the verified models has been confirmed on a Mac yet, so treat it as untested there. Linux runs from source.",
+    "There are installers for Apple silicon and Intel Macs, and for Windows 10 and 11. There are Linux installers too, as an AppImage or a .deb.",
 };
 
 export const MODELS_FAQ: Faq = {
   question: "Which models does it run?",
   answer:
-    "Four are verified end to end and on by default: Stable Audio 3.0 SFX, Stable Audio 3.0 Small Music, ACE-Step 1.5 Turbo and MiniMax Music 3. Dozens more can be switched on from the Models page, and each one's licence is shown before you download it.",
+    "Four are verified end to end and on by default: Stable Audio 3.0 SFX, Stable Audio 3.0 Small Music, ACE-Step 1.5 Turbo and MiniMax Music 3. Another 63 can be switched on from the Models page, and each one's licence is shown before you download it.",
 };
 
 export const RENAMED: Faq = {
@@ -54,5 +56,5 @@ export const RENAMED: Faq = {
 export const AGENT_FAQ: Faq = {
   question: "How do I connect Claude Code or Cursor?",
   answer:
-    "Start the app, then run: claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp. Cursor and other MCP clients take the same URL. The agent gets 24 tools for sounds, speech and multi-track stories.",
+    `Start the app, then run: claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp. Cursor and other MCP clients take the same URL. The agent gets ${MCP_TOOLS.length} tools for sounds, speech, multi-track stories and audiobooks, and Mirli ships skills that let Claude Code do a whole sound pass.`,
 };

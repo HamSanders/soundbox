@@ -15,7 +15,8 @@ import { HeaderSlot } from "@/components/header-slot";
 import { QueueIndicator } from "@/components/queue-indicator";
 import { SidebarButton } from "@/components/sidebar-peek";
 import { YouButton } from "@/components/you-sheet";
-import { useSound } from "@/lib/queries";
+import { useSound, useTrainedVoices } from "@/lib/queries";
+import { BookCrumb } from "@/components/audiobook/shelf/book-crumb"; // [audiobooks:core]
 import { cn } from "@/lib/utils";
 
 const TITLES: Record<string, string> = {
@@ -29,12 +30,18 @@ const TITLES: Record<string, string> = {
   "/library/speech": "Text to Speech",
   "/studio": "Studio",
   "/voice/lab": "Voice Lab",
+  "/voice/convert": "Convert Vocals",
+  "/voice/singing": "Singing Voices",
   "/voice/new": "Voice Creation",
   "/voice/new/clone": "Clone a Voice",
   "/voice/new/builtin": "Built-in Voice",
   "/projects": "Projects",
+  "/audiobooks": "Audiobooks", // [audiobooks:core]
+  "/listen": "Listen", // [audiobooks:listen]
+  "/listen/explore": "Explore", // [audiobooks:listen]
   "/models": "Models",
   "/activity": "Activity",
+  "/trash": "Trash",
   "/settings": "Settings",
 };
 
@@ -69,6 +76,10 @@ export function Breadcrumb({ className }: { className?: string }) {
   // builder you are in is worth saying — it is the difference between the two
   // tools — and the crumb links to that half of the shelf.
   const builder = /^\/studio\/(script|music)\//.exec(pathname)?.[1] ?? null;
+  const bookId = /^\/audiobooks\/([^/]+)$/.exec(pathname)?.[1] ?? null; // [audiobooks:core]
+  // A singing voice drills into Singing Voices the same way: the shelf, then
+  // the voice's name.
+  const singingId = /^\/voice\/singing\/([^/]+)/.exec(pathname)?.[1] ?? null;
 
   return (
     <nav
@@ -78,6 +89,17 @@ export function Breadcrumb({ className }: { className?: string }) {
       <span>Mirli</span>
       {soundId ? (
         <SoundCrumb id={soundId} />
+      ) : bookId ? ( // [audiobooks:core]
+        <BookCrumb id={bookId} />
+      ) : singingId !== null ? (
+        <>
+          <span aria-hidden="true">/</span>
+          <Link to="/voice/singing" className="hover:text-foreground">
+            Singing Voices
+          </Link>
+          <span aria-hidden="true">/</span>
+          <SingingVoiceCrumb id={singingId} />
+        </>
       ) : builder !== null ? (
         <>
           <span aria-hidden="true">/</span>
@@ -94,6 +116,13 @@ export function Breadcrumb({ className }: { className?: string }) {
       )}
     </nav>
   );
+}
+
+/** A singing voice's name, for the crumb. */
+function SingingVoiceCrumb({ id }: { id: string }) {
+  const voices = useTrainedVoices();
+  const name = voices.data?.find((v) => v.id === id)?.name;
+  return <span className="text-foreground truncate font-medium">{name ?? "…"}</span>;
 }
 
 /** The page panel's first row, in a browser. The desktop app draws

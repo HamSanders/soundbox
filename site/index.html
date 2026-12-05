@@ -1,11 +1,50 @@
 <!doctype html>
-<html lang="en-GB">
+<html>
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
     <link rel="alternate" type="application/rss+xml" title="Mirli blog" href="%BASE_URL%blog/rss.xml" />
+    <!--
+      Google Analytics 4 (account "Mirli", property "mirli.app"), next to the
+      cookieless Vercel Analytics in layout.tsx. It runs only on mirli.app
+      itself, so local dev, Vercel previews and the GitHub Pages redirect copy
+      send nothing. Named events (downloads and the clicks before them) come
+      from src/lib/analytics.ts.
+
+      Consent mode: analytics cookies are denied by default in the EEA, the UK
+      and Switzerland, so GA sends cookieless pings there and no banner is
+      needed. Everywhere else analytics storage is granted. Ad storage, ad user
+      data and ad personalisation are denied everywhere, since the site runs no ads.
+    -->
+    <script>
+      if (location.hostname === "mirli.app") {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          window.dataLayer.push(arguments);
+        };
+        var noAds = { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" };
+        gtag("consent", "default", Object.assign({ analytics_storage: "granted" }, noAds));
+        gtag(
+          "consent",
+          "default",
+          Object.assign({ analytics_storage: "denied" }, noAds, {
+            region: [
+              "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE",
+              "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
+              "IS", "LI", "NO", "GB", "CH",
+            ],
+          }),
+        );
+        gtag("js", new Date());
+        gtag("config", "G-5W1V4DQH4T");
+        var ga = document.createElement("script");
+        ga.async = true;
+        ga.src = "https://www.googletagmanager.com/gtag/js?id=G-5W1V4DQH4T";
+        document.head.appendChild(ga);
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -39,6 +39,17 @@ even your version. It is not counted, and the endpoint's code
 ([`api/stars.ts`](../api/stars.ts)) stores nothing. Turning update checks off
 stops it too.
 
+## The audio.cpp version check
+
+While update checks are on and the runtime is Mirli's own install, opening
+Models or Settings asks GitHub for the newest audio.cpp release
+(`GET https://api.github.com/repos/0xShug0/audio.cpp/releases/latest`), at
+most every 12 hours while Mirli runs. Nothing about your install goes with it.
+GitHub sees the request, as for any download. The answer only decides whether
+Models offers **Update runtime**; nothing downloads until you press it or
+download a model that needs a newer runtime. Turning update checks off stops
+it.
+
 The desktop app also has its own installer prompt. It reads the newest GitHub
 release directly (GitHub sees that request, as for any download) and is skipped
 when the check above is turned off.
@@ -53,6 +64,10 @@ when the check above is turned off.
   you do.
 - **OpenTelemetry export** sends MCP call traces to the collector you name. Off
   until you set one.
+- **The Mirli Cloud waitlist** gets the email address you type into the Mirli
+  Cloud dialog when you press Join. Your Mirli server passes it to
+  cloud.mirli.app; nothing about your install goes with it. The email you get
+  back has a link that takes you off the list.
 
 Nothing else is sent. If you see a request that is not on this page, please
 open an issue.

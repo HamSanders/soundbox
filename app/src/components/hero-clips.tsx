@@ -1,148 +1,187 @@
 /**
- * The cards around the homepage headline: six real renders, each one a play
- * button the size of a card, drawn as that file's own waveform.
+ * The cards around a hero headline (the homepage and /video): real renders,
+ * each one a still of a shot the sound would fit
+ * (`content/example-stills.ts`) and a button the size of the card.
  *
- * On a wide window they are scattered at three sizes around the copy, with
- * the corner ones running off the edge of the section. Below that they are
- * one row that scrolls sideways under the buttons, because a scatter needs
- * room either side of the headline that a tablet or a phone does not have.
+ * Pressing a card plays it in the site's docked player, the same `SiteDock`
+ * and `useSiteAudio` the /music and /sfx pages use: one `<audio>` for the
+ * page, the dock along the bottom with the still, title, scrubber and the
+ * prompt. Closing the dock stops the sound.
  *
- * Playback is `useExamplePlayer`, the same player `SamplePlay` uses, so only
- * one sound is ever audible and no file is fetched before its first press.
- * The bars come from `content/example-peaks.ts`; the ones already played turn
- * beak-yellow, which is the playhead.
+ * On a wide window the cards are scattered at three sizes around the copy,
+ * with the corner ones running off the edge of the section. Below that they
+ * are a grid under the buttons (two across on a phone, three on a tablet).
  */
 
-import { PauseIcon, PlayIcon } from "@/lib/icons";
+import { useMemo } from "react";
 
-import { EXAMPLE_PEAKS } from "@/content/example-peaks";
-import { type Example, type ExampleId } from "@/content/examples";
-import { KIND_WORD, useExamplePlayer } from "@/lib/example-player";
+import { CopyButton } from "@/components/docs-primitives";
+import { SiteDock, useSiteAudio, type SiteTrack } from "@/components/site/site-tracks";
+import { EXAMPLE_STILLS } from "@/content/example-stills";
+import { EXAMPLES, type Example, type ExampleId } from "@/content/examples";
+import { assetUrl } from "@/lib/asset-url";
+import { MODEL_NAMES } from "@/lib/example-player";
+import { useMessages } from "@/i18n/context";
+import type { Messages } from "@/i18n/en";
+import { fmt } from "@/i18n/format";
+import { PauseIcon, PlayIcon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 /**
  * The scatter starts at `xl` (1280px): narrower than that and the cards would sit on
- * the headline, so they line up in a row instead. The breakpoint is written
+ * the headline, so they line up in a grid instead. The breakpoint is written
  * out in every class below because Tailwind only finds whole class names.
  *
- * One slot per card, in the order the ids are passed. `place` is the slot's
- * corner and width inside the hero (which is 780px tall at this size);
- * `detail` says how much of the text a card that size has room for.
+ * One slot per card, in the order the ids are passed: the slot's corner and
+ * width inside the hero (which is 780px tall at this size). The second and
+ * fifth are the large cards.
  */
-const SLOTS: { place: string; detail: 0 | 1 | 2 }[] = [
-  { place: "xl:top-11 xl:left-[22%] xl:w-[16.5%]", detail: 0 },
-  { place: "xl:-top-2.5 xl:left-[71.5%] xl:w-[27%]", detail: 2 },
-  { place: "xl:top-[286px] xl:left-[7%] xl:w-[17%]", detail: 0 },
-  { place: "xl:top-[390px] xl:left-[76%] xl:w-[19%]", detail: 1 },
-  { place: "xl:-bottom-2.5 xl:left-[9%] xl:w-[27%]", detail: 2 },
-  { place: "xl:top-[640px] xl:left-[62%] xl:w-[16%]", detail: 0 },
+const SLOTS = [
+  "xl:top-11 xl:left-[22%] xl:w-[16.5%]",
+  "xl:top-8 xl:left-[71.5%] xl:w-[27%]",
+  "xl:top-[286px] xl:left-[7%] xl:w-[17%]",
+  "xl:top-[390px] xl:left-[76%] xl:w-[19%]",
+  "xl:-bottom-2.5 xl:left-[9%] xl:w-[27%]",
+  "xl:top-[640px] xl:left-[62%] xl:w-[16%]",
 ];
 
-/** The words under the title: what was read, the opening of the lyric sheet,
- *  or the prompt. */
-function lineFor(example: Example): string | undefined {
-  if (example.text) return `“${example.text}”`;
-  if (example.lyrics) {
-    const lines = example.lyrics
-      .split("\n")
-      .map((l) => l.trim())
-      .filter((l) => l && !/^\[[a-z ]+\]$/i.test(l));
-    return lines.slice(0, 2).join(" / ");
-  }
-  return example.prompt;
+/** The squircle cut for a card this size (see `lib/squircle.ts`). */
+const SQUIRCLE =
+  "rounded-2xl supports-[corner-shape:squircle]:[corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[3rem]";
+
+/** A card's title in the page's language, or the catalogue's English one. */
+function titleFor(id: ExampleId, m: Messages["common"]): string {
+  const titles: Partial<Record<string, string>> = m.examples;
+  return titles[id] ?? EXAMPLES[id].title;
 }
 
-function Clip({ id, place, detail }: { id: ExampleId; place: string; detail: 0 | 1 | 2 }) {
-  const { example, playing, progress, failed, toggle } = useExamplePlayer(id);
-  const peaks = EXAMPLE_PEAKS[id] ?? [];
-  const line = lineFor(example);
-  const started = playing || progress > 0;
-  const Icon = playing ? PauseIcon : PlayIcon;
+function trackFor(id: ExampleId, m: Messages["common"]): SiteTrack {
+  const example: Example = EXAMPLES[id];
+  const still = EXAMPLE_STILLS[id];
+  return {
+    id,
+    title: titleFor(id, m),
+    sub: `${m.clips.kinds[example.kind]} · ${MODEL_NAMES[example.model] ?? example.model}`,
+    url: assetUrl(example.file),
+    href: example.page,
+    tile: still ? <img src={assetUrl(still.src)} alt="" className="size-full object-cover" /> : null,
+  };
+}
 
+/** What was typed to make the playing card, beside the dock's close button. */
+function DockPrompt({ id }: { id: string | undefined }) {
+  const copyLabel = useMessages().common.clips.copyPrompt;
+  const example: Example | undefined = id ? EXAMPLES[id as ExampleId] : undefined;
+  const words = example?.prompt ?? example?.text;
+  if (!words) return null;
   return (
-    <li className={cn("w-64 shrink-0 snap-start xl:absolute", place)}>
-      <button
-        type="button"
-        onClick={toggle}
-        // The label carries the state, so no aria-pressed: both together are
-        // read out as "Pause, pressed". A failed load is part of the name,
-        // because a button's label replaces whatever text is inside it.
-        aria-label={
-          failed
-            ? `${example.title}: the audio did not load`
-            : `${playing ? "Pause" : "Play"}: ${example.title}`
-        }
-        title={example.prompt ?? example.text}
-        className="group bg-card border-border hover:border-border-strong focus-visible:ring-ring flex aspect-video w-full cursor-pointer flex-col gap-2 rounded-2xl border p-3.5 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+    <>
+      <p
+        className="text-muted-foreground line-clamp-2 min-w-0 text-right font-mono text-[11px] leading-snug"
+        title={words}
       >
-        {failed ? (
-          <span className="label-caps text-danger">The audio did not load.</span>
-        ) : (
-          <span className="label-caps text-muted-foreground">{KIND_WORD[example.kind]}</span>
-        )}
-
-        <span className="relative block min-h-0 flex-1">
-          <span
-            aria-hidden="true"
-            className={cn(
-              "absolute inset-0 flex items-center gap-0.5 transition-opacity group-hover:opacity-100",
-              started ? "opacity-100" : "opacity-50",
-            )}
-          >
-            {peaks.map((p, i) => (
-              <span
-                key={i}
-                className={cn(
-                  "min-w-0 flex-1 rounded-[1px]",
-                  started && i / peaks.length < progress ? "bg-signal" : "bg-wave",
-                )}
-                // A floor, so a silent stretch still draws a dot.
-                style={{ height: `${Math.max(6, p)}%` }}
-              />
-            ))}
-          </span>
-          <span
-            aria-hidden="true"
-            className={cn(
-              "absolute top-1/2 left-1/2 flex size-9 -translate-1/2 items-center justify-center rounded-lg border transition-colors",
-              playing
-                ? "bg-foreground text-background border-transparent"
-                : "bg-background text-foreground border-input",
-            )}
-          >
-            <Icon className={cn("size-4", !playing && "translate-x-px")} />
-          </span>
-        </span>
-
-        <span className="truncate text-sm leading-tight font-semibold">{example.title}</span>
-        {detail > 0 && line ? (
-          <span
-            className={cn(
-              "readout text-muted-foreground hidden leading-snug",
-              detail === 2 ? "xl:line-clamp-2" : "xl:line-clamp-1",
-            )}
-          >
-            {line}
-          </span>
-        ) : null}
-      </button>
-    </li>
+        {words}
+      </p>
+      <CopyButton value={words} label={copyLabel} className="shrink-0" />
+    </>
   );
 }
 
-export function HeroClips({ ids, className }: { ids: readonly ExampleId[]; className?: string }) {
+export function HeroClips({
+  ids,
+  label,
+  showKind = true,
+  className,
+}: {
+  ids: readonly ExampleId[];
+  /** The list's accessible name. */
+  label?: string;
+  /** Show "SFX", "Music" or "Voice" on each card. Off where every card is
+   *  the same kind. */
+  showKind?: boolean;
+  className?: string;
+}) {
+  const m = useMessages().common;
+  const shown = ids.slice(0, SLOTS.length);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the ids are a constant per page
+  const queue = useMemo(() => shown.map((id) => trackFor(id, m)), [ids.join(), m]);
+  const alts: Partial<Record<string, string>> = m.stills.alt;
+  const tags: Partial<Record<string, string>> = m.stills.tag;
+  const player = useSiteAudio(queue);
+
   return (
-    <ul
-      aria-label="Sounds made with Mirli"
-      className={cn(
-        "flex snap-x gap-3 overflow-x-auto px-4 pb-10",
-        "xl:absolute xl:inset-0 xl:block xl:overflow-visible xl:p-0",
-        className,
-      )}
-    >
-      {ids.slice(0, SLOTS.length).map((id, i) => (
-        <Clip key={id} id={id} place={SLOTS[i].place} detail={SLOTS[i].detail} />
-      ))}
-    </ul>
+    <>
+      <ul
+        aria-label={label ?? m.clips.list}
+        className={cn(
+          "grid grid-cols-2 gap-3 px-4 pb-10 sm:grid-cols-3",
+          // Above the headline's box (which is z-10 and taller than its text),
+          // but see-through to the pointer except on the cards themselves.
+          "xl:pointer-events-none xl:absolute xl:inset-0 xl:z-20 xl:block xl:p-0",
+          className,
+        )}
+      >
+        {shown.map((id, i) => {
+          const example: Example = EXAMPLES[id];
+          const still = EXAMPLE_STILLS[id];
+          const title = titleFor(id, m);
+          const playing = player.playing && player.current?.id === id;
+          const Icon = playing ? PauseIcon : PlayIcon;
+          return (
+            <li key={id} className={cn("pointer-events-auto relative min-w-0 hover:z-10 xl:absolute", SLOTS[i])}>
+              <button
+                type="button"
+                onClick={() => player.toggle(id)}
+                // The label carries the state, so no aria-pressed: both
+                // together are read out as "Pause, pressed".
+                aria-label={fmt(playing ? m.clips.pause : m.clips.play, { title })}
+                title={example.prompt ?? example.text}
+                className={cn(
+                  "group border-border hover:border-border-strong focus-visible:ring-ring bg-dusk relative block aspect-video w-full cursor-pointer overflow-hidden border text-left transition-[border-color,scale,box-shadow] duration-300 ease-out focus-visible:ring-2 focus-visible:outline-none motion-safe:hover:scale-[1.04] motion-safe:hover:shadow-2xl",
+                  SQUIRCLE,
+                )}
+              >
+                {still ? (
+                  <img
+                    src={assetUrl(still.src)}
+                    alt={alts[id] ?? still.alt}
+                    width={640}
+                    height={360}
+                    className={cn(
+                      "absolute inset-0 size-full object-cover transition-[opacity,scale] duration-[1600ms] ease-out motion-safe:group-hover:scale-110",
+                      playing ? "opacity-100" : "opacity-85 group-hover:opacity-100",
+                    )}
+                  />
+                ) : null}
+                {/* A scrim so the white text reads on any frame. */}
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/40"
+                />
+                {showKind ? (
+                  <span className="label-caps absolute top-2.5 left-3 text-white/80">
+                    {(still?.tag ? (tags[id] ?? still.tag) : null) ?? m.clips.cardKinds[example.kind]}
+                  </span>
+                ) : null}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute top-1/2 left-1/2 flex size-9 -translate-1/2 items-center justify-center rounded-full transition-colors",
+                    playing ? "bg-white text-black" : "bg-black/55 text-white group-hover:bg-black/70",
+                  )}
+                >
+                  <Icon className={cn("size-4", !playing && "translate-x-px")} />
+                </span>
+                <span className="absolute inset-x-3 bottom-2.5 truncate text-sm font-semibold text-white">
+                  {title}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {player.element}
+      <SiteDock audio={player} trailing={<DockPrompt id={player.current?.id} />} />
+    </>
   );
 }

@@ -99,6 +99,15 @@ export function saveBlob(blob: Blob, fileName: string): void {
   }
 }
 
+/** "en" → "English", in the reader's own language. */
+export function languageName(code: string): string {
+  try {
+    return new Intl.DisplayNames(undefined, { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 /**
  * A position on a timeline: `m:ss`, or `m:ss.d` with `tenths`.
  *

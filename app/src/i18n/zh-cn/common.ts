@@ -7,6 +7,7 @@ const common: Messages["common"] = {
     sfx: { label: "音效", blurb: "用提示词生成拟音、撞击声、界面音效和环境音。" },
     music: { label: "音乐", blurb: "纯音乐和带人声的歌曲，每首都附上生成它的提示词。" },
     voices: { label: "语音", blurb: "用克隆或设计的声音生成旁白和对白。" },
+    audiobooks: { label: "有声书", blurb: "从书稿到分配好角色、检查并导出的有声书。" },
     forAgents: {
       label: "AI 智能体",
       blurb: "安装、MCP 配置、全部工具和 API，都在一页里。",

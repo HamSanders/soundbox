@@ -78,6 +78,11 @@ const mcp: Messages["mcp"] = {
         intro:
           "Studio đúng như người dùng đang thấy: đầu phát, vùng chọn, các bảng. Mọi chỉnh sửa đi qua điều khiển của chính studio, nên từng thao tác đều nằm trong lịch sử hoàn tác của họ. Cần một studio đang mở trong ứng dụng.",
       },
+      audiobooks: {
+        title: "Sách nói",
+        intro:
+          "Một cuốn sách gồm các chương, và mỗi chương là một câu chuyện. Nhập bản thảo, chỉnh lại văn bản và các chương, phân vai, sửa cách phát âm, lồng tiếng, thêm nhạc nền, rồi master và xuất file, tất cả từ một agent. Sách đã xóa sẽ vào thùng rác.",
+      },
     },
   },
   models: {

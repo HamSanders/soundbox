@@ -23,6 +23,7 @@ const home: Messages["home"] = {
       sfx: "مؤثرات صوتية",
       music: "موسيقى",
       voices: "أصوات",
+      audiobooks: "الكتب الصوتية",
       gpu: "يعمل على بطاقة الرسوميات لديك",
       offline: "يعمل دون اتصال",
       openSource: "مفتوح المصدر",

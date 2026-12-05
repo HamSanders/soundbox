@@ -78,6 +78,11 @@ const mcp: Messages["mcp"] = {
         intro:
           "Stüdyo, kişinin şu anda gördüğü hâliyle: oynatma imleci, seçim, paneller. Düzenlemeler stüdyonun kendi kontrollerinden geçer, böylece her biri kişinin geri alma geçmişine girer. Uygulamada açık bir stüdyo gerekir.",
       },
+      audiobooks: {
+        title: "Sesli kitaplar",
+        intro:
+          "Bir kitap bölümlerden oluşur ve her bölüm bir hikâyedir. Bir taslağı içe aktarın, metnini ve bölümlerini düzenleyin, rolleri dağıtın, telaffuzları düzeltin, seslendirin, altına müzik koyun, ardından mastering yapıp dışa aktarın; hepsi bir ajandan. Silinen kitap çöp kutusuna gider.",
+      },
     },
   },
   models: {

@@ -17,11 +17,12 @@ export default {
     /** Screen-reader heading for the section; the visible text is `line`. */
     title: "AI sound effects, music and voices",
     line: "AI sound effects, music and voices, made on your own computer.",
-    /** The first three link to their pages; the rest are plain facts. */
+    /** The first four link to their pages; the rest are plain facts. */
     chips: {
       sfx: "Sound effects",
       music: "Music",
       voices: "Voices",
+      audiobooks: "Audiobooks",
       gpu: "Runs on your GPU",
       offline: "Works offline",
       openSource: "Open source",

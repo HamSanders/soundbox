@@ -22,6 +22,7 @@ const home: Messages["home"] = {
       sfx: "효과음",
       music: "음악",
       voices: "음성",
+      audiobooks: "오디오북",
       gpu: "내 GPU에서 실행",
       offline: "오프라인에서 작동",
       openSource: "오픈 소스",

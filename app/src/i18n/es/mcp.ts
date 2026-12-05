@@ -78,6 +78,11 @@ const mcp: Messages["mcp"] = {
         intro:
           "El estudio tal como la persona lo ve ahora mismo: el cursor de reproducción, la selección, los paneles. Las ediciones pasan por los controles del propio estudio, así que cada una queda en su historial de deshacer. Necesita un estudio abierto en la app.",
       },
+      audiobooks: {
+        title: "Audiolibros",
+        intro:
+          "Un libro son capítulos, y cada capítulo es una historia. Importa un manuscrito, ordena su texto y sus capítulos, asigna el reparto, corrige pronunciaciones, ponle voz, añade música debajo y luego masterízalo y expórtalo, todo desde un agente. Un libro eliminado va a la papelera.",
+      },
     },
   },
   models: {

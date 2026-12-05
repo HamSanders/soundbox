@@ -23,6 +23,7 @@ const home: Messages["home"] = {
       sfx: "Ses efektleri",
       music: "Müzik",
       voices: "Sesler",
+      audiobooks: "Sesli kitaplar",
       gpu: "Kendi GPU'nuzda çalışır",
       offline: "Çevrimdışı çalışır",
       openSource: "Açık kaynak",

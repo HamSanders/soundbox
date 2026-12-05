@@ -7,6 +7,7 @@ const common: Messages["common"] = {
     sfx: { label: "効果音", blurb: "フォーリー、衝撃音、UI 音、環境音をプロンプトから生成します。" },
     music: { label: "音楽", blurb: "インストと歌入りの曲を、それぞれのプロンプト付きで。" },
     voices: { label: "音声", blurb: "クローンした声やデザインした声で、ナレーションとセリフを。" },
+    audiobooks: { label: "オーディオブック", blurb: "原稿から、配役・チェック・書き出しまで済んだオーディオブックへ。" },
     forAgents: {
       label: "AI エージェント向け",
       blurb: "インストール、MCP の設定、全ツールと API を 1 ページに。",

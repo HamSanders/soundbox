@@ -7,6 +7,7 @@ const common: Messages["common"] = {
     sfx: { label: "Efekty dźwiękowe", blurb: "Foley, uderzenia, dźwięki UI i ambienty z jednego promptu." },
     music: { label: "Muzyka", blurb: "Utwory instrumentalne i śpiewane, każdy z promptem, który go stworzył." },
     voices: { label: "Głosy", blurb: "Narracja i dialogi sklonowanymi lub zaprojektowanymi głosami." },
+    audiobooks: { label: "Audiobooki", blurb: "Od rękopisu do audiobooka z obsadą, sprawdzonego i wyeksportowanego." },
     forAgents: {
       label: "Dla agentów AI",
       blurb: "Instalacja, konfiguracja MCP, wszystkie narzędzia i API na jednej stronie.",

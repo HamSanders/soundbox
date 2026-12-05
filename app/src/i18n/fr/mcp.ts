@@ -78,6 +78,11 @@ const mcp: Messages["mcp"] = {
         intro:
           "Le studio tel que la personne le voit en ce moment : la tête de lecture, la sélection, les panneaux. Les modifications passent par les contrôles du studio lui-même : chacune rejoint donc sa pile d'annulation. Nécessite un studio ouvert dans l'application.",
       },
+      audiobooks: {
+        title: "Livres audio",
+        intro:
+          "Un livre est fait de chapitres, et chaque chapitre est une histoire. Importez un manuscrit, nettoyez son texte et ses chapitres, distribuez les rôles, corrigez les prononciations, faites-le lire, posez de la musique dessous, puis masterisez-le et exportez-le, le tout depuis un agent. Un livre supprimé va à la corbeille.",
+      },
     },
   },
   models: {

@@ -40,6 +40,7 @@ import { ProductShots } from "@/components/product-shots";
 import { DownloadButton, PlatformPicker } from "@/components/download-cta";
 import { HeroClips } from "@/components/hero-clips";
 import { type ExampleId } from "@/content/examples";
+import { assetUrl } from "@/lib/asset-url";
 import { cloudWaitlistHref, MODELS_HUB_HREF, REPO_URL, repoFile } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
 import { SiteArt, type ArtSlot } from "@/components/site-art";
@@ -266,14 +267,15 @@ function Hero() {
 /**
  * A quiet beat between agents and the studio: one plain line and a row of
  * chips. The hero already plays one of each kind of sound, so this only says
- * what Mirli makes and hands off: the first three chips are links to the
+ * what Mirli makes and hands off: the first four chips are links to the
  * pages that cover each in full, the rest are plain facts. It used to be three
  * picture cards, which made the top of the page compete with itself.
  */
-const MAKES: { key: "sfx" | "music" | "voices" | "gpu" | "offline" | "openSource"; href?: string }[] = [
+const MAKES: { key: "sfx" | "music" | "voices" | "audiobooks" | "gpu" | "offline" | "openSource"; href?: string }[] = [
   { key: "sfx", href: "/sfx" },
   { key: "music", href: "/music" },
   { key: "voices", href: "/voices" },
+  { key: "audiobooks", href: "/audiobooks" },
   { key: "gpu" },
   { key: "offline" },
   { key: "openSource" },
@@ -343,6 +345,51 @@ function Studio() {
         <Button variant="outline" asChild>
           <Link to="/studio">{t.cta}</Link>
         </Button>
+      </div>
+    </Section>
+  );
+}
+
+/* -------------------------------------------------------------- audiobooks */
+
+/**
+ * The audiobook editor, captured rather than drawn, and what it does in one
+ * list. Everything else about it lives on /audiobooks.
+ */
+const BOOK_POINTS = [
+  "Import EPUB, PDF, Word, text or a web page, or start from one of 42 bundled public-domain classics.",
+  "Give the narrator and each character a voice, and fix names with a pronunciation dictionary.",
+  "Lay music and ambience under a chapter, ducked under the narration.",
+  "Check each chapter against ACX's published numbers, then export MP3, M4B, FLAC or WAV.",
+  "Listen with the text highlighted as it is read, or ask the editor's assistant to make changes you accept or undo.",
+];
+
+function Audiobooks() {
+  return (
+    <Section id="audiobooks" labelledBy="audiobooks-heading">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-center lg:gap-10">
+        <div>
+          <SectionHead id="audiobooks-heading" eyebrow="New · Audiobooks" title="Turn a manuscript into an audiobook" />
+          <ul className="text-muted-foreground mt-5 list-disc space-y-2 pl-5 text-sm leading-relaxed">
+            {BOOK_POINTS.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+          <div className="mt-6">
+            <Button variant="outline" asChild>
+              <Link to="/audiobooks">See audiobooks</Link>
+            </Button>
+          </div>
+        </div>
+        <img
+          src={assetUrl("/product/app-audiobook-cast.webp")}
+          alt="The Mirli audiobook editor: a chapter list, the chapter's paragraphs each tagged with who reads it and whether it is voiced, the cast with a voice for the narrator and each character, and the chapter's timeline."
+          width={1440}
+          height={900}
+          loading="lazy"
+          decoding="async"
+          className="ring-border/70 aspect-[16/10] w-full min-w-0 rounded-xl object-cover object-top shadow-lg ring-1"
+        />
       </div>
     </Section>
   );
@@ -716,6 +763,7 @@ export function WelcomePage() {
         <ForAgents />
         <WhatItMakes />
         <Studio />
+        <Audiobooks />
         <Compare />
         <Questions />
         <Download />

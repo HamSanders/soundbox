@@ -78,6 +78,11 @@ const mcp: Messages["mcp"] = {
         intro:
           "Studio seperti yang sedang dilihat pengguna saat ini: playhead, pilihan, dan panel. Edit dilakukan lewat kontrol studio itu sendiri, jadi setiap edit masuk ke riwayat undo mereka. Membutuhkan studio yang terbuka di aplikasi.",
       },
+      audiobooks: {
+        title: "Buku audio",
+        intro:
+          "Sebuah buku terdiri dari bab, dan setiap bab adalah sebuah cerita. Impor naskah, rapikan teks dan babnya, tentukan pemeran, perbaiki pelafalan, suarakan, tambahkan musik di bawahnya, lalu master dan ekspor, semuanya dari agen. Buku yang dihapus masuk ke tempat sampah.",
+      },
     },
   },
   models: {

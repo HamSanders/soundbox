@@ -6,6 +6,7 @@ export default {
     sfx: { label: "Sound effects", blurb: "Foley, impacts, UI and ambience from a prompt." },
     music: { label: "Music", blurb: "Instrumentals and sung tracks, with the prompt behind each." },
     voices: { label: "Voices", blurb: "Narration and dialogue from cloned or designed voices." },
+    audiobooks: { label: "Audiobooks", blurb: "A manuscript to a cast, checked, exported audiobook." },
     forAgents: {
       label: "For AI agents",
       blurb: "Install, MCP config, every tool and the API on one page.",

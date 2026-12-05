@@ -7,6 +7,7 @@ const common: Messages["common"] = {
     sfx: { label: "효과음", blurb: "폴리, 충격음, UI 사운드, 앰비언스를 프롬프트로 만듭니다." },
     music: { label: "음악", blurb: "연주곡과 보컬곡, 그리고 각 곡을 만든 프롬프트." },
     voices: { label: "음성", blurb: "복제하거나 디자인한 음성으로 내레이션과 대사를 만듭니다." },
+    audiobooks: { label: "오디오북", blurb: "원고에서 배역을 정하고 검수해 내보낸 오디오북까지." },
     forAgents: {
       label: "AI 에이전트용",
       blurb: "설치, MCP 설정, 모든 도구와 API를 한 페이지에.",

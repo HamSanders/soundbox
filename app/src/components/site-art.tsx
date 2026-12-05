@@ -11,12 +11,13 @@ import { assetUrl } from "@/lib/asset-url";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/i18n/context";
 
-export type ArtSlot = "sfx" | "music" | "voice" | "agents" | "compare" | "questions" | "download" | "cloud";
+export type ArtSlot = "sfx" | "music" | "voice" | "audiobooks" | "agents" | "compare" | "questions" | "download" | "cloud";
 
 const ALT: Record<ArtSlot, string> = {
   sfx: "Rain streaking down a dark window, one amber light behind it.",
   music: "Taut strings in close-up, one blurred as it vibrates.",
   voice: "Rings spreading across still water at dusk.",
+  audiobooks: "The edges of a book's pages in close-up, one amber light between them.",
   agents: "Thin lines of light across a dark ground, one of them amber.",
   compare: "Two soft lights side by side, one slate and dim, one amber and bright.",
   questions: "A thin beam of light curving through fog.",
@@ -53,7 +54,7 @@ export function SiteArt({
   return (
     <img
       src={assetUrl(`/art/${slot}.webp`)}
-      alt={useMessages().common.art[slot] ?? ALT[slot]}
+      alt={(useMessages().common.art as Partial<Record<ArtSlot, string>>)[slot] ?? ALT[slot]}
       loading="lazy"
       decoding="async"
       className={cn("block object-cover", SQUIRCLE, SHAPE[shape], className)}

@@ -19,6 +19,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   AudioLinesIcon,
+  BookHeadphonesIcon,
   BookOpenIcon,
   BotIcon,
   BoxesIcon,
@@ -65,6 +66,7 @@ export function navGroups(m: Messages): NavGroup[] {
         { to: "/music", label: nav.music.label, blurb: nav.music.blurb, icon: MusicIcon },
         { to: "/sfx", label: nav.sfx.label, blurb: nav.sfx.blurb, icon: AudioLinesIcon },
         { to: "/voices", label: nav.voices.label, blurb: nav.voices.blurb, icon: MicVocalIcon },
+        { to: "/audiobooks", label: nav.audiobooks.label, blurb: nav.audiobooks.blurb, icon: BookHeadphonesIcon }, // [audiobooks:site]
       ],
     },
     {

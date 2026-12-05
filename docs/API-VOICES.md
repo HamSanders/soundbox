@@ -184,13 +184,15 @@ A successful response is `201 Created` with the new
 
 `PATCH /api/voices/<VOICE_ID>`
 
-Changes a voice's name, notes or clip transcripts, not its audio.
+Changes a voice's name, notes, clip transcripts or the model that reads it,
+not its audio.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `<VOICE_ID>` | string | Yes | The voice's id |
 | `name` | string | No | 1 to 120 characters |
 | `notes` | string or null | No | Up to 2,000 characters; `null` clears |
+| `model_id` | string or null | No | Clones only. The model that reads this voice (in Voice Lab, **Model** in the voice's details). It must be a text-to-speech model with `supports.voice_reference`. `null` unpins it, and an unpinned clone reads on the first ready model |
 | `samples` | object[] | No | Up to 5 `{ "id", "reference_text" }` transcript changes |
 
 This request sets one clip's transcript:
@@ -206,7 +208,7 @@ A successful response is `200 OK` with the updated
 
 | Status | Cause |
 |---|---|
-| `400` | A clip id in `samples` is not this voice's |
+| `400` | A clip id in `samples` is not this voice's, `model_id` is set on a built-in voice (it belongs to its model), or the model is not a text-to-speech model that reads from a reference clip |
 | `404` | No voice has this id |
 
 ## Delete a voice

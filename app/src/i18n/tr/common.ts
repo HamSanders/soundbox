@@ -7,6 +7,7 @@ const common: Messages["common"] = {
     sfx: { label: "Ses efektleri", blurb: "Bir istemden foley, darbe, arayüz ve ortam sesleri." },
     music: { label: "Müzik", blurb: "Enstrümantal ve sözlü parçalar, her birinin istemiyle birlikte." },
     voices: { label: "Sesler", blurb: "Klonlanmış ya da tasarlanmış seslerle anlatım ve diyalog." },
+    audiobooks: { label: "Sesli kitaplar", blurb: "Bir taslaktan seslendirme kadrosu atanmış, kontrol edilmiş ve dışa aktarılmış sesli kitaba." },
     forAgents: {
       label: "Yapay zekâ ajanları için",
       blurb: "Kurulum, MCP yapılandırması, tüm araçlar ve API tek sayfada.",

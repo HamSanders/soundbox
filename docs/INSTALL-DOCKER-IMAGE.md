@@ -85,3 +85,14 @@ docker run -d -p 127.0.0.1:17494:17494 -v soundbox-data:/data \
 A proxy that rewrites `Host` to `127.0.0.1` also passes, but forwarding the
 original name and listing it is clearer. See
 [Host checks](./INSTALL-ACCESS.md#host-checks).
+
+## Audiobook import from your own network
+
+Importing an audiobook manuscript from a web address only connects to public
+addresses: loopback, private, link-local and cloud metadata ranges are
+refused, after DNS and on every redirect. To import from a host on your own
+network, list it in `MIRLI_IMPORT_PRIVATE_HOSTS`, or use `*` for any host:
+
+```bash
+docker run -d -p 127.0.0.1:17494:17494 -v soundbox-data:/data   -e MIRLI_IMPORT_PRIVATE_HOSTS=wiki.example.lan   ghcr.io/hamsanders/soundbox:latest
+```

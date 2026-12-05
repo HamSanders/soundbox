@@ -22,6 +22,7 @@ const home: Messages["home"] = {
       sfx: "音效",
       music: "音乐",
       voices: "语音",
+      audiobooks: "有声书",
       gpu: "在你的 GPU 上运行",
       offline: "离线可用",
       openSource: "开源",

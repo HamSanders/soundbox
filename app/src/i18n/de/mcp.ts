@@ -78,6 +78,11 @@ const mcp: Messages["mcp"] = {
         intro:
           "Das Studio, wie die Person es gerade sieht: Playhead, Auswahl, Panels. Änderungen laufen über die Bedienelemente des Studios selbst, also landet jede in ihrem Undo-Verlauf. Dafür muss in der App ein Studio geöffnet sein.",
       },
+      audiobooks: {
+        title: "Hörbücher",
+        intro:
+          "Ein Buch besteht aus Kapiteln, und jedes Kapitel ist eine Story. Manuskript importieren, Text und Kapitel aufräumen, besetzen, Aussprachen korrigieren, vertonen, Musik darunterlegen, dann mastern und exportieren, alles von einem Agenten aus. Ein gelöschtes Buch landet im Papierkorb.",
+      },
     },
   },
   models: {

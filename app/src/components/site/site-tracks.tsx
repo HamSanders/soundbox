@@ -722,7 +722,8 @@ export function SiteCollectionHeader({
 }: {
   tile: ReactNode;
   kicker: ReactNode;
-  title: string;
+  /** Plain text, or an in-place editor (the sound page renames here). */
+  title: ReactNode;
   log: ReactNode;
   lede?: ReactNode;
   children?: ReactNode;

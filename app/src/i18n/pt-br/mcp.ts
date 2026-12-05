@@ -78,6 +78,11 @@ const mcp: Messages["mcp"] = {
         intro:
           "O Studio como a pessoa o vê agora: o cursor de reprodução, a seleção, os painéis. As edições passam pelos próprios controles do Studio, então cada uma entra na pilha de desfazer da pessoa. Exige um Studio aberto no app.",
       },
+      audiobooks: {
+        title: "Audiolivros",
+        intro:
+          "Um livro é feito de capítulos, e cada capítulo é uma história. Importe um manuscrito, organize o texto e os capítulos, escale o elenco, corrija pronúncias, dê voz, coloque música por baixo e depois masterize e exporte, tudo a partir de um agente. Um livro excluído vai para a lixeira.",
+      },
     },
   },
   models: {

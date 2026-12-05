@@ -23,6 +23,7 @@ const home: Messages["home"] = {
       sfx: "効果音",
       music: "音楽",
       voices: "音声",
+      audiobooks: "オーディオブック",
       gpu: "手元の GPU で動作",
       offline: "オフラインで動作",
       openSource: "オープンソース",

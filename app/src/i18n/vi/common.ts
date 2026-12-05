@@ -7,6 +7,7 @@ const common: Messages["common"] = {
     sfx: { label: "Hiệu ứng âm thanh", blurb: "Foley, va chạm, âm thanh giao diện và âm nền từ một prompt." },
     music: { label: "Âm nhạc", blurb: "Nhạc không lời và bài hát có lời, kèm prompt đã tạo ra từng bài." },
     voices: { label: "Giọng nói", blurb: "Lời dẫn và hội thoại từ giọng nhân bản hoặc giọng tự thiết kế." },
+    audiobooks: { label: "Sách nói", blurb: "Từ bản thảo đến sách nói đã phân vai, kiểm tra và xuất file." },
     forAgents: {
       label: "Cho AI agent",
       blurb: "Cài đặt, cấu hình MCP, mọi công cụ và API trên một trang.",

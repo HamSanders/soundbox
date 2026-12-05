@@ -78,6 +78,11 @@ const mcp: Messages["mcp"] = {
         intro:
           "Studio takie, jakie użytkownik widzi w tej chwili: głowica odtwarzania, zaznaczenie, panele. Edycje przechodzą przez własne kontrolki studia, więc każda trafia na jego stos cofania. Wymaga otwartego studia w aplikacji.",
       },
+      audiobooks: {
+        title: "Audiobooki",
+        intro:
+          "Książka to rozdziały, a każdy rozdział to historia. Zaimportuj rękopis, uporządkuj tekst i rozdziały, obsadź role, popraw wymowę, nagraj głosy, podłóż muzykę, a potem zrób mastering i eksport, wszystko z poziomu agenta. Usunięta książka trafia do kosza.",
+      },
     },
   },
   models: {

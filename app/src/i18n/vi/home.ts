@@ -23,6 +23,7 @@ const home: Messages["home"] = {
       sfx: "Hiệu ứng âm thanh",
       music: "Nhạc",
       voices: "Giọng nói",
+      audiobooks: "Sách nói",
       gpu: "Chạy trên GPU của bạn",
       offline: "Dùng được ngoại tuyến",
       openSource: "Mã nguồn mở",

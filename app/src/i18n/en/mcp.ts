@@ -89,6 +89,11 @@ export default {
         intro:
           "The studio as the person sees it right now: the playhead, the selection, the panels. Edits go through the studio's own controls, so each one is on their undo stack. Needs a studio open in the app.",
       },
+      audiobooks: {
+        title: "Audiobooks",
+        intro:
+          "A book is chapters, and each chapter is a story. Import a manuscript, tidy its text and chapters, cast it, fix pronunciations, voice it, lay music under it, then master and export it, all from an agent. A deleted book goes to the trash.",
+      },
     },
   },
   models: {

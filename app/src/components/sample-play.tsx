@@ -36,7 +36,8 @@ export function SamplePlay({
   const { example, playing, progress, failed, toggle } = useExamplePlayer(id);
 
   const m = useMessages().common;
-  const title = m.examples[id] ?? example.title;
+  // A render added after the translations falls back to its English title.
+  const title = (m.examples as Partial<Record<ExampleId, string>>)[id] ?? example.title;
   const credit = `${m.clips.kinds[example.kind]} · ${MODEL_NAMES[example.model] ?? example.model}`;
 
   return (

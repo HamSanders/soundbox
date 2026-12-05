@@ -31,7 +31,7 @@ import { z } from "zod";
 import { bearerHeaders } from "../auth.js";
 import { DEFAULT_HOST, DEFAULT_PORT, VERSION } from "../config.js";
 import { ProgressReporter } from "./progress.js";
-import { MCP_INSTRUCTIONS, summariseSupports } from "./server.js";
+import { MCP_INSTRUCTIONS, summariseSupports, TOOL_ANNOTATIONS } from "./server.js";
 import { envVar } from "../env.js";
 
 const BASE_URL = envVar("MIRLI_URL") || `http://${DEFAULT_HOST}:${DEFAULT_PORT}`;
@@ -153,6 +153,7 @@ export function build(): McpServer {
     "soundbox.enhance_prompt",
     {
       title: "Rewrite a prompt for a sound model",
+      annotations: TOOL_ANNOTATIONS["soundbox.enhance_prompt"],
       description:
         "Rewrite a short or abstract prompt into a concrete, descriptive one, " +
         "grounded in the target model's own prompting conventions if you pass " +
@@ -187,6 +188,7 @@ export function build(): McpServer {
     "soundbox.generate",
     {
       title: "Generate a sound effect",
+      annotations: TOOL_ANNOTATIONS["soundbox.generate"],
       description: "Generate sound effects and save them to the Mirli library.",
       inputSchema: {
         prompt: z
@@ -318,6 +320,7 @@ export function build(): McpServer {
     "soundbox.list_models",
     {
       title: "List sound models",
+      annotations: TOOL_ANNOTATIONS["soundbox.list_models"],
       description:
         "List models with status, licence and `supports` (which of lyrics, negative_prompt, " +
         "seed and the extend / cover / repaint edits each one takes). Check commercial use terms.",
@@ -345,6 +348,7 @@ export function build(): McpServer {
     "soundbox.list_sounds",
     {
       title: "Search the sound library",
+      annotations: TOOL_ANNOTATIONS["soundbox.list_sounds"],
       description: "Search previously generated sounds before generating something new.",
       inputSchema: {
         q: z.string().optional(),
@@ -366,7 +370,12 @@ export function build(): McpServer {
 
   mcp.registerTool(
     "soundbox.get_sound",
-    { title: "Get one sound", description: "Fetch a single sound by id.", inputSchema: { sound_id: z.string() } },
+    {
+      title: "Get one sound",
+      annotations: TOOL_ANNOTATIONS["soundbox.get_sound"],
+      description: "Fetch a single sound by id.",
+      inputSchema: { sound_id: z.string() },
+    },
     async ({ sound_id }) =>
       await report("soundbox.get_sound", { sound_id }, clientOf(), async (rep) => {
         rep.sound_ids = [sound_id];
@@ -378,6 +387,7 @@ export function build(): McpServer {
     "soundbox.delete_sound",
     {
       title: "Delete a sound",
+      annotations: TOOL_ANNOTATIONS["soundbox.delete_sound"],
       description: "Permanently delete a sound and its audio file.",
       inputSchema: { sound_id: z.string() },
     },

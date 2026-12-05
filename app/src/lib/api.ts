@@ -899,8 +899,34 @@ export interface Sound {
    *  dialogues and non-speech sounds. The library tile uses it to show the
    *  voice's avatar where a music track shows its cover. */
   voice_id?: string | null;
+  /** The server's automatic quality check: silent, clipped or blown-out
+   *  renders. Null/absent for sounds it never ran on (older sounds, imports,
+   *  stems, splits and mixes). */
+  qa?: SoundQa | null;
   /** When it went to the trash, or null. Lists leave trashed sounds out. */
   deleted_at?: string | null;
+}
+
+/** What the automatic check found about one sound (server `audio/qa.ts`). */
+export interface SoundQa {
+  /** "fail" is broken for a listener; "warn" is off but may be intended. */
+  verdict: "pass" | "warn" | "fail";
+  /** Plain-language reasons, failures first. */
+  reasons: string[];
+  lufs: number | null;
+  true_peak_db: number | null;
+  overs: number;
+  flat_tops: number;
+  silence: number;
+  dc_offset: number;
+  clicks: number;
+  /** A failed first take was thrown away and this is the second. */
+  retried?: boolean;
+  retry_reasons?: string[];
+  /** For speech, when a transcription model is installed: the script against
+   *  what it heard. `wer` is the word error rate, 0 is word for word. */
+  speech?: { wer: number; lines_checked: number; model: string };
+  version: number;
 }
 
 export type SoundEditOp =

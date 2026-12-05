@@ -180,6 +180,25 @@ export interface SoundResult {
    *  separation. Absent for everything else, including edits, whose names
    *  carry a parenthesised suffix too. */
   stem_name?: string;
+  /** The automatic quality check, or null for a sound it never ran on
+   *  (made before the check existed, or an import, stem, split or mix). */
+  quality: SoundQuality | null;
+}
+
+/** What the automatic check found, cut down to what an agent acts on. */
+export interface SoundQuality {
+  /** "fail": broken for a listener (silent, clipped, blown out). Regenerate it.
+   *  "warn": off but maybe intended (hot, quiet, clicks). Listen before using it.
+   *  "pass": no mechanical fault found. */
+  verdict: "pass" | "warn" | "fail";
+  reasons: string[];
+  lufs: number | null;
+  true_peak_db: number | null;
+  /** True when Mirli already threw away one failed take and made this one. */
+  retried: boolean;
+  /** For speech, when a transcription model is installed: how far what it
+   *  heard was from the script (word error rate, 0 is word for word). */
+  speech_wer?: number;
 }
 
 export interface GenerateResult {
@@ -323,6 +342,16 @@ function toResult(
     tags: sound.tags,
     parent_id: sound.parent_id ?? null,
     stem_name: separators?.has(sound.model) ? stemNameOf(sound) : undefined,
+    quality: sound.qa
+      ? {
+          verdict: sound.qa.verdict,
+          reasons: sound.qa.reasons,
+          lufs: sound.qa.lufs,
+          true_peak_db: sound.qa.true_peak_db,
+          retried: sound.qa.retried ?? false,
+          speech_wer: sound.qa.speech?.wer,
+        }
+      : null,
   };
 }
 
@@ -379,7 +408,9 @@ export const MCP_TOOLS: McpToolInfo[] = [
     title: "Generate a sound effect",
     description:
       "Generate one or more sound effects from a text description and save " +
-      "them to the Mirli library. Blocks until the audio is on disk.",
+      "them to the Mirli library. Blocks until the audio is on disk. Each " +
+      "sound carries a `quality` report from Mirli's automatic check; a " +
+      "`fail` verdict (silent, clipped, blown out) means regenerate it.",
     calls: 0,
   },
   {
@@ -423,7 +454,9 @@ export const MCP_TOOLS: McpToolInfo[] = [
   {
     name: "soundbox.get_sound",
     title: "Get one sound",
-    description: "Fetch a single sound by id, including its absolute file path.",
+    description:
+      "Fetch a single sound by id, including its absolute file path and its " +
+      "`quality` report (pass, warn or fail, with reasons).",
     calls: 0,
   },
   {

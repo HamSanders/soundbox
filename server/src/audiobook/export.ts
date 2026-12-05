@@ -320,7 +320,17 @@ export class AudiobookExportService {
       this.store.deleteMasters(scope.chapter_ids);
       // Hooks run before the book row goes, so check again once it has.
       const all = this.books.getBook(scope.book_id)?.chapters.length === scope.chapter_ids.length;
-      if (all) setTimeout(() => this.sweepOrphans(), 2000).unref();
+      // The database may be closed by then (shutdown, a test's teardown):
+      // the sweep is housekeeping, so it waits for the next start instead.
+      if (all) {
+        setTimeout(() => {
+          try {
+            this.sweepOrphans();
+          } catch {
+            /* closed; sweepOrphans runs again on the next start */
+          }
+        }, 2000).unref();
+      }
     });
   }
 

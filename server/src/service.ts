@@ -14,7 +14,6 @@ import { basename, join, resolve, extname } from "node:path";
 import * as dsp from "./audio/dsp.js";
 import * as qa from "./audio/qa.js";
 import type { GenerationModel } from "./models/types.js";
-import * as rack from "./audio/rack.js";
 import { partGapS, type SpokenPart } from "./audiobook/dialogue-parts.js"; // [audiobooks:voice]
 import { extendWindowed as extendInPasses } from "./audio/extendWindowed.js";
 import * as reference from "./audio/reference.js";

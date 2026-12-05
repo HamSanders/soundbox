@@ -38,9 +38,9 @@ import { GROUPS, SiteHeader } from "./site-header";
 // (the app starts on Pixel). Browser only: the prerender draws no background.
 if (typeof window !== "undefined") preferBackground("liquid");
 
-/** /sfx and /music: pages that draw their own panels and dock a player. */
+/** /sfx, /music and /voices: pages that draw their own panels and dock a player. */
 function drawsOwnPanel(pathname: string): boolean {
-  return /^\/(sfx|music)(\/|$)/.test(pathname);
+  return /^\/(sfx|music|voices)(\/|$)/.test(pathname);
 }
 
 /** /music and its track pages: the dock is open (a track loaded) on arrival. */

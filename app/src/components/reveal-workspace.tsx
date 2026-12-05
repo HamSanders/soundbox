@@ -20,10 +20,10 @@
  *   - **The right-click menu really opens**, on the clips, positioned at the
  *     pointer, with the items `story-timeline.tsx` actually shows.
  *
- * Each step is a real working setup rather than a decorative permutation:
- * writing, arranging, mixing, asking, and the narrow-screen case where the
- * columns stack instead of shrinking. The widths in `SETUPS` are the ones the
- * app itself defaults to (20/20) or that the work in question wants.
+ * Each step is a real working setup: the default, writing and mixing. The
+ * widths in `SETUPS` are the ones the app itself defaults to (20/20) or that
+ * the work in question wants. `stacked` (the narrow-screen layout) is still
+ * drawn if a setup asks for it; none does since the copy was cut down.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -69,9 +69,9 @@ interface Setup extends StageStep {
 
 const SETUPS: Setup[] = [
   {
-    title: "The default",
+    title: "Default",
     detail:
-      "Script on the left, timeline in the middle, chat on the right, each column at 20%. Drag either divider. The handles below work and are clamped between 12% and 45% a side, the same as in the app.",
+      "The script on the left, the timeline in the middle and chat on the right.",
     left: "script",
     right: "chat",
     leftPct: 20,
@@ -80,39 +80,20 @@ const SETUPS: Setup[] = [
   {
     title: "Writing",
     detail:
-      "Give the script room and close everything else. The lines hold their place on the timeline while you write them, before any of them is voiced.",
+      "When you're writing, widen the script and close everything else. Your lines keep their place on the timeline even before they're voiced.",
     left: "script",
     right: null,
     leftPct: 42,
     rightPct: 20,
   },
   {
-    title: "Arranging",
-    detail:
-      "Both columns closed and the timeline across the full width. The timeline is a panel like the others and can be closed too, for example while you write.",
-    left: null,
-    right: null,
-    leftPct: 20,
-    rightPct: 20,
-  },
-  {
     title: "Mixing",
     detail:
-      "The device rack on the right, per track. There are eight kinds (compressor, eq, reverb, delay, distortion, gate, limiter and autotune), so the narration lane can be compressed while the music under it is ducked.",
+      "When you're mixing, open the effects rack. Each track gets its own effects, from compressor and EQ to reverb, delay and autotune.",
     left: null,
     right: "devices",
     leftPct: 20,
     rightPct: 34,
-  },
-  {
-    title: "On a narrow screen",
-    detail:
-      "Below the layout's breakpoint the columns stop flanking the timeline and stack under it. The same panels stay open, in one column instead of three.",
-    left: "library",
-    right: "sample",
-    leftPct: 20,
-    rightPct: 20,
-    stacked: true,
   },
 ];
 
@@ -233,9 +214,8 @@ export function RevealWorkspace() {
   return (
     <ScrollStage
       id="workspace"
-      eyebrow="Panels and gestures"
-      title="A workspace you rearrange"
-      intro="Every part of the studio is a panel you open, close or drag wider. The dividers below work, and right-clicking a clip opens its menu."
+      title="Lay it out the way you work"
+      intro="The script, timeline, chat, library and effects each live in their own panel. Open the ones you need, close the rest and drag the dividers to give any of them more room."
       steps={SETUPS}
       layout="centered"
       lane={4}
@@ -306,7 +286,7 @@ function Workspace({ setup, step }: { setup: Setup; step: number }) {
 
   return (
     <figure className="border-border/60 bg-card/80 overflow-hidden rounded-xl border shadow-sm">
-      <WindowChrome label="Studio: panels open, close and resize" />
+      <WindowChrome label="Studio" />
 
       <div
         ref={rowRef}
@@ -385,9 +365,9 @@ function Workspace({ setup, step }: { setup: Setup; step: number }) {
       </div>
 
       <p className="border-border/60 text-muted-foreground border-t px-3 py-2 text-[11px]">
-        Drag a divider. Right-click a clip.{" "}
+        Try dragging a divider or right-clicking a clip.{" "}
         <span className="opacity-70">
-          Extend and Cover appear only when the clip&rsquo;s model supports them.
+          Extend and Cover only show up when the clip&rsquo;s model can do them.
         </span>
       </p>
     </figure>

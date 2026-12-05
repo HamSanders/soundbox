@@ -324,6 +324,29 @@ export function McpPage() {
           <div className="mt-6">
             <ExampleTranscript />
           </div>
+          <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed">
+            For a longer run, see{" "}
+            <Link to="/blog/bring-your-games-to-life" className="text-primary underline underline-offset-4">
+              Claude Code making six sounds for a Godot game
+            </Link>
+            , with the real calls, a jingle that failed and the retake.
+          </p>
+        </section>
+
+        {/* ---------------------------------------------------------- skills */}
+        <section className="mt-16 border-t pt-12">
+          <h2 className="font-heading text-2xl font-semibold tracking-tight">Skills</h2>
+          <p className="text-muted-foreground mt-3 max-w-2xl leading-relaxed">
+            Mirli also ships three agent skills. One makes single sound effects, one writes and
+            voices scenes and stories, and one does a full sound pass: it reads a game's code, works
+            out every sound it needs, generates them and wires them in. Install them from the
+            app's Agents page, or with <C>soundbox skills install</C>, and Claude Code picks them up.
+            Cursor and Codex take the same skills.{" "}
+            <Link to="/docs/mcp-skills" className="text-primary underline underline-offset-4">
+              How skills work
+            </Link>
+            .
+          </p>
         </section>
 
         {/* ----------------------------------------------------------- tools */}

@@ -3,7 +3,7 @@ title: Point your agent at Mirli
 description: Mirli's MCP tools hand your agent a file path on your own disk, and connecting one takes a single line of config.
 date: 2026-08-25
 updated: 2026-11-04
-author: Mirli
+author: Anthony Saviano
 tags: [mcp, agents]
 draft: false
 image: /blog/point-your-agent-at-soundbox.jpg

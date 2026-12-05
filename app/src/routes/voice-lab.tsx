@@ -106,6 +106,7 @@ import {
   useVoices,
   qk,
 } from "@/lib/queries";
+import { SING_ENABLED } from "@/lib/features";
 import type { Job, Model, Voice } from "@/lib/api";
 import { voiceReferenceError } from "@/lib/voice-reference";
 
@@ -761,6 +762,11 @@ export function VoiceLabPage() {
               if (picked) importer.mutate(picked);
             }}
           />
+          {SING_ENABLED && (
+            <Button variant="ghost" asChild>
+              <Link to="/voice/singing">Singing voices</Link>
+            </Button>
+          )}
           <Button asChild>
             <Link to="/voice/new">
               <PlusIcon />

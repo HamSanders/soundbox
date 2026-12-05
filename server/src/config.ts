@@ -411,6 +411,12 @@ export class Paths {
    *  corner of `sounds/`: these are derived, disposable, and a user clearing
    *  artwork should never risk the audio it was made for. */
   readonly artwork: string;
+  /** Trained singing voices' model files, one folder per voice
+   *  (`<id>/model.pth`, `<id>/model.index`). Per profile, like the voices. */
+  readonly voiceModels: string;
+  /** Helper environments that are not models: the RVC voice trainer's Python
+   *  install lives in `runtimes/rvc-train`. Shared by every profile. */
+  readonly runtimes: string;
   readonly settingsFile: string;
 
   constructor(root: string, base: string = root, soundsDir?: string | null) {
@@ -427,6 +433,8 @@ export class Paths {
     // or send the next generation off to download them again.
     this.models = join(base, "models");
     this.artwork = join(root, "artwork");
+    this.voiceModels = join(root, "voice-models");
+    this.runtimes = join(base, "runtimes");
     this.settingsFile = join(root, "settings.json");
   }
 

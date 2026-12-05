@@ -12,7 +12,7 @@ title: Only if the post does not open with its own `# Heading`
 description: The index card's line, and the page's meta description. Under ~155 characters.
 date: 2026-08-25
 updated: 2026-08-26
-author: Mirli
+author: Anthony Saviano
 tags: [engineering, audio.cpp]
 draft: true
 image: /blog/why-audio-cpp.jpg
@@ -21,6 +21,11 @@ image: /blog/why-audio-cpp.jpg
 
 `description`, `date` and `author` are required. `tags` defaults to empty and
 `draft` to false. Everything else is optional.
+
+`author` is a person's name. A name listed in `src/blog/authors.ts` gets its
+role in the byline ("Anthony Saviano, founder") and is credited as a `Person`
+in the page's structured data, with Mirli as the publisher. Any other name is
+credited to the organization. Add yourself there before your first post.
 
 The parser is deliberately small — `plugins/frontmatter.ts` — and it throws
 rather than guesses. An unknown key is an error, because `drafts: true` is a

@@ -257,55 +257,63 @@ function Hero() {
 /* ------------------------------------------------------------ what it makes */
 
 /**
- * The three things the app makes, one sentence each, each handing off to the
- * page that covers it in full. The hero already plays one of each, so these
- * cards carry no players of their own; the headings are the plain phrases
- * people search for.
+ * A quiet beat between agents and the studio: one plain line and a row of
+ * chips. The hero already plays one of each kind of sound, so this only says
+ * what Mirli makes and hands off: the first three chips are links to the
+ * pages that cover each in full, the rest are plain facts. It used to be three
+ * picture cards, which made the top of the page compete with itself.
  */
-const MAKES: { art: ArtSlot; title: string; body: string; href: string; cta: string }[] = [
-  {
-    art: "sfx",
-    title: "Sound effects",
-    body: "Describe the material, the action and the space, and get a WAV with its prompt and seed kept beside it.",
-    href: "/sfx",
-    cta: "Browse sound effects",
-  },
-  {
-    art: "music",
-    title: "Music, with or without lyrics",
-    body: "A style prompt makes an instrumental. Add a lyric sheet and a model that sings does the rest.",
-    href: "/music",
-    cta: "Listen to the tracks",
-  },
-  {
-    art: "voice",
-    title: "Text to speech and voice cloning",
-    body: "Read a script aloud, or clone a voice from a short clip and cast it across the lines of a script.",
-    href: "/voices",
-    cta: "How voices work",
-  },
+const MAKES: { label: string; href?: string }[] = [
+  { label: "Sound effects", href: "/sfx" },
+  { label: "Music", href: "/music" },
+  { label: "Voices", href: "/voices" },
+  { label: "Runs on your GPU" },
+  { label: "Works offline" },
+  { label: "Open source" },
 ];
+
+const CHIP = "inline-flex h-8 items-center rounded-full border px-3.5 text-sm";
 
 function WhatItMakes() {
   return (
-    <Section id="what" labelledBy="what-heading">
-      <SectionHead id="what-heading" eyebrow="What it makes" title="AI sound effects, music and voices" />
-      <ul className="mt-8 grid gap-x-8 gap-y-12 md:grid-cols-3">
-        {MAKES.map((m) => (
-          <li key={m.title} className="flex flex-col gap-3">
-            <SiteArt slot={m.art} shape="card" />
-            <h3 className="text-base font-semibold tracking-tight">{m.title}</h3>
-            <p className="text-muted-foreground text-sm leading-relaxed">{m.body}</p>
-            <Link
-              to={m.href}
-              className="text-muted-foreground hover:text-foreground mt-auto pt-2 text-sm underline underline-offset-4"
-            >
-              {m.cta}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Section>
+    <section
+      id="what"
+      aria-labelledby="what-heading"
+      className="border-border/60 border-t px-4 py-24 sm:py-32"
+    >
+      <div className="mx-auto w-full max-w-3xl text-center">
+        {/* The site sets every h2 as a display title (site/src/site.css), and
+            this beat is meant to be quiet, so the heading is for screen
+            readers and the visible line is plain text. */}
+        <h2 id="what-heading" className="sr-only">
+          AI sound effects, music and voices
+        </h2>
+        <p className="text-muted-foreground text-lg leading-relaxed text-balance sm:text-xl">
+          AI sound effects, music and voices, made on your own computer.
+        </p>
+        <ul className="mt-8 flex flex-wrap justify-center gap-2">
+          {MAKES.map((m) => (
+            <li key={m.label}>
+              {m.href ? (
+                <Link
+                  to={m.href}
+                  className={cn(
+                    CHIP,
+                    "border-border-strong text-foreground hover:bg-accent focus-visible:ring-ring/50 outline-none transition-colors focus-visible:ring-3",
+                  )}
+                >
+                  {m.label}
+                </Link>
+              ) : (
+                <span className={cn(CHIP, "border-border/60 text-muted-foreground")}>
+                  {m.label}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -354,6 +362,15 @@ function ForAgents() {
           <div className="mt-6 max-w-3xl">
             <Code label="Claude Code">{MCP_ADD}</Code>
           </div>
+          <p className="text-muted-foreground mt-6 max-w-2xl leading-relaxed">
+            Or hand it the whole job. Mirli ships three agent skills for Claude Code, so one
+            sentence like &ldquo;add sound to my game&rdquo; gets you a list of the sounds it
+            needs, each one generated and wired in. You review what it did.{" "}
+            <Link to="/blog/bring-your-games-to-life" className="text-foreground underline underline-offset-4">
+              Watch Claude Code do it in a Godot game
+            </Link>
+            .
+          </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <Link to="/mcp">Connect an agent</Link>
@@ -583,6 +600,22 @@ function Footer() {
               </Link>
             </li>
             <li>
+              <a
+                href="mailto:investors@mirli.app"
+                className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
+              >
+                Investors
+              </a>
+            </li>
+            <li>
+              <Link
+                to="/docs/privacy"
+                className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
+              >
+                Privacy
+              </Link>
+            </li>
+            <li>
               <Link
                 to="/docs/install"
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
@@ -665,9 +698,9 @@ export function WelcomePage() {
       <main id="main">
         <Hero />
 
+        <ForAgents />
         <WhatItMakes />
         <Studio />
-        <ForAgents />
         <Compare />
         <Questions />
         <Download />

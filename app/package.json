@@ -21,6 +21,7 @@
     "dev:mock": "cross-env VITE_MOCK=1 vite",
     "dev:mock:sandboxed": "cross-env VITE_MOCK=1 VITE_MOCK_SANDBOXED=1 vite",
     "dev:mock:no-runtime": "cross-env VITE_MOCK=1 VITE_MOCK_NO_AUDIOCPP=1 vite",
+    "dev:mock:old-runtime": "cross-env VITE_MOCK=1 VITE_MOCK_OLD_AUDIOCPP=1 vite",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },
   "dependencies": {
@@ -38,9 +39,9 @@
     "lucide-react": "^1.80.0",
     "next-themes": "^0.4.6",
     "radix-ui": "^1.8.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.2",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-router-dom": "^7.18.7",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.1",
     "tailwindcss": "^4.3.3",

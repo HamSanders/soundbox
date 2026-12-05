@@ -7,19 +7,22 @@
  * so the app learns it without asking GitHub itself: one request a day, made
  * only when the person has update checks on.
  *
- * What it keeps: a count per day, per version, per platform
- * (`installs:2026-11-17` → `0.5.1|win32-x64` = 412). Nothing else is written.
- * The request has no install id, no cookie and no body, and the version and
- * platform are checked against a strict pattern before they are used as a key,
- * so the counter cannot be filled with junk. The caller's address is visible to
- * Vercel, as for any request, and this code never reads or stores it.
+ * What it keeps: a count per day, per version, per platform (a row
+ * `2026-11-17 | 0.5.1 | win32-x64 | 412` in `metrics.update_checks`). Nothing
+ * else is written. The request has no install id, no cookie and no body, and
+ * the version and platform are checked against a strict pattern before they
+ * are stored, so the counter cannot be filled with junk. The caller's address
+ * is visible to Vercel, as for any request, and this code never reads or
+ * stores it.
  *
- * Counting is best effort. With no store configured, or when the store is
- * down, the caller still gets its answer: an update check must never fail
- * because the counter did.
+ * Counting is best effort. With no database configured, or when it is down,
+ * the caller still gets its answer: an update check must never fail because
+ * the counter did.
  *
- * Store: any Upstash-compatible Redis REST endpoint (Vercel Marketplace →
- * Upstash). Read it back with `HGETALL installs:<date>`; see docs/RELEASING.md.
+ * Store: the Postgres database the Vercel project already has (Neon, through
+ * `DATABASE_URL`), spoken to over Neon's HTTPS query endpoint so the function
+ * needs no driver. The table lives in its own `metrics` schema and is created
+ * on first use. Read it back through /api/counts (api/counts.ts).
  *
  * The response is never cached (`no-store`): a cached answer would hide the
  * request from the counter.
@@ -28,7 +31,6 @@
 const REPO = "HamSanders/soundbox";
 const PLATFORMS = new Set(["win32-x64", "darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64"]);
 const VERSION_RE = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
-const KEEP_SECONDS = 60 * 60 * 24 * 400;
 const LATEST_TTL_MS = 5 * 60 * 1000;
 /** How long a warm instance reuses a star count. The app's star button
  *  refreshes every few minutes through /api/stars (api/stars.ts), so this
@@ -94,23 +96,62 @@ export async function starCount(deps: Deps): Promise<number | null> {
   }
 }
 
+const SETUP = [
+  "create schema if not exists metrics",
+  `create table if not exists metrics.update_checks (
+     day date not null,
+     version text not null,
+     platform text not null,
+     count integer not null default 0,
+     primary key (day, version, platform))`,
+];
+
+/** Run statements in one transaction on Neon's HTTPS endpoint
+ *  (`https://api.<host>/sql`, the protocol of @neondatabase/serverless).
+ *  Returns the rows of each statement as objects, or throws. */
+export async function sql(
+  deps: Deps,
+  queries: { query: string; params?: unknown[] }[],
+): Promise<Record<string, unknown>[][]> {
+  const conn = deps.env.DATABASE_URL ?? deps.env.POSTGRES_URL;
+  if (!conn) throw new Error("no database configured");
+  const host = new URL(conn).hostname.replace(/^[^.]+\./, "api.");
+  const res = await deps.fetch(`https://${host}/sql`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "neon-connection-string": conn },
+    body: JSON.stringify({
+      queries: queries.map((q) => ({ query: q.query, params: (q.params ?? []).map(String) })),
+    }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`database answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const body = (await res.json()) as { results: { rows: Record<string, unknown>[] }[] };
+  return body.results.map((r) => r.rows);
+}
+
+/** Create the table if it is not there yet. Cheap enough to run whenever a
+ *  write fails, which is how the first write of a fresh database sets it up. */
+export async function setup(deps: Deps): Promise<void> {
+  await sql(deps, SETUP.map((query) => ({ query })));
+}
+
 async function count(deps: Deps, version: string, platform: string): Promise<void> {
-  const url = deps.env.UPSTASH_REDIS_REST_URL ?? deps.env.KV_REST_API_URL;
-  const token = deps.env.UPSTASH_REDIS_REST_TOKEN ?? deps.env.KV_REST_API_TOKEN;
-  if (!url || !token) return;
-  const key = `installs:${new Date(deps.now()).toISOString().slice(0, 10)}`;
+  if (!deps.env.DATABASE_URL && !deps.env.POSTGRES_URL) return;
+  const day = new Date(deps.now()).toISOString().slice(0, 10);
+  const add = [{
+    query: `insert into metrics.update_checks (day, version, platform, count) values ($1, $2, $3, 1)
+            on conflict (day, version, platform) do update set count = metrics.update_checks.count + 1`,
+    params: [day, version, platform],
+  }];
   try {
-    await deps.fetch(`${url.replace(/\/$/, "")}/pipeline`, {
-      method: "POST",
-      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify([
-        ["HINCRBY", key, `${version}|${platform}`, 1],
-        ["EXPIRE", key, KEEP_SECONDS],
-      ]),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
+    await sql(deps, add);
   } catch {
-    // Best effort, by design.
+    try {
+      await setup(deps);
+      await sql(deps, add);
+    } catch {
+      // Best effort, by design.
+    }
   }
 }
 

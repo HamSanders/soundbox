@@ -104,9 +104,9 @@ export function PlatformPicker({ className }: { className?: string }) {
         })}
       </ul>
       <p className="text-muted-foreground mt-3 text-xs">
-        On Linux,{" "}
-        <a className="underline underline-offset-4" href={`${REPO_URL}#run-from-source`}>
-          run it from source
+        On Linux, get the AppImage or .deb from the{" "}
+        <a className="underline underline-offset-4" href={LATEST_RELEASE_URL}>
+          latest release
         </a>
         . Older builds are on the{" "}
         <a className="underline underline-offset-4" href={`${REPO_URL}/releases`}>

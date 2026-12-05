@@ -29,6 +29,7 @@ import type {
   Story,
   StorySegment,
   StoryTrack,
+  VcControls,
   Voice,
 } from "./api";
 import { createDevice } from "./devices";
@@ -56,6 +57,7 @@ interface CatalogRow {
   task?: Model["task"];
   voice_ids?: string[];
   requires_voice_reference?: boolean;
+  vc_controls?: Partial<VcControls>;
   gated?: boolean;
   verified?: boolean;
 }
@@ -99,6 +101,10 @@ function license(of: CatalogRow): LicenseInfo {
 
 /** A catalogue row as the server reports it: the same defaults
  *  `server/src/models/audiocpp.ts` fills in. */
+export function catalogModel(id: string, status: ModelStatus): Model {
+  return toModel(id, status);
+}
+
 function toModel(id: string, status: ModelStatus): Model {
   const r = row(id);
   return {
@@ -114,6 +120,17 @@ function toModel(id: string, status: ModelStatus): Model {
     task: r.task ?? "gen",
     voice_ids: [...(r.voice_ids ?? [])],
     requires_voice_reference: r.requires_voice_reference ?? false,
+    vc_controls: r.vc_controls
+      ? {
+          voice_reference: r.vc_controls.voice_reference ?? true,
+          voice_option: r.vc_controls.voice_option ?? null,
+          voice_model_option: r.vc_controls.voice_model_option ?? null,
+          voice_index_option: r.vc_controls.voice_index_option ?? null,
+          semitones_option: r.vc_controls.semitones_option ?? null,
+          strength: r.vc_controls.strength ?? null,
+          singing: r.vc_controls.singing ?? false,
+        }
+      : null,
     category: r.category,
     max_duration_s: r.max_duration_s,
     sample_rate: r.sample_rate,

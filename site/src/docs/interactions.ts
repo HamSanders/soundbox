@@ -11,6 +11,8 @@
 
 import { useEffect, type RefObject } from "react";
 
+import { track } from "../lib/analytics";
+
 const STORAGE_KEY = "mirli.docs.tab";
 
 function rememberTab(label: string): void {
@@ -46,6 +48,8 @@ function selectTab(root: HTMLElement, label: string): void {
 
 async function copyCode(button: HTMLButtonElement): Promise<void> {
   const code = button.closest(".doc-code")?.querySelector("pre")?.textContent ?? "";
+  // Counted on the click: the reader meant to copy even if the clipboard refuses.
+  track("copy_code", { snippet: code.trim().split("\n")[0]?.slice(0, 80) });
   try {
     await navigator.clipboard.writeText(code.replace(/\n$/, ""));
     button.textContent = "Copied";

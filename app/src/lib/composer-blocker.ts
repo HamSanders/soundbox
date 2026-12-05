@@ -54,6 +54,12 @@ export function composerBlocker(input: {
         link: { to: "/models", label: "Download it in Models" },
       };
     case "needs_runtime":
+      if (model.runtime_outdated) {
+        return {
+          sentence: `${model.name} needs audio.cpp ${model.min_runtime_version ?? "a newer version"} or newer.`,
+          link: { to: "/models", label: "Update the runtime in Models" },
+        };
+      }
       return {
         sentence: model.extras.length
           ? `${model.name} is downloaded, but this server has no runtime for it (needs ${model.extras.join(", ")}).`

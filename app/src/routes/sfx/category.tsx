@@ -41,7 +41,7 @@ import {
   useSiteAudio,
 } from "@/components/site/site-tracks";
 import type { SiteRailGroup } from "@/components/site/site-tracks";
-import { ProjectThumb } from "@/components/project-thumb";
+import { DuskTile } from "@/components/site/dusk-tile";
 import { formatDuration } from "@/lib/format";
 import { MarketingLink } from "@/components/marketing-link";
 import { SeoHead, breadcrumbJsonLd, faqJsonLd } from "@/components/seo-head";
@@ -134,7 +134,7 @@ function CategoryBody({ category }: { category: PublishedCategory }) {
               className="size-full object-cover"
             />
           ) : (
-            <ProjectThumb name={category.name} className="size-full [&>span]:text-4xl" />
+            <DuskTile name={category.name} className="size-full" />
           )
         }
         kicker="Sound effect collection"

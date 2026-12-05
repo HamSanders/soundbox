@@ -51,8 +51,10 @@ import {
   type ModelInfo,
   type ModelSupports,
   type LicenseInfo,
+  type VcControls,
 } from "../schemas.js";
-import { BIN_ENV, binaryOverride, detectBackend, findBinary } from "./audiocppBinary.js";
+import { BIN_ENV, binaryOverride, detectBackend, findBinary, isManagedPath, runtimeVersion } from "./audiocppBinary.js";
+import { describeVersion, meetsMinimum, normalizeVersion, type RuntimeVersion } from "./audiocppVersion.js";
 import { knownStreamingFamilies, refreshStreamingFamilies } from "./audiocppModes.js";
 import { explainEspeakFailure, withEspeakEnv } from "./espeak.js";
 import { paramsFor } from "./params.js";
@@ -112,6 +114,14 @@ export interface ModelSpec {
    * definition names no upstream package.
    */
   audiocpp_package_id: string | null;
+  /**
+   * The oldest audio.cpp release that runs this entry: the first upstream tag
+   * whose `model_specs/<family>.json` lists `audiocpp_package_id`. Older
+   * runtimes reject the family ("unsupported model family hint"), so Mirli
+   * checks this first and asks for an update instead. Null when every runtime
+   * Mirli has installed (0.6.1 onwards) can run it.
+   */
+  min_audiocpp_version: string | null;
   /**
    * The folder name audio.cpp installs this package into, relative to the
    * models root — e.g. "Stable-Audio-3-Small-SFX-GGUF", or the two-segment
@@ -251,6 +261,10 @@ export interface ModelSpec {
    * VoiceConversion" rather than falling back to any default, so this is data
    * worth catching before the subprocess runs, not just a nicety. */
   requires_voice_reference: boolean;
+  /** For a "vc" family: which request options steer a conversion (voice,
+   *  pitch, strength). Null when nobody has mapped them; convert() then sends
+   *  only the clip and the reference. See VcControls. */
+  vc_controls: VcControls | null;
   /**
    * Whether this family requires its prompt to be speaker-tagged, i.e. every
    * line prefixed `Speaker N:`.
@@ -318,6 +332,7 @@ interface RawEntry {
   description: string;
   family: string;
   audiocpp_package_id?: string;
+  min_audiocpp_version?: string;
   audiocpp_target_dir?: string;
   audiocpp_strip_prefix?: string;
   category: "sfx" | "music" | "voice" | "utility";
@@ -341,6 +356,7 @@ interface RawEntry {
   cli_task?: string;
   voice_ids?: string[];
   requires_voice_reference?: boolean;
+  vc_controls?: Partial<VcControls>;
   lyrics_required?: boolean;
   duration_option?: string;
   edit_routes?: Partial<Record<EditKind, string>>;
@@ -413,6 +429,7 @@ function specReader(raw: RawCatalog, source: "builtin" | "custom") {
     description: entry.description,
     family: entry.family,
     audiocpp_package_id: entry.audiocpp_package_id ?? null,
+    min_audiocpp_version: normalizeVersion(entry.min_audiocpp_version),
     audiocpp_target_dir: entry.audiocpp_target_dir ?? null,
     audiocpp_strip_prefix: entry.audiocpp_strip_prefix ?? null,
     category: entry.category,
@@ -441,6 +458,7 @@ function specReader(raw: RawCatalog, source: "builtin" | "custom") {
     cli_task: entry.cli_task ?? entry.task ?? "gen",
     voice_ids: [...(entry.voice_ids ?? [])],
     requires_voice_reference: entry.requires_voice_reference ?? false,
+    vc_controls: entry.vc_controls ? vcControls(entry.vc_controls) : null,
     lyrics_required: entry.lyrics_required ?? false,
     duration_option: entry.duration_option ?? null,
     edit_routes: entry.edit_routes ?? {},
@@ -451,6 +469,153 @@ function specReader(raw: RawCatalog, source: "builtin" | "custom") {
     verified: source === "builtin" ? (entry.verified ?? false) : false,
     source,
   });
+}
+
+/** A catalog `vc_controls` block with every field present. */
+function vcControls(raw: Partial<VcControls>): VcControls {
+  return {
+    voice_reference: raw.voice_reference ?? true,
+    voice_option: raw.voice_option ?? null,
+    voice_model_option: raw.voice_model_option ?? null,
+    voice_index_option: raw.voice_index_option ?? null,
+    semitones_option: raw.semitones_option ?? null,
+    strength: raw.strength ?? null,
+    singing: raw.singing ?? false,
+  };
+}
+
+/** Who a conversion should sound like. Exactly one of these is used, in the
+ *  order a family can take them: a trained checkpoint, a packaged voice, a
+ *  reference clip. */
+export interface VcTarget {
+  /** A reference clip, for zero-shot families (Seed-VC). */
+  refPath?: string | null;
+  /** One of the package's own `voice_ids` (RVC's shipped voices). */
+  voiceId?: string | null;
+  /** A user-trained checkpoint and, optionally, its retrieval index. */
+  modelPath?: string | null;
+  indexPath?: string | null;
+}
+
+export interface VcSettings {
+  /** Whole semitones; 0 leaves the pitch alone. */
+  semitones?: number;
+  /** 0-1, onto the family's strength knob; null keeps its default. */
+  strength?: number | null;
+}
+
+/**
+ * The `--request-option` pairs one conversion sends, on top of the catalog's
+ * fixed `request_options`.
+ *
+ * Pure, so the mapping is testable without a binary. A setting the family has
+ * no knob for is refused rather than dropped: a pitch shift that silently did
+ * nothing would be worse than an error that says so.
+ */
+export function convertRequestOptions(
+  spec: Pick<ModelSpec, "name" | "request_options" | "vc_controls" | "voice_ids">,
+  target: VcTarget,
+  settings: VcSettings = {},
+): Record<string, string> {
+  const options: Record<string, string> = { ...spec.request_options };
+  const c = spec.vc_controls;
+  if (target.modelPath) {
+    if (!c?.voice_model_option) {
+      throw new ModelError(`${spec.name} cannot load a trained voice model.`);
+    }
+    options[c.voice_model_option] = target.modelPath;
+    if (target.indexPath && c.voice_index_option) options[c.voice_index_option] = target.indexPath;
+  } else if (target.voiceId) {
+    if (!c?.voice_option) throw new ModelError(`${spec.name} ships no voices to pick from.`);
+    if (!spec.voice_ids.includes(target.voiceId)) {
+      throw new ModelError(
+        `${spec.name} has no voice '${target.voiceId}' (it has ${spec.voice_ids.join(", ")}).`,
+      );
+    }
+    options[c.voice_option] = target.voiceId;
+  } else if (target.refPath) {
+    if (c && !c.voice_reference) {
+      throw new ModelError(
+        `${spec.name} does not take a reference clip: its voice is a trained model. ` +
+          `Pick one of its voices or a trained voice instead.`,
+      );
+    }
+  } else {
+    throw new ModelError(`${spec.name} needs a voice to convert to.`);
+  }
+
+  const semitones = settings.semitones ?? 0;
+  if (semitones !== 0) {
+    if (!c?.semitones_option) throw new ModelError(`${spec.name} cannot shift pitch.`);
+    options[c.semitones_option] = String(Math.round(semitones));
+  }
+  if (settings.strength !== null && settings.strength !== undefined) {
+    if (!c?.strength) throw new ModelError(`${spec.name} has no strength setting.`);
+    const { min, max, option } = c.strength;
+    const t = Math.min(1, Math.max(0, settings.strength));
+    options[option] = (min + (max - min) * t).toFixed(3);
+  } else if (c?.strength) {
+    // The catalog default, not audio.cpp's: for RVC those differ (0.75 vs 0,
+    // and 0 switches the index off entirely).
+    options[c.strength.option] = c.strength.default.toFixed(3);
+  }
+  return options;
+}
+
+/**
+ * Fallback request options for an RVC conversion that failed with "RVC
+ * synthesized audio is too short for Python padding crop".
+ *
+ * RVC cuts input longer than `split_threshold_sec` (32 s) at quiet points
+ * near every `split_center_sec` (30 s). On some vocals that leaves a last
+ * chunk too short for its own padding crop, and the run fails: measured on a
+ * 33.559 s htdemucs vocal stem with audio.cpp 0.6.1 and 0.9.6, every voice,
+ * with or without an index, while 33.55 s of the same stem converted. Moving
+ * the cut points moves that chunk: `split_center_sec` 24 and 20 both convert
+ * it. Turning splitting off also works, but runs out of memory on a 244 s
+ * vocal, so the centre is moved instead. Empty for every other family.
+ */
+export function splitRetries(
+  family: string,
+  requestOptions: Record<string, string>,
+): Record<string, string>[] {
+  if (family !== "rvc") return [];
+  return ["24", "20"].map((centre) => ({ ...requestOptions, split_center_sec: centre }));
+}
+
+/** The failure `splitRetries` is for, from either the CLI or the server. */
+export function isPaddingCropFailure(exc: unknown): boolean {
+  return exc instanceof ModelError && /too short for Python padding crop/i.test(exc.message);
+}
+
+/** The argv for one CLI conversion. Exported for the tests; spawns nothing. */
+export function convertCommand(a: {
+  binary: string;
+  cliTask: string;
+  family: string;
+  weights: string;
+  backend: string;
+  sourceWavPath: string;
+  voiceRef: string | null;
+  out: string;
+  seed: number | null;
+  requestOptions: Record<string, string>;
+}): string[] {
+  const cmd = [
+    a.binary,
+    "--task", a.cliTask,
+    "--family", a.family,
+    "--model", a.weights,
+    "--backend", a.backend,
+    "--audio", a.sourceWavPath,
+  ];
+  if (a.voiceRef) cmd.push("--voice-ref", a.voiceRef);
+  cmd.push("--out", a.out, "--log", "--metrics");
+  if (a.seed !== null) cmd.push("--seed", String(a.seed));
+  for (const [key, value] of Object.entries(a.requestOptions)) {
+    cmd.push("--request-option", `${key}=${value}`);
+  }
+  return cmd;
 }
 
 /**
@@ -743,6 +908,8 @@ interface GenerateOptions {
   /** Run an audio-to-audio route on an existing clip instead of a plain
    *  render. The clip must already be at `spec.sample_rate`. */
   edit?: EditSpec | null;
+  /** Per-request options by the family's own names (ACE-Step's keyscale). */
+  requestOptions?: Record<string, string>;
   progress?: ProgressFn;
 }
 
@@ -950,6 +1117,7 @@ export class AudioCppModel {
       task: s.task,
       voice_ids: [...s.voice_ids],
       requires_voice_reference: s.requires_voice_reference,
+      vc_controls: s.vc_controls ? { ...s.vc_controls } : null,
       category: s.category,
       max_duration_s: s.max_duration_s,
       sample_rate: s.sample_rate,
@@ -969,15 +1137,58 @@ export class AudioCppModel {
       installed_deps: false,
       auto_installable: this.autoInstallable,
       manual_install_reason: this.manualInstallReason,
+      min_runtime_version: s.min_audiocpp_version,
     };
   }
 
+  /**
+   * The runtime that would run this model and whether it is new enough:
+   * `ok` false when it is known to be older than `min_audiocpp_version`, null
+   * when its version can't be read (then it is given the benefit of the doubt).
+   */
+  private async runtimeFit(): Promise<{ binary: string | null; known: RuntimeVersion; ok: boolean | null }> {
+    const binary = await findBinary();
+    if (binary === null) return { binary, known: { version: null, older_than: null }, ok: null };
+    const min = this.spec.min_audiocpp_version;
+    if (!min) return { binary, known: { version: null, older_than: null }, ok: true };
+    const known = await runtimeVersion(binary);
+    return { binary, known, ok: meetsMinimum(known, min) };
+  }
+
   async depsInstalled(): Promise<boolean> {
-    return (await findBinary()) !== null;
+    const fit = await this.runtimeFit();
+    return fit.binary !== null && fit.ok !== false;
+  }
+
+  /** Why the runtime in use is too old for this model, or null when it isn't. */
+  private outdatedReason(fit: { binary: string | null; known: RuntimeVersion; ok: boolean | null }): string | null {
+    if (fit.binary === null || fit.ok !== false) return null;
+    const min = this.spec.min_audiocpp_version!;
+    const have = describeVersion(fit.known) ?? "an older version";
+    const needs = `${this.spec.name} needs audio.cpp ${min} or newer`;
+    if (binaryOverride() !== null) {
+      return (
+        `${needs}, and ${BIN_ENV} points at audio.cpp ${have}.\n\n` +
+        `Point ${BIN_ENV} at a newer build, or unset it so Mirli installs and updates its own copy.`
+      );
+    }
+    if (!isManagedPath(fit.binary)) {
+      return (
+        `${needs}, and the audiocpp_cli on your PATH (${fit.binary}) is ${have}.\n\n` +
+        `Update that copy, or press Update runtime in Models to have Mirli install its own, which it uses instead.`
+      );
+    }
+    return (
+      `${needs}, and this machine has audio.cpp ${have}.\n\n` +
+      `Press Update runtime in Models. The current version stays in use until the new one is installed and starts.`
+    );
   }
 
   async requireDeps(): Promise<void> {
-    if ((await findBinary()) !== null) return;
+    const fit = await this.runtimeFit();
+    const outdated = this.outdatedReason(fit);
+    if (outdated !== null) throw new ModelError(outdated);
+    if (fit.binary !== null) return;
     const override = binaryOverride();
     if (override !== null) {
       // The variable outranks every other place the binary could be, so
@@ -1010,7 +1221,15 @@ export class AudioCppModel {
   async status(): Promise<ModelInfo> {
     await refreshStreamingFamilies();
     const info = this.describe();
-    info.installed_deps = await this.depsInstalled();
+    const fit = await this.runtimeFit();
+    info.installed_deps = fit.binary !== null && fit.ok !== false;
+    const outdated = this.outdatedReason(fit);
+    if (outdated !== null) {
+      info.runtime_outdated = true;
+      // MIRLI_AUDIOCPP_BIN pins a build Mirli may not replace; anything else
+      // it can fix by installing its own, newer copy.
+      if (binaryOverride() !== null) info.manual_install_reason = outdated;
+    }
     const downloaded = await this.isDownloaded();
     if (this.error) {
       info.status = "error";
@@ -1467,6 +1686,7 @@ export class AudioCppModel {
       lyrics?: string | null;
       trackName?: string | null;
       edit?: EditSpec | null;
+      requestOptions?: Record<string, string>;
     },
   ): Record<string, unknown> {
     const s = this.spec;
@@ -1480,6 +1700,7 @@ export class AudioCppModel {
     }
     const negKey = s.request_options["negative_prompt"];
     if (options.negativePrompt && negKey) requestOptions[negKey] = options.negativePrompt;
+    Object.assign(requestOptions, options.requestOptions ?? {});
 
     const body: Record<string, unknown> = { task: "gen", text: prompt };
     if (s.supports.steps !== false) {
@@ -1537,6 +1758,7 @@ export class AudioCppModel {
     lyrics: string | null,
     trackName: string | null,
     edit: EditSpec | null,
+    extraOptions: Record<string, string> = {},
   ): Promise<string[]> {
     const binary = await findBinary();
     if (binary === null) throw new ModelError("audiocpp_cli disappeared mid-generation.");
@@ -1644,6 +1866,8 @@ export class AudioCppModel {
     for (const [key, value] of Object.entries(s.request_options)) {
       if (key !== "negative_prompt") cmd.push("--request-option", `${key}=${value}`);
     }
+    // Per request (genBody's `requestOptions`): ACE-Step's keyscale, say.
+    for (const [key, value] of Object.entries(extraOptions)) cmd.push("--request-option", `${key}=${value}`);
     return cmd;
   }
 
@@ -1745,6 +1969,7 @@ export class AudioCppModel {
         options.lyrics ?? null,
         options.trackName ?? null,
         options.edit ?? null,
+        options.requestOptions ?? {},
       );
       progress?.(0.05, "Starting audio.cpp");
       const tail = await runChild(cmd, progress);
@@ -2040,37 +2265,71 @@ export class AudioCppModel {
   }
 
   /**
-   * Re-voice an existing clip via `--task vc`.
+   * Re-voice an existing clip via `--task vc` (or the family's own name for
+   * it, `cli_task`: Seed-VC's singing route is `svc`).
    *
-   * Both inputs are audio: `--audio` is the performance to keep (timing,
-   * prosody, words) and `--voice-ref` is the voice to say it in. No text is
-   * involved at all, which is what separates this from speak().
+   * `--audio` is the performance to keep (timing, melody, words). Who it ends
+   * up sounding like is `target`: a reference clip for a zero-shot family, or
+   * a trained voice for RVC, which ignores `--voice-ref` entirely (measured:
+   * byte-identical output with and without one). No text is involved, which
+   * is what separates this from speak().
    */
   async convert(
     sourceWavPath: string,
-    voiceRefPath: string,
-    options: { seed?: number | null; progress?: ProgressFn } = {},
+    target: VcTarget,
+    options: VcSettings & { seed?: number | null; progress?: ProgressFn } = {},
   ): Promise<Awaited<ReturnType<typeof readWav>>> {
     if (this.spec.task !== "vc") {
       throw new ModelError(
         `${this.spec.name} is a --task ${this.spec.task} model; convert() needs a --task vc model.`,
       );
     }
+    // Before loading anything: a refused setting should cost nothing.
+    const requestOptions = convertRequestOptions(this.spec, target, options);
+    const voiceRef = target.modelPath || target.voiceId ? null : (target.refPath ?? null);
     if (!this.loaded) await this.load();
+
+    const attempts = [requestOptions, ...splitRetries(this.spec.family, requestOptions)];
+    for (let i = 0; ; i++) {
+      try {
+        return await this.convertOnce(sourceWavPath, voiceRef, attempts[i], options);
+      } catch (exc) {
+        if (i + 1 >= attempts.length || !isPaddingCropFailure(exc)) throw exc;
+        log.warning(
+          `${this.spec.id}: RVC left a chunk too short to crop; retrying with ` +
+            `split_center_sec=${attempts[i + 1]["split_center_sec"]}`,
+        );
+      }
+    }
+  }
+
+  /** One conversion with one set of request options: the resident server
+   *  first, the CLI if there is none or it died under the request. */
+  private async convertOnce(
+    sourceWavPath: string,
+    voiceRef: string | null,
+    requestOptions: Record<string, string>,
+    options: { seed?: number | null; progress?: ProgressFn },
+  ): Promise<Awaited<ReturnType<typeof readWav>>> {
     const weights = this.model!;
     const { progress } = options;
 
     {
-      const body: Record<string, unknown> = {
-        task: this.cliTask,
-        audio: sourceWavPath,
-        voice_ref: voiceRefPath,
-      };
+      const body: Record<string, unknown> = { task: this.cliTask, audio: sourceWavPath };
+      if (voiceRef) body["voice_ref"] = voiceRef;
       if (options.seed !== null && options.seed !== undefined) body["seed"] = options.seed;
-      if (Object.keys(this.spec.request_options).length) {
-        body["options"] = { ...this.spec.request_options };
+      if (Object.keys(requestOptions).length) body["options"] = requestOptions;
+      let served: TaskResult | null = null;
+      try {
+        served = await this.serverRun(body, progress);
+      } catch (exc) {
+        // A refusal (HTTP error) or a cancel is an answer. A dropped
+        // connection is the runtime dying under the request: audiocpp_server
+        // 0.6.1 crashes (0xC0000005) on a 200 s RVC conversion that 100 s
+        // and the CLI both handle, so the CLI gets the job.
+        if (exc instanceof CancelledJob || exc instanceof ModelError) throw exc;
+        log.warning(`${this.spec.id}: audio.cpp server failed (${String(exc)}); converting with the CLI`);
       }
-      const served = await this.serverRun(body, progress);
       if (served?.audio) return decodeAudio(served.audio);
     }
 
@@ -2080,24 +2339,18 @@ export class AudioCppModel {
     const tmp = await mkdtemp(join(tmpdir(), "soundbox-audiocpp-vc-"));
     try {
       const out = join(tmp, "out.wav");
-      const cmd = [
+      const cmd = convertCommand({
         binary,
-        "--task", this.spec.cli_task,
-        "--family", this.spec.family,
-        "--model", weights,
-        "--backend", backend(),
-        "--audio", sourceWavPath,
-        "--voice-ref", voiceRefPath,
-        "--out", out,
-        "--log",
-        "--metrics",
-      ];
-      if (options.seed !== null && options.seed !== undefined) {
-        cmd.push("--seed", String(options.seed));
-      }
-      for (const [key, value] of Object.entries(this.spec.request_options)) {
-        cmd.push("--request-option", `${key}=${value}`);
-      }
+        cliTask: this.spec.cli_task,
+        family: this.spec.family,
+        weights,
+        backend: backend(),
+        sourceWavPath,
+        voiceRef,
+        out,
+        seed: options.seed ?? null,
+        requestOptions,
+      });
 
       progress?.(0.05, "Starting audio.cpp");
       const tail = await runChild(cmd, progress);

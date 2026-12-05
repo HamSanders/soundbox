@@ -17,9 +17,8 @@
  * with real guidance, one pass per song, three to three and a half minutes for
  * the songs and two and a half for the instrumentals. Passes that long need
  * more graphics memory than the 16 GB desktop card had free, so they ran on a
- * rented RTX 4090 (RunPod serverless) from the same open GGUF weights; `host`
- * says so on each entry and the track page shows it. All sixty takes cost
- * about a dollar of GPU time.
+ * rented 24 GB GPU from the same open GGUF weights; `host` says so on each
+ * entry and the track page shows it.
  *
  * Every track was rendered three times and one take kept. The keep is scored,
  * not guessed: `scripts/gen-music-catalog.ts` transcribes each sung take with
@@ -43,6 +42,195 @@ export const MUSIC_TRACKS: MusicTrack[] = [
   /* ---------------------------------------------------------------- */
   /* Sung.                                                              */
   /* ---------------------------------------------------------------- */
+  {
+    slug: "sunday-coat",
+    title: "Sunday Coat",
+    genre: "Retro soul",
+    scene: "Soul pop",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "vocal",
+    trending: true,
+    durationS: 210,
+    seed: 370366477,
+    cover: "/music/covers/sunday-coat.webp",
+    prompt:
+      "retro soul pop, live band, warm upright piano, tight drums with brushed snare, walking bass, muted trumpet and saxophone horn section, rich expressive female lead vocal, feel-good major key, 104 BPM",
+    lyrics: `[intro]
+
+[verse]
+I put on my Sunday coat on a Wednesday afternoon
+Walked down to the corner humming some old tune
+Didn't need a reason, didn't need a plan
+Just the sun on my shoulder and the beat of a band
+
+[pre-chorus]
+And oh, the world can wait
+Oh, I'm feeling great
+
+[chorus]
+'Cause I don't need nobody's say-so
+To dance down the avenue
+Life's too short to wait for Sunday
+So I wear my Sunday coat for you
+
+[verse]
+A saxophone is playing from a window up above
+Every passing stranger looks like someone I could love
+Grandma always told me that the good days don't arrive
+You gotta dress up for them, keep the joy alive
+
+[pre-chorus]
+And oh, the world can wait
+Oh, I'm feeling great
+
+[chorus]
+'Cause I don't need nobody's say-so
+To dance down the avenue
+Life's too short to wait for Sunday
+So I wear my Sunday coat for you
+
+[bridge]
+So spin me round, the music's playing loud
+I'm the brightest thing in this whole crowd
+
+[chorus]
+'Cause I don't need nobody's say-so
+To dance down the avenue
+Life's too short to wait for Sunday
+So I wear my Sunday coat for you
+
+[outro]
+My Sunday coat, my Sunday coat`,
+    why: "'Live band' does more than any list of instruments: it pulls the whole render toward room sound and human timing, the thing that makes retro soul feel retro.",
+  },
+  {
+    slug: "no-ceiling",
+    title: "No Ceiling",
+    genre: "Melodic trap",
+    scene: "Hip-hop",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "vocal",
+    trending: true,
+    durationS: 210,
+    seed: 1016257942,
+    cover: "/music/covers/no-ceiling.webp",
+    prompt:
+      "melodic trap, dark atmospheric piano loop, hard-hitting 808 bass slides, rapid hi-hat rolls, crisp snare, autotuned male rap vocal with a melodic sung hook, moody minor key, 142 BPM half-time",
+    lyrics: `[intro]
+
+[intro]
+Yeah, yeah
+
+[chorus]
+No ceiling, I'm floating, I'm gone
+Late nights turned to diamonds by the dawn
+They said I'd never make it, now they calling on my phone
+No ceiling, no ceiling, I'm gone
+
+[verse]
+Came up with the cold wind, pockets on empty
+Now the city lights look like they finally meant me
+Mama used to pray when the rent was overdue
+Now I pay it forward every time the sky turns blue
+Every scar a lesson, every loss a stepping stone
+I was building castles when they left me on my own
+
+[chorus]
+No ceiling, I'm floating, I'm gone
+Late nights turned to diamonds by the dawn
+They said I'd never make it, now they calling on my phone
+No ceiling, no ceiling, I'm gone
+
+[verse]
+Pull up quiet, let the numbers do the talking
+Every road I'm on, I paved it while I was walking
+Never trusted luck, I put the work in through the night
+Now the moon is jealous of the way I shine so bright
+
+[chorus]
+No ceiling, I'm floating, I'm gone
+Late nights turned to diamonds by the dawn
+They said I'd never make it, now they calling on my phone
+No ceiling, no ceiling, I'm gone
+
+[bridge]
+Look up, look up, there's nothing in the way
+Every night I prayed for is a brand new day
+
+[chorus]
+No ceiling, I'm floating, I'm gone
+Late nights turned to diamonds by the dawn
+They said I'd never make it, now they calling on my phone
+No ceiling, no ceiling, I'm gone
+
+[outro]
+No ceiling, no ceiling, I'm gone`,
+    why: "'142 BPM half-time' is how trap is actually counted: the hi-hats run at the fast tempo while the snare sits on the slow one, and naming both gets the bounce right.",
+  },
+  {
+    slug: "hasta-que-salga-el-sol",
+    title: "Hasta Que Salga el Sol",
+    genre: "Reggaeton",
+    scene: "Reggaeton",
+    model: XL_SFT,
+    host: "cloud",
+    collection: "vocal",
+    trending: true,
+    durationS: 180,
+    seed: 1249806385,
+    cover: "/music/covers/hasta-que-salga-el-sol.webp",
+    prompt:
+      "reggaeton, classic dembow drum pattern, deep 808 bass, dark plucked synth melody, smooth male lead vocal in Spanish, sensual nightclub energy, minor key, 94 BPM",
+    lyrics: `[intro]
+
+[verse]
+Tú llegaste a la disco con ese vestido rojo
+Todo el mundo te mira, pero yo no quito el ojo
+La noche está caliente y el DJ no para
+Dime si te quedas, que nadie nos separa
+
+[pre-chorus]
+Acércate, acércate
+Que esta noche es pa' los dos
+
+[chorus]
+Y bailamos hasta que salga el sol
+Pegadito, sintiendo el calor
+Que la luna sea testigo de este amor
+Bailamos hasta que salga el sol
+
+[verse]
+Tu cintura se mueve como olas en el mar
+Me tienes hipnotizado, no me puedo controlar
+Un trago más, una canción, que esto apenas empieza
+Contigo yo me pierdo, se me sube a la cabeza
+
+[pre-chorus]
+Acércate, acércate
+Que esta noche es pa' los dos
+
+[chorus]
+Y bailamos hasta que salga el sol
+Pegadito, sintiendo el calor
+Que la luna sea testigo de este amor
+Bailamos hasta que salga el sol
+
+[bridge]
+Y si mañana no te vuelvo a ver
+Que esta noche nunca deje de arder
+
+[chorus]
+Y bailamos hasta que salga el sol
+Pegadito, sintiendo el calor
+Que la luna sea testigo de este amor
+Bailamos hasta que salga el sol
+
+[outro]
+Hasta que salga el sol`,
+    why: "'Dembow' is the rhythm, not a mood: the boom-ch-boom-chick pattern is the genre, and naming it is what makes this reggaeton rather than Latin-flavoured pop.",
+  },
   {
     slug: "glow-in-the-dark",
     title: "Glow in the Dark",
@@ -172,71 +360,6 @@ Just a tailgate prayer tonight`,
     why: "Country lives in its specifics, and so does the prompt: pedal steel, banjo roll and a stomp-and-clap kit are the three sounds that separate the 2026 country chart from generic acoustic pop.",
   },
   {
-    slug: "no-ceiling",
-    title: "No Ceiling",
-    genre: "Melodic trap",
-    scene: "Hip-hop",
-    model: XL_SFT,
-    host: "cloud",
-    collection: "vocal",
-    trending: true,
-    durationS: 210,
-    seed: 1016257942,
-    cover: "/music/covers/no-ceiling.webp",
-    prompt:
-      "melodic trap, dark atmospheric piano loop, hard-hitting 808 bass slides, rapid hi-hat rolls, crisp snare, autotuned male rap vocal with a melodic sung hook, moody minor key, 142 BPM half-time",
-    lyrics: `[intro]
-
-[intro]
-Yeah, yeah
-
-[chorus]
-No ceiling, I'm floating, I'm gone
-Late nights turned to diamonds by the dawn
-They said I'd never make it, now they calling on my phone
-No ceiling, no ceiling, I'm gone
-
-[verse]
-Came up with the cold wind, pockets on empty
-Now the city lights look like they finally meant me
-Mama used to pray when the rent was overdue
-Now I pay it forward every time the sky turns blue
-Every scar a lesson, every loss a stepping stone
-I was building castles when they left me on my own
-
-[chorus]
-No ceiling, I'm floating, I'm gone
-Late nights turned to diamonds by the dawn
-They said I'd never make it, now they calling on my phone
-No ceiling, no ceiling, I'm gone
-
-[verse]
-Pull up quiet, let the numbers do the talking
-Every road I'm on, I paved it while I was walking
-Never trusted luck, I put the work in through the night
-Now the moon is jealous of the way I shine so bright
-
-[chorus]
-No ceiling, I'm floating, I'm gone
-Late nights turned to diamonds by the dawn
-They said I'd never make it, now they calling on my phone
-No ceiling, no ceiling, I'm gone
-
-[bridge]
-Look up, look up, there's nothing in the way
-Every night I prayed for is a brand new day
-
-[chorus]
-No ceiling, I'm floating, I'm gone
-Late nights turned to diamonds by the dawn
-They said I'd never make it, now they calling on my phone
-No ceiling, no ceiling, I'm gone
-
-[outro]
-No ceiling, no ceiling, I'm gone`,
-    why: "'142 BPM half-time' is how trap is actually counted: the hi-hats run at the fast tempo while the snare sits on the slow one, and naming both gets the bounce right.",
-  },
-  {
     slug: "slow-burn",
     title: "Slow Burn",
     genre: "R&B",
@@ -297,68 +420,6 @@ It's a slow burn, we don't need to rush
 [outro]
 Slow burn, slow burn`,
     why: "'Falsetto' and 'layered background harmonies' are two separate asks on purpose: one sets the lead's register, the other gives the chorus the stacked-vocal width the genre is built on.",
-  },
-  {
-    slug: "sunday-coat",
-    title: "Sunday Coat",
-    genre: "Retro soul",
-    scene: "Soul pop",
-    model: XL_SFT,
-    host: "cloud",
-    collection: "vocal",
-    trending: true,
-    durationS: 210,
-    seed: 370366477,
-    cover: "/music/covers/sunday-coat.webp",
-    prompt:
-      "retro soul pop, live band, warm upright piano, tight drums with brushed snare, walking bass, muted trumpet and saxophone horn section, rich expressive female lead vocal, feel-good major key, 104 BPM",
-    lyrics: `[intro]
-
-[verse]
-I put on my Sunday coat on a Wednesday afternoon
-Walked down to the corner humming some old tune
-Didn't need a reason, didn't need a plan
-Just the sun on my shoulder and the beat of a band
-
-[pre-chorus]
-And oh, the world can wait
-Oh, I'm feeling great
-
-[chorus]
-'Cause I don't need nobody's say-so
-To dance down the avenue
-Life's too short to wait for Sunday
-So I wear my Sunday coat for you
-
-[verse]
-A saxophone is playing from a window up above
-Every passing stranger looks like someone I could love
-Grandma always told me that the good days don't arrive
-You gotta dress up for them, keep the joy alive
-
-[pre-chorus]
-And oh, the world can wait
-Oh, I'm feeling great
-
-[chorus]
-'Cause I don't need nobody's say-so
-To dance down the avenue
-Life's too short to wait for Sunday
-So I wear my Sunday coat for you
-
-[bridge]
-So spin me round, the music's playing loud
-I'm the brightest thing in this whole crowd
-
-[chorus]
-'Cause I don't need nobody's say-so
-To dance down the avenue
-Life's too short to wait for Sunday
-So I wear my Sunday coat for you
-
-[outro]
-My Sunday coat, my Sunday coat`,
-    why: "'Live band' does more than any list of instruments: it pulls the whole render toward room sound and human timing, the thing that makes retro soul feel retro.",
   },
   {
     slug: "hold-the-light",
@@ -726,68 +787,6 @@ Starfire, starfire`,
     why: "K-pop switches language inside a line, and the lyrics do too; saying 'in Korean and English' in the prompt stops the model from flattening the English into Korean phonetics.",
   },
   {
-    slug: "hasta-que-salga-el-sol",
-    title: "Hasta Que Salga el Sol",
-    genre: "Reggaeton",
-    scene: "Reggaeton",
-    model: XL_SFT,
-    host: "cloud",
-    collection: "vocal",
-    trending: true,
-    durationS: 180,
-    seed: 1249806385,
-    cover: "/music/covers/hasta-que-salga-el-sol.webp",
-    prompt:
-      "reggaeton, classic dembow drum pattern, deep 808 bass, dark plucked synth melody, smooth male lead vocal in Spanish, sensual nightclub energy, minor key, 94 BPM",
-    lyrics: `[intro]
-
-[verse]
-Tú llegaste a la disco con ese vestido rojo
-Todo el mundo te mira, pero yo no quito el ojo
-La noche está caliente y el DJ no para
-Dime si te quedas, que nadie nos separa
-
-[pre-chorus]
-Acércate, acércate
-Que esta noche es pa' los dos
-
-[chorus]
-Y bailamos hasta que salga el sol
-Pegadito, sintiendo el calor
-Que la luna sea testigo de este amor
-Bailamos hasta que salga el sol
-
-[verse]
-Tu cintura se mueve como olas en el mar
-Me tienes hipnotizado, no me puedo controlar
-Un trago más, una canción, que esto apenas empieza
-Contigo yo me pierdo, se me sube a la cabeza
-
-[pre-chorus]
-Acércate, acércate
-Que esta noche es pa' los dos
-
-[chorus]
-Y bailamos hasta que salga el sol
-Pegadito, sintiendo el calor
-Que la luna sea testigo de este amor
-Bailamos hasta que salga el sol
-
-[bridge]
-Y si mañana no te vuelvo a ver
-Que esta noche nunca deje de arder
-
-[chorus]
-Y bailamos hasta que salga el sol
-Pegadito, sintiendo el calor
-Que la luna sea testigo de este amor
-Bailamos hasta que salga el sol
-
-[outro]
-Hasta que salga el sol`,
-    why: "'Dembow' is the rhythm, not a mood: the boom-ch-boom-chick pattern is the genre, and naming it is what makes this reggaeton rather than Latin-flavoured pop.",
-  },
-  {
     slug: "desde-abajo",
     title: "Desde Abajo",
     genre: "Corridos tumbados",
@@ -1023,17 +1022,17 @@ Steady wine`,
 
 /** The track the hero plays. Kept as a slug lookup so reordering the array
  *  above cannot silently change what the top of the page is about. */
-export const FEATURED_SLUG = "glow-in-the-dark";
+export const FEATURED_SLUG = "sunday-coat";
 
 /** The tracks in the cover row, in display order. Hand-picked for genre spread
  *  rather than sliced off the top of the array. */
 export const RECOMMENDED_SLUGS = [
+  "sunday-coat",
+  "no-ceiling",
+  "hasta-que-salga-el-sol",
   "glow-in-the-dark",
   "tailgate-prayer",
-  "hasta-que-salga-el-sol",
-  "no-ceiling",
   "starfire",
-  "sunday-coat",
   "midnight-drift",
   "steady-wine",
   "hold-the-light",
@@ -1043,17 +1042,17 @@ export const RECOMMENDED_SLUGS = [
 /** The "Popular now" section, in display order: the scenes listeners are
  *  streaming most, with the two models trading places down the list. */
 export const TRENDING_SLUGS = [
-  "glow-in-the-dark",
+  "sunday-coat",
+  "no-ceiling",
   "hasta-que-salga-el-sol",
+  "glow-in-the-dark",
   "tailgate-prayer",
   "baile-ate-de-manha",
-  "no-ceiling",
   "starfire",
   "slow-burn",
   "desde-abajo",
   "steady-wine",
   "midnight-drift",
-  "sunday-coat",
   "soweto-sundown",
   "night-bus-home",
   "rain-on-glass",

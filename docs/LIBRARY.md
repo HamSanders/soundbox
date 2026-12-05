@@ -17,18 +17,33 @@ To open the library, click **Library** in the sidebar.
 
 1. To play a sound, click its row. It plays in the player bar.
 2. To see how it was made, click **⋯** on the row, and then select **Details**.
-   A panel opens with the waveform, the prompt, the model and the seed.
+   A panel opens on the right with the waveform and the edit tools, its stems,
+   and the settings that made it. To rename the sound, click its name in the
+   panel.
 3. To open the sound's own page, with its editing tools, select **Open full
    page** from the same menu.
+
+The details panel sits beside the page rather than over it, so the list stays
+usable: open another sound's details and the panel shows that one instead,
+and the player keeps playing. On a narrow window the panel covers the page.
+To make it wider or narrower, drag its left edge; this browser remembers the
+width. Voices in Voice Lab, models on the **Models** page and classics in
+**Listen > Explore** open in the same panel.
+
+What the panel shows is part of the page address (`?detail=sound:<SOUND_ID>`),
+so **Back** closes it, **Forward** opens it again, and a copied link opens the
+page with the panel showing. <kbd>Esc</kbd> or the close button also closes
+it.
 
 ## Rename, favourite, download or delete a sound
 
 In the row's **⋯** menu, select **Rename**, **Add to favourites**,
-**Download** or **Delete**. **Delete** removes the sound and its file.
+**Download** or **Delete**. **Delete** moves the sound to the Trash at once,
+without asking. A message appears with an **Undo** button for a few seconds.
+After that, see [Restore from the Trash](#restore-from-the-trash).
 
-> [!NOTE]
-> A sound placed on a story's timeline in the studio cannot be deleted. Mirli
-> names the story that uses it; take the sound off that timeline first.
+Deleting a session in the sidebar works the same way, and takes the sounds
+made in it along.
 
 ## File sounds into projects
 
@@ -55,6 +70,26 @@ panel. Deleting a project keeps its sounds; they stay in the library, unfiled.
 - To choose what **Download** gives you, go to
   **Settings > Sound & files > File format**. WAV keeps full quality; MP3 is
   smaller. MP3 needs ffmpeg installed; without it you get the WAV.
+
+## Restore from the Trash
+
+Deleted sounds, sessions and audiobooks stay in the Trash for 30 days. That
+includes things an AI agent deleted over MCP, which show no **Undo** message.
+
+1. In the sidebar footer, beside **Settings** and **Activity**, click
+   **Trash**. Each entry shows what it was, when it was deleted and how many
+   days are left.
+2. Click **Restore** on an entry. It comes back as it was: a session with its
+   sounds, an audiobook with its chapters and voiced audio.
+
+After 30 days an item is deleted for good, with its file.
+
+> [!WARNING]
+> **Delete forever** on one entry and **Empty trash** delete now and cannot be
+> undone. Each asks once, on the button itself. A sound placed on a story's
+> timeline in the studio can't be moved to the Trash or deleted for good;
+> Mirli names the story that uses it, so take the sound off that timeline
+> first. Deleting a sound for good never deletes a clip derived from it.
 
 ## Back up your library
 

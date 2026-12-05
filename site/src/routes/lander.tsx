@@ -7,13 +7,30 @@
  * there is one), an honest comparison where the page is about an alternative,
  * the questions people actually ask, and the installers again at the bottom.
  * Pages link to each other and are in the sitemap, but not in the top nav.
+ *
+ * The page with the read-along scene is the site's `/audiobooks`: under the
+ * scene it walks through the editor with screenshots (`AudiobookSections`)
+ * instead of the short numbered list, and its questions fold open. Every word
+ * is still in the HTML (folded answers included) and in the FAQ structured
+ * data, so search sees the same page.
  */
 
 import { Link } from "react-router-dom";
 
 import { DownloadButton, PlatformPicker } from "@/components/download-cta";
+import { BookOpenIcon } from "@/lib/icons";
+
+import { Button } from "@/components/ui/button";
+import { openCarolReader } from "../components/carol-reader";
+import { ReadAlong } from "../components/read-along";
+import { AudiobookSections } from "./audiobooks";
 import { SamplePlay } from "@/components/sample-play";
-import { faqJsonLd, breadcrumbJsonLd, SeoHead } from "@/components/seo-head";
+import {
+  faqJsonLd,
+  breadcrumbJsonLd,
+  SeoHead,
+  softwareAppJsonLd,
+} from "@/components/seo-head";
 import { COMPARISON, COMPARISON_HEAD } from "@/content/comparison";
 import { assetUrl } from "@/lib/asset-url";
 import { REPO_URL } from "@/lib/marketing-links";
@@ -47,7 +64,110 @@ function Block({
   );
 }
 
+function SourceLink({ className }: { className?: string }) {
+  return (
+    <p className={className}>
+      <a
+        href={REPO_URL}
+        target="_blank"
+        rel="noreferrer noopener"
+        className="text-muted-foreground hover:text-foreground underline underline-offset-4"
+      >
+        Read the source
+      </a>
+    </p>
+  );
+}
+
+/** The default hero: centred text, the download button and one sample. */
+function TextHero({ lander }: { lander: Lander }) {
+  return (
+    <section aria-labelledby="lander-h1" className="px-4">
+      <div className="mx-auto w-full max-w-3xl py-16 text-center sm:py-24">
+        <p className="label-caps text-muted-foreground">{lander.eyebrow}</p>
+        <h1 id="lander-h1" className="mt-4 text-4xl text-balance sm:text-6xl">
+          {lander.headline}
+        </h1>
+        <p className="text-muted-foreground mx-auto mt-5 max-w-xl text-base leading-relaxed text-pretty sm:text-lg">
+          {lander.lede}
+        </p>
+
+        <DownloadButton pickerHref="#download" className="mt-8" />
+        <SourceLink className="mt-3 text-xs" />
+
+        <div className="border-border mx-auto mt-10 max-w-md rounded-md border p-3 text-left">
+          <p className="label-caps text-muted-foreground mb-2">
+            Hear one first
+          </p>
+          <SamplePlay id={lander.hero} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The wide hero, after the audiobook pages people already know (ElevenLabs'
+ * /audiobooks, Google Play's auto-narrated audiobooks): a two-line headline
+ * with the buttons under it and a short lede beside it, then something to
+ * hear across the full width. On a phone it stacks.
+ */
+function WideHero({ lander }: { lander: Lander }) {
+  return (
+    <section aria-labelledby="lander-h1" className="px-4">
+      <div className="mx-auto w-full max-w-6xl pt-14 pb-16 sm:pt-20 sm:pb-20">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16">
+          <div>
+            <p className="label-caps text-muted-foreground flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="bg-signal size-2 rounded-full"
+              />
+              {lander.eyebrow}
+            </p>
+            <h1
+              id="lander-h1"
+              className="mt-4 text-4xl leading-[0.95] text-balance sm:text-5xl lg:text-6xl"
+            >
+              {lander.headline}
+            </h1>
+          </div>
+          <p className="text-muted-foreground text-base leading-relaxed text-pretty lg:pb-1">
+            {lander.lede}
+          </p>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-start gap-3">
+          <DownloadButton pickerHref="#download" className="items-start" />
+          {lander.readAlong ? (
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => openCarolReader(0)}
+            >
+              <BookOpenIcon aria-hidden="true" />
+              Open the reader
+            </Button>
+          ) : null}
+        </div>
+
+        {lander.readAlong ? (
+          <ReadAlong id="scene" className="mt-12" />
+        ) : (
+          <div className="border-border mt-12 max-w-md rounded-md border p-3">
+            <p className="label-caps text-muted-foreground mb-2">
+              Hear one first
+            </p>
+            <SamplePlay id={lander.hero} />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function LanderPage({ lander }: { lander: Lander }) {
+  const quiet = Boolean(lander.readAlong);
   const related = lander.related
     .map((path) => getLander(path))
     .filter((l): l is Lander => Boolean(l));
@@ -59,82 +179,71 @@ function LanderPage({ lander }: { lander: Lander }) {
         description={lander.seoDescription}
         path={`/${lander.path}`}
         jsonLd={[
-          faqJsonLd(lander.faq.map((f) => ({ question: f.question, answer: f.answer }))),
+          ...(lander.readAlong ? [softwareAppJsonLd()] : []),
+          faqJsonLd(
+            lander.faq.map((f) => ({ question: f.question, answer: f.answer })),
+          ),
           breadcrumbJsonLd([
             { name: "Mirli", path: "/" },
-            { name: lander.eyebrow.split(" · ")[1] ?? lander.headline, path: `/${lander.path}` },
+            {
+              name: lander.eyebrow.split(" · ")[1] ?? lander.eyebrow,
+              path: `/${lander.path}`,
+            },
           ]),
         ]}
       />
 
       {/* ------------------------------------------------------------ hero */}
-      <section aria-labelledby="lander-h1" className="px-4">
-        <div className="mx-auto w-full max-w-3xl py-16 text-center sm:py-24">
-          <p className="label-caps text-muted-foreground">{lander.eyebrow}</p>
-          <h1 id="lander-h1" className="mt-4 text-4xl text-balance sm:text-6xl">
-            {lander.headline}
-          </h1>
-          <p className="text-muted-foreground mx-auto mt-5 max-w-xl text-base leading-relaxed text-pretty sm:text-lg">
-            {lander.lede}
-          </p>
-
-          <DownloadButton pickerHref="#download" className="mt-8" />
-          <p className="mt-3 text-xs">
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="text-muted-foreground hover:text-foreground underline underline-offset-4"
-            >
-              Read the source
-            </a>
-          </p>
-
-          <div className="border-border mx-auto mt-10 max-w-md rounded-md border p-3 text-left">
-            <p className="label-caps text-muted-foreground mb-2">Hear one first</p>
-            <SamplePlay id={lander.hero} />
-          </div>
-        </div>
-      </section>
+      {lander.heroWide ? (
+        <WideHero lander={lander} />
+      ) : (
+        <TextHero lander={lander} />
+      )}
 
       {/* ---------------------------------------------------------- tricks */}
-      <Block id="what" label="What it does" title={lander.tricksTitle}>
-        <ol className="border-border grid border-t border-l sm:grid-cols-2 lg:grid-cols-3">
-          {lander.tricks.map((trick, i) => (
-            <li key={trick.title} className="border-border flex flex-col gap-3 border-r border-b p-5">
-              <span className="readout text-muted-foreground text-xs" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="text-base font-semibold tracking-tight">{trick.title}</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                {trick.body}
-                {trick.link ? (
-                  <>
-                    {" "}
-                    <Link
-                      to={trick.link.to}
-                      className="text-foreground underline underline-offset-4"
-                    >
-                      {trick.link.label}
-                    </Link>
-                    .
-                  </>
-                ) : null}
-              </p>
-              {trick.sample ? <SamplePlay id={trick.sample} className="mt-auto pt-2" /> : null}
-            </li>
-          ))}
-        </ol>
+      {/* The audiobooks page walks through the editor with screenshots
+          instead of the short list. */}
+      {lander.readAlong ? (
+        <AudiobookSections />
+      ) : (
+        <Block id="what" label="What it does" title={lander.tricksTitle}>
+          <ol className="border-border grid border-t border-l sm:grid-cols-2 lg:grid-cols-3">
+            {lander.tricks.map((trick, i) => (
+              <li key={trick.title} className="border-border flex flex-col gap-3 border-r border-b p-5">
+                <span className="readout text-muted-foreground text-xs" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="text-base font-semibold tracking-tight">{trick.title}</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  {trick.body}
+                  {trick.link ? (
+                    <>
+                      {" "}
+                      <Link
+                        to={trick.link.to}
+                        className="text-foreground underline underline-offset-4"
+                      >
+                        {trick.link.label}
+                      </Link>
+                      .
+                    </>
+                  ) : null}
+                </p>
+                {trick.sample ? <SamplePlay id={trick.sample} className="mt-auto pt-2" /> : null}
+              </li>
+            ))}
+          </ol>
 
-        <figure className="border-border mt-10 overflow-hidden rounded-md border">
-          <img
-            src={assetUrl(lander.shot.src)}
-            alt={lander.shot.alt}
-            loading="lazy"
-            className="block h-auto w-full"
-          />
-        </figure>
-      </Block>
+          <figure className="border-border mt-10 overflow-hidden rounded-md border">
+            <img
+              src={assetUrl(lander.shot.src)}
+              alt={lander.shot.alt}
+              loading="lazy"
+              className="block h-auto w-full"
+            />
+          </figure>
+        </Block>
+      )}
 
       {/* --------------------------------------------------------- compare */}
       {lander.compare ? (
@@ -144,7 +253,10 @@ function LanderPage({ lander }: { lander: Lander }) {
               <thead>
                 <tr className="border-border border-b">
                   <th scope="col" className="p-3" />
-                  <th scope="col" className="label-caps text-muted-foreground p-3 font-normal">
+                  <th
+                    scope="col"
+                    className="label-caps text-muted-foreground p-3 font-normal"
+                  >
                     {COMPARISON_HEAD[0]}
                   </th>
                   <th scope="col" className="label-caps p-3 font-normal">
@@ -154,8 +266,14 @@ function LanderPage({ lander }: { lander: Lander }) {
               </thead>
               <tbody>
                 {COMPARISON.map(([row, hosted, ours]) => (
-                  <tr key={row} className="border-border border-b last:border-b-0">
-                    <th scope="row" className="text-muted-foreground p-3 font-normal">
+                  <tr
+                    key={row}
+                    className="border-border border-b last:border-b-0"
+                  >
+                    <th
+                      scope="row"
+                      className="text-muted-foreground p-3 font-normal"
+                    >
                       {row}
                     </th>
                     <td className="text-muted-foreground p-3">{hosted}</td>
@@ -166,22 +284,48 @@ function LanderPage({ lander }: { lander: Lander }) {
             </table>
           </div>
           <p className="text-muted-foreground mt-3 text-xs leading-relaxed">
-            Hosted services differ from one another and change their terms; this describes them in
-            general, not any one product&apos;s current plan.
+            Hosted services differ from one another and change their terms; this
+            describes them in general, not any one product&apos;s current plan.
           </p>
         </Block>
       ) : null}
 
       {/* ------------------------------------------------------------- faq */}
       <Block id="questions" label="Questions" title="What people ask first">
-        <dl className="max-w-3xl space-y-7">
-          {lander.faq.map((f) => (
-            <div key={f.question}>
-              <dt className="font-semibold tracking-tight">{f.question}</dt>
-              <dd className="text-muted-foreground mt-1.5 text-sm leading-relaxed">{f.answer}</dd>
-            </div>
-          ))}
-        </dl>
+        {quiet ? (
+          <div className="border-border max-w-3xl border-t">
+            {lander.faq.map((f) => (
+              <details
+                key={f.question}
+                className="border-border group border-b"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold tracking-tight [&::-webkit-details-marker]:hidden">
+                  {f.question}
+                  <span
+                    aria-hidden="true"
+                    className="text-muted-foreground transition-transform group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="text-muted-foreground pb-5 text-sm leading-relaxed">
+                  {f.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        ) : (
+          <dl className="max-w-3xl space-y-7">
+            {lander.faq.map((f) => (
+              <div key={f.question}>
+                <dt className="font-semibold tracking-tight">{f.question}</dt>
+                <dd className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
+                  {f.answer}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </Block>
 
       {/* -------------------------------------------------------- download */}

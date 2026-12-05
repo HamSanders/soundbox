@@ -421,7 +421,7 @@ function OutputRow({ output }: { output: ConvertOutput }) {
           aria-label={s ? "Delete this take" : "Remove from the list"}
           disabled={running}
           onClick={() => {
-            if (s) remove.mutate(s.id, { onSuccess: () => removeOutput(output.jobId) });
+            if (s) remove(s, { onDone: () => removeOutput(output.jobId) });
             else removeOutput(output.jobId);
           }}
         >

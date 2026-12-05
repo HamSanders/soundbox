@@ -14,7 +14,9 @@ import { PauseIcon, PlayIcon } from "@/lib/icons";
 import { Link } from "react-router-dom";
 
 import { type ExampleId } from "@/content/examples";
-import { KIND_WORD, MODEL_NAMES, useExamplePlayer } from "@/lib/example-player";
+import { MODEL_NAMES, useExamplePlayer } from "@/lib/example-player";
+import { useMessages } from "@/i18n/context";
+import { fmt } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 
 export function SamplePlay({
@@ -33,14 +35,17 @@ export function SamplePlay({
 }) {
   const { example, playing, progress, failed, toggle } = useExamplePlayer(id);
 
-  const credit = `${KIND_WORD[example.kind]} · ${MODEL_NAMES[example.model] ?? example.model}`;
+  const m = useMessages().common;
+  // A render added after the translations falls back to its English title.
+  const title = (m.examples as Partial<Record<ExampleId, string>>)[id] ?? example.title;
+  const credit = `${m.clips.kinds[example.kind]} · ${MODEL_NAMES[example.model] ?? example.model}`;
 
   return (
     <div className={cn("flex items-start gap-3 text-left", className)}>
       <button
         type="button"
         onClick={toggle}
-        aria-label={`${playing ? "Pause" : "Play"}: ${example.title}`}
+        aria-label={fmt(playing ? m.clips.pause : m.clips.play, { title })}
         aria-pressed={playing}
         className="border-border-strong bg-card text-foreground hover:bg-accent focus-visible:ring-ring mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:ring-2 focus-visible:outline-none"
       >
@@ -54,10 +59,10 @@ export function SamplePlay({
         <p className="text-sm leading-snug font-medium">
           {example.page ? (
             <Link to={example.page} className="hover:underline underline-offset-4">
-              {example.title}
+              {title}
             </Link>
           ) : (
-            example.title
+            title
           )}
         </p>
         {!compact && (example.prompt ?? example.text) ? (
@@ -70,7 +75,7 @@ export function SamplePlay({
         ) : null}
         {!compact && !clamp && example.lyrics ? (
           <details className="text-muted-foreground mt-1 text-xs">
-            <summary className="hover:text-foreground cursor-pointer">Lyrics</summary>
+            <summary className="hover:text-foreground cursor-pointer">{m.clips.lyrics}</summary>
             <p className="mt-1 leading-relaxed whitespace-pre-line">
               {example.lyrics.replace(/^\[[a-z ]+\]$/gim, "").replace(/\n{3,}/g, "\n\n").trim()}
             </p>
@@ -79,7 +84,7 @@ export function SamplePlay({
         {!compact ? <p className="label-caps text-muted-foreground mt-1">{credit}</p> : null}
         {failed ? (
           <p className="text-danger mt-1 text-xs" role="status">
-            The audio did not load.
+            {m.clips.failed}
           </p>
         ) : null}
         <div className="bg-border mt-2 h-px w-full" aria-hidden="true">

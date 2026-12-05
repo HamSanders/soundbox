@@ -28,6 +28,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { SiteTrackList, SiteTrackRow, WaveTile } from "@/components/site/site-tracks";
 import type { SiteAudio, SiteTrack } from "@/components/site/site-tracks";
 import { getModelByCatalogId } from "@/content/models/models";
+import { useMessages } from "@/i18n/context";
+import { fmt } from "@/i18n/format";
 import { sampleTakes } from "@/content/sfx/types";
 import type { SampleTakeRef, SfxSample } from "@/content/sfx/types";
 import { formatBytes, formatDuration } from "@/lib/format";
@@ -94,17 +96,18 @@ function TakeSwitch({
   onSelect: (take: SampleTakeRef) => void;
   title: string;
 }) {
+  const t = useMessages().tracks.samples;
   return (
-    <div role="group" aria-label={`Hear ${title} on another model`} className="mt-1 flex flex-wrap gap-1">
-      {takes.map((t) => {
-        const on = t.slug === selected.slug;
+    <div role="group" aria-label={fmt(t.otherModel, { title })} className="mt-1 flex flex-wrap gap-1">
+      {takes.map((take) => {
+        const on = take.slug === selected.slug;
         return (
           <button
-            key={t.slug}
+            key={take.slug}
             type="button"
             aria-pressed={on}
-            title={modelName(t.model)}
-            onClick={() => onSelect(t)}
+            title={modelName(take.model)}
+            onClick={() => onSelect(take)}
             className={cn(
               "label-caps h-5 rounded-sm px-1.5 whitespace-nowrap ring-1 ring-inset transition-colors outline-none focus-visible:ring-2",
               on
@@ -112,7 +115,7 @@ function TakeSwitch({
                 : "text-muted-foreground ring-border hover:text-foreground hover:ring-foreground/40",
             )}
           >
-            {shortModelName(t.model)}
+            {shortModelName(take.model)}
           </button>
         );
       })}
@@ -121,15 +124,16 @@ function TakeSwitch({
 }
 
 export function PlaceholderBadge({ note }: { note?: string }) {
+  const t = useMessages().tracks.samples;
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <span className="label-caps text-muted-foreground ring-border inline-flex h-5 items-center gap-1 rounded-sm px-1.5 ring-1 ring-inset">
           <FlaskConicalIcon className="size-3" aria-hidden="true" />
-          Placeholder
+          {t.placeholder}
         </span>
       </TooltipTrigger>
-      <TooltipContent>{note ?? "Not a model render."}</TooltipContent>
+      <TooltipContent>{note ?? t.placeholderNote}</TooltipContent>
     </Tooltip>
   );
 }
@@ -148,6 +152,7 @@ export function SampleRow({
   /** Show this model's take first, when the sample has one (the list's model filter). */
   preferModel?: string;
 }) {
+  const m = useMessages().tracks.samples;
   const takes = sampleTakes(sample);
   const [picked, setPicked] = useState<string | null>(null);
   // Whatever the dock is playing wins, so next/previous through a comparison
@@ -161,7 +166,7 @@ export function SampleRow({
   const id = sampleId(categorySlug, take.slug);
   const fact = sampleFact(categorySlug, take.slug);
   const log = [
-    sample.source === "placeholder" ? "placeholder" : null,
+    sample.source === "placeholder" ? m.placeholderLog : null,
     fact ? `MP3 ${formatBytes(fact[1])}` : "MP3",
   ]
     .filter(Boolean)
@@ -195,16 +200,16 @@ export function SampleRow({
           {takes.length > 1 && <TakeSwitch takes={takes} selected={take} onSelect={select} title={sample.title} />}
         </>
       }
-      model={sample.source === "placeholder" ? "Placeholder" : modelName(take.model)}
+      model={sample.source === "placeholder" ? m.placeholder : modelName(take.model)}
       length={fact ? formatDuration(fact[0]) : "—"}
       isCurrent={audio.current?.id === id}
       playing={audio.playing}
       onPlay={() => audio.toggle(id)}
       actions={
         <>
-          <CopyButton value={sample.prompt} label="Copy prompt" className="shrink-0" />
+          <CopyButton value={sample.prompt} label={m.copyPrompt} className="shrink-0" />
           <Button variant="ghost" size="icon-sm" asChild>
-            <a href={sampleAudioUrl(categorySlug, take.slug)} download aria-label={`Download ${sample.title}`}>
+            <a href={sampleAudioUrl(categorySlug, take.slug)} download aria-label={fmt(m.download, { title: sample.title })}>
               <DownloadIcon />
             </a>
           </Button>
@@ -223,6 +228,7 @@ export function SampleList({
   samples: SfxSample[];
   audio: SiteAudio;
 }) {
+  const t = useMessages().tracks.samples;
   const [query, setQuery] = useState("");
   const [model, setModel] = useState<string | null>(null);
   const models = useMemo(() => samplesModels(samples), [samples]);
@@ -251,8 +257,8 @@ export function SampleList({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Filter ${samples.length} samples`}
-            aria-label="Filter samples"
+            placeholder={fmt(t.filter, { count: samples.length })}
+            aria-label={t.filterLabel}
             className="pl-9"
           />
         </div>
@@ -260,7 +266,7 @@ export function SampleList({
 
       {models.length > 1 && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="label-caps text-muted-foreground mr-1">By model</span>
+          <span className="label-caps text-muted-foreground mr-1">{t.byModel}</span>
           {[null, ...models].map((m) => (
             <Button
               key={m ?? "all"}
@@ -270,23 +276,19 @@ export function SampleList({
               aria-pressed={model === m}
               onClick={() => setModel(m)}
             >
-              {m ? modelName(m) : "All models"}
+              {m ? modelName(m) : t.allModels}
             </Button>
           ))}
           {compared > 0 && (
             <span className="text-muted-foreground basis-full text-xs">
-              {compared === 1 ? "One prompt here is" : `${compared} prompts here are`} rendered on more than one
-              model. Switch under the prompt to hear the same words on another model.
+              {compared === 1 ? t.comparedOne : fmt(t.comparedMany, { count: compared })}
             </span>
           )}
         </div>
       )}
 
       {shown.length === 0 && (
-        <p className="text-muted-foreground text-sm">
-          No sample in this collection matches that. Every prompt on the page is a starting point — change a
-          word and generate the one you actually need.
-        </p>
+        <p className="text-muted-foreground text-sm">{t.none}</p>
       )}
 
       <SiteTrackList>

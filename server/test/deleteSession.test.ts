@@ -20,6 +20,7 @@ import { buildApp } from "../src/app.js";
 import { Config } from "../src/config.js";
 import type { Sound } from "../src/schemas.js";
 import type { MirliService } from "../src/service.js";
+import { listTrash, purgeTrash } from "../src/trash.js";
 
 let app: FastifyInstance;
 let svc: MirliService;
@@ -59,6 +60,9 @@ function fileUnder(sessionId: string, ...sounds: Sound[]): void {
 }
 
 const del = (id: string) =>
+  app.inject({ method: "DELETE", url: `/api/sessions/${id}?permanent=true`, headers: { "x-soundbox": "1" } });
+/** Without `?permanent`, DELETE moves it to the trash (see ../src/trash.ts). */
+const trash = (id: string) =>
   app.inject({ method: "DELETE", url: `/api/sessions/${id}`, headers: { "x-soundbox": "1" } });
 
 const onDisk = (id: string) => existsSync(svc.absolutePath(id) ?? "");
@@ -112,6 +116,34 @@ describe("DELETE /api/sessions/{id}", () => {
     svc.deleteSegment(clip.id);
     expect((await del(session.id)).statusCode).toBe(204);
     expect(svc.getSound(sound.id)).toBeNull();
+  });
+
+  it("refuses to trash a session with a sound on a timeline", async () => {
+    const session = svc.createSession("Doors");
+    const sound = tone("Door");
+    fileUnder(session.id, sound);
+    svc.createSegment(svc.createStory("Haunted house").id, { text: "", track_index: 0, sound_id: sound.id });
+    const r = await trash(session.id);
+    expect(r.statusCode).toBe(409);
+    expect(r.json().detail).toContain("delete the session");
+  });
+
+  it("purges the rest of the trash past one that was put on a timeline after it was trashed", async () => {
+    const kept = svc.createSession("Kept");
+    const keptSound = tone("Door");
+    fileUnder(kept.id, keptSound);
+    const gone = svc.createSession("Gone");
+    fileUnder(gone.id, tone("Wind"));
+    expect((await trash(kept.id)).statusCode).toBe(204);
+    expect((await trash(gone.id)).statusCode).toBe(204);
+    // Trashed first, then placed: the purge's delete now refuses it.
+    svc.createSegment(svc.createStory("Haunted house").id, { text: "", track_index: 0, sound_id: keptSound.id });
+
+    await expect(purgeTrash(svc, { all: true })).resolves.toBeGreaterThanOrEqual(1);
+    // getSession hides what is in the trash, so ask the trash.
+    const left = listTrash(svc).map((i) => i.id);
+    expect(left).toContain(kept.id);
+    expect(left).not.toContain(gone.id);
   });
 
   it("answers 404 for a session that does not exist", async () => {

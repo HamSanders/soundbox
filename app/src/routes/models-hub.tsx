@@ -22,9 +22,11 @@ import { Button } from "@/components/ui/button";
 import { MarketingLink } from "@/components/marketing-link";
 import { SeoHead } from "@/components/seo-head";
 import { ModelsEngineNote, ModelsLicenceNote } from "@/components/models-disclaimer";
-import { CATEGORY_LABEL, ModelCategorySection } from "@/components/models-list";
+import { ModelCategorySection } from "@/components/models-list";
 import { GENERATOR_HREF, WELCOME_HREF } from "@/lib/marketing-links";
 import { MODEL_CATEGORY_ORDER, MODEL_STATS, MODELS } from "@/content/models/models";
+import { useMessages } from "@/i18n/context";
+import { fmt } from "@/i18n/format";
 
 function Stat({ value, label }: { value: number; label: string }) {
   return (
@@ -36,39 +38,37 @@ function Stat({ value, label }: { value: number; label: string }) {
 }
 
 export function ModelsHubPage() {
+  const t = useMessages().models;
   return (
     <div className="text-foreground">
       <SeoHead
-        title="Open-weight audio models: specs and licences | Mirli"
-        description={`${MODEL_STATS.total} open-weight audio models for sound effects, music, speech and stem separation, run locally through audio.cpp with no Python. Licence findings for each, with sources.`}
+        title={t.seo.title}
+        description={fmt(t.seo.description, { total: MODEL_STATS.total })}
         path="/models"
       />
 
       <div className="mx-auto w-full max-w-3xl px-4">
         <header className="py-12">
           <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            Every model Mirli can run
+            {t.title}
           </h1>
           <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed">
-            Mirli does not train models. It runs {MODEL_STATS.total} open-weight models made
-            by other people (sound effects, music, speech and stem separation) on your own
-            machine through audio.cpp. This page records what a reading of each one's licence
-            found, with a link to every source consulted.
+            {fmt(t.lede, { total: MODEL_STATS.total })}
           </p>
 
           <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat value={MODEL_STATS.total} label="models in the catalog" />
-            <Stat value={MODEL_STATS.listed} label="on by default; the rest are opt-in" />
-            <Stat value={MODEL_STATS.nonCommercial} label="non-commercial: you may not sell what they make" />
-            <Stat value={MODEL_STATS.unconfirmedLicence} label="with unconfirmed licences" />
+            <Stat value={MODEL_STATS.total} label={t.stats.total} />
+            <Stat value={MODEL_STATS.listed} label={t.stats.listed} />
+            <Stat value={MODEL_STATS.nonCommercial} label={t.stats.nonCommercial} />
+            <Stat value={MODEL_STATS.unconfirmedLicence} label={t.stats.unconfirmed} />
           </dl>
 
           <div className="mt-6 flex flex-wrap gap-2">
             <Button asChild>
-              <MarketingLink href={GENERATOR_HREF}>Install Mirli</MarketingLink>
+              <MarketingLink href={GENERATOR_HREF}>{t.install}</MarketingLink>
             </Button>
             <Button variant="outline" asChild>
-              <MarketingLink href={WELCOME_HREF}>What Mirli is</MarketingLink>
+              <MarketingLink href={WELCOME_HREF}>{t.whatIs}</MarketingLink>
             </Button>
           </div>
         </header>
@@ -93,9 +93,9 @@ export function ModelsHubPage() {
 
         <footer className="border-border/60 text-muted-foreground border-t py-8 text-sm leading-relaxed">
           <p>
-            Categories: {MODEL_CATEGORY_ORDER.map((c) => CATEGORY_LABEL[c]).join(" · ")}. Every
-            entry links to the model's own repository and licence. Check those primary sources
-            before you rely on a summary here.
+            {fmt(t.footer, {
+              categories: MODEL_CATEGORY_ORDER.map((c) => t.categories[c].label).join(" · "),
+            })}
           </p>
         </footer>
       </div>

@@ -55,6 +55,28 @@ import {
 } from "@/components/site/site-tracks";
 import { DuskTile } from "@/components/site/dusk-tile";
 import { SiteArt } from "@/components/site-art";
+import { useMessages, usePlural } from "@/i18n/context";
+import { fmt, rich } from "@/i18n/format";
+import type { Messages } from "@/i18n/en";
+
+type SfxMessages = Messages["sfx"];
+
+/** The message key for each hub group heading. */
+const GROUP_KEYS: Record<SfxGroup, keyof SfxMessages["groups"]> = {
+  Games: "games",
+  "Film & video": "film",
+  "World & nature": "world",
+  "Foley & materials": "foley",
+  "Vehicles & transport": "vehicles",
+  "Human & voice": "human",
+  "Interface & motion": "interface",
+};
+
+/** A collection's name in the page's language, or the catalogue's English one. */
+function categoryName(t: SfxMessages, category: SfxCategory): string {
+  const names: Partial<Record<string, { name: string }>> = t.categories;
+  return names[category.slug]?.name ?? category.name;
+}
 
 /**
  * What a row is matched against when someone types.
@@ -105,31 +127,40 @@ const SFX_PROMPTING_HREF = "/docs/generating-prompts#describe-a-sound-effect";
 /**
  * The rail beside the hub, in the /music page's shape: one jump link per
  * collection family, then the prompting guide. It turns the long run of
- * shelves into something you can skip around in.
+ * shelves into something you can skip around in. The anchors stay English,
+ * so a link to `#group-film-video` works in every language.
  */
-const RAIL: SiteRailGroup[] = [
-  {
-    heading: "Browse",
-    links: GROUP_ORDER.map((group) => ({ href: `#${groupId(group)}`, label: group, icon: GROUP_ICONS[group] })),
-  },
-  {
-    heading: "Learn",
-    links: [
-      { href: SFX_PROMPTING_HREF, label: "How to prompt", icon: SparklesIcon },
-    ],
-  },
-];
+function railGroups(t: SfxMessages): SiteRailGroup[] {
+  return [
+    {
+      heading: t.rail.browse,
+      links: GROUP_ORDER.map((group) => ({
+        href: `#${groupId(group)}`,
+        label: t.groups[GROUP_KEYS[group]],
+        icon: GROUP_ICONS[group],
+      })),
+    },
+    {
+      heading: t.rail.learn,
+      links: [
+        { href: SFX_PROMPTING_HREF, label: t.rail.howToPrompt, icon: SparklesIcon },
+      ],
+    },
+  ];
+}
 
 // Counted, not written down, so the title cannot drift from the catalogue.
 const PUBLISHED = SFX_CATEGORIES.filter(isPublished);
 const TOTAL_SAMPLES = PUBLISHED.reduce((n, c) => n + sampleCount(c), 0);
 
 function CategoryTile({ category }: { category: SfxCategory }) {
+  const t = useMessages().sfx;
+  const plural = usePlural();
   const count = sampleCount(category);
   return (
     <SiteShelfTile
-      name={category.name}
-      sub={`${count} sample${count === 1 ? "" : "s"}`}
+      name={categoryName(t, category)}
+      sub={plural(t.sampleCount, count)}
       to={`/sfx/${category.slug}`}
       art={
         category.coverImage ? (
@@ -152,18 +183,27 @@ function CategoryTile({ category }: { category: SfxCategory }) {
 
 
 export function SfxHubPage() {
+  const t = useMessages().sfx;
+  const plural = usePlural();
   const [query, setQuery] = useState("");
+  const rail = useMemo(() => railGroups(t), [t]);
 
   // Indexed once. The taxonomy is a module constant, so there is nothing here
   // that can change between renders — recomputing the haystack on every
   // keystroke would be pure waste.
+  // The translated name and group join the English haystack, so a reader
+  // can search in the page's language too.
   const indexed = useMemo(
     () =>
       SFX_CATEGORIES.filter(isPublished).map((category) => ({
         category,
-        text: haystack(category),
+        text: [
+          haystack(category),
+          categoryName(t, category).toLowerCase(),
+          t.groups[GROUP_KEYS[groupOf(category.slug)]].toLowerCase(),
+        ].join(" "),
       })),
-    [],
+    [t],
   );
 
   // Unwritten categories are listed but never linked, exactly as before: a link
@@ -196,22 +236,25 @@ export function SfxHubPage() {
   return (
     <div className="text-foreground">
       <SeoHead
-        title={`Free AI sound effects generator: ${TOTAL_SAMPLES} samples with prompts | Mirli`}
-        description={`Make sound effects from a text prompt with Mirli, a free, open-source AI sound effects generator. Hear ${TOTAL_SAMPLES} samples across ${PUBLISHED.length} collections, each with the exact prompt that made it, and download the MP3.`}
+        title={fmt(t.seo.title, { samples: TOTAL_SAMPLES })}
+        description={fmt(t.seo.description, {
+          samples: TOTAL_SAMPLES,
+          collections: PUBLISHED.length,
+        })}
         path="/sfx"
       />
 
 
       <SiteRailLayout>
       <SiteRail
-        groups={RAIL}
+        groups={rail}
         cta={
           <SiteRailCard
-            title="Make your own"
-            body="Every prompt here is yours to copy, edit and generate again."
+            title={t.rail.cta.title}
+            body={t.rail.cta.body}
             action={
               <Button size="sm" className="w-full" asChild>
-                <MarketingLink href={GENERATOR_HREF}>Open the generator</MarketingLink>
+                <MarketingLink href={GENERATOR_HREF}>{t.rail.cta.action}</MarketingLink>
               </Button>
             }
           />
@@ -223,23 +266,20 @@ export function SfxHubPage() {
           <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
             <div className="min-w-0">
               <span className="label-caps text-muted-foreground">
-                Free · Open source · {TOTAL_SAMPLES} samples to hear
+                {fmt(t.hero.eyebrow, { samples: TOTAL_SAMPLES })}
               </span>
               <h1 className="mt-3 max-w-xl text-4xl leading-none text-balance sm:text-5xl">
-                Free AI sound effects generator
+                {t.hero.title}
               </h1>
               <p className="text-muted-foreground mt-5 max-w-xl text-base leading-relaxed sm:text-lg">
-                Describe a sound and Mirli makes it: a heavy door slamming in
-                a stone corridor, rain on a window, a laser, a level-up
-                chime. It is a free, open-source alternative to ElevenLabs
-                sound effects, with no account and no per-sound cost.
+                {t.hero.lede}
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Button size="lg" asChild>
-                  <MarketingLink href={GENERATOR_HREF}>Generate your own</MarketingLink>
+                  <MarketingLink href={GENERATOR_HREF}>{t.hero.generate}</MarketingLink>
                 </Button>
                 <Button size="lg" variant="ghost" asChild>
-                  <a href="#collections">Browse collections</a>
+                  <a href="#collections">{t.hero.browse}</a>
                 </Button>
               </div>
             </div>
@@ -255,15 +295,15 @@ export function SfxHubPage() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search collections and samples, e.g. “slam”, “riser”, “rain”"
-              aria-label="Search sound effect collections"
+              placeholder={t.search.placeholder}
+              aria-label={t.search.label}
               className="pr-9 pl-9"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                aria-label="Clear search"
+                aria-label={t.search.clear}
                 className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1"
               >
                 <XIcon className="size-4" />
@@ -273,19 +313,24 @@ export function SfxHubPage() {
 
           <p className="readout text-muted-foreground mt-3" aria-live="polite">
             {needle
-              ? `${matches.length} of ${indexed.length} collections match “${query.trim()}”.`
-              : `${indexed.length} collections, ${totalSamples} samples.`}
+              ? fmt(t.search.matches, {
+                  matches: matches.length,
+                  total: indexed.length,
+                  query: query.trim(),
+                })
+              : fmt(t.search.summary, { collections: indexed.length, samples: totalSamples })}
           </p>
         </header>
 
         {matches.length === 0 && (
           <p className="border-border/60 text-muted-foreground border-t py-12 text-sm">
-            Nothing matches. Collections cover families of sounds, so try a broader word,
-            or{" "}
-            <MarketingLink href={GENERATOR_HREF} className="text-foreground underline">
-              generate it directly
-            </MarketingLink>
-            .
+            {rich(t.search.none, {
+              generate: (text) => (
+                <MarketingLink href={GENERATOR_HREF} className="text-foreground underline">
+                  {text}
+                </MarketingLink>
+              ),
+            })}
           </p>
         )}
 
@@ -296,10 +341,10 @@ export function SfxHubPage() {
             <div key={group} className="scroll-mt-20 py-6 md:scroll-mt-0">
               <SiteShelf
                 id={groupId(group)}
-                title={group}
+                title={t.groups[GROUP_KEYS[group]]}
                 more={
                   <span className="readout text-muted-foreground">
-                    {items.length} collection{items.length === 1 ? "" : "s"}
+                    {plural(t.collectionCount, items.length)}
                   </span>
                 }
               >
@@ -311,8 +356,8 @@ export function SfxHubPage() {
                     .filter((c) => groupOf(c.slug) === group)
                     .map((c) => (
                       <li key={c.slug} className="text-muted-foreground/60 flex items-center px-2 text-sm">
-                        {c.name}
-                        <span className="ml-1.5 text-xs">(planned)</span>
+                        {categoryName(t, c)}
+                        <span className="ml-1.5 text-xs">{t.planned}</span>
                       </li>
                     ))}
               </SiteShelf>
@@ -322,13 +367,13 @@ export function SfxHubPage() {
 
         <section className="border-border/60 mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-8">
           <p className="text-base">
-            Name the material, the action and the space.{" "}
+            {t.prompting.tip}{" "}
             <Link to={SFX_PROMPTING_HREF} className="text-muted-foreground hover:text-foreground underline underline-offset-4">
-              How to prompt for a sound effect
+              {t.prompting.title}
             </Link>
           </p>
           <Button asChild>
-            <Link to="/download">Download Mirli</Link>
+            <Link to="/download">{t.download}</Link>
           </Button>
         </section>
       </main>

@@ -27,7 +27,7 @@ import { useJobStream } from "@/hooks/use-job-stream";
 import { errorMessage, type Sound, type Voice } from "@/lib/api";
 import { useConvertPrefs } from "@/lib/convert-store";
 import { formatDuration } from "@/lib/format";
-import { useDetailStore } from "@/lib/detail-store";
+import { useDock } from "@/lib/dock";
 import { ArrowRightIcon, MicVocalIcon, PanelRightOpenIcon } from "@/lib/icons";
 import { hzToMidi } from "@/lib/pitch";
 import { usePlayerStore } from "@/lib/player-store";
@@ -323,7 +323,8 @@ function ArtistPage({ voice }: { voice: Voice }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [job?.status]);
 
-  const openDetails = useDetailStore((st) => st.open);
+  const openDock = useDock((st) => st.open);
+  const openDetails = (s: Sound) => openDock({ kind: "sound", id: s.id }, { seed: s });
   const firstLine = lyrics
     .split("\n")
     .map((l) => l.trim())

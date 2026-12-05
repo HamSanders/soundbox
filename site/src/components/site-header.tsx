@@ -19,6 +19,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   AudioLinesIcon,
+  BookHeadphonesIcon,
   BookOpenIcon,
   BotIcon,
   BoxesIcon,
@@ -33,6 +34,10 @@ import {
 } from "@/lib/icons";
 
 import { BrandMark, Wordmark } from "@/components/brand-mark";
+import { useMessages } from "@/i18n/context";
+import type { Messages } from "@/i18n/en";
+import { LanguageLinks } from "@/i18n/language-links";
+import { splitLocale } from "@/i18n/locales";
 import { cloudWaitlistHref } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
 
@@ -44,69 +49,45 @@ export interface NavItem {
 }
 
 interface NavGroup {
+  /** Stable across languages: the panel's id and the open-group key. */
+  id: string;
   label: string;
   items: NavItem[];
 }
 
-export const GROUPS: NavGroup[] = [
-  {
-    label: "Create",
-    items: [
-      {
-        to: "/music",
-        label: "Music",
-        blurb: "Instrumentals and sung tracks, with the prompt behind each.",
-        icon: MusicIcon,
-      },
-      {
-        to: "/sfx",
-        label: "Sound effects",
-        blurb: "Foley, impacts, UI and ambience from a prompt.",
-        icon: AudioLinesIcon,
-      },
-      {
-        to: "/voices",
-        label: "Voices",
-        blurb: "Narration and dialogue from cloned or designed voices.",
-        icon: MicVocalIcon,
-      },
-    ],
-  },
-  {
-    label: "Developers",
-    items: [
-      {
-        to: "/developers",
-        label: "For AI agents",
-        blurb: "Install, MCP config, every tool and the API on one page.",
-        icon: BotIcon,
-      },
-      {
-        to: "/models",
-        label: "Models",
-        blurb: "Every open model it runs, with its licence.",
-        icon: BoxesIcon,
-      },
-      {
-        to: "/mcp",
-        label: "MCP",
-        blurb: "Let Claude Code or Cursor make sound for you.",
-        icon: PlugIcon,
-      },
-      {
-        to: "/docs",
-        label: "Docs",
-        blurb: "Install, the API, and how each part works.",
-        icon: BookOpenIcon,
-      },
-    ],
-  },
-];
+/** The nav, in the page's language. */
+export function navGroups(m: Messages): NavGroup[] {
+  const nav = m.common.nav;
+  return [
+    {
+      id: "create",
+      label: nav.create,
+      items: [
+        { to: "/music", label: nav.music.label, blurb: nav.music.blurb, icon: MusicIcon },
+        { to: "/sfx", label: nav.sfx.label, blurb: nav.sfx.blurb, icon: AudioLinesIcon },
+        { to: "/voices", label: nav.voices.label, blurb: nav.voices.blurb, icon: MicVocalIcon },
+        { to: "/audiobooks", label: nav.audiobooks.label, blurb: nav.audiobooks.blurb, icon: BookHeadphonesIcon }, // [audiobooks:site]
+      ],
+    },
+    {
+      id: "developers",
+      label: nav.developers,
+      items: [
+        { to: "/developers", label: nav.forAgents.label, blurb: nav.forAgents.blurb, icon: BotIcon },
+        { to: "/models", label: nav.models.label, blurb: nav.models.blurb, icon: BoxesIcon },
+        { to: "/mcp", label: nav.mcp.label, blurb: nav.mcp.blurb, icon: PlugIcon },
+        { to: "/docs", label: nav.docs.label, blurb: nav.docs.blurb, icon: BookOpenIcon },
+      ],
+    },
+  ];
+}
 
-const LINKS = [
-  { to: "/studio", label: "Studio" },
-  { to: "/blog", label: "Blog" },
-];
+function navLinks(m: Messages) {
+  return [
+    { to: "/studio", label: m.common.nav.studio },
+    { to: "/blog", label: m.common.nav.blog },
+  ];
+}
 
 const LINK_CLASS =
   "label-caps text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 rounded-sm outline-none transition-colors focus-visible:ring-3";
@@ -152,7 +133,7 @@ function GroupMenu({
   active: boolean;
 }) {
   const closeTimer = useRef<number | undefined>(undefined);
-  const id = `nav-${group.label.toLowerCase()}`;
+  const id = `nav-${group.id}`;
 
   const enter = () => {
     window.clearTimeout(closeTimer.current);
@@ -199,7 +180,12 @@ function GroupMenu({
 }
 
 export function SiteHeader() {
-  const { pathname } = useLocation();
+  const { pathname: fullPath } = useLocation();
+  const pathname = splitLocale(fullPath).path;
+  const m = useMessages();
+  const nav = m.common.nav;
+  const GROUPS = navGroups(m);
+  const LINKS = navLinks(m);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -208,7 +194,7 @@ export function SiteHeader() {
   useEffect(() => {
     setOpenGroup(null);
     setSheet(false);
-  }, [pathname]);
+  }, [fullPath]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -251,19 +237,19 @@ export function SiteHeader() {
 
           <nav
             ref={navRef}
-            aria-label="Primary"
+            aria-label={nav.primary}
             className="hidden items-center gap-6 md:flex"
           >
             {GROUPS.map((group) => (
               <GroupMenu
-                key={group.label}
+                key={group.id}
                 group={group}
-                open={openGroup === group.label}
+                open={openGroup === group.id}
                 setOpen={(open) =>
                   setOpenGroup((current) =>
                     open
-                      ? group.label
-                      : current === group.label
+                      ? group.id
+                      : current === group.id
                         ? null
                         : current,
                   )
@@ -289,13 +275,13 @@ export function SiteHeader() {
               className="label-caps border-border-strong text-foreground hover:bg-accent focus-visible:ring-ring/50 inline-flex h-9 items-center gap-1.5 rounded-full border px-4 outline-none transition-colors focus-visible:ring-3"
             >
               <CloudIcon className="size-3.5" aria-hidden="true" />
-              Mirli Cloud
+              {nav.cloud}
             </a>
             <Link
               to="/download"
               className="label-caps bg-foreground text-background hover:bg-foreground/85 focus-visible:ring-ring/50 inline-flex h-9 items-center rounded-full px-4 outline-none transition-colors focus-visible:ring-3"
             >
-              Download
+              {nav.download}
             </Link>
           </nav>
 
@@ -304,13 +290,13 @@ export function SiteHeader() {
               to="/download"
               className="label-caps bg-foreground text-background inline-flex h-9 items-center rounded-full px-4"
             >
-              Download
+              {nav.download}
             </Link>
             <button
               type="button"
               aria-expanded={sheet}
               aria-controls="nav-sheet"
-              aria-label={sheet ? "Close menu" : "Open menu"}
+              aria-label={sheet ? nav.closeMenu : nav.openMenu}
               onClick={() => setSheet(!sheet)}
               className="hover:bg-accent focus-visible:ring-ring/50 flex size-9 items-center justify-center rounded-sm outline-none focus-visible:ring-3"
             >
@@ -332,9 +318,9 @@ export function SiteHeader() {
         hidden={!sheet}
         className="bg-background fixed inset-x-0 top-14 bottom-0 z-40 overflow-y-auto px-4 pt-4 pb-10 md:hidden"
       >
-        <nav aria-label="Primary" className="flex flex-col gap-6">
+        <nav aria-label={nav.primary} className="flex flex-col gap-6">
           {GROUPS.map((group) => (
-            <div key={group.label}>
+            <div key={group.id}>
               <p className="label-caps text-muted-foreground px-3">
                 {group.label}
               </p>
@@ -364,11 +350,19 @@ export function SiteHeader() {
               href={cloudWaitlistHref("nav")}
               className="font-display hover:bg-accent flex items-center gap-3 rounded-sm px-3 py-2 text-3xl font-extrabold uppercase"
             >
-              Mirli Cloud
+              {nav.cloud}
               <span className="text-muted-foreground font-sans text-sm font-medium normal-case">
-                Waitlist
+                {nav.waitlist}
               </span>
             </a>
+          </div>
+          <div className="border-border border-t pt-4">
+            <p className="label-caps text-muted-foreground px-3">{m.common.language.label}</p>
+            <LanguageLinks
+              className="mt-2 grid grid-cols-2 gap-1"
+              itemClassName="hover:bg-accent block px-3 py-2 text-sm"
+              onPick={() => setSheet(false)}
+            />
           </div>
         </nav>
       </div>

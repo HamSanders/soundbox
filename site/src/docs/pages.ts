@@ -41,6 +41,7 @@ import * as studioShortcuts from "../../../docs/STUDIO-SHORTCUTS.md?doc";
 import * as studioScript from "../../../docs/STUDIO-SCRIPT.md?doc";
 import * as studioStems from "../../../docs/STUDIO-STEMS.md?doc";
 import * as studioEffects from "../../../docs/STUDIO-EFFECTS.md?doc";
+import * as audiobooks from "../../../docs/AUDIOBOOKS.md?doc"; // [audiobooks:soundscape]
 import * as library from "../../../docs/LIBRARY.md?doc";
 import * as libraryEditing from "../../../docs/LIBRARY-EDITING.md?doc";
 import * as artwork from "../../../docs/ARTWORK.md?doc";
@@ -53,9 +54,11 @@ import * as apiSpeech from "../../../docs/API-SPEECH.md?doc";
 import * as apiVoices from "../../../docs/API-VOICES.md?doc";
 import * as apiSounds from "../../../docs/API-SOUNDS.md?doc";
 import * as apiSessions from "../../../docs/API-SESSIONS.md?doc";
+import * as apiTrash from "../../../docs/API-TRASH.md?doc";
 import * as apiStories from "../../../docs/API-STORIES.md?doc";
 import * as apiSegments from "../../../docs/API-SEGMENTS.md?doc";
 import * as apiTracks from "../../../docs/API-TRACKS.md?doc";
+import * as apiAudiobooks from "../../../docs/API-AUDIOBOOKS.md?doc";
 import * as apiModels from "../../../docs/API-MODELS.md?doc";
 import * as apiAudiocpp from "../../../docs/API-AUDIOCPP.md?doc";
 import * as apiArtwork from "../../../docs/API-ARTWORK.md?doc";
@@ -93,6 +96,7 @@ import * as mcpConnect from "../../../docs/MCP-CONNECT.md?doc";
 import * as mcpSounds from "../../../docs/MCP-SOUNDS.md?doc";
 import * as mcpStories from "../../../docs/MCP-STORIES.md?doc";
 import * as mcpStudio from "../../../docs/MCP-STUDIO.md?doc";
+import * as mcpAudiobooks from "../../../docs/MCP-AUDIOBOOKS.md?doc";
 import * as mcpSkills from "../../../docs/MCP-SKILLS.md?doc";
 import * as connectAgent from "../../../docs/CONNECT-AGENT.md?doc";
 import * as agents from "../../../docs/AGENTS.md?doc";
@@ -439,6 +443,16 @@ export const DOC_PAGES: DocPage[] = [
     ...studioShortcuts,
   },
   {
+    // [audiobooks:soundscape]
+    slug: "audiobooks",
+    label: "Audiobooks",
+    section: "Audiobooks",
+    kind: "how-to",
+    blurb:
+      "From manuscript to finished audiobook: import, cast, pronounce, render, beds, master, export and listen.",
+    ...audiobooks,
+  },
+  {
     slug: "library",
     label: "Library",
     section: "Your library",
@@ -732,6 +746,15 @@ export const DOC_PAGES: DocPage[] = [
     ...apiSessions,
   },
   {
+    slug: "api-trash",
+    label: "Trash",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "Deleted sounds, sessions and audiobooks: list, restore, delete for good and empty.",
+    ...apiTrash,
+  },
+  {
     slug: "api-stories",
     label: "Stories",
     section: "HTTP API",
@@ -757,6 +780,15 @@ export const DOC_PAGES: DocPage[] = [
     kind: "reference",
     blurb: "A story's lanes: name, mute, solo, gain and the device chain.",
     ...apiTracks,
+  },
+  {
+    slug: "api-audiobooks",
+    label: "Audiobooks",
+    section: "HTTP API",
+    parent: "api",
+    kind: "reference",
+    blurb: "Books, chapters and paragraphs, import, cast, rendering, beds, export and listening.",
+    ...apiAudiobooks,
   },
   {
     slug: "api-models",
@@ -827,7 +859,7 @@ export const DOC_PAGES: DocPage[] = [
     section: "HTTP API",
     parent: "api",
     kind: "reference",
-    blurb: "Prompt rewriting, lyrics, the assistant chat, studio commands and the language model.",
+    blurb: "Prompt rewriting, lyrics, the assistant chat, studio and audiobook commands, and the language model.",
     ...apiAssistant,
   },
   {
@@ -892,7 +924,7 @@ export const DOC_PAGES: DocPage[] = [
     section: "MCP tools",
     parent: "mcp",
     kind: "reference",
-    blurb: "generate, separate, enhance_prompt, list_models, the library tools and search_docs.",
+    blurb: "generate, separate, enhance_prompt, list_models, the library and trash tools, and search_docs.",
     ...mcpSounds,
   },
   {
@@ -912,6 +944,15 @@ export const DOC_PAGES: DocPage[] = [
     kind: "reference",
     blurb: "Lanes, the device rack, and reading and editing the studio the user has open.",
     ...mcpStudio,
+  },
+  {
+    slug: "mcp-audiobooks",
+    label: "Audiobook tools",
+    section: "MCP tools",
+    parent: "mcp",
+    kind: "reference",
+    blurb: "Import, cast, edit, voice, add beds to, and master and export an audiobook.",
+    ...mcpAudiobooks,
   },
   {
     slug: "mcp-skills",
@@ -1000,6 +1041,7 @@ export const AUDIENCES: { id: Audience; label: string; sections: string[] }[] = 
       "Making sound",
       "Voice Lab",
       "The studio",
+      "Audiobooks",
       "Your library",
       "Models",
       "Help",

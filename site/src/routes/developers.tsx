@@ -11,7 +11,10 @@
  * docs/agents-discovery.md for the standards behind those files.
  *
  * The words live in `src/developers/content.ts`, which the Markdown is also
- * rendered from. The tool list and the environment variables are not written
+ * rendered from. The page shows its own copy of that prose, from the i18n
+ * messages (`app/src/i18n/en/developers.ts`), so it can be translated while
+ * the Markdown stays English; the commands and configs still come from
+ * content.ts. The tool list and the environment variables are not written
  * anywhere: they come from `virtual:developer-facts`, which reads
  * `server/src/mcp/server.ts` and `docs/INSTALL-ENV.md` at build time.
  */
@@ -25,32 +28,27 @@ import { SeoHead } from "@/components/seo-head";
 import { C, CopyBlock, Note } from "@/components/docs-primitives";
 import {
   AGENT_FILES,
-  AGENT_RULES,
-  API_RULES,
   CLIENTS,
   CURL,
   DOCS,
   FACTS,
   IMAGE,
   INSTALL,
-  LIMITS,
-  MCP_NOTES,
   MCP_URL,
   PAGE,
   REPO,
   argSignature,
   stripLinks,
 } from "../developers/content";
+import { useMessages } from "@/i18n/context";
+import { fmt, rich } from "@/i18n/format";
 
-const SECTIONS = [
-  { id: "install", title: "Install" },
-  { id: "connect", title: "Connect the MCP server" },
-  { id: "tools", title: `MCP tools (${facts.tools.length})` },
-  { id: "api", title: "HTTP API" },
-  { id: "env", title: "Environment variables" },
-  { id: "limits", title: "Hardware and limits" },
-  { id: "docs", title: "Full documentation" },
-];
+/** The sections, in order; their headings are in `developers.sections`. */
+const SECTIONS = ["install", "connect", "tools", "api", "env", "limits", "docs"] as const;
+
+/** The prose of one entry of `INSTALL` or `CLIENTS` in content.ts, from the messages. */
+type InstallCopy = { title: string; when: string; steps: string[] };
+type ClientCopy = { where: string; file?: string; install?: string; note?: string };
 
 const LINK = "text-primary underline underline-offset-4";
 
@@ -116,7 +114,7 @@ function H3({ id, children }: { id?: string; children: ReactNode }) {
   );
 }
 
-function jsonLd(): object[] {
+function jsonLd(summary: string): object[] {
   const origin = (import.meta.env.VITE_SITE_ORIGIN ?? "").replace(/\/+$/, "");
   const url = origin ? `${origin}/developers/` : undefined;
   return [
@@ -125,7 +123,7 @@ function jsonLd(): object[] {
       "@type": "SoftwareApplication",
       name: "Mirli",
       alternateName: "Soundbox",
-      description: PAGE.summary,
+      description: summary,
       applicationCategory: "MultimediaApplication",
       operatingSystem: "Windows 10, Windows 11, macOS, Linux",
       softwareVersion: facts.version,
@@ -147,38 +145,42 @@ function jsonLd(): object[] {
 }
 
 export function DevelopersPage() {
+  const t = useMessages().developers;
+  const installCopy = t.install.paths as Record<string, InstallCopy | undefined>;
+  const clientCopy = t.connect.clients as Record<string, ClientCopy | undefined>;
+  const sectionTitle = (id: (typeof SECTIONS)[number]) =>
+    id === "tools" ? fmt(t.sections.tools, { count: facts.tools.length }) : t.sections[id];
+  const code = (text: string) => <C>{text}</C>;
+
   return (
     <div className="text-foreground">
       <SeoHead
-        title={PAGE.title}
-        description={PAGE.description}
+        title={t.seo.title}
+        description={t.seo.description}
         path={PAGE.path}
-        jsonLd={jsonLd()}
+        jsonLd={jsonLd(t.hero.summary)}
       />
 
       <div className="mx-auto w-full max-w-3xl px-4">
         {/* ------------------------------------------------------------ hero */}
         <header className="py-12">
-          <p className="label-caps text-primary">Developers · for AI agents</p>
+          <p className="label-caps text-primary">{t.hero.eyebrow}</p>
           <h1 className="font-heading mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            Everything an agent needs to run Mirli
+            {t.hero.title}
           </h1>
           <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed text-pretty sm:text-lg">
-            {PAGE.summary}
+            {t.hero.summary}
           </p>
           <p className="text-muted-foreground mt-4 max-w-2xl text-sm leading-relaxed">
-            Some identifiers kept the old name and are what you type: the MCP tools are{" "}
-            <C>soundbox.*</C>, the CLI <C>soundbox</C> and the image <C>{IMAGE}</C>. The
-            environment variables are <C>MIRLI_*</C>; the old <C>SOUNDBOX_*</C> names still
-            work, and are the only ones 0.5.0 and earlier read. Version {facts.version}.
+            {rich(t.hero.identifiers, { code }, { image: IMAGE, version: facts.version })}
           </p>
 
           <div className="mt-6 flex flex-wrap gap-2">
             <Button asChild>
-              <a href="#connect">Connect the MCP server</a>
+              <a href="#connect">{t.hero.connect}</a>
             </Button>
             <Button variant="outline" asChild>
-              <a href="/developers/index.md">This page as Markdown</a>
+              <a href="/developers/index.md">{t.hero.markdown}</a>
             </Button>
             <Button variant="outline" asChild>
               <a href="/llms-full.txt">llms-full.txt</a>
@@ -186,23 +188,28 @@ export function DevelopersPage() {
           </div>
 
           <dl className="mt-8 divide-y rounded-2xl border">
-            {FACTS.map((f) => (
-              <div key={f.label} className="grid gap-1 px-4 py-3 sm:grid-cols-[9rem_1fr] sm:gap-4">
-                <dt className="label-caps text-muted-foreground pt-0.5">{f.label}</dt>
-                <dd className="min-w-0 text-sm leading-relaxed break-words">
-                  {f.code ? <C>{f.value}</C> : <Prose text={f.value} />}
-                </dd>
-              </div>
-            ))}
+            {FACTS.map((f, i) => {
+              const copy = t.facts[i];
+              const value =
+                copy?.value !== undefined ? fmt(copy.value, { url: MCP_URL, image: IMAGE }) : f.value;
+              return (
+                <div key={f.label} className="grid gap-1 px-4 py-3 sm:grid-cols-[9rem_1fr] sm:gap-4">
+                  <dt className="label-caps text-muted-foreground pt-0.5">{copy?.label ?? f.label}</dt>
+                  <dd className="min-w-0 text-sm leading-relaxed break-words">
+                    {f.code ? <C>{f.value}</C> : <Prose text={value} />}
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
 
-          <nav aria-label="On this page" className="mt-8">
-            <p className="label-caps text-muted-foreground">On this page</p>
+          <nav aria-label={t.nav.label} className="mt-8">
+            <p className="label-caps text-muted-foreground">{t.nav.label}</p>
             <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              {SECTIONS.map((s) => (
-                <li key={s.id}>
-                  <a href={`#${s.id}`} className="text-muted-foreground hover:text-foreground">
-                    {s.title}
+              {SECTIONS.map((id) => (
+                <li key={id}>
+                  <a href={`#${id}`} className="text-muted-foreground hover:text-foreground">
+                    {sectionTitle(id)}
                   </a>
                 </li>
               ))}
@@ -213,46 +220,56 @@ export function DevelopersPage() {
         {/* --------------------------------------------------------- install */}
         <Section
           id="install"
-          title="Install"
-          intro="Three ways in. All three end with the same server on 127.0.0.1:17494, which is also the MCP server."
+          title={sectionTitle("install")}
+          intro={t.install.intro}
         >
           <div className="space-y-12">
-            {INSTALL.map((p) => (
-              <div key={p.id} id={`install-${p.id}`} className="scroll-mt-20">
-                <H3>{p.title}</H3>
-                <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
-                  <Prose text={p.when} />
-                </p>
-                <div className="mt-4 space-y-3">
-                  {p.steps.map((s, i) => (
-                    <div key={i} className="space-y-2">
-                      <p className="text-sm leading-relaxed">
-                        <Prose text={s.text} />
-                      </p>
-                      {s.code && (
-                        <CopyBlock code={s.code} language={s.lang} label={`Copy: ${p.title}`} />
-                      )}
-                    </div>
-                  ))}
+            {INSTALL.map((p) => {
+              const copy = installCopy[p.id];
+              const title = copy?.title ?? p.title;
+              return (
+                <div key={p.id} id={`install-${p.id}`} className="scroll-mt-20">
+                  <H3>{title}</H3>
+                  <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
+                    <Prose text={copy?.when ?? p.when} />
+                  </p>
+                  <div className="mt-4 space-y-3">
+                    {p.steps.map((s, i) => (
+                      <div key={i} className="space-y-2">
+                        <p className="text-sm leading-relaxed">
+                          <Prose text={copy?.steps[i] ?? s.text} />
+                        </p>
+                        {s.code && (
+                          <CopyBlock
+                            code={s.code}
+                            language={s.lang}
+                            label={fmt(t.copy.step, { title })}
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
 
             <div>
-              <H3 id="agent-rules">Rules for an agent installing Mirli</H3>
+              <H3 id="agent-rules">{t.install.rulesTitle}</H3>
               <ul className="text-muted-foreground mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
-                {AGENT_RULES.map((r) => (
+                {t.install.rules.map((r) => (
                   <li key={r}>
                     <Prose text={r} />
                   </li>
                 ))}
               </ul>
               <p className="text-muted-foreground mt-3 text-sm">
-                The full walkthrough:{" "}
-                <a href={`${REPO}/blob/main/docs/INSTALL-AGENT.md`} className={LINK}>
-                  docs/INSTALL-AGENT.md
-                </a>
-                .
+                {rich(t.install.walkthrough, {
+                  link: (text) => (
+                    <a href={`${REPO}/blob/main/docs/INSTALL-AGENT.md`} className={LINK}>
+                      {text}
+                    </a>
+                  ),
+                })}
               </p>
             </div>
           </div>
@@ -261,65 +278,73 @@ export function DevelopersPage() {
         {/* --------------------------------------------------------- connect */}
         <Section
           id="connect"
-          title="Connect the MCP server"
-          intro={
-            <>
-              One endpoint, <C>{MCP_URL}</C>, over Streamable HTTP, with no key by default. The
-              app or <C>soundbox</C> server must be running.
-            </>
-          }
+          title={sectionTitle("connect")}
+          intro={rich(t.connect.intro, { code }, { url: MCP_URL })}
         >
           <div className="space-y-10">
-            {CLIENTS.map((c) => (
-              <div key={c.id} id={`client-${c.id}`} className="min-w-0 scroll-mt-20">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <H3>{c.client}</H3>
-                  {c.install && (
-                    <a href={c.install.href} className="label-caps text-primary hover:underline">
-                      {c.install.label} ↗
-                    </a>
-                  )}
-                </div>
-                <p className="text-muted-foreground mt-1 text-sm">
-                  <Prose text={c.where} />
-                </p>
-                <CopyBlock
-                  className="mt-3"
-                  code={c.code}
-                  language={c.lang}
-                  label={`Copy the ${c.client} config`}
-                />
-                {c.file && (
-                  <>
-                    <p className="text-muted-foreground mt-3 text-sm">
-                      Or in <Prose text={c.file.where} />:
-                    </p>
-                    <CopyBlock
-                      className="mt-2"
-                      code={c.file.code}
-                      language={c.file.lang}
-                      label={`Copy the ${c.client} config file`}
-                    />
-                  </>
-                )}
-                {c.note && (
-                  <div className="mt-3">
-                    <Note>
-                      <Prose text={c.note} />
-                    </Note>
+            {CLIENTS.map((c) => {
+              const copy = clientCopy[c.id];
+              const note = c.note && (copy?.note ?? c.note);
+              return (
+                <div key={c.id} id={`client-${c.id}`} className="min-w-0 scroll-mt-20">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <H3>{c.client}</H3>
+                    {c.install && (
+                      <a href={c.install.href} className="label-caps text-primary hover:underline">
+                        {copy?.install ?? c.install.label} ↗
+                      </a>
+                    )}
                   </div>
-                )}
-                <p className="text-muted-foreground mt-2 text-xs">
-                  Syntax from{" "}
-                  <a href={c.source} className="hover:text-foreground underline underline-offset-4">
-                    {c.client}'s docs
-                  </a>
-                  .
-                </p>
-              </div>
-            ))}
+                  <p className="text-muted-foreground mt-1 text-sm">
+                    <Prose text={copy?.where ?? c.where} />
+                  </p>
+                  <CopyBlock
+                    className="mt-3"
+                    code={c.code}
+                    language={c.lang}
+                    label={fmt(t.copy.config, { client: c.client })}
+                  />
+                  {c.file && (
+                    <>
+                      <p className="text-muted-foreground mt-3 text-sm">
+                        <Prose text={fmt(t.connect.orIn, { where: copy?.file ?? c.file.where })} />
+                      </p>
+                      <CopyBlock
+                        className="mt-2"
+                        code={c.file.code}
+                        language={c.file.lang}
+                        label={fmt(t.copy.configFile, { client: c.client })}
+                      />
+                    </>
+                  )}
+                  {note && (
+                    <div className="mt-3">
+                      <Note>
+                        <Prose text={note} />
+                      </Note>
+                    </div>
+                  )}
+                  <p className="text-muted-foreground mt-2 text-xs">
+                    {rich(
+                      t.connect.source,
+                      {
+                        docs: (text) => (
+                          <a
+                            href={c.source}
+                            className="hover:text-foreground underline underline-offset-4"
+                          >
+                            {text}
+                          </a>
+                        ),
+                      },
+                      { client: c.client },
+                    )}
+                  </p>
+                </div>
+              );
+            })}
             <ul className="text-muted-foreground list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
-              {MCP_NOTES.map((n) => (
+              {t.connect.notes.map((n) => (
                 <li key={n}>
                   <Prose text={n} />
                 </li>
@@ -331,36 +356,33 @@ export function DevelopersPage() {
         {/* ----------------------------------------------------------- tools */}
         <Section
           id="tools"
-          title={`MCP tools (${facts.tools.length})`}
-          intro={
-            <>
-              Read from the server's source at build time, so this list is what the server
-              registers. Descriptions are the ones the server sends the model. <C>?</C> marks an
-              optional argument. The grouped walkthrough is the{" "}
+          title={sectionTitle("tools")}
+          intro={rich(t.tools.intro, {
+            code,
+            reference: (text) => (
               <Link to="/docs/mcp" className={LINK}>
-                MCP reference
+                {text}
               </Link>
-              .
-            </>
-          }
+            ),
+          })}
         >
           <ul className="space-y-4">
-            {facts.tools.map((t) => (
+            {facts.tools.map((tool) => (
               <li
-                key={t.name}
-                id={`tool-${t.name.replace(/\./g, "-")}`}
+                key={tool.name}
+                id={`tool-${tool.name.replace(/\./g, "-")}`}
                 className="border-border/60 min-w-0 scroll-mt-20 rounded-xl border p-4"
               >
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <code className="font-mono text-sm font-medium break-all">{t.name}</code>
-                  <span className="text-muted-foreground text-xs">{t.title}</span>
+                  <code className="font-mono text-sm font-medium break-all">{tool.name}</code>
+                  <span className="text-muted-foreground text-xs">{tool.title}</span>
                 </div>
                 <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                  <Prose text={t.description} />
+                  <Prose text={tool.description} />
                 </p>
-                {t.args.length > 0 ? (
+                {tool.args.length > 0 ? (
                   <ul className="mt-3 space-y-1.5">
-                    {t.args.map((a) => (
+                    {tool.args.map((a) => (
                       <li key={a.name} className="text-xs leading-relaxed">
                         <code className="font-mono break-all">{argSignature(a)}</code>
                         {a.description && (
@@ -373,7 +395,7 @@ export function DevelopersPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-muted-foreground mt-3 text-xs">No arguments.</p>
+                  <p className="text-muted-foreground mt-3 text-xs">{t.tools.noArgs}</p>
                 )}
               </li>
             ))}
@@ -383,49 +405,53 @@ export function DevelopersPage() {
         {/* ------------------------------------------------------------- api */}
         <Section
           id="api"
-          title="HTTP API"
-          intro="The same server, without MCP. Useful from scripts, game engines and anything that is not an MCP client."
+          title={sectionTitle("api")}
+          intro={t.api.intro}
         >
           <ul className="text-muted-foreground list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
-            {API_RULES.map((r) => (
+            {t.api.rules.map((r) => (
               <li key={r}>
                 <Prose text={r} />
               </li>
             ))}
           </ul>
           <div className="mt-10 space-y-8">
-            {CURL.map((c) => (
-              <div key={c.title} className="min-w-0">
-                <H3>{c.title}</H3>
-                <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
-                  <Prose text={c.text} />
-                </p>
-                <CopyBlock className="mt-3" code={c.code} label={`Copy: ${c.title}`} />
-              </div>
-            ))}
+            {CURL.map((c, i) => {
+              const copy = t.api.examples[i];
+              const title = copy?.title ?? c.title;
+              return (
+                <div key={c.title} className="min-w-0">
+                  <H3>{title}</H3>
+                  <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
+                    <Prose text={copy?.text ?? c.text} />
+                  </p>
+                  <CopyBlock className="mt-3" code={c.code} label={fmt(t.copy.step, { title })} />
+                </div>
+              );
+            })}
           </div>
           <p className="text-muted-foreground mt-8 text-sm">
-            Every route, with bodies and responses:{" "}
-            <Link to="/docs/api" className={LINK}>
-              the HTTP API reference
-            </Link>
-            .
+            {rich(t.api.reference, {
+              link: (text) => (
+                <Link to="/docs/api" className={LINK}>
+                  {text}
+                </Link>
+              ),
+            })}
           </p>
         </Section>
 
         {/* ------------------------------------------------------------- env */}
         <Section
           id="env"
-          title="Environment variables"
-          intro={
-            <>
-              Read from the table in{" "}
+          title={sectionTitle("env")}
+          intro={rich(t.env.intro, {
+            link: (text) => (
               <Link to="/docs/install-env" className={LINK}>
-                the environment variables page
-              </Link>{" "}
-              at build time.
-            </>
-          }
+                {text}
+              </Link>
+            ),
+          })}
         >
           <dl className="divide-y rounded-2xl border">
             {facts.envVars.map((e) => (
@@ -449,9 +475,9 @@ export function DevelopersPage() {
         </Section>
 
         {/* ---------------------------------------------------------- limits */}
-        <Section id="limits" title="Hardware and limits">
+        <Section id="limits" title={sectionTitle("limits")}>
           <dl className="divide-y rounded-2xl border">
-            {LIMITS.map((l) => (
+            {t.limits.map((l) => (
               <div key={l.label} className="grid gap-1 px-4 py-3 sm:grid-cols-[9rem_1fr] sm:gap-4">
                 <dt className="label-caps text-muted-foreground pt-0.5">{l.label}</dt>
                 <dd className="text-sm leading-relaxed">
@@ -463,28 +489,35 @@ export function DevelopersPage() {
         </Section>
 
         {/* ------------------------------------------------------------ docs */}
-        <Section id="docs" title="Full documentation">
+        <Section id="docs" title={sectionTitle("docs")}>
           <ul className="grid gap-4 sm:grid-cols-2">
-            {DOCS.map((d) => (
-              <li key={d.path} className="border-border/60 rounded-xl border p-4">
-                <DocLink path={d.path}>
-                  <span className="font-heading text-sm font-semibold">{d.label}</span>
-                </DocLink>
-                <p className="text-muted-foreground mt-1 text-sm leading-relaxed">{d.blurb}</p>
-              </li>
-            ))}
+            {DOCS.map((d, i) => {
+              const copy = t.docs.items[i];
+              return (
+                <li key={d.path} className="border-border/60 rounded-xl border p-4">
+                  <DocLink path={d.path}>
+                    <span className="font-heading text-sm font-semibold">{copy?.label ?? d.label}</span>
+                  </DocLink>
+                  <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
+                    {copy?.blurb ?? d.blurb}
+                  </p>
+                </li>
+              );
+            })}
           </ul>
 
           <H3 id="files">
-            <span className="mt-12 block">Machine-readable files</span>
+            <span className="mt-12 block">{t.docs.filesTitle}</span>
           </H3>
           <ul className="mt-4 space-y-2 pb-20 text-sm">
-            {AGENT_FILES.map((f) => (
+            {AGENT_FILES.map((f, i) => (
               <li key={f.path}>
                 <DocLink path={f.path}>
-                  <code className="font-mono">{f.label}</code>
+                  <code className="font-mono">
+                    {f.path === "/developers/index.md" ? t.hero.markdown : f.label}
+                  </code>
                 </DocLink>
-                <span className="text-muted-foreground">: {f.blurb}</span>
+                <span className="text-muted-foreground">: {t.docs.files[i] ?? f.blurb}</span>
               </li>
             ))}
           </ul>

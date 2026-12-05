@@ -12,9 +12,9 @@ import { SitePlayButton, SiteShelf, SiteShelfTile, SiteTrackList, SiteTrackRow }
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorPanel, formatClock } from "@/components/voice-shared";
-import type { Voice } from "@/lib/api";
+import type { Sound, Voice } from "@/lib/api";
 import { formatDuration } from "@/lib/format";
-import { useDetailStore } from "@/lib/detail-store";
+import { useDock } from "@/lib/dock";
 import { PanelRightOpenIcon, PlusIcon } from "@/lib/icons";
 import { useSounds, useTrainedVoices } from "@/lib/queries";
 import { SQUIRCLE_BOX } from "@/lib/squircle";
@@ -56,7 +56,8 @@ export function SingingVoicesIndexPage() {
 
   const demos = useMemo(() => ready.map(demoSound), [ready]);
   const player = usePlay([...demos, ...recent.map((r) => r.s)]);
-  const openDetails = useDetailStore((st) => st.open);
+  const openDock = useDock((st) => st.open);
+  const openDetails = (s: Sound) => openDock({ kind: "sound", id: s.id }, { seed: s });
   const pageOf = (v: Voice) => (v.trained?.status === "ready" ? `/voice/singing/${v.id}` : `/voice/singing/${v.id}/booth`);
 
   return (

@@ -23,6 +23,8 @@ import { Button } from "@/components/ui/button";
 import { C, CopyBlock, CopyButton, Note } from "@/components/docs-primitives";
 import { cn } from "@/lib/utils";
 import type { McpClient } from "@/content/mcp/clients";
+import { useMessages } from "@/i18n/context";
+import { fmt } from "@/i18n/format";
 
 /** Renders `backtick` spans in a content string as inline code. */
 export function InlineCode({ text }: { text: string }) {
@@ -49,8 +51,9 @@ export function McpClientPicker({
   size?: "xs" | "sm";
   className?: string;
 }) {
+  const t = useMessages().mcp.clients;
   return (
-    <div role="group" aria-label="MCP client" className={cn("flex flex-wrap gap-1.5", className)}>
+    <div role="group" aria-label={t.picker} className={cn("flex flex-wrap gap-1.5", className)}>
       {clients.map((client) => {
         const active = client.id === value;
         return (
@@ -59,7 +62,11 @@ export function McpClientPicker({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(client.id)}
-            title={client.formerly ? `${client.name} (formerly ${client.formerly})` : client.name}
+            title={
+              client.formerly
+                ? fmt(t.formerlyTitle, { name: client.name, formerly: client.formerly })
+                : client.name
+            }
             className={cn(
               "focus-visible:ring-ring/50 rounded-full border font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3",
               size === "xs" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm",
@@ -115,6 +122,7 @@ export function McpQuickConnect({
 }) {
   const { client, setOwn } = useClient(clients, value);
   const change = onChange ?? setOwn;
+  const t = useMessages().mcp.clients;
   if (!client) return null;
 
   return (
@@ -125,11 +133,11 @@ export function McpQuickConnect({
       )}
     >
       <div className="flex min-w-0 items-center gap-2">
-        <span className="label-caps text-muted-foreground shrink-0">Server URL</span>
+        <span className="label-caps text-muted-foreground shrink-0">{t.serverUrl}</span>
         <code className="bg-muted/70 min-w-0 flex-1 truncate rounded-md px-2 py-1 font-mono text-xs">
           {url}
         </code>
-        <CopyButton value={url} label="Copy the MCP server URL" />
+        <CopyButton value={url} label={t.copyUrl} />
       </div>
 
       <McpClientPicker
@@ -153,12 +161,12 @@ export function McpQuickConnect({
             <Button asChild size="sm" variant="ghost">
               <a href={guideHref}>
                 <ArrowDownIcon />
-                Full {client.name} setup
+                {fmt(t.fullSetup, { name: client.name })}
               </a>
             </Button>
           )}
           {client.transport === "bridge" && (
-            <span className="text-muted-foreground text-xs">Needs Node.js for the stdio bridge</span>
+            <span className="text-muted-foreground text-xs">{t.needsNode}</span>
           )}
         </div>
       </div>
@@ -173,6 +181,7 @@ function SnippetHeading({ children }: { children: ReactNode }) {
 }
 
 export function McpClientGuide({ client }: { client: McpClient }) {
+  const t = useMessages().mcp.clients;
   return (
     <article className="min-w-0 space-y-5" aria-labelledby={`client-${client.id}`}>
       <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -181,9 +190,9 @@ export function McpClientGuide({ client }: { client: McpClient }) {
         </h3>
         <span className="text-muted-foreground text-xs">
           {client.vendor}
-          {client.formerly && <> · formerly {client.formerly}</>}
+          {client.formerly && <> · {fmt(t.formerly, { formerly: client.formerly })}</>}
           {" · "}
-          {client.transport === "http" ? "connects over HTTP directly" : "connects through a stdio bridge"}
+          {client.transport === "http" ? t.http : t.bridge}
         </span>
       </header>
 
@@ -218,7 +227,7 @@ export function McpClientGuide({ client }: { client: McpClient }) {
 
       {client.configPaths && client.configPaths.length > 0 && (
         <div>
-          <SnippetHeading>Where the config lives</SnippetHeading>
+          <SnippetHeading>{t.configLives}</SnippetHeading>
           <dl className="divide-border/70 divide-y rounded-lg border text-sm">
             {client.configPaths.map((row) => (
               <div
@@ -236,7 +245,7 @@ export function McpClientGuide({ client }: { client: McpClient }) {
       )}
 
       <div>
-        <SnippetHeading>Check it worked</SnippetHeading>
+        <SnippetHeading>{t.checkWorked}</SnippetHeading>
         <p className="text-sm leading-relaxed">
           <InlineCode text={client.verify} />
         </p>
@@ -254,7 +263,7 @@ export function McpClientGuide({ client }: { client: McpClient }) {
         rel="noreferrer"
         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs underline underline-offset-4"
       >
-        {client.vendor === "MCP" ? "The MCP client list" : `${client.name}'s MCP docs`}
+        {client.vendor === "MCP" ? t.clientList : fmt(t.vendorDocs, { name: client.name })}
         <ArrowUpRightIcon className="size-3" />
       </a>
     </article>

@@ -57,7 +57,9 @@ export function UpdateSettingsCard() {
             <span className="font-mono">{host}</span> with two values: the version you are running
             ({status?.current ?? "…"}) and your platform, for example{" "}
             <span className="font-mono">win32-x64</span>. No account, no install ID, no cookies and
-            nothing about your sounds, prompts or files.
+            nothing about your sounds, prompts or files. The answer names the newest version. While
+            this is on, Mirli also asks every 15 minutes for the project's GitHub star count, for the
+            star button in the top bar; that request carries nothing and is not counted.
           </p>
           <p>
             <span className="text-foreground font-medium">What the project keeps.</span> A count

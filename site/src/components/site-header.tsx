@@ -53,16 +53,16 @@ export const GROUPS: NavGroup[] = [
     label: "Create",
     items: [
       {
-        to: "/sfx",
-        label: "Sound effects",
-        blurb: "Foley, impacts, UI and ambience from a prompt.",
-        icon: AudioLinesIcon,
-      },
-      {
         to: "/music",
         label: "Music",
         blurb: "Instrumentals and sung tracks, with the prompt behind each.",
         icon: MusicIcon,
+      },
+      {
+        to: "/sfx",
+        label: "Sound effects",
+        blurb: "Foley, impacts, UI and ambience from a prompt.",
+        icon: AudioLinesIcon,
       },
       {
         to: "/voices",

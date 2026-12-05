@@ -27,6 +27,7 @@ import {
 } from "@/lib/icons";
 
 import { usePanelWidth } from "@/hooks/use-panel-width";
+import { AudioCppRuntimeInstall } from "@/components/audiocpp-runtime";
 import { FailureCard } from "@/components/failure-card";
 import { LicenseChip, LicensePanel } from "@/components/license-badge";
 import {
@@ -245,7 +246,7 @@ function ModelBody({ model, entry }: { model: Model; entry?: AudioCppCatalogEntr
   return (
     <div className="space-y-5 p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <ModelStatusPill status={model.status} />
+        <ModelStatusPill status={model.status} runtimeOutdated={model.runtime_outdated} />
         {entry && !entry.verified && <UnverifiedTag />}
         <div className="ml-auto flex gap-1.5">
           {(can.load || can.unload) && (model.task === "gen" || model.task === "tts") && (
@@ -347,17 +348,21 @@ function ModelBody({ model, entry }: { model: Model; entry?: AudioCppCatalogEntr
       {model.status === "needs_runtime" && (
         <Notice>
           <TriangleAlertIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          {model.auto_installable !== false ? (
-            <p className="leading-relaxed">
-              The weights are downloaded, but {model.name}&rsquo;s runtime isn&rsquo;t installed yet
-              {model.extras.length > 0 && (
-                <>
-                  {" "}
-                  (needs <code className="text-foreground/80">{model.extras.join(", ")}</code>)
-                </>
-              )}
-              . Mirli installs it for you.
-            </p>
+          {model.auto_installable !== false && model.runtime_outdated ? (
+            <div className="min-w-0 flex-1 space-y-2.5 leading-relaxed">
+              <p>
+                Needs audio.cpp {model.min_runtime_version ?? "a newer version"} or newer.
+              </p>
+              <AudioCppRuntimeInstall update />
+            </div>
+          ) : model.auto_installable !== false ? (
+            <div className="min-w-0 flex-1 space-y-2.5 leading-relaxed">
+              <p>
+                The weights are downloaded, but the audio.cpp runtime that runs {model.name} isn&rsquo;t
+                installed yet. It is a one-off download that every model shares.
+              </p>
+              <AudioCppRuntimeInstall />
+            </div>
           ) : (
             <div className="space-y-2 leading-relaxed">
               <p>
@@ -372,7 +377,7 @@ function ModelBody({ model, entry }: { model: Model; entry?: AudioCppCatalogEntr
               <p>
                 See{" "}
                 <a
-                  href={repoFile("docs/INSTALL.md")}
+                  href={repoFile("docs/MODELS.md")}
                   target="_blank"
                   rel="noreferrer noopener"
                   className="text-foreground underline underline-offset-2"

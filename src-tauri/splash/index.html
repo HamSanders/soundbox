@@ -88,6 +88,14 @@
       }
       .tip.show { opacity: 1; }
       .tip b { color: var(--fg); font-weight: 600; }
+      /* The two tips that ask something carry a link. It opens in the default
+         browser (see the click handler below), underlined in the beak's
+         yellow: a thin line, never a fill. */
+      .tip a {
+        color: var(--fg); text-decoration: underline; text-decoration-color: var(--signal);
+        text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: pointer;
+      }
+      .tip:not(.show) { pointer-events: none; }
       body.settled .tip, body[data-stage="error"] .tip { opacity: 0; }
       /* The window has no system frame (src-tauri/src/lib.rs), so the splash
          brings the top of one: a strip you drag the window by and
@@ -202,13 +210,28 @@
 
       // Tips take turns at the bottom edge, starting once startup has taken a
       // moment, so a quick launch shows none.
+      // Two of them ask something, a star and the Cloud waitlist, each once a
+      // round and never first, so a quick launch asks nothing.
+      const REPO_URL = "https://github.com/HamSanders/soundbox";
+      const CLOUD_URL = "https://cloud.mirli.app/?src=app-splash";
       const tips = [
         "<b>First launch</b> takes a little longer while models warm up.",
+        `<b>Mirli is free and open source.</b> A <a data-href="${REPO_URL}">star on GitHub</a> helps other people find it.`,
         "<b>Tip</b> Describe material, action and space: “heavy wooden door slamming in a stone corridor” beats “scary sound”.",
         "<b>Tip</b> Models differ in licensing. Check before using output commercially.",
+        `<b>Mirli Cloud</b> is coming: no graphics card needed, and you pay only for what you make. <a data-href="${CLOUD_URL}">Join the waitlist</a>.`,
         "<b>Tip</b> Everything is made on this computer, so your sounds stay here.",
         "<b>Tip</b> Every sound you make is kept in the Library.",
       ];
+      // A link here must not navigate this window: it is the splash, and the
+      // app replaces it. The opener plugin hands the page to the default
+      // browser, where the person is signed in to GitHub.
+      tipEl.addEventListener("click", (event) => {
+        const link = event.target.closest("a[data-href]");
+        if (!link) return;
+        event.preventDefault();
+        void window.__TAURI__.opener.openUrl(link.dataset.href).catch(() => {});
+      });
       let tipIndex = -1;
       function nextTip() {
         tipEl.classList.remove("show");

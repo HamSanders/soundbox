@@ -1,6 +1,6 @@
 {
   "name": "@soundbox/server",
-  "version": "0.6.4",
+  "version": "0.7.3",
   "private": true,
   "type": "module",
   "description": "Mirli backend: HTTP API + MCP server driving audio.cpp",
@@ -15,8 +15,8 @@
     "directory": "server"
   },
   "bin": {
-    "soundbox": "./dist/cli.js",
-    "soundbox-mcp": "./dist/mcp/stdio.js"
+    "soundbox": "./bin/soundbox.js",
+    "soundbox-mcp": "./bin/soundbox-mcp.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
@@ -29,7 +29,7 @@
   "dependencies": {
     "@fastify/cors": "^11.4.3",
     "@fastify/rate-limit": "^11.3.0",
-    "@fastify/static": "^10.1.12",
+    "@fastify/static": "^11.0.0",
     "@huggingface/hub": "^2.17.11",
     "@modelcontextprotocol/sdk": "^1.13.0",
     "@opentelemetry/api": "~1.9.1",

@@ -20,7 +20,7 @@ import { getLogger } from "./logging.js";
 import type { Job, JobPhase } from "./schemas.js";
 
 // A job's log lines are what makes `grep <job-id> soundbox.log` reconstruct
-// the whole story of one generation (see docs/INSTALL.md's troubleshooting
+// the whole story of one generation (see docs/INSTALL-TROUBLESHOOTING.md's logs
 // section) and what the Activity page's log tail actually shows — so these
 // must go through the real file-backed logger, not console.info, which never
 // reaches the rotating file at all.
@@ -52,7 +52,7 @@ const DURATION_HISTORY = 8;
 const MAX_QUEUED_GENERATIONS = 10;
 
 /** Job kinds that run on the generation worker and count toward the cap. */
-const GENERATION_KINDS = new Set(["generate", "speak", "convert", "separate", "transcribe"]);
+const GENERATION_KINDS = new Set(["generate", "speak", "convert", "separate", "transcribe", "sing"]);
 
 export type JobRunner = (
   handle: JobHandle,

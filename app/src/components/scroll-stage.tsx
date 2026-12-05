@@ -24,7 +24,7 @@
 
 import { useCallback, type ReactNode } from "react";
 
-import { useScrollProgress } from "@/hooks/use-scroll-progress";
+import { scrollParent, scrollViewport, useScrollProgress } from "@/hooks/use-scroll-progress";
 import { WaveBackdrop, type BackdropVariant } from "@/components/wave-backdrop";
 import { cn } from "@/lib/utils";
 
@@ -96,14 +96,17 @@ export function ScrollStage({
       const el = ref.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const top = rect.top + window.scrollY;
-      const range = rect.height - window.innerHeight;
+      // The window on most pages, the page panel on /music (see scrollParent).
+      const scroller = scrollParent(el);
+      const view = scrollViewport(scroller);
+      const top = rect.top - view.top + (scroller ? scroller.scrollTop : window.scrollY);
+      const range = rect.height - view.height;
       if (range <= 0) return;
       // Aim at the middle of the step's slice, so a click lands somewhere the
       // step is unambiguously current rather than on its boundary.
       const target = top + range * ((index + 0.5) / steps.length);
       const smooth = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
-      window.scrollTo({ top: target, behavior: smooth ? "smooth" : "auto" });
+      (scroller ?? window).scrollTo({ top: target, behavior: smooth ? "smooth" : "auto" });
     },
     [ref, steps.length],
   );
@@ -204,7 +207,7 @@ export function ScrollStage({
         {/* Full-height so the panel can sit centred in the viewport rather
             than pinned to the top with dead space under it. `top-14` clears
             the site's sticky header — see site/src/components/site-header. */}
-        <div className="sticky top-14 flex min-h-[calc(100svh-3.5rem)] items-center overflow-hidden">
+        <div className="sticky top-(--stage-top,3.5rem) flex min-h-[var(--stage-h,calc(100svh-3.5rem))] items-center overflow-hidden">
           {/* Inside the sticky box, not the spacer: pinned to the viewport it
               drifts steadily behind the panel the whole time the section is
               on screen. Behind the spacer it would scroll away with the page

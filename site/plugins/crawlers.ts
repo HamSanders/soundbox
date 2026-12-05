@@ -32,8 +32,9 @@
  *   version gets `<link rel="alternate" type="text/markdown">` pointing at it.
  */
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import type { Plugin } from "vite";
 
 import { readDeveloperFacts } from "./developer-facts";
 import { PAGE, REPO, developersMarkdown } from "../src/developers/content";
@@ -47,8 +48,22 @@ interface Page {
 const REPO_ROOT = path.resolve(__dirname, "../..");
 const DOCS_DIR = path.join(REPO_ROOT, "docs");
 
-/** In llms-full.txt after the developers page, in this order. */
-const FULL_DOCS = ["MCP.md", "API.md", "INSTALL.md", "INSTALL-AGENT.md", "STREAMING.md"];
+/**
+ * In llms-full.txt after the developers page: the docs an agent driving
+ * Mirli needs, by file-name prefix, so the pages each was split into
+ * (`MCP-TOOLS.md`, `API-SOUNDS.md`, `AGENTS-RECIPES.md`) come along with it.
+ * In this order; within a prefix, the overview first and then by name.
+ */
+const FULL_DOC_PREFIXES = ["AGENTS", "CONNECT-AGENT", "MCP", "API", "INSTALL", "STREAMING"];
+
+function fullDocs(): string[] {
+  const files = readdirSync(DOCS_DIR).filter((f) => f.endsWith(".md"));
+  return FULL_DOC_PREFIXES.flatMap((prefix) =>
+    files
+      .filter((f) => f === `${prefix}.md` || f.startsWith(`${prefix}-`))
+      .sort((a, b) => (a === `${prefix}.md` ? -1 : b === `${prefix}.md` ? 1 : a.localeCompare(b))),
+  );
+}
 
 function decode(value: string): string {
   return value
@@ -224,7 +239,7 @@ export function writeCrawlerFiles(
   /* ------------------------------------------------------- llms-full.txt */
   const full = [
     developersMd.trimEnd(),
-    ...FULL_DOCS.filter((f) => existsSync(path.join(DOCS_DIR, f))).map((f) =>
+    ...fullDocs().map((f) =>
       [
         "",
         "---",
@@ -241,4 +256,47 @@ export function writeCrawlerFiles(
   console.log(
     `[crawlers] robots.txt${preview ? " (preview, disallow all)" : ""} + llms.txt + llms-full.txt + ${mirrors.size} Markdown pages (${facts.tools.length} MCP tools)`,
   );
+}
+
+/**
+ * `vite dev` has no prerender, so nothing writes the Markdown versions and a
+ * request for one fell through to the app shell, where no route matches
+ * `/developers/index.md`. This serves them from the same sources the build
+ * writes them from, with links made absolute against the dev server's own
+ * origin. Dev only: the build still writes real files in `writeCrawlerFiles`.
+ */
+export function devMarkdownVersions(): Plugin {
+  return {
+    name: "mirli:dev-markdown-versions",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.method !== "GET" && req.method !== "HEAD") return next();
+        const pathname = (req.url ?? "").split("?")[0];
+        const origin = `http://${req.headers.host ?? "localhost"}`;
+        let md: string | undefined;
+        try {
+          if (pathname === "/developers/index.md") {
+            md = developersMarkdown(readDeveloperFacts(REPO_ROOT), origin);
+          } else {
+            const slug = /^\/docs\/([^/]+)\/index\.md$/.exec(pathname)?.[1];
+            const file = slug && docSource(slug);
+            if (file) {
+              const published = new Set(
+                readdirSync(DOCS_DIR)
+                  .filter((f) => f.endsWith(".md"))
+                  .map((f) => f.slice(0, -3).toLowerCase()),
+              );
+              md = absoluteDoc(file, origin, published);
+            }
+          }
+        } catch (err) {
+          return next(err);
+        }
+        if (md === undefined) return next();
+        res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+        res.end(req.method === "HEAD" ? undefined : md);
+      });
+    },
+  };
 }

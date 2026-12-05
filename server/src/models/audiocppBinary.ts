@@ -18,10 +18,12 @@ import {
   copyFile,
   mkdir,
   mkdtemp,
+  readFile,
   readdir,
   rename,
   rm,
   stat,
+  writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, delimiter, join, sep } from "node:path";
@@ -36,6 +38,14 @@ import {
   type ReleaseAsset,
 } from "./releaseInstall.js";
 import { envVar } from "../env.js";
+import {
+  UNKNOWN_VERSION,
+  VERSION_FLAG_SINCE,
+  normalizeVersion,
+  parseVersionOutput,
+  predatesVersionFlag,
+  type RuntimeVersion,
+} from "./audiocppVersion.js";
 
 export const GITHUB_REPO = "0xShug0/audio.cpp";
 export const BINARY_NAME =
@@ -75,10 +85,20 @@ export type BinarySource = "managed" | "env" | "path";
 
 export interface InstallStatus {
   installed: boolean;
+  /** A managed install's release tag (`v0.9.7`, `release-0.6.1`); null for
+   *  a binary of the user's own. */
   version: string | null;
   path: string | null;
   backend: string | null;
   source: BinarySource | null;
+  /** The version the binary reports, normalized (`0.9.7`), whatever its
+   *  source. Null when it can't say: see `older_than`. */
+  runtime_version: string | null;
+  /** Set when the binary predates `--version`: it is older than this. */
+  older_than: string | null;
+  /** The managed version that was active before the current one, kept on
+   *  disk so an update never leaves the machine without a working runtime. */
+  previous_version: string | null;
 }
 
 /**
@@ -113,13 +133,62 @@ async function isFile(path: string): Promise<boolean> {
 }
 
 /**
- * The binary from the most recently installed version, if any.
+ * Which managed version is in use, and which one it replaced.
  *
- * `installedVersions()` sorts by mtime of the version directory, so a fresh
- * install always wins over an older cached version without needing a separate
- * "active" pointer file to keep in sync.
+ * `install()` writes it once a new version has unpacked *and* run, so the
+ * switch to an update is one atomic rename after the new binary has proved it
+ * starts; until then the old one stays in force. Mtime order (below) was the
+ * rule before this file existed and is still the fallback, so installs made
+ * by older Mirli versions keep working without it. It is not good enough on
+ * its own: audiocpp_server runs with its version directory as its working
+ * directory, and anything it writes there makes an old version look new.
  */
+const ACTIVE_FILE = "active.json";
+
+interface ActivePointer {
+  version: string;
+  previous: string | null;
+}
+
+async function readActive(): Promise<ActivePointer | null> {
+  try {
+    const raw = JSON.parse(await readFile(join(installRoot(), ACTIVE_FILE), "utf-8")) as Partial<ActivePointer>;
+    if (typeof raw.version !== "string" || !isVersionDirName(raw.version)) return null;
+    const previous = typeof raw.previous === "string" && isVersionDirName(raw.previous) ? raw.previous : null;
+    return { version: raw.version, previous };
+  } catch {
+    return null;
+  }
+}
+
+/** A plain directory name: what `checkRelease()` admits as a tag, and never a
+ *  path that could leave the install root. */
+function isVersionDirName(name: string): boolean {
+  return /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name) && name !== "." && name !== "..";
+}
+
+async function writeActive(pointer: ActivePointer): Promise<void> {
+  const file = join(installRoot(), ACTIVE_FILE);
+  const tmp = `${file}.tmp`;
+  await writeFile(tmp, JSON.stringify(pointer), "utf-8");
+  await rename(tmp, file);
+}
+
+/** The managed version in use: the pointer's when its binary is there, else
+ *  the most recently installed one. */
+export async function activeVersion(): Promise<string | null> {
+  const pointer = await readActive();
+  if (pointer && (await isFile(join(versionDir(pointer.version), BINARY_NAME)))) return pointer.version;
+  return (await installedVersions())[0] ?? null;
+}
+
+/** The binary of the managed version in use, if any. */
 export async function findManagedBinary(): Promise<string | null> {
+  const active = await readActive();
+  if (active) {
+    const candidate = join(versionDir(active.version), BINARY_NAME);
+    if (await isFile(candidate)) return candidate;
+  }
   for (const version of await installedVersions()) {
     const candidate = join(versionDir(version), BINARY_NAME);
     if (await isFile(candidate)) return candidate;
@@ -137,7 +206,8 @@ export async function installedVersions(): Promise<string[]> {
   }
   const dirs: { name: string; mtime: number }[] = [];
   for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
+    // A dot name is an install still being unpacked (see install()).
+    if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
     const dir = join(root, entry.name);
     if (!(await isFile(join(dir, BINARY_NAME)))) continue;
     dirs.push({ name: entry.name, mtime: (await stat(dir)).mtimeMs });
@@ -159,25 +229,147 @@ export async function installedVersions(): Promise<string[]> {
 export async function status(): Promise<InstallStatus> {
   const binary = await findBinary();
   if (binary === null) {
-    return { installed: false, version: null, path: null, backend: null, source: null };
+    return {
+      installed: false,
+      version: null,
+      path: null,
+      backend: null,
+      source: null,
+      runtime_version: null,
+      older_than: null,
+      previous_version: null,
+    };
   }
   const managed = isManagedPath(binary);
+  const known = await runtimeVersion(binary);
+  const pointer = managed ? await readActive() : null;
   return {
     installed: true,
     version: managed ? basename(join(binary, "..")) : null,
     path: binary,
     backend: detectBackend(),
-    source: managed ? "managed" : (envVar(BIN_ENV) ?? "").trim() ? "env" : "path",
+    source: managed ? "managed" : binaryOverride() ? "env" : "path",
+    runtime_version: known.version,
+    older_than: known.older_than,
+    previous_version: pointer?.previous ?? null,
   };
+}
+
+/* ---------------------------------------------------------------- versions */
+
+const versionCache = new Map<string, Promise<RuntimeVersion>>();
+
+/**
+ * What version `binary` is, asked of the binary itself (`--version`, from
+ * v0.7.3), so a copy of the user's own counts too. A managed install that
+ * can't say falls back to the release tag its directory is named after.
+ *
+ * Cached per path, size and mtime: the answer only changes when the file
+ * does, and model status asks for every catalog entry at once.
+ */
+export async function runtimeVersion(binary: string): Promise<RuntimeVersion> {
+  let key: string;
+  try {
+    const st = await stat(binary);
+    key = `${binary}|${st.size}|${st.mtimeMs}`;
+  } catch {
+    return UNKNOWN_VERSION;
+  }
+  let pending = versionCache.get(key);
+  if (!pending) {
+    pending = probeVersion(binary);
+    versionCache.set(key, pending);
+  }
+  return await pending;
+}
+
+async function probeVersion(binary: string): Promise<RuntimeVersion> {
+  const { code, output } = await runCapture(binary, ["--version"], 15_000);
+  const reported = code === 0 ? parseVersionOutput(output) : null;
+  if (reported) return { version: reported, older_than: null };
+  const tag = isManagedPath(binary) ? normalizeVersion(basename(join(binary, ".."))) : null;
+  if (tag) return { version: tag, older_than: null };
+  if (predatesVersionFlag(output)) return { version: null, older_than: VERSION_FLAG_SINCE };
+  return UNKNOWN_VERSION;
+}
+
+/** Run a short command and collect stdout and stderr together. Never throws:
+ *  a binary that will not start is an answer here (code -1). */
+function runCapture(cmd: string, args: string[], timeoutMs: number): Promise<{ code: number; output: string }> {
+  return new Promise((resolve) => {
+    let output = "";
+    let child: ReturnType<typeof spawn>;
+    try {
+      child = spawn(cmd, args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"], cwd: join(cmd, "..") });
+    } catch (exc) {
+      resolve({ code: -1, output: String(exc) });
+      return;
+    }
+    const timer = setTimeout(() => child.kill(), timeoutMs);
+    const collect = (chunk: Buffer) => {
+      if (output.length < 16_384) output += chunk.toString("utf-8");
+    };
+    child.stdout?.on("data", collect);
+    child.stderr?.on("data", collect);
+    child.on("error", (exc) => {
+      clearTimeout(timer);
+      resolve({ code: -1, output: output + String(exc) });
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolve({ code: code ?? -1, output });
+    });
+  });
+}
+
+/** How long a "newest release" answer is reused. */
+const LATEST_TTL_MS = 12 * 60 * 60 * 1000;
+/** After a failed lookup (offline, rate limit), wait this long before asking
+ *  again, so a page that polls the status does not hammer GitHub. */
+const LATEST_RETRY_MS = 30 * 60 * 1000;
+let latestCache: { at: number; tag: string | null; ok: boolean } | null = null;
+
+/**
+ * The newest audio.cpp release tag on GitHub, or null when it can't be read.
+ * Never throws: the answer only decides whether to offer an update.
+ */
+export async function latestReleaseTag(now = Date.now()): Promise<string | null> {
+  if (latestCache && now - latestCache.at < (latestCache.ok ? LATEST_TTL_MS : LATEST_RETRY_MS)) {
+    return latestCache.tag;
+  }
+  try {
+    const release = await getRelease(DEFAULT_VERSION);
+    latestCache = { at: now, tag: release.tag_name ?? null, ok: true };
+  } catch {
+    latestCache = { at: now, tag: latestCache?.tag ?? null, ok: false };
+  }
+  return latestCache.tag;
+}
+
+/** Tests only: forget the cached newest release. */
+export function _resetVersionCaches(): void {
+  latestCache = null;
+  versionCache.clear();
 }
 
 /** Whether `path` is one of ours, i.e. sits under the managed install root.
  *  Prefix comparison rather than a re-scan of `installedVersions()`: the
  *  question is only "did we put it there", and both sides come from `join()`
  *  so separators already agree. */
-function isManagedPath(path: string): boolean {
+export function isManagedPath(path: string): boolean {
   const root = installRoot();
   return path === root || path.startsWith(root + sep);
+}
+
+/**
+ * The path `MIRLI_AUDIOCPP_BIN` names, or null when it is unset or blank.
+ *
+ * When it is set it is the only place `findBinary()` looks, so a managed
+ * install would never be used: callers that would install one first check
+ * this, and say the variable is wrong instead.
+ */
+export function binaryOverride(): string | null {
+  return (envVar(BIN_ENV) ?? "").trim() || null;
 }
 
 /**
@@ -188,7 +380,7 @@ function isManagedPath(path: string): boolean {
  * doesn't have a stray system-wide `audiocpp_cli` silently win instead.
  */
 export async function findBinary(): Promise<string | null> {
-  const override = (envVar(BIN_ENV) ?? "").trim();
+  const override = binaryOverride();
   if (override) return (await isFile(override)) ? override : null;
 
   const managed = await findManagedBinary();
@@ -631,9 +823,21 @@ export async function install(
   const release = await getRelease(version);
   // checkRelease() has already vetted this as a directory name.
   const resolvedVersion = release.tag_name!;
-  const asset = pickAsset(release, backend);
-
   const destDir = versionDir(resolvedVersion);
+  const previous = await activeVersion();
+
+  // Releases are immutable, so asking for a version already on disk (an
+  // update to "latest" that is already here, or a switch back) is a switch,
+  // not a download. Not when a backend was asked for: that is a reinstall of
+  // a different build of the same version.
+  const existing = join(destDir, BINARY_NAME);
+  if (backend === null && (await isFile(existing)) && (await verifyRuntime(destDir)) === null) {
+    await activate(resolvedVersion, previous);
+    progress?.(1.0, `Using audio.cpp ${resolvedVersion}`);
+    return existing;
+  }
+
+  const asset = pickAsset(release, backend);
   progress?.(0.0, `Installing audio.cpp ${resolvedVersion} (${asset.name})`);
 
   // A CUDA profile package is useless without the shared runtime DLLs, so the
@@ -643,63 +847,153 @@ export async function install(
   const companion = companionAsset(release, asset);
   const sums = checksumAsset(release);
 
-  const tmp = await mkdtemp(join(tmpdir(), "soundbox-audiocpp-install-"));
+  // Everything unpacks into a staging directory beside the real one, which
+  // only takes the version's name once the binary (and, for CUDA, the
+  // runtime DLLs) are all in place. A failed second download then leaves no
+  // half-install for findManagedBinary() to treat as finished. Beside, not in
+  // tmp, so the final rename never crosses drives.
+  await mkdir(installRoot(), { recursive: true });
+  const staging = await mkdtemp(join(installRoot(), `.partial-${resolvedVersion}-`));
+  let binary: string;
   try {
-    const checksumText = await fetchManifest(sums);
+    const tmp = await mkdtemp(join(tmpdir(), "soundbox-audiocpp-install-"));
+    try {
+      const checksumText = await fetchManifest(sums);
 
-    // The runtime package dwarfs the profile package (hundreds of MB vs tens),
-    // so it takes the bulk of the progress bar rather than an equal share.
-    const parts: { asset: ReleaseAsset; from: number; to: number }[] = companion
-      ? [
-          { asset, from: 0.0, to: 0.25 },
-          { asset: companion, from: 0.25, to: 0.9 },
-        ]
-      : [{ asset, from: 0.0, to: 0.9 }];
+      // The runtime package dwarfs the profile package (hundreds of MB vs tens),
+      // so it takes the bulk of the progress bar rather than an equal share.
+      const parts: { asset: ReleaseAsset; from: number; to: number }[] = companion
+        ? [
+            { asset, from: 0.0, to: 0.25 },
+            { asset: companion, from: 0.25, to: 0.9 },
+          ]
+        : [{ asset, from: 0.0, to: 0.9 }];
 
-    for (const part of parts) {
-      const archive = join(tmp, part.asset.name);
-      const sha256 = await download(part.asset.browser_download_url, archive, (f, m) =>
-        progress?.(part.from + f * (part.to - part.from), m),
-      );
-      // Before extraction: nothing unverified gets unpacked into the install
-      // directory, let alone run.
-      verifyAsset(GITHUB_REPO, part.asset, sha256, checksumText, installError);
-      progress?.(part.to, `Extracting ${part.asset.name}`);
-      // Both unpack into the same directory: the CUDA DLLs have to sit beside
-      // the executable that loads them.
-      await extract(archive, destDir);
-      // Reclaim as we go — profile plus runtime is well over a gigabyte of
-      // archives, and keeping both until the end doubles the peak disk use.
-      await rm(archive, { force: true }).catch(() => {});
+      for (const part of parts) {
+        const archive = join(tmp, part.asset.name);
+        const sha256 = await download(part.asset.browser_download_url, archive, (f, m) =>
+          progress?.(part.from + f * (part.to - part.from), m),
+        );
+        // Before extraction: nothing unverified gets unpacked into the install
+        // directory, let alone run.
+        verifyAsset(GITHUB_REPO, part.asset, sha256, checksumText, installError);
+        progress?.(part.to, `Extracting ${part.asset.name}`);
+        // Both unpack into the same directory: the CUDA DLLs have to sit beside
+        // the executable that loads them.
+        await extract(archive, staging);
+        // Reclaim as we go — profile plus runtime is well over a gigabyte of
+        // archives, and keeping both until the end doubles the peak disk use.
+        await rm(archive, { force: true }).catch(() => {});
+      }
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
     }
+
+    const found = await findExtractedBinary(staging);
+    if (found === null) {
+      throw new InstallError(
+        `Downloaded ${asset.name} but it contains no ${BINARY_NAME}. The ` +
+          `release layout may have changed — check ` +
+          `https://github.com/${GITHUB_REPO}/releases/tag/${resolvedVersion}.`,
+      );
+    }
+    const staged = join(staging, BINARY_NAME);
+    if (found !== staged) {
+      // Normalize to a predictable path regardless of the archive's internal
+      // folder structure, so findManagedBinary() doesn't need to search on every
+      // lookup.
+      await rename(found, staged);
+    }
+
+    if (process.platform !== "win32") {
+      const mode = (await stat(staged)).mode;
+      await chmod(staged, mode | 0o111);
+      const server = join(staging, SERVER_BINARY_NAME);
+      if (await isFile(server)) await chmod(server, (await stat(server)).mode | 0o111);
+    }
+
+    // Run it before it takes the version's name. A build that cannot start
+    // here (a missing DLL, a CPU it was not built for) fails now, while the
+    // version in use is still the active one, instead of at the next render.
+    progress?.(0.95, `Checking audio.cpp ${resolvedVersion} starts`);
+    const failure = await verifyRuntime(staging);
+    if (failure !== null) {
+      throw new InstallError(
+        `audio.cpp ${resolvedVersion} downloaded but did not start on this machine (${failure}). ` +
+          (previous ? `Mirli keeps using ${previous}.` : `Nothing was installed.`),
+      );
+    }
+
+    await rm(destDir, { recursive: true, force: true });
+    await rename(staging, destDir);
+    binary = join(destDir, BINARY_NAME);
   } finally {
-    await rm(tmp, { recursive: true, force: true });
+    await rm(staging, { recursive: true, force: true }).catch(() => {});
   }
 
-  let binary = await findExtractedBinary(destDir);
-  if (binary === null) {
-    throw new InstallError(
-      `Downloaded ${asset.name} but it contains no ${BINARY_NAME}. The ` +
-        `release layout may have changed — check ` +
-        `https://github.com/${GITHUB_REPO}/releases/tag/${resolvedVersion}.`,
-    );
-  }
-  const target = join(destDir, BINARY_NAME);
-  if (binary !== target) {
-    // Normalize to a predictable path regardless of the archive's internal
-    // folder structure, so findManagedBinary() doesn't need to search on every
-    // lookup.
-    await rename(binary, target);
-    binary = target;
-  }
-
-  if (process.platform !== "win32") {
-    const mode = (await stat(binary)).mode;
-    await chmod(binary, mode | 0o111);
-  }
-
+  await activate(resolvedVersion, previous);
   progress?.(1.0, `Installed audio.cpp ${resolvedVersion}`);
   return binary;
+}
+
+const SERVER_BINARY_NAME = process.platform === "win32" ? "audiocpp_server.exe" : "audiocpp_server";
+
+/**
+ * Whether the runtime unpacked in `dir` starts: null when it does, else what
+ * went wrong. `--version` loads the binary and its libraries and exits; from
+ * v0.7.3 it exits 0, and the server shipped beside it is asked too, since the
+ * server is what renders. An older release, installed on request, rejects the
+ * flag with "missing required --model", which still proves it runs.
+ */
+export async function verifyRuntime(dir: string): Promise<string | null> {
+  const cli = await runCapture(join(dir, BINARY_NAME), ["--version"], 60_000);
+  if (cli.code !== 0) {
+    if (predatesVersionFlag(cli.output)) return null;
+    return describeExit(BINARY_NAME, cli);
+  }
+  const server = join(dir, SERVER_BINARY_NAME);
+  if (await isFile(server)) {
+    const res = await runCapture(server, ["--version"], 60_000);
+    if (res.code !== 0) return describeExit(SERVER_BINARY_NAME, res);
+  }
+  return null;
+}
+
+function describeExit(name: string, res: { code: number; output: string }): string {
+  const tail = res.output.trim().split(/\r?\n/).slice(-3).join(" ").slice(0, 300);
+  return `${name} --version exited with code ${res.code}${tail ? `: ${tail}` : ""}`;
+}
+
+/**
+ * Make `version` the one in use, remember the one it replaced, and delete any
+ * other managed versions: the active one and its predecessor are all that
+ * is kept, so a bad update can be undone without a download, and the disk
+ * does not fill with a gigabyte of CUDA runtime per release. Deleting is best
+ * effort: a version whose server is still running cannot be removed on
+ * Windows, and goes at the next update instead.
+ */
+async function activate(version: string, previous: string | null): Promise<void> {
+  const prior = previous === version ? ((await readActive())?.previous ?? null) : previous;
+  await writeActive({ version, previous: prior });
+  const keep = new Set([version, prior].filter((v): v is string => v !== null));
+  for (const other of await installedVersions()) {
+    if (keep.has(other)) continue;
+    await rm(versionDir(other), { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+/**
+ * Switch back to the version an update replaced. Returns the version now in
+ * use, or throws when there is none to go back to.
+ */
+export async function rollback(): Promise<string> {
+  const pointer = await readActive();
+  const previous = pointer?.previous ?? null;
+  if (!pointer || !previous || !(await isFile(join(versionDir(previous), BINARY_NAME)))) {
+    throw new InstallError("There is no earlier audio.cpp version on this machine to go back to.");
+  }
+  await writeActive({ version: previous, previous: pointer.version });
+  return previous;
 }
 
 /** True if `path` exists and is executable by this process. */

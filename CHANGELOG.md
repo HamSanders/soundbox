@@ -7,14 +7,74 @@ to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **audio.cpp updates itself when a model needs it.** Mirli used to install audio.cpp once and keep that version for good, so a newer model such as CosyVoice3 failed with "unsupported model family". Catalogue entries now carry the oldest audio.cpp they run on, a model on a runtime that is too old shows **Needs update**, and downloading it updates the runtime first. **Update runtime** in Models and Settings installs the newest release whenever one is out. The new version installs beside the old one and Mirli only switches once it starts, so a failed update leaves the old one working; `POST /api/models/audiocpp/engine/rollback` goes back.
+- **The daily update check is counted.** mirli.app now keeps the count it always described (per day, version and platform, nothing else) in its own database table, readable by the maintainer through a token-protected `/api/counts`. What the app sends is unchanged.
+- Contact addresses on the press page and an Investors link in the site footer.
+- **A privacy page.** /docs/privacy lists every request the app makes on its own, and the home footer links to it.
+- **Singing, off for now.** Training your own singing voice, Convert vocals and text to vocals are built but hidden until they're ready. Developers can turn them on with `VITE_SING=1` (app build) and `MIRLI_SING=1` (server), which otherwise serves no trainer or sing API. `POST /api/convert` works either way and takes new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
+
+### Changed
+- **The home page leads with the agent section.** "Let your coding agent make the sounds" now comes right after the hero, and the game audio page links the Claude Code + Godot walkthrough from its sound-pass point.
+- **The home page, /mcp and the press kit mention the agent skills,** including the full game sound pass, and link the Claude Code + Godot walkthrough.
+- **Music track pages say "a rented 24 GB GPU"** for the tracks that weren't rendered on the desktop card.
+- **The sound effects page has a side rail, like the music page.** Jump straight to Games, Film & video, World & nature and the other families instead of scrolling one long page. The gap that sat under its panel is gone.
+- **Sound effect covers match the rest of the site.** The 30 collection covers on /sfx were pink, teal and purple. They are now quiet dusk photographs in charcoal and slate with one small amber light, like the homepage pictures. The 26 collections that have no photo yet show the same dusk with one amber dot instead of a coloured gradient.
+- **Music comes first in the site nav,** then Sound effects.
+- **A calmer home page under the hero.** The three picture cards after the hero are now one line of text and a row of chips, with more space around them.
+
+### Fixed
+- **mirli.app shows its own page for a missing or broken page.** A link to an address that does not exist, or a page that fails while loading, now gets a "Page not found" or "This page failed to load" page in the site's own frame, with links back in, instead of the router's developer error screen. In `vite dev`, `/developers/index.md` and each `/docs/<page>/index.md` are now served too, so the "This page as Markdown" link works locally.
+- **The site's Linux, tool and model counts agree.** Linux has had an AppImage and .deb since 0.6.0, but several pages still said to run it from source. Every page now says 27 MCP tools and 63 opt-in models.
+- **The download count on the site counts installers only.** It used to add in update checks and signature files, which roughly tripled it.
+
+### Removed
+- **The 'not confirmed on a Mac' caveats** are gone from the site, README and press kit, and the voices page no longer counts how many voice models were verified end to end. Each model page still shows its own status.
+
+## [0.7.4] - 2026-12-03
+
+### Fixed
+- **Voice cloning works on CosyVoice3, VoxCPM2 and Qwen3-TTS Base** ([#267](https://github.com/HamSanders/soundbox/issues/267)). VoxCPM2 and Qwen3-TTS Base now show up on the clone page. CosyVoice3 no longer fails with "flow requires generated speech tokens". Mirli now passes your clips' transcripts to the models that use them. When a clip has no transcript, CosyVoice3 and Qwen3-TTS clone from the audio alone instead.
+- **Long ACE-Step extends no longer go silent every 30 seconds.** Extending past the model's maximum runs in passes, and each pass wrote a song ending into its last few seconds, so the finished take had about 3 seconds of dead air at every seam. Each pass now renders a few seconds past what it keeps and drops that ending, and the next pass continues from the music before it. Lyrics are still given whole to every pass, so very long extends can repeat a chorus.
+- **The desktop app opens even while a development server is running.** `npm run dev` puts its server on the app's port, 17494, without the app's pages. The desktop app connected to it and showed a line of JSON saying the UI is not bundled. It now connects only to a server that serves the app. Otherwise it starts its own on the next free port.
+
+## [0.7.3] - 2026-12-01
+
+### Added
+- **Join Mirli Cloud without leaving the app.** Mirli Cloud in the sidebar and in the "You" sheet now opens a small sign-up dialog: type your email, press Join, and you're on the waitlist. The dialog remembers that you joined.
+
+### Fixed
+- **Star and About open in your browser for real this time.** In 0.7.1 and 0.7.2 the desktop app's links to other sites were still dead: the app page wasn't allowed to call the command that opens the browser, and the refusal was silent. It is allowed now, and if opening ever fails the link falls back to the shell's own handler rather than doing nothing. The Activity page's backend check and Restart button had the same problem and work again too.
+- **Updating no longer looks like a crash.** On Windows the app closes while an update installs. Until now nothing was on screen during that time, so it looked like Mirli had quit. A small progress window now shows while the update installs, and when Mirli reopens its window comes to the front.
+- **One Mirli at a time.** Opening the desktop app while it's already running brings the open window forward instead of opening a second one.
+
+## [0.7.2] - 2026-12-01
+
+### Fixed
+- **Links open in front.** On Windows, Star, Mirli Cloud and About could open your browser behind the app, so pressing them looked like nothing happened. The browser now comes to the front.
+- **The star count keeps up.** The Star button's number was a snapshot from the once-a-day update check. It now refreshes every 15 minutes while update checks are on, from a separate request that sends nothing and is not counted.
+
+## [0.7.1] - 2026-12-01
+
+### Fixed
+- **Star, Mirli Cloud and About open your browser again in the desktop app.** In 0.7.0 on Windows these links did nothing when pressed. The app now hands any link to another site straight to your default browser.
+
+## [0.7.0] - 2026-12-01
+
+### Added
 - **"You" on phones and tablets.** A profile button at the top right of a phone, and "You" at the foot of the tablet rail, open a sheet with your profile, Projects, Models, Agents, Activity, Settings, Theme and About.
 - **Phones get a bottom tab bar.** Below 600 px wide, Home, Library, Create, Studio and Voices sit in a bar along the bottom, with Create in the middle. The player sits just above it.
 - **Tablets get a rail.** From 600 to 839 px, the same places run down the left edge with their labels, and a menu button at the top opens the full sidebar.
 - **Touch-friendly controls.** On a touch screen every button has a tap area of at least 44 px, menu rows are 44 px tall, and controls that only appeared on hover are always shown. Timeline clips and tracks get a ⋯ button for the menu you'd normally right-click for; those menus open as a sheet from the bottom. The piano roll gets a Delete note button.
+- **A star button in the top bar.** From 1024 px wide, the right end of the app's top bar (the title bar in the desktop app) has **Star** with the project's GitHub star count. The count comes with the daily update check, so the app makes no extra request; with update checks off the button shows no number.
+- **Mirli Cloud in the sidebar.** A **Mirli Cloud** entry under About Mirli opens the waitlist. Phones and tablets have it, and Star on GitHub, at the foot of the "You" sheet.
+- **Two new tips while the desktop app starts:** one asking for a star on GitHub, one about Mirli Cloud. Their links open in your browser.
+- **Effects are in the export.** Exporting a story now runs each track through its device rack (compressor, EQ, reverb, delay, distortion, gate, limiter, autotune) before the track's volume, the same order the timeline plays them in. Bypassed devices are left out, and reverb and delay tails ring on past the last clip until they fade. Agents get the same mixdown from `soundbox.export_story`.
 - **Sort the Library.** A sort menu at the end of the filter row lists sounds newest first, oldest first, longest first, shortest first or by name. The API's `GET /api/sounds` takes the same orders as `sort=newest|oldest|longest|shortest|name`.
 
 ### Changed
 - **The voices page has a cast to listen to.** /voices now works like the music and sound effects pages: eight example agents with portraits, each saying hello, and 28 spoken clips (narration, assistants, game characters, two conversations and six languages) with the exact script beside each one. It also explains the OpenAI-compatible speech API, and has a player docked along the bottom.
+- **The desktop app has the Mirli icon.** Installers, the taskbar, the Dock and the Start menu showed the orange waveform from when the app was called Soundbox. They now show the Mirli M on its dark tile, with the amber dot from 48 px up.
+- **The docs are rebuilt as three parts: Guides, Developers and AI agents.** Guides walk through the app step by step with screenshots and no code: a first-sound tutorial, system requirements, making sound, the Voice Lab, the studio, models and licences, and troubleshooting. Developer pages cover running from source, Docker, desktop builds and the HTTP API, one endpoint template throughout. The AI agents part has a connect guide with a tab per client, the MCP tool reference and recipes. Code blocks have colours, a Copy button and OS or client tabs, GitHub-style callouts render, and every page was checked against the code.
 - **The website has pictures, cut as squircles.** The homepage gets eight abstract dusk pictures beside its text sections. Covers on the music and sound effects pages are larger and use the same rounded-square shape, with each title under its cover.
 - **Music and sound effects pages read as landing pages.** Each opens with a short headline, two plain paragraphs and one large picture, and closes with prose on prompting, agents and what it costs. Headings are smaller, and track and cover titles are set in the body typeface.
 - **Track and sample lists are simpler.** The number and licence columns and the column headings are gone. Each row is a picture, title, prompt, model and length. A track's or sample's own page still states its licence.
@@ -31,7 +91,18 @@ to follow [Semantic Versioning](https://semver.org/).
 - **Bigger Library rows.** Taller rows, larger cover tiles, names and filter controls, and a line under the title saying what you can do with a sound.
 - **The desktop app's sidebar has a Home entry.** The desktop window has no logo to click, so Home sits at the top of the sidebar and takes you back to the dashboard.
 - **The desktop title bar lines up with what is under it.** The sidebar button sits above the sidebar's icons, and with the sidebar folded the back button sits above the page's left edge.
+- **Links to websites open in your browser in the desktop app.** A link to GitHub, mirli.app or anywhere else off your computer used to open a bare window inside Mirli on Windows and do nothing on macOS and Linux. It now opens in your default browser, where you are signed in.
 - **The mirli.app home page opens with sounds you can play.** Six example renders sit around the headline as cards, each drawn as its own waveform; press one to hear it. On a narrow window they are one row that scrolls sideways. The app screenshot now follows below.
+
+### Fixed
+- **Deleting a session works when its sounds have edits or stems.** It used to fail with a server error. Edits and stems kept outside the session stay in the library and only lose their link back. A session with a sound on a story's timeline is refused with a message naming the story, instead of a server error.
+- **Extending a sound past a model's maximum length works.** The extend was meant to run in several passes, each continuing from the last one's end, but the request was refused before it started. Other generates past the maximum are still refused.
+- **A new desktop install can make sound without a command line.** The desktop app does not ship the audio.cpp runtime, and nothing in the app installed it, so every model download failed with "isn't on this machine yet". A model's first download now installs the runtime before the weights, from the Models page, first-run setup and the API alike. The Models page says when the runtime is missing and has **Install runtime**, as do a **Runtime missing** model's details and Settings → Models & engines. If `MIRLI_AUDIOCPP_BIN` points at a missing file, Mirli does not install over it and says to fix the path. Servers with downloads turned off (`MIRLI_DISABLE=downloads`) still refuse both.
+- **Deleting a sound that has stems or edited versions works.** It used to fail with a server error. The stems and edits stay in the library and only lose their link to the original.
+- **A sound on a story's timeline can't be deleted by accident.** Deleting it now stops with a message naming the story, instead of a server error. Take it off the timeline first.
+- **"Normalise loudness" can be switched off.** Switching it off in Settings did nothing, because the server ignored the change. Over the API, `PATCH /api/settings` with `"normalize_lufs": null` now turns normalisation off.
+- **Agents can see what each model supports.** `soundbox.list_models` over MCP now returns `supports` for every model: `lyrics`, `negative_prompt`, `seed`, `extend`, `cover` and `repaint`. The tool descriptions already told agents to check it there.
+- **`npx soundbox` works after the first build of a fresh clone.** It used to need a second `npm install` after `npm run build`. Before the build, the command now says to run `npm run build`.
 
 ## [0.6.4] - 2026-11-25
 
@@ -423,7 +494,11 @@ Initial public release, MIT-licensed. Everything below is new.
   `SOUNDBOX_ALLOWED_HOSTS`), and requires JSON or an `X-Soundbox` header on
   mutating API requests.
 
-[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.6.4...HEAD
+[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.7.3...HEAD
+[0.7.3]: https://github.com/HamSanders/soundbox/compare/v0.7.2...v0.7.3
+[0.7.2]: https://github.com/HamSanders/soundbox/compare/v0.7.1...v0.7.2
+[0.7.1]: https://github.com/HamSanders/soundbox/compare/v0.7.0...v0.7.1
+[0.7.0]: https://github.com/HamSanders/soundbox/compare/v0.6.4...v0.7.0
 [0.6.4]: https://github.com/HamSanders/soundbox/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/HamSanders/soundbox/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/HamSanders/soundbox/compare/v0.6.0...v0.6.2

@@ -155,6 +155,31 @@ export const editOptionsSchema = z.object({
 });
 export type EditOptions = z.infer<typeof editOptionsSchema>;
 
+/**
+ * What a voice-conversion family lets you steer, and which audio.cpp request
+ * option each knob is. Read out of the binary's own option table
+ * (`audiocpp_cli` embeds it as JSON) and checked against real runs — see
+ * docs/AUDIOCPP.md, "Voice conversion".
+ */
+export interface VcControls {
+  /** Takes a reference clip of the target voice (`--voice-ref`). False for
+   *  RVC, whose voice is a trained checkpoint: it ignores the clip. */
+  voice_reference: boolean;
+  /** Request option for a voice the package ships (RVC's `voice_id`). The
+   *  names are the model's `voice_ids`. */
+  voice_option: string | null;
+  /** Request options for a user-trained checkpoint and its retrieval index. */
+  voice_model_option: string | null;
+  voice_index_option: string | null;
+  /** Request option that shifts the sung pitch by whole semitones. */
+  semitones_option: string | null;
+  /** The knob behind "strength", mapped linearly from 0–1 onto [min, max]. */
+  strength: { option: string; min: number; max: number; default: number; note: string } | null;
+  /** Keeps a sung melody (its pitch track) through the conversion. The
+   *  Convert vocals page lists only these. */
+  singing: boolean;
+}
+
 export interface ModelInfo {
   id: string;
   name: string;
@@ -189,6 +214,9 @@ export interface ModelInfo {
    *  (e.g. Chatterbox) — the UI must not offer a "Model default" choice for
    *  one of these, since there is nothing behind it. */
   requires_voice_reference: boolean;
+  /** For a "vc" model: how a conversion is steered. Null for every other
+   *  task, and for a vc model nobody has mapped the knobs of. */
+  vc_controls?: VcControls | null;
   /** What kind of model this is, for the Generate composer's category tabs.
    *  "sfx"/"music"/"voice" are prompt-driven generation flavours, "utility"
    *  covers non-generative engines like stem separation. */
@@ -216,6 +244,12 @@ export interface ModelInfo {
   installed_deps: boolean;
   auto_installable: boolean;
   manual_install_reason?: string | null;
+  /** audio.cpp models: the oldest runtime that runs this one (`0.7.2`), or
+   *  null when any runtime Mirli installs will do. */
+  min_runtime_version?: string | null;
+  /** The runtime in use is older than `min_runtime_version`. The status is
+   *  then `needs_runtime`, and updating the runtime fixes it. */
+  runtime_outdated?: boolean;
   install_command?: string | null;
   error?: string | null;
   /** Set alongside `error` when the adapter could not report its status. */
@@ -240,14 +274,47 @@ export interface ModelInfo {
  *               any family that declares supports.voice_reference.
  *   "builtin" — a name from one family's own voice list (spec.voice_ids), so
  *               it only means anything to that model. `model_id` records which.
+ *   "trained" — a singing voice trained on the user's own clips: an RVC model
+ *               file, used only by voice conversion (never by speech). Listed
+ *               apart from the others (`GET /api/voices?kind=trained`) so
+ *               every speech surface keeps seeing only voices it can read in.
+ *               See docs/singing-voice-training.md.
  *
  * Saved rather than re-picked per generation because a voice is the unit
  * people reuse: a character keeps their voice across a whole script.
  */
+export type VoiceKind = "clone" | "builtin" | "trained";
+
+/** Where a trained voice is in its life: clips being gathered, training, or
+ *  usable for conversion. A failed or cancelled run goes back to "draft" with
+ *  `last_error` set, so the clips are never lost to a bad run. */
+export type TrainedVoiceStatus = "draft" | "training" | "ready";
+
+/** What a `trained` voice carries beyond the common fields. */
+export interface TrainedVoiceInfo {
+  status: TrainedVoiceStatus;
+  /** Median pitch of the training audio, for the suggested octave shift when
+   *  converting. Null until trained, or when no pitch was found. */
+  f0_median_hz: number | null;
+  /** The model file's own rate (40000). Null until trained. */
+  sample_rate: number | null;
+  /** Epochs the current model was trained for. Null until trained. */
+  epochs: number | null;
+  /** A retrieval index was built alongside the model. */
+  has_index: boolean;
+  /** Seconds of clips the current model was trained on. */
+  dataset_s: number | null;
+  /** Wall time of the last successful run. */
+  train_s: number | null;
+  trained_at: string | null;
+  /** Why the last run failed or stopped, until the next one starts. */
+  last_error: string | null;
+}
+
 export interface Voice {
   id: string;
   name: string;
-  kind: "clone" | "builtin";
+  kind: VoiceKind;
   created_at: string;
   /** `clone`: served path to the reference clip. Null for `builtin`. */
   reference_file?: string | null;
@@ -272,6 +339,8 @@ export interface Voice {
    *  `reference_file` is that clip; with several, it is all of them joined.
    *  Always empty for `builtin`. */
   samples?: VoiceSample[];
+  /** `trained` only: the model's state. `samples` are its training clips. */
+  trained?: TrainedVoiceInfo | null;
 }
 
 /** One clip a clone voice was made from. */
@@ -338,6 +407,7 @@ export type FailureTopic =
   | "paging_file"
   | "backend_mismatch"
   | "runtime_missing"
+  | "runtime_outdated"
   | "disk_full"
   | "hf_gated"
   | "hf_unreachable"
@@ -385,7 +455,19 @@ export interface DownloadFailure extends Failure {
 
 export interface Job {
   id: string;
-  kind: "generate" | "download" | "separate" | "speak" | "convert" | "segment" | "export" | "selftest" | "transcribe";
+  kind:
+    | "generate"
+    | "download"
+    | "separate"
+    | "speak"
+    | "convert"
+    | "segment"
+    | "export"
+    | "selftest"
+    | "transcribe"
+    | "train_voice"
+    | "install_trainer"
+    | "sing";
   status: JobStatus;
   phase: JobPhase;
   progress: number;
@@ -796,10 +878,31 @@ export type SpeakStreamRequest = z.infer<typeof speakStreamRequestSchema>;
 export const convertRequestSchema = z.object({
   model: z.string(),
   source_sound_id: z.string(),
-  /** Saved Voice to convert *to*. Must be a "clone" voice: voice conversion
-   *  needs reference audio, and a builtin name gives the model nothing to
-   *  match against. */
-  voice_id: z.string(),
+  /** Saved Voice to convert *to*: a "clone" voice, whose reference clip a
+   *  zero-shot model matches, or a ready "trained" voice, whose own RVC model
+   *  runs on the `rvc` family whatever `model` says. A builtin name gives the
+   *  model nothing to match against. */
+  voice_id: z.string().nullish(),
+  /** A voice the model's package ships (one of its `voice_ids`), instead of
+   *  a saved voice. RVC has no zero-shot mode, so this is how it is used
+   *  until a voice has been trained. */
+  model_voice: z.string().max(120).nullish(),
+  /** Shift the sung pitch by whole semitones. Needs a model with
+   *  `vc_controls.semitones_option`. */
+  semitones: z.number().int().min(-24).max(24).default(0),
+  /** Trained voices: ignore `semitones` and shift by the octave that brings
+   *  the source's median pitch nearest the voice's own. The job's
+   *  `result.pitch_shift` says which shift was used. */
+  auto_octave: z.boolean().default(false),
+  /** 0–1 onto the model's own strength knob (`vc_controls.strength`); null
+   *  keeps the model's default. */
+  strength: z.number().min(0).max(1).nullish(),
+  /** Split the source first and convert only its vocal stem, so a full mix
+   *  can go in. The stems are working files and never reach the library. */
+  isolate_vocals: z.boolean().default(false),
+  /** Which separator to isolate with; the loaded or first installed one when
+   *  omitted. */
+  separator: z.string().nullish(),
   seed: z.number().int().min(0).max(2 ** 31 - 1).nullish(),
   session_id: z.string().nullish(),
   project_id: z.string().nullish(),
@@ -830,6 +933,41 @@ export const voiceCreateSchema = z.object({
 });
 
 export type VoiceCreate = z.input<typeof voiceCreateSchema>;
+
+/** Start a trained singing voice: a name and an explicit yes to consent.
+ *  Its clips are added afterwards, then it is trained. */
+export const trainedVoiceCreateSchema = z.object({
+  name: z.string().min(1).max(120),
+  notes: z.string().max(2000).nullish(),
+  /** The person creating it confirms the voice is theirs, or that its owner
+   *  agreed. Required to be true: the server refuses anything else. */
+  consent: z.literal(true),
+});
+
+export type TrainedVoiceCreate = z.infer<typeof trainedVoiceCreateSchema>;
+
+/** Train (or retrain) a trained voice from its clips. */
+export const trainVoiceRequestSchema = z.object({
+  /** ~200 suits clean audio (RVC's FAQ); fewer is quicker and rougher. */
+  epochs: z.number().int().min(10).max(1000).default(200),
+  batch_size: z.number().int().min(1).max(32).default(8),
+});
+
+export type TrainVoiceRequest = z.input<typeof trainVoiceRequestSchema>;
+
+/** Whether this machine can train voices, and with what. */
+export interface TrainerStatus {
+  installed: boolean;
+  /** "env": paths from MIRLI_RVC_PYTHON / MIRLI_RVC_APPLIO_DIR. "managed":
+   *  Mirli's own environment under `<data dir>/runtimes/rvc-train`. */
+  source: "env" | "managed";
+  python: string;
+  applio_dir: string;
+  /** The running install job, if one is going. */
+  install_job_id: string | null;
+  /** Why training cannot run here, when it can't (no uv, unsupported OS). */
+  problem: string | null;
+}
 
 /** Add a clip to an existing clone voice from a library sound. (An upload
  *  from disk is a raw WAV body on the same route instead.) */
@@ -1103,8 +1241,8 @@ export interface StoryTrack {
   /** With any track soloed, only soloed tracks are heard. */
   soloed: boolean;
   gain_db: number;
-  /** The track's insert chain, in order. Heard in the studio's timeline
-   *  playback; the export mixdown is still dry. See ./devices.ts. */
+  /** The track's insert chain, in order. Heard in the studio's playback and
+   *  rendered into the export (see ./audio/rack.ts). See ./devices.ts. */
   devices: DeviceSpec[];
 }
 

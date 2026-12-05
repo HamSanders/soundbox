@@ -12,8 +12,10 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "next-themes";
 import {
   ActivityIcon,
+  AudioWaveformIcon,
   BotIcon,
   ChevronDownIcon,
+  CloudIcon,
   CpuIcon,
   DownloadIcon,
   FolderIcon,
@@ -22,6 +24,7 @@ import {
   LibraryIcon,
   ChartNoAxesGanttIcon,
   MicIcon,
+  MicVocalIcon,
   PhoneIcon,
   MoonIcon,
   PlusIcon,
@@ -79,7 +82,8 @@ import { api, type Model, type Session, type Sound } from "@/lib/api";
 import { useDetailStore } from "@/lib/detail-store";
 import { cn } from "@/lib/utils";
 import { isDesktop } from "@/lib/desktop";
-import { CALLS_ENABLED } from "@/lib/features";
+import { CALLS_ENABLED, SING_ENABLED } from "@/lib/features";
+import { CloudSignupDialog } from "@/components/cloud-signup-dialog";
 import { ThemeDialog } from "@/components/theme-dialog";
 import { hidesSidebar, useSidebarPeek } from "@/components/sidebar-peek";
 
@@ -117,6 +121,13 @@ const NAV_STUDIO: NavItem[] = [
     hue: "studio",
   },
   { to: "/voice/lab", label: "Voice Lab", icon: MicIcon, end: false, hue: "voice" },
+  // Singing: pulled from releases until it is ready (lib/features.ts).
+  ...(SING_ENABLED
+    ? ([
+        { to: "/voice/convert", label: "Convert Vocals", icon: MicVocalIcon, end: false, hue: "voice" },
+        { to: "/voice/singing", label: "Singing Voices", icon: AudioWaveformIcon, end: false, hue: "voice" },
+      ] as NavItem[])
+    : []),
   // Calls: talking with a character in real time, by voice. Pulled from
   // releases until they are ready (lib/features.ts).
   ...(CALLS_ENABLED ? [{ to: "/calls", label: "Calls", icon: PhoneIcon, end: false, hue: "voice" } as NavItem] : []),
@@ -701,6 +712,20 @@ function DeviceStatus() {
 
 /** Theme: opens a dialog for light or dark and the background behind the
  *  panels. The icon shows the mode you are in. */
+/** Mirli Cloud: opens the sign-up dialog rather than leaving the app. */
+function CloudButton() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <SidebarMenuButton tooltip="Mirli Cloud" onClick={() => setOpen(true)}>
+        <CloudIcon />
+        <span>Mirli Cloud</span>
+      </SidebarMenuButton>
+      <CloudSignupDialog open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
 function ThemeButton() {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme !== "light";
@@ -793,6 +818,11 @@ export function AppSidebar() {
                   <span>About Mirli</span>
                 </a>
               </SidebarMenuButton>
+            </SidebarMenuItem>
+            {/* The hosted version, while it takes a waitlist. Here with About
+                rather than in the top bar: findable, never in the way. */}
+            <SidebarMenuItem>
+              <CloudButton />
             </SidebarMenuItem>
             {can.updates && <UpdateNotice />}
             <SidebarMenuItem>

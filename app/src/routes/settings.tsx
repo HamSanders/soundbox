@@ -24,6 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 
 import { ArtworkSettingsCard } from "@/components/artwork-settings";
+import { AudioCppRuntimeInstall } from "@/components/audiocpp-runtime";
 import { EndpointSettingsCard } from "@/components/endpoint-settings";
 import { FolderPickerDialog } from "@/components/folder-picker";
 import {
@@ -329,26 +330,44 @@ function ModelsGroup({ settings }: { settings: Settings }) {
                   Using{" "}
                   <span className="text-foreground">
                     {runtime.engine.source === "managed"
-                      ? `the managed runtime ${runtime.engine.version ?? ""}`
+                      ? `the managed runtime ${runtime.engine.runtime_version ?? runtime.engine.version ?? ""}`
                       : runtime.engine.source === "env"
                         ? "your own binary (MIRLI_AUDIOCPP_BIN)"
                         : "an audiocpp_cli found on your PATH"}
+                    {runtime.engine.source !== "managed" && runtime.engine.runtime_version
+                      ? `, version ${runtime.engine.runtime_version}`
+                      : ""}
                   </span>
                   {runtime.engine.backend ? ` on the ${runtime.engine.backend} backend.` : "."}
                 </>
-              ) : (
+              ) : runtime.env_override ? (
                 <>
-                  No audio.cpp runtime found — install it from the{" "}
-                  <Link to="/models" className="underline underline-offset-2">
-                    Models page
-                  </Link>
-                  .
+                  No audio.cpp runtime found: MIRLI_AUDIOCPP_BIN is set to{" "}
+                  <span className="text-foreground break-all">{runtime.env_override}</span>, but there
+                  is no file there. Fix the path, or unset it to have Mirli install its own copy.
                 </>
+              ) : (
+                <>No audio.cpp runtime found. A model&rsquo;s first download installs it, or install it now.</>
               )}
             </p>
             {runtime.engine.path && <p className="break-all">{runtime.engine.path}</p>}
           </div>
         )}
+        {runtime && !runtime.engine.installed && !runtime.env_override && (
+          <AudioCppRuntimeInstall className="pt-2" />
+        )}
+        {runtime?.engine.installed &&
+          runtime.engine.source === "managed" &&
+          (runtime.update_available || (runtime.outdated_models?.length ?? 0) > 0) && (
+            <div className="space-y-1 pt-2">
+              {runtime.latest_version && (
+                <p className="readout text-muted-foreground">
+                  {runtime.latest_version.replace(/^v/, "")} available
+                </p>
+              )}
+              <AudioCppRuntimeInstall update />
+            </div>
+          )}
       </SettingRow>
 
       <SettingRow

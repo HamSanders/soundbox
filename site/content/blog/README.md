@@ -22,6 +22,11 @@ image: /blog/why-audio-cpp.jpg
 `description`, `date` and `author` are required. `tags` defaults to empty and
 `draft` to false. Everything else is optional.
 
+`author` is a person's name. A name listed in `src/blog/authors.ts` gets its
+role in the byline ("Anthony Saviano, founder") and is credited as a `Person`
+in the page's structured data, with Mirli as the publisher. Any other name is
+credited to the organization. Add yourself there before your first post.
+
 The parser is deliberately small — `plugins/frontmatter.ts` — and it throws
 rather than guesses. An unknown key is an error, because `drafts: true` is a
 typo that would otherwise publish the post. Dates are `YYYY-MM-DD` and stay

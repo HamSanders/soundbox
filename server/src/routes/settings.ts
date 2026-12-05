@@ -4,7 +4,7 @@
 
 import type { FastifyInstance } from "fastify";
 
-import type { SettingsData } from "../config.js";
+import { NULLABLE_SETTINGS, type SettingsData } from "../config.js";
 import { settingsPatchSchema } from "../schemas.js";
 import type { MirliService } from "../service.js";
 import { intQuery } from "./helpers.js";
@@ -22,7 +22,10 @@ export function registerSettings(app: FastifyInstance, svc: MirliService): void 
     const patch: Partial<SettingsData> = {};
     const locked = svc.capabilities.settings_locked;
     for (const [key, value] of Object.entries(parsed)) {
-      if (value === null || value === undefined) continue;
+      if (value === undefined) continue;
+      // A null is dropped like an omitted field, except where null is itself
+      // the setting: `normalize_lufs: null` is "do not normalise".
+      if (value === null && !NULLABLE_SETTINGS.includes(key as keyof SettingsData)) continue;
       // Names something on a host the user doesn't own: ignored, not refused,
       // so a client that sends every field still saves the rest.
       if (locked.includes(key)) continue;
@@ -38,7 +41,7 @@ export function registerSettings(app: FastifyInstance, svc: MirliService): void 
   app.post("/api/update/check", async () => svc.updates.check());
 
   /**
-   * Tail of the persistent log file (see docs/INSTALL.md#troubleshooting).
+   * Tail of the persistent log file (see docs/INSTALL-TROUBLESHOOTING.md#find-the-server-log).
    *
    * A convenience for the app/MCP to show recent server activity without
    * shelling in — not a substitute for the log file itself, which is the thing

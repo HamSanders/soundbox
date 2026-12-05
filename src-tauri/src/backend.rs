@@ -47,14 +47,18 @@ pub struct ServerHome {
 
 /// A server we are responsible for stopping when the app exits.
 ///
-/// If the user already had a server running (common in development, where
-/// `npm run dev` owns one), we adopt it instead of starting a second copy —
-/// and in that case we must *not* kill it on exit, since we did not start it.
+/// If a Mirli that serves the app is already running on the port (a second
+/// copy left over, or a checkout started with `npm start`), we adopt it
+/// instead of starting another, and in that case we must *not* kill it on
+/// exit, since we did not start it.
 pub struct Backend {
     /// The server process we started. Empty when we adopted a server someone
     /// else is running, which must not be killed on exit since we did not
     /// start it.
     owned: Vec<Child>,
+    /// Where this server answers. The requested port unless that one was
+    /// held by a server with no UI, in which case ours runs beside it.
+    pub port: u16,
 }
 
 /// How long the server gets to shut down on its own before it is killed.
@@ -140,6 +144,63 @@ pub fn is_healthy(port: u16) -> bool {
     };
     let status_line = String::from_utf8_lossy(&buf[..n]);
     status_line.starts_with("HTTP/1.1 2") || status_line.starts_with("HTTP/1.0 2")
+}
+
+/// Does the server on this port serve the app's UI at `/`?
+///
+/// A server run from a checkout without a staged build (`npm run dev`, whose
+/// UI comes from Vite on another port) passes `is_healthy` but answers `/`
+/// with a JSON stub saying the UI is not bundled. Adopting that one put the
+/// stub in the app window, so adoption also needs an HTML page here.
+pub fn serves_ui(port: u16) -> bool {
+    let Some(head) = response_head(port, "/") else {
+        return false;
+    };
+    let mut lines = head.lines();
+    let ok = lines
+        .next()
+        .is_some_and(|s| s.starts_with("HTTP/1.1 2") || s.starts_with("HTTP/1.0 2"));
+    ok && lines.any(|l| {
+        let l = l.to_ascii_lowercase();
+        l.starts_with("content-type:") && l.contains("text/html")
+    })
+}
+
+/// The status line and headers of a GET against this port, or nothing if
+/// it did not answer.
+fn response_head(port: u16, path: &str) -> Option<String> {
+    let addr: SocketAddr = format!("127.0.0.1:{port}").parse().ok()?;
+    let mut stream = TcpStream::connect_timeout(&addr, Duration::from_millis(400)).ok()?;
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(1500)));
+    let request =
+        format!("GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n");
+    stream.write_all(request.as_bytes()).ok()?;
+    let mut got = Vec::new();
+    let mut buf = [0u8; 1024];
+    // Headers can arrive over more than one read; stop at their end, or at
+    // a size no real header block reaches.
+    while got.len() < 16 * 1024 {
+        match stream.read(&mut buf) {
+            Ok(0) | Err(_) => break,
+            Ok(n) => got.extend_from_slice(&buf[..n]),
+        }
+        if got.windows(4).any(|w| w == b"\r\n\r\n") {
+            break;
+        }
+    }
+    if got.is_empty() {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&got);
+    Some(text.split("\r\n\r\n").next().unwrap_or_default().to_string())
+}
+
+/// The first port after `taken` that nothing is listening on, if any of the
+/// next few are free.
+fn free_port_after(taken: u16) -> Option<u16> {
+    (1..=20u16)
+        .filter_map(|step| taken.checked_add(step))
+        .find(|p| std::net::TcpListener::bind(("127.0.0.1", *p)).is_ok())
 }
 
 /// Has the person left "Check for updates" on? Asked of the server rather than
@@ -316,17 +377,38 @@ fn spawn_server(home: &ServerHome, port: u16, env: &[(&str, String)]) -> Result<
 }
 
 /// Start the server, or adopt one already running.
+///
+/// Only a server that serves the UI is adopted. One that answers the API but
+/// not the app (a checkout's `npm run dev`, whose server takes this same
+/// default port) is left running, and ours starts on the next free port, so
+/// the window shows the app rather than that server's "not bundled" stub.
+/// The returned `Backend::port` is where to point the window.
 pub fn start(home: &ServerHome, port: u16) -> Result<Backend, String> {
+    let mut port = port;
     if is_healthy(port) {
+        if serves_ui(port) {
+            log_line(&format!(
+                "server already running on {port}; adopting it rather than starting a second copy"
+            ));
+            return Ok(Backend { owned: Vec::new(), port });
+        }
+        let next = free_port_after(port).ok_or_else(|| {
+            format!(
+                "Port {port} is held by a Mirli server with no app to show (likely a \
+                 development server), and no port after it is free. Stop that server, \
+                 or set MIRLI_DESKTOP_PORT to a free port."
+            )
+        })?;
         log_line(&format!(
-            "server already running on {port}; adopting it rather than starting a second copy"
+            "server on {port} answers but serves no UI (a dev server?); \
+             leaving it alone and starting ours on {next}"
         ));
-        return Ok(Backend { owned: Vec::new() });
+        port = next;
     }
 
     let child = spawn_server(home, port, &[])?;
 
-    Ok(Backend { owned: vec![child] })
+    Ok(Backend { owned: vec![child], port })
 }
 
 /// Tie the server's lifetime to ours at the OS level.
@@ -392,7 +474,7 @@ mod kill_on_close {
 /// at all, so stdout alone made "the server never started" undiagnosable in
 /// the one build users run. The server writes its own rotating log under the
 /// data directory, which is where everything after launch is (see
-/// docs/INSTALL.md#troubleshooting).
+/// docs/INSTALL-TROUBLESHOOTING.md).
 pub fn log_path() -> PathBuf {
     std::env::temp_dir().join("soundbox-desktop.log")
 }
@@ -421,4 +503,54 @@ fn node_friendly(path: &Path) -> PathBuf {
         }
     }
     path.to_path_buf()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::net::TcpListener;
+
+    /// Answer one request on a fresh port with `reply`, and return the port.
+    fn serve_once(reply: &'static str) -> u16 {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            if let Ok((mut s, _)) = listener.accept() {
+                let mut buf = [0u8; 1024];
+                let _ = s.read(&mut buf);
+                let _ = s.write_all(reply.as_bytes());
+            }
+        });
+        port
+    }
+
+    #[test]
+    fn html_at_root_counts_as_serving_the_ui() {
+        let port = serve_once(
+            "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: 15\r\n\r\n<!doctype html>",
+        );
+        assert!(serves_ui(port));
+    }
+
+    #[test]
+    fn the_not_bundled_stub_does_not() {
+        let port = serve_once(
+            "HTTP/1.1 200 OK\r\ncontent-type: application/json; charset=utf-8\r\n\r\n{\"ui\":\"not bundled\"}",
+        );
+        assert!(!serves_ui(port));
+    }
+
+    #[test]
+    fn nothing_listening_does_not() {
+        let port = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        assert!(!serves_ui(port));
+    }
+
+    #[test]
+    fn free_port_skips_a_held_one() {
+        let held = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = held.local_addr().unwrap().port();
+        let next = free_port_after(port.saturating_sub(1)).unwrap();
+        assert_ne!(next, port);
+    }
 }

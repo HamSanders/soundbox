@@ -9,7 +9,7 @@
  *
  * Left to right: the sidebar button, back and forward, then
  * where you are (the breadcrumb) and whatever the open page puts in the bar,
- * then the queue, search, and the window buttons. Everything that is not a
+ * then the star link, the queue, search, and the window buttons. Everything that is not a
  * control is drag space. There is no logo: whoever is looking at this window
  * already installed the app. The way home is the sidebar's Home entry.
  *
@@ -23,6 +23,7 @@ import { CopyIcon, MinusIcon, SearchIcon, SquareIcon, XIcon } from "@/lib/icons"
 
 import { Breadcrumb, HistoryButtons } from "@/components/app-header";
 import { OPEN_COMMAND_PALETTE_EVENT } from "@/components/app-command-palette";
+import { CommunityLinks } from "@/components/community-links";
 import { HeaderSlot } from "@/components/header-slot";
 import { QueueIndicator } from "@/components/queue-indicator";
 import { SidebarButton } from "@/components/sidebar-peek";
@@ -44,6 +45,15 @@ const MAC_TRAFFIC_LIGHTS_PX = 76;
 const INTERACTIVE =
   'button, a, input, textarea, select, [role="button"], [role="menuitem"], [role="tab"], [contenteditable="true"], [data-no-drag]';
 
+/** A press on empty bar space moves the window; a double press maximizes.
+ *  Shared with full-screen pages that draw their own bar (singing-voices.tsx). */
+export function startWindowDrag(event: ReactMouseEvent<HTMLElement>) {
+  if (event.button !== 0) return;
+  if ((event.target as Element).closest(INTERACTIVE)) return;
+  event.preventDefault();
+  void appWindow().then((w) => (event.detail === 2 ? w.toggleMaximize() : w.startDragging()));
+}
+
 export function WindowTitleBar() {
   const mac = desktopPlatform() === "macos";
   const open = useSidebar().state === "expanded";
@@ -55,12 +65,7 @@ export function WindowTitleBar() {
   // maximizes, the way a native title bar does. `detail` counts the clicks;
   // waiting for `dblclick` does not work, because the drag the first press
   // starts swallows the second.
-  const onMouseDown = (event: ReactMouseEvent<HTMLElement>) => {
-    if (event.button !== 0) return;
-    if ((event.target as Element).closest(INTERACTIVE)) return;
-    event.preventDefault();
-    void appWindow().then((w) => (event.detail === 2 ? w.toggleMaximize() : w.startDragging()));
-  };
+  const onMouseDown = startWindowDrag;
 
   return (
     <header
@@ -91,6 +96,10 @@ export function WindowTitleBar() {
           the press lands on the slot's own div, which is not a control. */}
       <HeaderSlot />
 
+      {/* A star on GitHub, as on mirli.app's bar. A link, so a press on it
+          is never a drag (INTERACTIVE). */}
+      <CommunityLinks className="mr-1" />
+
       <div className="flex shrink-0 items-center gap-1">
         <QueueIndicator />
         <Button
@@ -118,7 +127,7 @@ export function WindowTitleBar() {
  * Windows would ask (tauri-apps/tauri#4531). Dragging to a screen edge still
  * snaps.
  */
-function WindowButtons() {
+export function WindowButtons() {
   const maximized = useMaximized();
   // Segoe Fluent Icons ships with Windows 11 and Segoe MDL2 Assets with 10;
   // the same code points draw the caption glyphs in both. Linux has neither,

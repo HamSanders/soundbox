@@ -126,7 +126,9 @@ describe("findSections", () => {
   it("finds the licence documentation from a question about licences", () => {
     const hits = findSections("which models can I use commercially?");
     expect(hits.length).toBeGreaterThan(0);
-    expect(hits.some((h) => /licen[cs]/i.test(`${h.heading} ${h.body}`))).toBe(true);
+    // The licence page is split into questions ("Can I sell what I make?"), so
+    // its file name is part of what counts as finding it.
+    expect(hits.some((h) => /licen[cs]/i.test(`${h.source} ${h.heading} ${h.body}`))).toBe(true);
   });
 
   it("finds MCP documentation from a question about agents", () => {
@@ -182,7 +184,8 @@ describe("buildAssistantMessages", () => {
   it("puts the matching documentation in front of the model", () => {
     const [system] = buildAssistantMessages(ask("how do I connect an MCP client?"), ctx);
     expect(system!.content).toMatch(/THE DOCUMENTATION/);
-    expect(system!.content).toMatch(/docs\/MCP\.md/);
+    // The MCP docs are several pages (MCP.md, MCP-CONNECT.md, MCP-TOOLS.md...).
+    expect(system!.content).toMatch(/docs\/MCP[\w-]*\.md/);
   });
 
   it("still carries the model cards, licence and all", () => {

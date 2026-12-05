@@ -13,7 +13,7 @@
 # compiling ggml's CUDA kernels in this build would take the better part of an
 # hour.
 #
-# See docs/INSTALL.md#docker for volumes, GPUs and SOUNDBOX_ALLOWED_HOSTS.
+# See docs/INSTALL-DOCKER.md for volumes, GPUs and SOUNDBOX_ALLOWED_HOSTS.
 
 # Which upstream audio.cpp image to build on: full-cpu, full-cuda12,
 # full-cuda13 or full-vulkan. Those tags move daily; pin a dated one
@@ -110,6 +110,6 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD curl -fsS http://127.0.0.1:17494/api/health >/dev/null || exit 1
 
 # 0.0.0.0 is required for the published port to reach the server from outside
-# the container. The server has no authentication — see docs/INSTALL.md#docker.
+# the container. The server has no authentication — see docs/INSTALL-DOCKER.md.
 ENTRYPOINT ["node", "/opt/soundbox/server/dist/cli.js"]
 CMD ["--host", "0.0.0.0", "--port", "17494"]

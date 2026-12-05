@@ -5,7 +5,7 @@
 **Free, open-source, local alternative to ElevenLabs and Suno.**
 
 An AI sound effects generator, AI music and song generator, text-to-speech and
-voice cloning app that runs open-weight models on your own GPU. Arrange it all
+voice cloning app that runs open-weight models on your own computer. Arrange it all
 on a multi-track timeline, stream speech into a game or a chat agent, or let
 Claude Code, Cursor or any MCP agent drive it. No account, no credits, works
 offline. MIT licensed.
@@ -13,7 +13,6 @@ offline. MIT licensed.
 [Download](#download) · [Features](#features) · [For agents](#for-agents) · [Models](#models) · [Docs](#docs) · [Website](https://mirli.app/) · [Patreon](https://patreon.com/soundboxai)
 
 [![Latest release](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/HamSanders/soundbox/total?label=downloads)](https://github.com/HamSanders/soundbox/releases)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-2ea44f)](LICENSE)
 [![MCP server](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -32,7 +31,7 @@ offline. MIT licensed.
 
 **Sound effects and ambience.** Type the material, the action and the space,
 and get foley, game SFX, UI sounds and seamless ambience loops as WAV files.
-[Hear 600 samples](https://mirli.app/sfx/) · [Prompting guide](docs/GENERATING.md)
+[Hear the samples](https://mirli.app/sfx/) · [Prompting guide](docs/GENERATING.md)
 
 **Music and songs.** Instrumentals and loops from a style prompt, or full songs
 with vocals from a lyric sheet. Extend a track, cover it in another style, or
@@ -101,15 +100,15 @@ The [download page](https://mirli.app/download/) picks the installer for your sy
 | **Linux** x64 (glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` or `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
 
 The installer carries its own runtime. The builds are not signed yet, so the
-first launch asks you to confirm ([where](docs/DESKTOP.md#installing)). Open
+first launch asks you to confirm ([where](docs/DESKTOP.md#installation)). Open
 SFX, describe the material, the action and the space, and generate: the first
 model downloads when you pick it, with its licence shown first.
 
 | Hardware | What to expect |
 |---|---|
 | NVIDIA GPU (Windows, Linux) | CUDA. A few GB of VRAM covers the verified models; MiniMax Music 3 wants about 10 GB. |
-| AMD or Intel GPU | Runs on the CPU unless you set `MIRLI_AUDIOCPP_BACKEND=vulkan` ([how](docs/AUDIOCPP.md#choosing-a-backend)). Vulkan is not yet confirmed on the verified models; reports welcome. |
-| Apple silicon | Metal. Installers exist; none of the verified models has been confirmed on a Mac yet. |
+| AMD or Intel GPU | Runs on the CPU unless you set `MIRLI_AUDIOCPP_BACKEND=vulkan` ([how](docs/AUDIOCPP-BINARY.md#choose-a-backend)). Vulkan is not yet confirmed on the verified models; reports welcome. |
+| Apple silicon | Metal. |
 | No dedicated GPU | Works, slowly. A clip that takes seconds on a GPU takes minutes on the CPU. |
 
 Docker and running from source (Linux arm64 included) are under [Run from source](#run-from-source).
@@ -223,12 +222,12 @@ docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d
 
 To build from the checkout instead, add `-f docker-compose.build.yml`
 (and `-f docker-compose.build-cuda.yml` for CUDA) and `--build`; see
-[docs/INSTALL.md](docs/INSTALL.md#docker).
+[docs/INSTALL-DOCKER.md](docs/INSTALL-DOCKER.md).
 
 There is no authentication unless you set `MIRLI_API_TOKEN`, so keep the
 port on localhost, or set a token and serve it over HTTPS, and set
 `MIRLI_ALLOWED_HOSTS` to the name you reach it by. Details are in
-[docs/INSTALL.md](docs/INSTALL.md#access-token).
+[docs/INSTALL-ACCESS.md](docs/INSTALL-ACCESS.md#access-token).
 
 **HTTP API.** Everything the app does is available on port 17494:
 
@@ -244,7 +243,7 @@ Long jobs return an id with a server-sent event stream. Every route is in
 Anything with an OpenAI base URL setting can use Mirli for speech: point it at
 `http://127.0.0.1:17494/v1` for `/v1/audio/speech` and
 `/v1/audio/transcriptions`. See
-[OpenAI-compatible routes](docs/API.md#openai-compatible-routes).
+[OpenAI-compatible routes](docs/API-OPENAI.md).
 
 </details>
 
@@ -252,7 +251,7 @@ Anything with an OpenAI base URL setting can use Mirli for speech: point it at
 
 | If you want to | Read |
 |---|---|
-| Get it running, or fix a first run | [Install](docs/INSTALL.md) · [Desktop](docs/DESKTOP.md) |
+| Get it running, or fix a first run | [Run from source](docs/INSTALL.md) · [Desktop](docs/DESKTOP.md) · [Troubleshooting](docs/INSTALL-TROUBLESHOOTING.md) |
 | Write prompts these models answer | [Generating](docs/GENERATING.md) |
 | Arrange, mix and export | [Studio](docs/STUDIO.md) · [Library](docs/LIBRARY.md) |
 | Drive it from an agent or a script | [MCP](docs/MCP.md) · [HTTP API](docs/API.md) |
@@ -269,8 +268,7 @@ marked non-commercial. Each model's terms are on its card in the app.
 says what to expect.
 
 **Does it work on a Mac?** There are installers for Apple silicon and Intel,
-and audio.cpp runs on Metal. None of the verified models has been confirmed on
-a Mac yet, so reports are welcome.
+and audio.cpp runs on Metal.
 
 **How do I remove it?** Delete the app and `~/.mirli`. There is no account
 to close and nothing was uploaded.
@@ -287,7 +285,7 @@ to close and nothing was uploaded.
 
 ## Licence
 
-Mirli is [MIT](LICENSE). The model weights are not: each carries its own
+Mirli is [MIT](LICENSE). The model weights are not ([details](MODEL-WEIGHTS.md)): each carries its own
 licence, and what you can do with generated audio is governed by the licence of
 the model that made it. Clone only voices you have permission to use. Mirli
 downloads weights at your direction and does not redistribute them. Example

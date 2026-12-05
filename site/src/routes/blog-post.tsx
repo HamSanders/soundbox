@@ -11,7 +11,9 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { SeoHead } from "@/components/seo-head";
 
 import { BLOG_POSTS, postBySlug } from "../blog/posts";
+import { authorJsonLd, byline } from "../blog/authors";
 import { BlogShell } from "../blog/shell";
+import { DocHtml } from "../docs/doc-html";
 import { REPO_URL } from "@/lib/marketing-links";
 import { assetUrl } from "@/lib/asset-url";
 
@@ -26,6 +28,8 @@ import { assetUrl } from "@/lib/asset-url";
 const ISLANDS: Record<string, { after: "lede"; node: React.ReactNode }> = {};
 
 const REPO_BLOB = `${REPO_URL}/blob/main/site/content/blog`;
+
+const ORIGIN = (import.meta.env.VITE_SITE_ORIGIN ?? "").replace(/\/+$/, "");
 
 function formatDate(date: string): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
@@ -68,7 +72,7 @@ export function BlogPostPage() {
             description: post.description,
             datePublished: post.date,
             ...(post.updated ? { dateModified: post.updated } : {}),
-            author: { "@type": "Person", name: post.author },
+            ...authorJsonLd(post.author, ORIGIN),
           },
         ]}
       />
@@ -78,7 +82,7 @@ export function BlogPostPage() {
             <p className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
               <time dateTime={post.date}>{formatDate(post.date)}</time>
               <span aria-hidden>·</span>
-              <span>{post.author}</span>
+              <span className="label-caps">{byline(post.author)}</span>
               {post.draft && (
                 <span className="label-caps rounded bg-warn/15 px-1.5 py-0.5 text-warn">
                   Draft
@@ -111,7 +115,7 @@ export function BlogPostPage() {
             />
           )}
 
-          <div className="soundbox-doc" dangerouslySetInnerHTML={{ __html: post.html }} />
+          <DocHtml html={post.html} />
 
           <footer className="border-border/70 mt-16 border-t pt-6">
             <div className="flex flex-wrap justify-between gap-4 text-sm">

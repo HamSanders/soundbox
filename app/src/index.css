@@ -725,6 +725,24 @@ h1 {
   }
 }
 
+/* A side panel of the same glass, at panel scale: the site's /music and /sfx
+   rail. Mostly see-through, so the moving ground shows through it, blurred and
+   a little richer; the nav's soft top edge and faint rim hold the shape, and
+   no drop shadow (hairlines, not shadows). Browsers without backdrop-filter
+   get a near-solid fill so the links stay readable. A utility, so a panel
+   can turn glass at a breakpoint (`md:site-glass`). */
+@utility site-glass {
+  background: color-mix(in oklab, var(--background) 92%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--nav-glass-edge),
+    inset 0 0 0 1px var(--nav-glass-rim);
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background: color-mix(in oklab, var(--background) 52%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    backdrop-filter: blur(22px) saturate(1.5);
+  }
+}
+
 /* The editor's selection (see `sound-editor.tsx`). wavesurfer draws the region
    inside a shadow root with its handles styled inline as thin grey rules; these
    make each edge a visible grip in the beak's yellow, the same colour as the
@@ -742,4 +760,33 @@ h1 {
 .sb-wave ::part(region-handle-right) {
   border-right-width: 2px !important;
   border-right-style: solid !important;
+}
+
+/* Singing voices runs full screen (routes/singing-voices.tsx): while it is
+   open the app's own title bar, with its breadcrumb and history buttons,
+   steps aside. The page draws its own bar, window buttons included. */
+body[data-booth] [data-slot="window-title-bar"] {
+  display: none;
+}
+
+/* The singing booth's surfaces (components/coach/booth-layout.tsx): the
+   app's own panel, solid card and hairline border, on the moving ground. */
+@layer components {
+  .booth-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  /* Continuous corners where the engine draws them (Chromium 139+, so the
+     Windows app and Chrome); a plain round corner everywhere else. */
+  /* About the app's panel corner (rounded-xl); a squircle reads smaller than
+     a round corner of the same radius, so it gets a little more. */
+  .squircle {
+    border-radius: var(--radius-xl);
+  }
+  @supports (corner-shape: squircle) {
+    .squircle {
+      corner-shape: squircle;
+      border-radius: calc(var(--radius-xl) * 1.6);
+    }
+  }
 }

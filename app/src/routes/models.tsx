@@ -42,6 +42,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useJobStream } from "@/hooks/use-job-stream";
 import { formatBytes, formatMb } from "@/lib/format";
+import { AudioCppRuntimeNotice } from "@/components/audiocpp-runtime";
 import { useModelDetailStore } from "@/lib/model-detail-store";
 import {
   useAudioCppCatalog,
@@ -171,7 +172,7 @@ function ModelRow({ row, selected }: { row: Row; selected: boolean }) {
         type="button"
         onClick={() => open(row.id)}
         className="focus-visible:ring-ring absolute inset-0 z-0 outline-none focus-visible:ring-2 focus-visible:ring-inset"
-        aria-label={`${f.name} by ${f.vendor}, ${model ? modelStatusLabel(model.status) : "not in your list"}. Show details`}
+        aria-label={`${f.name} by ${f.vendor}, ${model ? modelStatusLabel(model.status, model.runtime_outdated) : "not in your list"}. Show details`}
         aria-current={selected || undefined}
       />
       {model ? <ModelRowBody model={model} entry={entry} /> : <CatalogRowBody entry={entry!} />}
@@ -235,12 +236,12 @@ function ModelRowBody({ model, entry }: { model: Model; entry?: AudioCppCatalogE
           <span>{KIND_LABEL[modelKind(model)]}</span>
           <span className="@2xl:hidden" aria-hidden="true">·</span>
           <span className="readout @2xl:hidden">{vram}</span>
-          <ModelStatusPill status={model.status} className="ml-1 @md:hidden" />
+          <ModelStatusPill status={model.status} runtimeOutdated={model.runtime_outdated} className="ml-1 @md:hidden" />
         </>
       }
       vram={vram}
       license={<LicenseChip license={model.license} />}
-      status={<ModelStatusPill status={model.status} />}
+      status={<ModelStatusPill status={model.status} runtimeOutdated={model.runtime_outdated} />}
       action={<ModelPrimaryAction model={model} downloading={downloading} />}
       below={
         downloading ? (
@@ -369,6 +370,9 @@ export function ModelsPage() {
             : "Models that run elsewhere: each render is sent to them, so there is nothing to download."}
         </p>
       </div>
+
+      {/* Every local model needs it, and nothing else on the page says so. */}
+      <AudioCppRuntimeNotice />
 
       {can.downloads && !isLoading && !isError && (models?.length ?? 0) > 0 && (
         <ModelPacks models={models!} hfTokenSet={settings?.hf_token_set ?? false} />

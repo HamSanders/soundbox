@@ -128,7 +128,7 @@ export const ENDPOINT_PRESETS: EndpointPreset[] = [
     hint:
       "A Mirli on another machine, such as a GPU box, through its /api/render route. Change the host, " +
       "set the model to one installed there, and put its MIRLI_API_TOKEN in the key field if it has one.",
-    docs_url: "https://github.com/HamSanders/soundbox/blob/main/docs/API.md#render-and-wait",
+    docs_url: "https://github.com/HamSanders/soundbox/blob/main/docs/API-GENERATE.md#render-and-wait",
     hosted: false,
     pricing_url: "",
     endpoint: {
@@ -154,7 +154,7 @@ export const ENDPOINT_PRESETS: EndpointPreset[] = [
     hint:
       "A Mirli on another machine, through its /api/render route. Change the host, set the model to " +
       "one installed there, and put its access token in the key field if it has one.",
-    docs_url: "https://github.com/HamSanders/soundbox/blob/main/docs/API.md#render-and-wait",
+    docs_url: "https://github.com/HamSanders/soundbox/blob/main/docs/API-GENERATE.md#render-and-wait",
     hosted: false,
     pricing_url: "",
     endpoint: {
@@ -180,7 +180,7 @@ export const ENDPOINT_PRESETS: EndpointPreset[] = [
     hint:
       "A Mirli on another machine, through its /api/render route. List the names of voices saved " +
       "there as this endpoint's voices, or leave the list empty for the model's default voice.",
-    docs_url: "https://github.com/HamSanders/soundbox/blob/main/docs/API.md#render-and-wait",
+    docs_url: "https://github.com/HamSanders/soundbox/blob/main/docs/API-GENERATE.md#render-and-wait",
     hosted: false,
     pricing_url: "",
     endpoint: {

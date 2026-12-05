@@ -85,7 +85,9 @@ async function frameStudio(page) {
  * app's default (dark); `prepare` runs once the page has settled and gets the
  * page to the state worth photographing.
  *
- * @type {{ name: string, route: string, theme?: "light" | "dark", jpeg?: boolean, prepare?: (page: import("playwright").Page) => Promise<void> }[]}
+ * `clip`, when set, returns the rectangle (CSS pixels) to keep.
+ *
+ * @type {{ name: string, route: string, theme?: "light" | "dark", jpeg?: boolean, prepare?: (page: import("playwright").Page) => Promise<void>, clip?: (page: import("playwright").Page) => Promise<{ x: number, y: number, width: number, height: number }> }[]}
  */
 const SHOTS = [
   { name: "app-dashboard", route: "#/dashboard" },
@@ -114,7 +116,926 @@ const SHOTS = [
   { name: "app-agents", route: "#/agents" },
   { name: "app-voice-new", route: "#/voice/new" },
   { name: "app-voice-clone", route: "#/voice/new/clone" },
+  // docs: start
+  {
+    name: "docs-start-setup",
+    route: "#/dashboard",
+    prepare: (page) => docsStartFresh(page, { setup: true }),
+    clip: (page) => docsBox(page.getByRole("dialog")),
+  },
+  {
+    name: "docs-start-models",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { route: "#/models" });
+    },
+  },
+  {
+    name: "docs-start-installed",
+    route: "#/dashboard",
+    prepare: (page) => docsStartFresh(page, { route: "#/models", install: [DOCS_SFX] }),
+    clip: (page) =>
+      docsBox(page.getByRole("button", { name: "Load Stable Audio 3.0 SFX (audio.cpp)", exact: true }), { rowOf: true }),
+  },
+  {
+    name: "docs-start-model-details",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { route: "#/models" });
+      await page.getByRole("button", { name: /^Stable Audio 3\.0 SFX \(audio\.cpp\) by .* Show details$/ }).click();
+      await page.waitForTimeout(800);
+    },
+  },
+  {
+    name: "docs-start-noncommercial",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { route: "#/models" });
+      await page.getByRole("button", { name: "Download HTDemucs 6-stem separation (audio.cpp)", exact: true }).click();
+      await page.getByRole("dialog").waitFor();
+      await page.waitForTimeout(600);
+    },
+    clip: (page) => docsBox(page.getByRole("dialog")),
+  },
+  {
+    name: "docs-start-create",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { route: "#/library/sfx", install: [DOCS_SFX], emptyLibrary: true });
+      await page.getByPlaceholder("heavy wooden door slam, dry room, close mic").first().fill(DOCS_PROMPT);
+    },
+  },
+  {
+    name: "docs-start-first-sound",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { route: "#/library/sfx", install: [DOCS_SFX], emptyLibrary: true });
+      await docsGenerate(page);
+    },
+  },
+  {
+    name: "docs-start-sound-menu",
+    route: "#/dashboard",
+    prepare: async (page) => {
+      await docsStartFresh(page, { route: "#/library/sfx", install: [DOCS_SFX], emptyLibrary: true });
+      await docsGenerate(page);
+      await page.getByRole("button", { name: "More actions for rusty metal gate creaking open", exact: true }).first().click();
+      await page.getByRole("menu").waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: "docs-start-failure",
+    route: "#/library/sfx",
+    prepare: async (page) => {
+      await page.getByPlaceholder("heavy wooden door slam, dry room, close mic").first().fill("fail: oom");
+      await page.getByRole("button", { name: "Generate", exact: true }).first().click();
+      await page.getByText("The GPU ran out of memory").first().waitFor({ timeout: 20_000 });
+      await page.getByText("Details", { exact: true }).first().click();
+      await page.getByPlaceholder("heavy wooden door slam, dry room, close mic").first().fill("");
+    },
+    clip: (page) => docsBox(page.getByText("The GPU ran out of memory").first(), { cardOf: true }),
+  },
+  {
+    name: "docs-start-hf-token",
+    route: "#/settings?s=hf-token",
+    clip: (page) =>
+      docsSpan(page.getByText("Hugging Face token", { exact: true }).first(), page.getByRole("button", { name: "Save token" })),
+  },
+  {
+    name: "docs-start-playback",
+    route: "#/settings?s=output-device",
+    clip: (page) =>
+      docsSpan(page.getByText("Playback device", { exact: true }).first(), page.getByText("Play test tone").first()),
+  },
+  // docs: making
+  // The kind pages also render a phone composer, hidden at this width, so ids
+  // like #prompt match twice: everything below is scoped to the Create panel.
+  // The app starts with the sidebar folded to an unlabelled icon rail, and the
+  // guides say "In the sidebar, click Create", so most of these open it first
+  // with the sidebar's own shortcut (Ctrl+B, components/ui/sidebar.tsx).
+  {
+    name: "docs-making-create",
+    route: "#/library/sfx",
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.locator('aside[aria-label="Create"]').locator("#prompt").fill("heavy wooden door slamming shut in a cold stone corridor");
+    },
+  },
+  {
+    name: "docs-making-sfx-seed",
+    route: "#/library/sfx",
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.locator('aside[aria-label="Create"]').locator("#prompt").fill("glass bottle shattering on concrete, close mic");
+      await page.locator('aside[aria-label="Create"]').getByRole("button", { name: /^Seed: / }).click();
+      await page.getByRole("button", { name: "Lock seed to reuse it" }).click();
+      await page.locator("#seed").fill("4182");
+    },
+  },
+  {
+    name: "docs-making-music",
+    route: "#/library/music",
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.locator('aside[aria-label="Create"]').locator("#instrumental").click();
+      await page.locator('aside[aria-label="Create"]').locator("#prompt").fill(
+        "synthwave, 110 BPM, analog bass arpeggio, gated reverb drums, airy female vocal",
+      );
+      await page.locator('aside[aria-label="Create"]').locator("#lyrics").fill(
+        "[verse]\nNeon on the water\nCity never sleeps\n\n[chorus]\nRun, run, Ember Run",
+      );
+    },
+  },
+  {
+    name: "docs-making-music-extend",
+    route: "#/library/music",
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      // With the sidebar open the row is too narrow for its quick Extend, so
+      // take the same command from the row's menu, as the guide does.
+      await page.getByRole("button", { name: "More actions for Ember Run (main theme)", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Extend this track" }).click();
+    },
+  },
+  {
+    name: "docs-making-speech",
+    route: "#/library/speech",
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.locator('aside[aria-label="Create"]').getByRole("button", { name: /^Voice: / }).click();
+      await page.getByRole("button", { name: /Narrator/ }).first().click();
+      await page.locator('aside[aria-label="Create"]').locator("#prompt").fill("Some doors are closed for a reason.");
+    },
+  },
+  {
+    name: "docs-making-voice-lab",
+    route: "#/voice/lab",
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.getByRole("button", { name: "Details for Mara", exact: true }).click();
+    },
+  },
+  {
+    name: "docs-making-voice-clone",
+    route: "#/voice/new/clone",
+    prepare: (page) => page.keyboard.press("Control+b"),
+  },
+  {
+    name: "docs-making-library-menu",
+    route: "#/library",
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.getByRole("button", { name: "More actions for Vault door slam", exact: true }).click();
+    },
+  },
+  {
+    name: "docs-making-sound-page",
+    route: "#/sounds/snd-demo-theme",
+    prepare: (page) => page.keyboard.press("Control+b"),
+  },
+  {
+    name: "docs-making-stems",
+    route: "#/sounds/snd-demo-theme",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "Split into stems", exact: true }).click();
+      await page.getByRole("dialog").getByRole("button", { name: /vocals/i }).first().click();
+    },
+  },
+  {
+    name: "docs-making-artwork",
+    route: "#/settings",
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.locator("#image-mode").click();
+      await page.getByRole("option", { name: "Local", exact: true }).click();
+      // Changing the mode does not refetch the artwork status, and queries stay
+      // fresh for 10 s (App.tsx), so leave the page, wait that out, and come
+      // back for a fresh one (the mock keeps state across hash routes). Then
+      // the line under the models quotes the real server.
+      await page.goto(page.url().replace(/#.*$/, "#/dashboard"));
+      await page.waitForTimeout(10_500);
+      await page.goto(page.url().replace(/#.*$/, "#/settings"));
+      await page.getByText("The artwork engine isn't installed yet.").waitFor();
+      // The row's own scroll margin leaves room for its heading above it.
+      await page.locator("#setting-artwork").evaluate((row) => row.scrollIntoView({ block: "start" }));
+      // Keep the "Settings saved" toast out of the frame.
+      await page.addStyleTag({ content: "[data-sonner-toaster] { display: none !important; }" });
+    },
+  },
+  {
+    name: "docs-making-prompt-styles",
+    route: "#/library/music",
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.locator('aside[aria-label="Create"]').locator("#prompt").fill(
+        "lo-fi hip hop, dusty Rhodes chords, upright bass, soft brushed drums, vinyl crackle",
+      );
+    },
+  },
+  {
+    name: "docs-making-voice-sample",
+    route: "#/voice/new/clone?from=snd-demo-read-01",
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.getByRole("button", { name: "Transcribe clip 1" }).waitFor();
+    },
+  },
+  {
+    name: "docs-making-voice-consent",
+    route: "#/voice/new/clone",
+    prepare: async (page) => {
+      await page.keyboard.press("Control+b");
+      await page.getByRole("button", { name: "Save voice" }).scrollIntoViewIfNeeded();
+    },
+  },
+  {
+    name: "docs-making-delivery",
+    route: STUDIO,
+    prepare: (page) => page.getByRole("button", { name: "Delivery", exact: true }).click(),
+  },
+  // docs: studio
+  { name: "docs-studio-layout", route: STUDIO, prepare: studioLayout },
+  {
+    name: "docs-studio-panels-menu",
+    route: STUDIO,
+    prepare: async (page) => {
+      await studioAssistantOn(page);
+      await page.getByRole("button", { name: "Panels", exact: true }).click();
+      await page.getByRole("menu").waitFor();
+    },
+    clip: (page) =>
+      unionBox(page, [page.getByRole("menu"), page.locator("button", { hasText: "Export" })], 12),
+  },
+  {
+    name: "docs-studio-timeline",
+    route: STUDIO,
+    prepare: async (page) => {
+      await studioWideTimeline(page);
+      await studioClip(page, "Mara: Reyes").click();
+      await studioClip(page, "Captain Reyes: Then").click({ modifiers: ["Shift"] });
+      await page.mouse.move(4, 4);
+    },
+    clip: (page) => studioLanesBox(page),
+  },
+  {
+    name: "docs-studio-clip-menu",
+    route: STUDIO,
+    prepare: async (page) => {
+      await studioWideTimeline(page);
+      await studioClip(page, "Mara: Reyes").click({ button: "right" });
+      await page.getByRole("button", { name: "Split at playhead" }).waitFor();
+    },
+    clip: (page) => studioLanesBox(page, page.locator("button", { hasText: /^Delete$/ })),
+  },
+  {
+    name: "docs-studio-lane-menu",
+    route: STUDIO,
+    prepare: async (page) => {
+      await studioWideTimeline(page);
+      // An empty stretch of the Dialogue lane, past its last clip.
+      const lane = await studioClip(page, "Captain Reyes: Mara!").boundingBox();
+      await page.mouse.click(lane.x + lane.width + 60, lane.y + lane.height / 2, { button: "right" });
+      await page.getByRole("button", { name: "Create voice line" }).waitFor();
+    },
+    clip: (page) => studioLanesBox(page, page.locator("button", { hasText: /^Add track$/ }).last()),
+  },
+  {
+    name: "docs-studio-prompt",
+    route: STUDIO,
+    prepare: async (page) => {
+      await page.keyboard.press("Control+p");
+      await page.getByRole("button", { name: /Generate & insert/ }).first().waitFor();
+      await studioWidenLeft(page);
+    },
+    clip: (page) => unionBox(page, [page.locator("[data-left-column]")], 0),
+  },
+  {
+    name: "docs-studio-tracks",
+    route: STUDIO,
+    prepare: async (page) => {
+      await studioWideTimeline(page);
+      await page.getByRole("button", { name: "Solo track 1", exact: true }).click();
+      await page.mouse.move(4, 4);
+    },
+    clip: async (page) => {
+      const box = await studioLanesBox(page);
+      return { ...box, width: Math.min(box.width, 620) };
+    },
+  },
+  {
+    name: "docs-studio-devices",
+    route: STUDIO,
+    prepare: async (page) => {
+      await page.keyboard.press("Control+r");
+      await page.keyboard.press("Control+f");
+      const rack = page.locator('section[aria-label="Devices"]');
+      await rack.waitFor();
+      await rack.getByRole("button", { name: "Devices on Music bed" }).click();
+      for (const device of ["Compressor", "Reverb"]) {
+        await rack.getByRole("button", { name: /^Add a device to/ }).click();
+        await page.getByRole("button", { name: new RegExp(`^${device}`) }).click();
+      }
+      await page.mouse.move(4, 4);
+    },
+    clip: (page) => unionBox(page, [page.locator('section[aria-label="Devices"]')], 0),
+  },
+  {
+    name: "docs-studio-midi",
+    route: STUDIO,
+    prepare: async (page) => {
+      await studioMidiTake(page);
+      await page.mouse.move(4, 4);
+    },
+    clip: (page) => unionBox(page, [page.locator('section[aria-label="MIDI"]')], 0),
+  },
+  {
+    name: "docs-studio-midi-mapping",
+    route: STUDIO,
+    prepare: async (page) => {
+      await studioMidiTake(page);
+      await page.locator('section[aria-label="MIDI"]').getByRole("button", { name: "Mapping", exact: true }).click();
+      await page.mouse.move(4, 4);
+    },
+    clip: (page) => unionBox(page, [page.locator('section[aria-label="MIDI"]')], 0),
+  },
+  {
+    name: "docs-studio-piano-roll",
+    route: STUDIO,
+    prepare: async (page) => {
+      await studioMidiTake(page);
+      await page.keyboard.press("Control+n");
+      await page.keyboard.press("Control+o");
+      const roll = page.locator('section[aria-label="Piano roll"]');
+      await roll.waitFor();
+      await roll.locator('[aria-label^="G4,"]').first().evaluate((n) => n.scrollIntoView({ block: "center" }));
+      await page.mouse.move(4, 4);
+    },
+    clip: (page) => unionBox(page, [page.locator('section[aria-label="Piano roll"]')], 0),
+  },
+  {
+    name: "docs-studio-samples",
+    route: STUDIO,
+    prepare: async (page) => {
+      await studioMidiTake(page);
+      await page.locator('section[aria-label="MIDI"]').getByRole("button", { name: "Samples", exact: true }).click();
+      await page.getByRole("dialog").waitFor();
+    },
+    clip: (page) => unionBox(page, [page.getByRole("dialog")], 4),
+  },
+  {
+    name: "docs-studio-chat",
+    route: STUDIO,
+    prepare: async (page) => {
+      await studioAssistantOn(page);
+      await studioWidenLeft(page);
+      const box = page.getByRole("textbox", { name: "Message the studio assistant" });
+      await box.fill("mute 1 and 3");
+      await box.press("Enter");
+      await page.waitForTimeout(1500);
+      await studioClip(page, "Mara: Run.").click();
+      await box.fill("delete the selected clip");
+      await box.press("Enter");
+      await page.getByRole("button", { name: /^Apply \d+ edit/ }).waitFor();
+      // The mock's planner labels its own summaries; the real one does not.
+      await page.evaluate(() => {
+        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          if (n.nodeValue?.startsWith("Mock: ")) n.nodeValue = n.nodeValue.slice(6);
+        }
+      });
+      await page.mouse.move(4, 4);
+    },
+    clip: (page) => unionBox(page, [page.locator("[data-left-column]")], 0),
+  },
+  {
+    name: "docs-studio-export",
+    route: STUDIO,
+    // The header only: the mock's export hands back an existing sound, so
+    // the result card would carry the wrong name.
+    prepare: async (page) => {
+      await page.locator("button", { hasText: "Export" }).evaluate((b) => {
+        b.style.outline = "3px solid #f5c542";
+        b.style.outlineOffset = "3px";
+      });
+      await page.mouse.move(4, 4);
+    },
+    clip: async () => ({ x: 600, y: 0, width: 600, height: 130 }),
+  },
+  {
+    name: "docs-studio-shortcuts",
+    route: STUDIO,
+    prepare: async (page) => {
+      await page.mouse.click(600, 20);
+      await page.keyboard.press("Shift+Slash");
+      await page.getByRole("dialog").waitFor();
+      // The sheet is taller than the window: scroll to its Studio group.
+      await page.getByRole("dialog").evaluate((d) => (d.scrollTop = d.scrollHeight));
+      await page.waitForTimeout(300);
+    },
+    clip: (page) => unionBox(page, [page.getByRole("dialog")], 12),
+  },
+  {
+    name: "docs-studio-new",
+    route: "#/studio",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "New", exact: true }).first().click();
+      await page.getByRole("dialog").waitFor();
+    },
+    clip: (page) => unionBox(page, [page.getByRole("dialog")], 4),
+  },
+  {
+    name: "docs-studio-script",
+    route: STUDIO,
+    prepare: async (page) => {
+      // Type "/" at the end of a line: the voice menu opens under it.
+      const line = page.locator('section[aria-label="Script"] textarea').nth(2);
+      await line.click();
+      await line.press("End");
+      await line.type("/");
+      await page.waitForTimeout(400);
+    },
+    clip: (page) => unionBox(page, [page.locator('section[aria-label="Script"]')], 0),
+  },
+  {
+    name: "docs-studio-paste",
+    route: STUDIO,
+    prepare: async (page) => {
+      const script = page.locator('section[aria-label="Script"]');
+      await script.getByRole("button", { name: "Paste a script" }).click();
+      await page
+        .getByRole("textbox", { name: "Script or passage to turn into lines" })
+        .fill(
+          [
+            "MARA: The vault door is open.",
+            "REYES: Then someone opened it.",
+            "MARA: We should go.",
+            "REYES: Not before we see what got out.",
+          ].join("\n"),
+        );
+      await page.waitForTimeout(400);
+    },
+    clip: (page) => unionBox(page, [page.locator('section[aria-label="Script"]')], 0),
+  },
+  {
+    name: "docs-studio-stems",
+    route: "#/library",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "More actions for Ember Run (main theme)" }).first().click();
+      await page.getByRole("menuitem", { name: "Split and open in Studio…" }).click();
+      await page.getByRole("dialog").waitFor();
+      // Keep vocals and drums, so the "what about the rest" choice shows.
+      const dialog = page.getByRole("dialog");
+      // The four stem buttons, in order: vocals, drums, bass, other.
+      await dialog.locator("button[aria-pressed]").nth(2).click();
+      await dialog.locator("button[aria-pressed]").nth(3).click();
+      await page.waitForTimeout(300);
+    },
+    clip: (page) => unionBox(page, [page.getByRole("dialog")], 4),
+  },
+  {
+    name: "docs-studio-stems-menu",
+    route: "#/library",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "More actions for Ember Run (main theme)" }).first().click();
+      await page.getByRole("menuitem", { name: "Split and open in Studio…" }).waitFor();
+      await page.getByRole("menuitem", { name: "Split and open in Studio…" }).hover();
+    },
+    clip: (page) =>
+      unionBox(page, [page.getByRole("menu"), page.locator("button", { hasText: "Ember Run (main theme)" })], 16),
+  },
+  {
+    name: "docs-studio-repaint",
+    route: STUDIO,
+    prepare: async (page) => {
+      await studioWideTimeline(page);
+      await studioClip(page, "Ember Run (main theme)").click({ button: "right" });
+      await page.locator("button", { hasText: /^Repaint/ }).first().click();
+      await page.getByRole("dialog").waitFor();
+      await page.mouse.move(4, 4);
+    },
+    clip: (page) => unionBox(page, [page.getByRole("dialog")], 4),
+  },
+  {
+    name: "docs-studio-story-menu",
+    route: STUDIO,
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "Story options" }).click();
+      await page.getByRole("menu").waitFor();
+    },
+    clip: (page) =>
+      unionBox(page, [page.getByRole("menu"), page.locator("button", { hasText: "Export" })], 16),
+  },
+  {
+    name: "docs-studio-canvas",
+    route: STUDIO,
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "Use the canvas layout" }).click();
+      await page.waitForTimeout(500);
+      // Move the Library card over the timeline, to show cards sit anywhere.
+      const head = await page.locator('section[aria-label="Library"]').boundingBox();
+      if (head) {
+        await page.mouse.move(head.x + head.width / 2, head.y + 14);
+        await page.mouse.down();
+        await page.mouse.move(head.x + head.width / 2 - 200, head.y + 160, { steps: 8 });
+        await page.mouse.move(head.x + head.width / 2 - 380, head.y + 300, { steps: 8 });
+        await page.mouse.up();
+      }
+      await page.mouse.move(4, 4);
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: "docs-studio-delivery",
+    route: STUDIO,
+    prepare: async (page) => {
+      const script = page.locator('section[aria-label="Script"]');
+      const line = script.locator("textarea").nth(2);
+      await line.hover();
+      const row = line.locator('xpath=ancestor::div[contains(@class,"group")][1]');
+      await row.getByRole("button", { name: /reads this line$/ }).click();
+      await page.getByRole("dialog").or(page.locator("[data-radix-popper-content-wrapper]")).first().waitFor();
+      await page.waitForTimeout(300);
+    },
+    clip: (page) =>
+      unionBox(page, [page.locator('section[aria-label="Script"]'), page.locator("[data-radix-popper-content-wrapper]")], 0),
+  },
+  {
+    name: "docs-studio-fade-trim",
+    route: STUDIO,
+    prepare: async (page) => {
+      await page.keyboard.press("Control+r");
+      const clip = studioClip(page, "Engine room hum");
+      const fade = clip.getByRole("slider", { name: "Fade in" });
+      const f = await fade.boundingBox();
+      await page.mouse.move(f.x + f.width / 2, f.y + f.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(f.x + 30, f.y + f.height / 2, { steps: 6 });
+      await page.mouse.move(f.x + 70, f.y + f.height / 2, { steps: 6 });
+      await page.mouse.up();
+      // Outline the two handles the page talks about, inside the clip so
+      // its own overflow does not cut the outline off.
+      await clip.getByRole("separator", { name: "Trim the start" }).evaluate((el) => {
+        el.style.outline = "2px solid #f5c542";
+        el.style.outlineOffset = "-2px";
+      });
+      await clip.getByRole("slider", { name: "Fade in" }).evaluate((el) => {
+        el.style.outline = "2px solid #f5c542";
+        el.style.outlineOffset = "1px";
+      });
+      await page.mouse.move(4, 4);
+    },
+    clip: async (page) => {
+      const b = await studioClip(page, "Engine room hum").boundingBox();
+      return { x: b.x - 40, y: b.y - 14, width: 320, height: b.height + 28 };
+    },
+  },
+  {
+    name: "docs-studio-ruler-region",
+    route: STUDIO,
+    prepare: async (page) => {
+      await studioWideTimeline(page);
+      const a = await studioClip(page, "Mara: Reyes").boundingBox();
+      const b = await studioClip(page, "Captain Reyes: Then").boundingBox();
+      const rulerY = (await page.locator('section[aria-label="Timeline"]').boundingBox()).y + 56;
+      await page.keyboard.down("Shift");
+      await page.mouse.move(a.x + 2, rulerY);
+      await page.mouse.down();
+      await page.mouse.move(b.x + b.width / 2, rulerY, { steps: 6 });
+      await page.mouse.move(b.x + b.width - 2, rulerY, { steps: 6 });
+      await page.mouse.up();
+      await page.keyboard.up("Shift");
+      await page.mouse.move(4, 4);
+    },
+    clip: async (page) => {
+      const t = await page.locator('section[aria-label="Timeline"]').boundingBox();
+      const a = await studioClip(page, "Mara: Reyes").boundingBox();
+      return { x: t.x, y: t.y, width: Math.min(t.width, a.x - t.x + 420), height: a.y + a.height + 12 - t.y };
+    },
+  },
+  {
+    name: "docs-studio-recording",
+    route: STUDIO,
+    prepare: async (page) => {
+      // Headless Chromium has no microphone: hand the app a tone instead, so
+      // the timer and the level meter have something to show.
+      await page.evaluate(() => {
+        navigator.mediaDevices.getUserMedia = async () => {
+          const ac = new AudioContext();
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          gain.gain.value = 0.6;
+          const dest = ac.createMediaStreamDestination();
+          osc.connect(gain).connect(dest);
+          osc.start();
+          await ac.resume();
+          return dest.stream;
+        };
+      });
+      await page.getByRole("button", { name: "Record onto a new track at the playhead" }).click();
+      await page.getByRole("button", { name: /^Stop recording/ }).waitFor();
+      await page.waitForTimeout(2300);
+      await page.mouse.move(4, 4);
+    },
+    clip: async (page) => {
+      const t = await page.locator('section[aria-label="Timeline"]').boundingBox();
+      return { x: t.x, y: t.y, width: Math.min(t.width, 760), height: 64 };
+    },
+  },
+  // docs: agents
+  { name: "docs-agents-connect", route: "#/agents" },
+  {
+    name: "docs-agents-skills",
+    route: "#/agents",
+    prepare: (page) => page.getByRole("tab", { name: /Skills/ }).click(),
+  },
 ];
+
+// docs: start helpers
+const DOCS_SFX = "audiocpp-stable-audio-3-sfx";
+const DOCS_PROMPT = "rusty metal gate creaking open, wind outside";
+
+/** Put the mock in a fresh install's state. The mock lives in the page, so its
+ *  module is imported from the dev server and changed in place; a reload would
+ *  bring the demo fixture back. `setup` opens first-run setup, `install`
+ *  downloads those models, `emptyLibrary` deletes every sound. */
+async function docsStartFresh(page, { setup = false, route = "#/dashboard", install = [], emptyLibrary = false } = {}) {
+  await page.evaluate(
+    async ({ setup, install, emptyLibrary }) => {
+      const { mockApi } = await import("/src/lib/mock.ts");
+      for (const m of await mockApi.listModels()) {
+        if (m.status === "loaded") await mockApi.unloadModel(m.id);
+        if (m.status !== "not_installed") await mockApi.deleteModelWeights(m.id);
+      }
+      for (const id of install) await mockApi.downloadModel(id);
+      for (let i = 0; i < 120; i++) {
+        const ready = (await mockApi.listModels()).filter((m) => install.includes(m.id) && m.status === "installed");
+        if (ready.length === install.length) break;
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      if (emptyLibrary) {
+        for (const s of (await mockApi.listSounds({ limit: 1000 })).items) await mockApi.deleteSound(s.id);
+      }
+      await mockApi.updateSettings({ onboarded_at: setup ? null : new Date().toISOString() });
+    },
+    { setup, install, emptyLibrary },
+  );
+  // The app holds a fetched list for 10 seconds (staleTime in App.tsx). Once
+  // that has passed, opening the Models page asks the mock again, and the
+  // setup dialog and the dashboard read the same list.
+  await page.waitForTimeout(10_500);
+  await page.evaluate(() => (location.hash = "#/models"));
+  await page.waitForTimeout(1500);
+  await page.evaluate((r) => {
+    location.hash = r;
+    window.dispatchEvent(new Event("focus"));
+  }, route);
+  if (setup) await page.getByRole("dialog").waitFor();
+  await page.waitForTimeout(1500);
+  // The app opens with the sidebar folded to unlabelled icons. Open it, so a
+  // step that says "in the sidebar, click Models" has a label to match.
+  if (!setup && (await page.locator('[data-slot="sidebar"][data-state="collapsed"]').count())) {
+    await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
+    await page.waitForTimeout(600);
+  }
+}
+
+async function docsGenerate(page) {
+  await page.getByPlaceholder("heavy wooden door slam, dry room, close mic").first().fill(DOCS_PROMPT);
+  await page.getByRole("button", { name: "Generate", exact: true }).first().click();
+  await page
+    .getByRole("button", { name: "Play rusty metal gate creaking open", exact: true })
+    .first()
+    .waitFor({ timeout: 20_000 });
+  await page.waitForTimeout(800);
+}
+
+/** The area from the top of `from` to the bottom of `to`, across the settings
+ *  column, plus a margin. */
+async function docsSpan(from, to, pad = 16) {
+  const a = await from.boundingBox();
+  const b = await to.boundingBox();
+  const x = Math.max(0, a.x - pad);
+  const y = Math.max(0, a.y - pad);
+  const right = Math.max(x + 840, b.x + b.width + pad);
+  return { x, y, width: Math.min(VIEWPORT.width, right) - x, height: b.y + b.height - a.y + 2 * pad };
+}
+
+/** The area to crop to: the element, or with `cardOf` the nearest bordered
+ *  box around it, or with `rowOf` the list row it sits in; plus a margin. */
+async function docsBox(locator, { cardOf = false, rowOf = false, pad = 12 } = {}) {
+  const box = await locator.evaluate(
+    (el, { cardOf, rowOf }) => {
+      let node = el;
+      if (cardOf) {
+        const boxed = (n) => {
+          const c = n.getAttribute("class") ?? "";
+          return /(^|\s)rounded/.test(c) && /(^|\s)(border|ring)(-|\s|$)/.test(c);
+        };
+        node = node.parentElement ?? node;
+        while (node.parentElement && !boxed(node)) node = node.parentElement;
+      }
+      if (rowOf) {
+        while (node.parentElement && node.getBoundingClientRect().width < 600) node = node.parentElement;
+      }
+      const r = node.getBoundingClientRect();
+      return { x: r.x, y: r.y, width: r.width, height: r.height };
+    },
+    { cardOf, rowOf },
+  );
+  const x = Math.max(0, box.x - pad);
+  const y = Math.max(0, box.y - pad);
+  return {
+    x,
+    y,
+    width: Math.min(VIEWPORT.width - x, box.width + 2 * pad),
+    height: Math.min(VIEWPORT.height - y, box.height + 2 * pad),
+  };
+}
+
+
+/* ------------------------------------------------------- docs: studio */
+
+/** The union of some elements' boxes, padded and kept inside the viewport. */
+async function unionBox(page, locators, pad = 8) {
+  const boxes = [];
+  for (const l of locators) {
+    const b = await l.first().boundingBox();
+    if (b) boxes.push(b);
+  }
+  if (!boxes.length) throw new Error("Nothing to clip to");
+  const x0 = Math.max(0, Math.min(...boxes.map((b) => b.x)) - pad);
+  const y0 = Math.max(0, Math.min(...boxes.map((b) => b.y)) - pad);
+  const x1 = Math.min(VIEWPORT.width, Math.max(...boxes.map((b) => b.x + b.width)) + pad);
+  const y1 = Math.min(VIEWPORT.height, Math.max(...boxes.map((b) => b.y + b.height)) + pad);
+  return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+}
+
+/** A clip on the timeline, by the start of its label ("Speaker: words"). */
+function studioClip(page, label) {
+  return page.locator(`section[aria-label="Timeline"] [aria-label^="${label}"]`).first();
+}
+
+/** The mock starts with the prompt assistant off, so there is no Chat panel.
+ *  Turn it on in the mock itself, then leave and come back once the cached
+ *  status has gone stale (ten seconds) so the studio asks again. */
+async function studioAssistantOn(page) {
+  await page.evaluate(async () => {
+    const mock = await import("/src/lib/mock.ts");
+    await mock.mockApi.updateSettings({ llm_mode: "managed" });
+  });
+  const route = await page.evaluate(() => location.hash);
+  await page.evaluate(() => (location.hash = "#/dashboard"));
+  await page.waitForTimeout(10_500);
+  await page.evaluate((r) => (location.hash = r), route);
+  await page.getByRole("textbox", { name: "Message the studio assistant" }).waitFor();
+  await settle(page, 600);
+}
+
+/** Script closed and two zoom steps out: the whole trailer across the lanes. */
+async function studioWideTimeline(page) {
+  await page.keyboard.press("Control+r");
+  const zoomOut = page.getByRole("button", { name: "Zoom out", exact: true }).first();
+  await zoomOut.click();
+  await zoomOut.click();
+  await page.waitForTimeout(300);
+}
+
+/** The whole studio, with numbered badges for the overview's legend. */
+async function studioLayout(page) {
+  await studioAssistantOn(page);
+  await frameStudio(page);
+  await page.evaluate(() => {
+    const marks = [
+      ["[data-left-column]", 1, "Chat"],
+      ['section[aria-label="Script"]', 2, "Script"],
+      ['section[aria-label="Timeline"]', 3, "Timeline"],
+      ['section[aria-label="Library"]', 4, "Library"],
+    ];
+    const buttons = [
+      ["Export", 5, "left"],
+      ["Panels", 6, "right"],
+    ];
+    const badge = (x, y, n) => {
+      const el = document.createElement("div");
+      el.textContent = String(n);
+      Object.assign(el.style, {
+        position: "fixed",
+        left: `${x}px`,
+        top: `${y}px`,
+        width: "24px",
+        height: "24px",
+        borderRadius: "999px",
+        background: "#f5c542",
+        color: "#111",
+        font: "700 14px/24px system-ui, sans-serif",
+        textAlign: "center",
+        zIndex: "9999",
+        boxShadow: "0 0 0 2px #111",
+      });
+      document.body.appendChild(el);
+    };
+    // Each panel's badge sits just after its title ("Script 14 lines").
+    for (const [sel, n, label] of marks) {
+      const root = document.querySelector(sel);
+      const title = root
+        ? [...root.querySelectorAll("*")].find((e) =>
+            [...e.childNodes].some((c) => c.nodeType === 3 && c.nodeValue.trim() === label),
+          )
+        : null;
+      if (!title) continue;
+      let r = title.getBoundingClientRect();
+      const count = title.nextElementSibling;
+      if (count && /lines?$/.test(count.textContent.trim())) r = count.getBoundingClientRect();
+      badge(r.right + 8, r.y + r.height / 2 - 12, n);
+    }
+    for (const [name, n, side] of buttons) {
+      const b = [...document.querySelectorAll("button")].find((e) => e.textContent?.trim() === name);
+      const r = b?.getBoundingClientRect();
+      if (r) badge(side === "left" ? r.x - 14 : r.right - 10, r.y - 8, n);
+    }
+  });
+}
+
+/** A short phrase as a Standard MIDI File: format 0, one track, 120 BPM. */
+function studioPhraseMid() {
+  const tpq = 480;
+  // [note, start in eighths, length in eighths]
+  const phrase = [
+    [64, 0, 1], [67, 1, 1], [71, 2, 2], [69, 4, 1], [67, 5, 1], [64, 6, 2],
+    [62, 8, 1], [64, 9, 1], [67, 10, 2], [66, 12, 1], [62, 13, 1], [64, 14, 4],
+    [52, 0, 8], [55, 0, 8], [50, 8, 8], [54, 8, 8],
+  ];
+  const events = [];
+  for (const [note, at, len] of phrase) {
+    events.push([at * (tpq / 2), 0x90, note, 90]);
+    events.push([(at + len) * (tpq / 2) - 10, 0x80, note, 0]);
+  }
+  events.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const vlq = (n) => {
+    const out = [n & 0x7f];
+    while ((n >>= 7)) out.unshift((n & 0x7f) | 0x80);
+    return out;
+  };
+  const body = [];
+  let last = 0;
+  for (const [t, status, note, vel] of events) {
+    body.push(...vlq(t - last), status, note, vel);
+    last = t;
+  }
+  body.push(0, 0xff, 0x2f, 0);
+  const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+  return Buffer.from([
+    ...Buffer.from("MThd"), ...u32(6), 0, 0, 0, 1, (tpq >> 8) & 255, tpq & 255,
+    ...Buffer.from("MTrk"), ...u32(body.length), ...body,
+  ]);
+}
+
+/** Script and Library closed, the MIDI panel open with a phrase imported. */
+async function studioMidiTake(page) {
+  await page.keyboard.press("Control+r");
+  await page.keyboard.press("Control+b");
+  await page.keyboard.press("Control+n");
+  const midi = page.locator('section[aria-label="MIDI"]');
+  await midi.waitFor();
+  await midi.locator('input[type="file"]').setInputFiles({
+    name: "phrase.mid",
+    mimeType: "audio/midi",
+    buffer: studioPhraseMid(),
+  });
+  // Give the panels below the timeline the height, and let the import toast go.
+  await page.getByRole("button", { name: "Collapse Timeline", exact: true }).click();
+  await page.locator("[data-sonner-toast]").first().waitFor({ state: "detached", timeout: 15_000 });
+  await page.waitForTimeout(400);
+}
+
+/** The timeline from its header down to the Add track row, plus anything
+ *  open over it (a menu). */
+async function studioLanesBox(page, extra) {
+  const section = page.locator('section[aria-label="Timeline"]');
+  const add = section.locator("button", { hasText: /^Add track$/ }).first();
+  const top = await section.boundingBox();
+  const row = await add.boundingBox();
+  let box = { x: top.x, y: top.y, width: top.width, height: row.y + row.height + 16 - top.y };
+  if (extra) {
+    const e = await extra.first().boundingBox();
+    if (e) box = { ...box, height: Math.max(box.height, e.y + e.height + 12 - top.y) };
+  }
+  return box;
+}
+
+/** Drag the left column wider, so a form or a thread has room to read. */
+async function studioWidenLeft(page) {
+  const handle = await page.getByRole("separator", { name: "Resize the left panels" }).boundingBox();
+  const x = handle.x + handle.width / 2;
+  const y = handle.y + handle.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 120, y, { steps: 4 });
+  await page.mouse.move(x + 220, y, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+}
 
 /* ------------------------------------------------------------------ args */
 
@@ -256,7 +1177,9 @@ try {
       await settle(page, 600);
     }
     const file = `${shot.name}.webp`;
-    writeFileSync(path.join(outDir, file), await toWebp(encoder, await page.screenshot({ type: "png" })));
+    // `clip`, when a shot has one, crops to the part of the window that matters.
+    const clip = shot.clip ? await shot.clip(page) : undefined;
+    writeFileSync(path.join(outDir, file), await toWebp(encoder, await page.screenshot({ type: "png", clip })));
     written.push({ file, route: shot.route, theme: shot.theme ?? "dark" });
     console.log(`  ${file}`);
     if (shot.jpeg) {

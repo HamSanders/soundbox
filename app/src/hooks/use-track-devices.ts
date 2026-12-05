@@ -8,8 +8,9 @@
  * The chain also travels with the track row when lanes are renumbered, so a
  * removed lane no longer needs the client to shuffle racks about.
  *
- * Still true, and the rack still says it: **devices are heard on the
- * timeline, not baked into an export.** The export mixdown does not run them.
+ * The export reads the same rows: the server's mixdown runs each track
+ * through its chain (server/src/audio/rack.ts), so what the rack shows is
+ * what the exported file has on it.
  *
  * The one thing this hook adds over a plain track mutation is pace. A dial
  * drag is sixty writes a second; sending each would be a request storm, and

@@ -21,20 +21,29 @@
  * a video or image linked from a forum post or the README keeps playing at its
  * old URL.
  *
- * Usage: node scripts/pages-redirect.mjs <dist dir> <new origin> <old base>
- *   e.g. node scripts/pages-redirect.mjs site/dist https://mirli.app /soundbox/
+ * A stub only moves a page's standing once Google recrawls it, and Google had
+ * picked the old pages as canonical over mirli.app's copies before they became
+ * stubs. So `sitemap.xml` is rewritten to list the OLD URLs (the copy the build
+ * wrote lists mirli.app ones, which Google ignores on another host). That
+ * sitemap is submitted in the Search Console property for the old address,
+ * which makes Google recrawl every stub and follow it to mirli.app.
+ *
+ * Usage: node scripts/pages-redirect.mjs <dist dir> <new origin> <old base> [old origin]
+ *   e.g. node scripts/pages-redirect.mjs site/dist https://mirli.app /soundbox/ https://hamsanders.github.io
  */
 
 import { readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const [distArg, originArg, baseArg = "/"] = process.argv.slice(2);
+const [distArg, originArg, baseArg = "/", oldOriginArg = "https://hamsanders.github.io"] =
+  process.argv.slice(2);
 if (!distArg || !originArg) {
-  console.error("usage: pages-redirect.mjs <dist dir> <new origin> <old base>");
+  console.error("usage: pages-redirect.mjs <dist dir> <new origin> <old base> [old origin]");
   process.exit(2);
 }
 const dist = path.resolve(distArg);
 const origin = originArg.replace(/\/+$/, "");
+const oldOrigin = oldOriginArg.replace(/\/+$/, "");
 const oldBase = `/${baseArg.replace(/^\/+|\/+$/g, "")}/`.replace(/^\/\/$/, "/");
 
 const escape = (s) =>
@@ -85,6 +94,7 @@ function notFoundStub() {
 }
 
 let pages = 0;
+const oldUrls = [];
 function walk(dir, rel) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -102,9 +112,23 @@ function walk(dir, rel) {
         ? `${origin}/${rel}`
         : `${origin}/${rel}${entry.name}`;
     writeFileSync(full, stub(target));
+    if (entry.name === "index.html") oldUrls.push(`${oldOrigin}${oldBase}${rel}`);
     pages++;
   }
 }
 
 walk(dist, "");
 console.log(`pages-redirect: ${pages} pages now point at ${origin}/ (old base ${oldBase})`);
+
+oldUrls.sort((a, b) => (a.length === b.length ? a.localeCompare(b) : a.length - b.length));
+writeFileSync(
+  path.join(dist, "sitemap.xml"),
+  [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...oldUrls.map((u) => `  <url><loc>${escape(u)}</loc></url>`),
+    "</urlset>",
+    "",
+  ].join("\n"),
+);
+console.log(`pages-redirect: sitemap.xml lists the ${oldUrls.length} old URLs for recrawling`);

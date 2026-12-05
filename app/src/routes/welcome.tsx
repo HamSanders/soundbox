@@ -44,7 +44,6 @@ import { HeroClips } from "@/components/hero-clips";
 import { type ExampleId } from "@/content/examples";
 import { cloudWaitlistHref, MODELS_HUB_HREF, REPO_URL, repoFile } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
-import { assetUrl } from "@/lib/asset-url";
 import { SiteArt, type ArtSlot } from "@/components/site-art";
 
 /* ------------------------------------------------------------------- data */
@@ -60,7 +59,7 @@ const HERO_SAMPLES: ExampleId[] = [
   "song-own-machine",
   "chip-ambience",
   "inst-lofi",
-  "voice-intro",
+  "voice-narrator-carol",
   "door-heavy-vault",
 ];
 
@@ -176,38 +175,6 @@ function useStars(): number | null {
 }
 
 /**
- * The running app, large and centred under the buttons: the Music page with
- * its Create panel, the takes it made and the player. A capture of the 0.6 app
- * in mock mode (the same set as `ProductShots`), not a drawing.
- *
- * Hidden on phones, where a desktop window is too small to read; the Studio
- * section further down shows the same screens with tabs. The source sits
- * behind a min-width media query, so a phone fetches only the 1px placeholder.
- */
-function HeroShot() {
-  return (
-    <figure className="relative mx-auto hidden w-full max-w-5xl sm:block">
-      <div
-        aria-hidden="true"
-        className="bg-primary/10 pointer-events-none absolute inset-x-[8%] top-[10%] bottom-[-4%] blur-3xl"
-      />
-      <picture className="relative block">
-        <source media="(min-width: 640px)" srcSet={assetUrl("/product/app-music.webp")} />
-        <img
-          src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-          alt="The Mirli app on its Music page: a Create panel with an ACE-Step model picker, an instrumental switch and a styles prompt, beside a list of seven generated tracks with licence badges, and a player at the bottom."
-          width={1440}
-          height={900}
-          loading="lazy"
-          decoding="async"
-          className="ring-border/70 aspect-[16/10] w-full rounded-xl object-cover object-top shadow-2xl ring-1"
-        />
-      </picture>
-    </figure>
-  );
-}
-
-/**
  * Say what it is, then let it be heard.
  *
  * The audio sites that do this well (Stable Audio, Suno, ElevenLabs) put real
@@ -217,10 +184,6 @@ function HeroShot() {
  * anything (`HeroClips`). The layout is the one on claude.com/programs/startups,
  * with sounds where that page has films: cards at three sizes scattered
  * either side of the copy, the corner ones cut off by the section's edge.
- *
- * The screenshot of the running app used to sit between the buttons and the
- * sounds. It now follows the hero as its own band, so it is the second thing
- * on the page instead of the thing the sounds had to wait behind.
  */
 function Hero() {
   const stars = useStars();
@@ -229,7 +192,7 @@ function Hero() {
     <>
       <section
         aria-labelledby="hero-heading"
-        className="border-border/60 relative overflow-hidden border-b"
+        className="relative overflow-x-clip"
       >
         {/* Decorative only: a soft wash behind the headline, drawn from the
             accent token. Hidden from assistive tech. */}
@@ -287,18 +250,6 @@ function Hero() {
         </div>
       </section>
 
-      <div className="px-4 py-12 sm:py-16">
-        <HeroShot />
-        {/* Measured, not quoted: the same figure /press cites, from
-            docs/new-models-2026-10.md (RTX 5080, CUDA, model already loaded). */}
-        <p className="text-muted-foreground mx-auto max-w-5xl text-center text-xs leading-relaxed sm:mt-6">
-          Every clip above was made on one desktop GPU. A five-second sound effect takes 1.3 s on
-          an RTX 5080 once the model is loaded.{" "}
-          <Link to="/sfx" className="text-foreground underline underline-offset-4">
-            Hear hundreds more
-          </Link>
-        </p>
-      </div>
     </>
   );
 }
@@ -306,55 +257,63 @@ function Hero() {
 /* ------------------------------------------------------------ what it makes */
 
 /**
- * The three things the app makes, one sentence each, each handing off to the
- * page that covers it in full. The hero already plays one of each, so these
- * cards carry no players of their own; the headings are the plain phrases
- * people search for.
+ * A quiet beat between agents and the studio: one plain line and a row of
+ * chips. The hero already plays one of each kind of sound, so this only says
+ * what Mirli makes and hands off: the first three chips are links to the
+ * pages that cover each in full, the rest are plain facts. It used to be three
+ * picture cards, which made the top of the page compete with itself.
  */
-const MAKES: { art: ArtSlot; title: string; body: string; href: string; cta: string }[] = [
-  {
-    art: "sfx",
-    title: "Sound effects",
-    body: "Describe the material, the action and the space, and get a WAV with its prompt and seed kept beside it.",
-    href: "/sfx",
-    cta: "Browse sound effects",
-  },
-  {
-    art: "music",
-    title: "Music, with or without lyrics",
-    body: "A style prompt makes an instrumental. Add a lyric sheet and a model that sings does the rest.",
-    href: "/music",
-    cta: "Listen to the tracks",
-  },
-  {
-    art: "voice",
-    title: "Text to speech and voice cloning",
-    body: "Read a script aloud, or clone a voice from a short clip and cast it across the lines of a script.",
-    href: "/voices",
-    cta: "How voices work",
-  },
+const MAKES: { label: string; href?: string }[] = [
+  { label: "Sound effects", href: "/sfx" },
+  { label: "Music", href: "/music" },
+  { label: "Voices", href: "/voices" },
+  { label: "Runs on your GPU" },
+  { label: "Works offline" },
+  { label: "Open source" },
 ];
+
+const CHIP = "inline-flex h-8 items-center rounded-full border px-3.5 text-sm";
 
 function WhatItMakes() {
   return (
-    <Section id="what" labelledBy="what-heading">
-      <SectionHead id="what-heading" eyebrow="What it makes" title="AI sound effects, music and voices" />
-      <ul className="mt-8 grid gap-x-8 gap-y-12 md:grid-cols-3">
-        {MAKES.map((m) => (
-          <li key={m.title} className="flex flex-col gap-3">
-            <SiteArt slot={m.art} shape="card" />
-            <h3 className="text-base font-semibold tracking-tight">{m.title}</h3>
-            <p className="text-muted-foreground text-sm leading-relaxed">{m.body}</p>
-            <Link
-              to={m.href}
-              className="text-muted-foreground hover:text-foreground mt-auto pt-2 text-sm underline underline-offset-4"
-            >
-              {m.cta}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Section>
+    <section
+      id="what"
+      aria-labelledby="what-heading"
+      className="border-border/60 border-t px-4 py-24 sm:py-32"
+    >
+      <div className="mx-auto w-full max-w-3xl text-center">
+        {/* The site sets every h2 as a display title (site/src/site.css), and
+            this beat is meant to be quiet, so the heading is for screen
+            readers and the visible line is plain text. */}
+        <h2 id="what-heading" className="sr-only">
+          AI sound effects, music and voices
+        </h2>
+        <p className="text-muted-foreground text-lg leading-relaxed text-balance sm:text-xl">
+          AI sound effects, music and voices, made on your own computer.
+        </p>
+        <ul className="mt-8 flex flex-wrap justify-center gap-2">
+          {MAKES.map((m) => (
+            <li key={m.label}>
+              {m.href ? (
+                <Link
+                  to={m.href}
+                  className={cn(
+                    CHIP,
+                    "border-border-strong text-foreground hover:bg-accent focus-visible:ring-ring/50 outline-none transition-colors focus-visible:ring-3",
+                  )}
+                >
+                  {m.label}
+                </Link>
+              ) : (
+                <span className={cn(CHIP, "border-border/60 text-muted-foreground")}>
+                  {m.label}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -403,6 +362,15 @@ function ForAgents() {
           <div className="mt-6 max-w-3xl">
             <Code label="Claude Code">{MCP_ADD}</Code>
           </div>
+          <p className="text-muted-foreground mt-6 max-w-2xl leading-relaxed">
+            Or hand it the whole job. Mirli ships three agent skills for Claude Code, so one
+            sentence like &ldquo;add sound to my game&rdquo; gets you a list of the sounds it
+            needs, each one generated and wired in. You review what it did.{" "}
+            <Link to="/blog/bring-your-games-to-life" className="text-foreground underline underline-offset-4">
+              Watch Claude Code do it in a Godot game
+            </Link>
+            .
+          </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <Link to="/mcp">Connect an agent</Link>
@@ -632,6 +600,22 @@ function Footer() {
               </Link>
             </li>
             <li>
+              <a
+                href="mailto:investors@mirli.app"
+                className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
+              >
+                Investors
+              </a>
+            </li>
+            <li>
+              <Link
+                to="/docs/privacy"
+                className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
+              >
+                Privacy
+              </Link>
+            </li>
+            <li>
               <Link
                 to="/docs/install"
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
@@ -714,9 +698,9 @@ export function WelcomePage() {
       <main id="main">
         <Hero />
 
+        <ForAgents />
         <WhatItMakes />
         <Studio />
-        <ForAgents />
         <Compare />
         <Questions />
         <Download />

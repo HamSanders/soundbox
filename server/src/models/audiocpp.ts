@@ -53,7 +53,8 @@ import {
   type LicenseInfo,
   type VcControls,
 } from "../schemas.js";
-import { BIN_ENV, binaryOverride, detectBackend, findBinary } from "./audiocppBinary.js";
+import { BIN_ENV, binaryOverride, detectBackend, findBinary, isManagedPath, runtimeVersion } from "./audiocppBinary.js";
+import { describeVersion, meetsMinimum, normalizeVersion, type RuntimeVersion } from "./audiocppVersion.js";
 import { knownStreamingFamilies, refreshStreamingFamilies } from "./audiocppModes.js";
 import { explainEspeakFailure, withEspeakEnv } from "./espeak.js";
 import { paramsFor } from "./params.js";
@@ -113,6 +114,14 @@ export interface ModelSpec {
    * definition names no upstream package.
    */
   audiocpp_package_id: string | null;
+  /**
+   * The oldest audio.cpp release that runs this entry: the first upstream tag
+   * whose `model_specs/<family>.json` lists `audiocpp_package_id`. Older
+   * runtimes reject the family ("unsupported model family hint"), so Mirli
+   * checks this first and asks for an update instead. Null when every runtime
+   * Mirli has installed (0.6.1 onwards) can run it.
+   */
+  min_audiocpp_version: string | null;
   /**
    * The folder name audio.cpp installs this package into, relative to the
    * models root — e.g. "Stable-Audio-3-Small-SFX-GGUF", or the two-segment
@@ -323,6 +332,7 @@ interface RawEntry {
   description: string;
   family: string;
   audiocpp_package_id?: string;
+  min_audiocpp_version?: string;
   audiocpp_target_dir?: string;
   audiocpp_strip_prefix?: string;
   category: "sfx" | "music" | "voice" | "utility";
@@ -419,6 +429,7 @@ function specReader(raw: RawCatalog, source: "builtin" | "custom") {
     description: entry.description,
     family: entry.family,
     audiocpp_package_id: entry.audiocpp_package_id ?? null,
+    min_audiocpp_version: normalizeVersion(entry.min_audiocpp_version),
     audiocpp_target_dir: entry.audiocpp_target_dir ?? null,
     audiocpp_strip_prefix: entry.audiocpp_strip_prefix ?? null,
     category: entry.category,
@@ -1124,15 +1135,58 @@ export class AudioCppModel {
       installed_deps: false,
       auto_installable: this.autoInstallable,
       manual_install_reason: this.manualInstallReason,
+      min_runtime_version: s.min_audiocpp_version,
     };
   }
 
+  /**
+   * The runtime that would run this model and whether it is new enough:
+   * `ok` false when it is known to be older than `min_audiocpp_version`, null
+   * when its version can't be read (then it is given the benefit of the doubt).
+   */
+  private async runtimeFit(): Promise<{ binary: string | null; known: RuntimeVersion; ok: boolean | null }> {
+    const binary = await findBinary();
+    if (binary === null) return { binary, known: { version: null, older_than: null }, ok: null };
+    const min = this.spec.min_audiocpp_version;
+    if (!min) return { binary, known: { version: null, older_than: null }, ok: true };
+    const known = await runtimeVersion(binary);
+    return { binary, known, ok: meetsMinimum(known, min) };
+  }
+
   async depsInstalled(): Promise<boolean> {
-    return (await findBinary()) !== null;
+    const fit = await this.runtimeFit();
+    return fit.binary !== null && fit.ok !== false;
+  }
+
+  /** Why the runtime in use is too old for this model, or null when it isn't. */
+  private outdatedReason(fit: { binary: string | null; known: RuntimeVersion; ok: boolean | null }): string | null {
+    if (fit.binary === null || fit.ok !== false) return null;
+    const min = this.spec.min_audiocpp_version!;
+    const have = describeVersion(fit.known) ?? "an older version";
+    const needs = `${this.spec.name} needs audio.cpp ${min} or newer`;
+    if (binaryOverride() !== null) {
+      return (
+        `${needs}, and ${BIN_ENV} points at audio.cpp ${have}.\n\n` +
+        `Point ${BIN_ENV} at a newer build, or unset it so Mirli installs and updates its own copy.`
+      );
+    }
+    if (!isManagedPath(fit.binary)) {
+      return (
+        `${needs}, and the audiocpp_cli on your PATH (${fit.binary}) is ${have}.\n\n` +
+        `Update that copy, or press Update runtime in Models to have Mirli install its own, which it uses instead.`
+      );
+    }
+    return (
+      `${needs}, and this machine has audio.cpp ${have}.\n\n` +
+      `Press Update runtime in Models. The current version stays in use until the new one is installed and starts.`
+    );
   }
 
   async requireDeps(): Promise<void> {
-    if ((await findBinary()) !== null) return;
+    const fit = await this.runtimeFit();
+    const outdated = this.outdatedReason(fit);
+    if (outdated !== null) throw new ModelError(outdated);
+    if (fit.binary !== null) return;
     const override = binaryOverride();
     if (override !== null) {
       // The variable outranks every other place the binary could be, so
@@ -1165,7 +1219,15 @@ export class AudioCppModel {
   async status(): Promise<ModelInfo> {
     await refreshStreamingFamilies();
     const info = this.describe();
-    info.installed_deps = await this.depsInstalled();
+    const fit = await this.runtimeFit();
+    info.installed_deps = fit.binary !== null && fit.ok !== false;
+    const outdated = this.outdatedReason(fit);
+    if (outdated !== null) {
+      info.runtime_outdated = true;
+      // MIRLI_AUDIOCPP_BIN pins a build Mirli may not replace; anything else
+      // it can fix by installing its own, newer copy.
+      if (binaryOverride() !== null) info.manual_install_reason = outdated;
+    }
     const downloaded = await this.isDownloaded();
     if (this.error) {
       info.status = "error";

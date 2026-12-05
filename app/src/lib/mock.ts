@@ -79,6 +79,14 @@ const MOCK_SANDBOXED = import.meta.env.VITE_MOCK_SANDBOXED === "1";
  *  can be tried. */
 let audiocppEngineInstalled = import.meta.env.VITE_MOCK_NO_AUDIOCPP !== "1";
 let audiocppEngineJob: Job | null = null;
+/** `VITE_MOCK_OLD_AUDIOCPP=1`: start on an old managed runtime (0.6.1) with
+ *  v0.9.7 out, and one downloaded model (Chatterbox, standing in here) that
+ *  needs the newer one, so Update runtime can be tried. */
+const MOCK_LATEST_AUDIOCPP = "0.9.7";
+let audiocppRuntimeVersion = import.meta.env.VITE_MOCK_OLD_AUDIOCPP === "1" ? "0.6.1" : MOCK_LATEST_AUDIOCPP;
+const MOCK_OUTDATED_NEEDS: Record<string, string> = { "audiocpp-chatterbox": MOCK_LATEST_AUDIOCPP };
+const mockRuntimeTooOld = (id: string) =>
+  id in MOCK_OUTDATED_NEEDS && audiocppRuntimeVersion !== MOCK_LATEST_AUDIOCPP;
 import { clampDeviceParams, createDevice } from "./devices";
 import {
   catalogModel,
@@ -2394,8 +2402,8 @@ async function runRepaintJob(
 
 /** The runtime install, in whichever job asked for it first. Mirrors the
  *  server: one install at a time, and a later job waits for it. */
-async function installAudioCppEngineIn(job: Job): Promise<boolean> {
-  if (audiocppEngineInstalled) return true;
+async function installAudioCppEngineIn(job: Job, update = false): Promise<boolean> {
+  if (audiocppEngineInstalled && !update) return true;
   job.status = "running";
   job.phase = "installing";
   job.started_at ??= new Date().toISOString();
@@ -2413,11 +2421,12 @@ async function installAudioCppEngineIn(job: Job): Promise<boolean> {
       job.progress = i / 10;
       job.message =
         i < 3
-          ? "Installing audio.cpp v0.9.6 (audio-v0.9.6-bin-windows-x64-cuda12.4.zip)"
-          : `Downloading audio-v0.9.6-cudart-windows-x64-cuda12.4.zip — ${i * 52} MB of 520 MB`;
+          ? `Installing audio.cpp v${MOCK_LATEST_AUDIOCPP} (audio-v${MOCK_LATEST_AUDIOCPP}-bin-windows-x64-cuda12.4.zip)`
+          : `Downloading audio-v${MOCK_LATEST_AUDIOCPP}-cudart-windows-x64-cuda12.4.zip — ${i * 52} MB of 520 MB`;
       emit(job);
     }
     audiocppEngineInstalled = true;
+    audiocppRuntimeVersion = MOCK_LATEST_AUDIOCPP;
     return true;
   } finally {
     audiocppEngineJob = null;
@@ -2701,7 +2710,18 @@ export const mockApi: MirliApi = {
     return all.map((e) =>
       !audiocppEngineInstalled && e.id.startsWith("audiocpp-") && e.status === "installed"
         ? { ...e, status: "needs_runtime" as const, installed_deps: false }
-        : { ...e },
+        : e.status === "installed" && mockRuntimeTooOld(e.id)
+          ? {
+              ...e,
+              status: "needs_runtime" as const,
+              installed_deps: false,
+              runtime_outdated: true,
+              min_runtime_version: MOCK_OUTDATED_NEEDS[e.id],
+              // As the server reports a managed runtime: Mirli can fix it.
+              auto_installable: true,
+              manual_install_reason: null,
+            }
+          : { ...e },
     );
   },
 
@@ -2713,16 +2733,24 @@ export const mockApi: MirliApi = {
       engine: audiocppEngineInstalled
         ? {
             installed: true,
-            version: "release-0.6.1",
-            path: "C:\\Users\\you\\.soundbox\\bin\\audiocpp\\release-0.6.1\\audiocpp_cli.exe",
+            version: audiocppRuntimeVersion === "0.6.1" ? "release-0.6.1" : `v${audiocppRuntimeVersion}`,
+            path: `C:\\Users\\you\\.soundbox\\bin\\audiocpp\\${audiocppRuntimeVersion === "0.6.1" ? "release-0.6.1" : `v${audiocppRuntimeVersion}`}\\audiocpp_cli.exe`,
             backend: "cuda",
             source: "managed" as const,
+            runtime_version: audiocppRuntimeVersion,
+            older_than: null,
+            previous_version: null,
           }
         : { installed: false, version: null, path: null, backend: null, source: null },
       models_dir: settings.audiocpp_models_dir || managedDir,
       models_dir_default: managedDir,
       install_job_id: audiocppEngineJob?.id ?? null,
       env_override: null,
+      latest_version: `v${MOCK_LATEST_AUDIOCPP}`,
+      update_available: audiocppEngineInstalled && audiocppRuntimeVersion !== MOCK_LATEST_AUDIOCPP,
+      outdated_models: audiocppEngineInstalled
+        ? models.filter((m) => m.status === "installed" && mockRuntimeTooOld(m.id)).map((m) => m.id)
+        : [],
     };
   },
 
@@ -2731,11 +2759,11 @@ export const mockApi: MirliApi = {
     if (audiocppEngineJob) return { job_id: audiocppEngineJob.id };
     const job = newJob("download", { model: "audiocpp-engine" });
     void (async () => {
-      if (!(await installAudioCppEngineIn(job))) return;
+      if (!(await installAudioCppEngineIn(job, audiocppRuntimeVersion !== MOCK_LATEST_AUDIOCPP))) return;
       job.status = "done";
       job.phase = "done";
       job.progress = 1;
-      job.message = "Installed audio.cpp v0.9.6";
+      job.message = `Installed audio.cpp v${MOCK_LATEST_AUDIOCPP}`;
       job.finished_at = new Date().toISOString();
       emit(job);
     })();

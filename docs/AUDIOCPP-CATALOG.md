@@ -26,6 +26,7 @@ Every entry declares its licence, and the UI shows it before download.
 | `weights_path` | Custom entries only. An absolute path to weights on disk. Nothing is downloaded or deleted. |
 | `weights_layout` | `"file"` (default) or `"directory"`. `"directory"` passes the whole weights folder to the loader, for package models. |
 | `weights_required` | Every file that must be present. The model counts as downloaded only when all are, so a half-finished download reports "not downloaded" instead of failing inside ggml. |
+| `min_audiocpp_version` | The oldest audio.cpp release that runs the entry, such as `"0.7.2"`: the first upstream tag whose `model_specs/<family>.json` lists the package. Left out when every runtime Mirli installs (0.6.1 onwards) runs it. On an older runtime the model shows **Needs update** instead of failing inside audio.cpp. See [Keeping it up to date](./AUDIOCPP.md#keeping-it-up-to-date). |
 | `weights_root` | For a bring-your-own package whose files sit in a subfolder: that subfolder, relative to the folder given, to pass as `--model`. Shipped entries don't need it, because Mirli strips the package's repo prefix on download as audio.cpp's own installer does (`audiocpp_strip_prefix`). |
 
 Package models ship a folder of components instead of one file. MiniMax

@@ -54,6 +54,9 @@ import { artistAudioUrl, trackAudioUrl, useArtistManifest, useMusicManifest } fr
 import { formatDuration } from "@/lib/format";
 import { GENERATOR_HREF } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/i18n/context";
+import { fmt } from "@/i18n/format";
+import type { Messages } from "@/i18n/en";
 
 /** Where the music prompting advice lives now that the hub is short. */
 export const MUSIC_PROMPTING_HREF = "/docs/generating-prompts#describe-a-music-style";
@@ -188,13 +191,14 @@ export function PlayButton({
   size?: "sm" | "md" | "lg";
 }) {
   const { current, playing, toggle } = usePlayer();
+  const t = useMessages().music.player;
   const active = current?.id === id && playing;
   const Icon = active ? PauseIcon : PlayIcon;
   return (
     <button
       type="button"
       onClick={() => toggle(id)}
-      aria-label={`${active ? "Pause" : "Play"} ${title}`}
+      aria-label={fmt(active ? t.pause : t.play, { title })}
       className={cn(
         "bg-foreground text-background focus-visible:ring-ring/50 inline-flex shrink-0 items-center justify-center rounded-full outline-none transition-transform hover:scale-105 focus-visible:ring-3 active:scale-95",
         size === "sm" && "size-8",
@@ -273,18 +277,18 @@ export function MusicItemList({ items }: { items: MusicItem[] }) {
 
 /* ----------------------------------------------------------------- frame */
 
-function railGroups(): SiteRailGroup[] {
+function railGroups(t: Messages["music"]["rail"]): SiteRailGroup[] {
   return [
     {
-      heading: "Music",
+      heading: t.music,
       links: [
-        { href: "/music", label: "Overview", icon: Disc3Icon },
-        { href: "/music/library", label: "Library", icon: LibraryIcon },
-        { href: MUSIC_PROMPTING_HREF, label: "How to prompt", icon: BookOpenIcon },
+        { href: "/music", label: t.links.overview, icon: Disc3Icon },
+        { href: "/music/library", label: t.links.library, icon: LibraryIcon },
+        { href: MUSIC_PROMPTING_HREF, label: t.links.craft, icon: BookOpenIcon },
       ],
     },
     {
-      heading: "Genres",
+      heading: t.genres,
       links: publishedFamilies().map((f) => ({
         href: `/music/genre/${f.slug}`,
         label: f.name,
@@ -297,6 +301,7 @@ function railGroups(): SiteRailGroup[] {
 /** The prompt of whatever is playing, beside the dock's timeline. */
 function DockPrompt({ items }: { items: MusicItem[] }) {
   const { current } = usePlayer();
+  const t = useMessages().music.player;
   const prompt = items.find((q) => q.id === current?.id)?.prompt;
   if (!prompt) return null;
   return (
@@ -304,7 +309,7 @@ function DockPrompt({ items }: { items: MusicItem[] }) {
       <p className="text-muted-foreground line-clamp-2 min-w-0 text-right font-mono text-[11px] leading-snug" title={prompt}>
         {prompt}
       </p>
-      <CopyButton value={prompt} label="Copy this track's prompt" className="shrink-0" />
+      <CopyButton value={prompt} label={t.copyCurrent} className="shrink-0" />
     </>
   );
 }
@@ -322,20 +327,21 @@ export function MusicFrame({
   items: MusicItem[];
   children: ReactNode;
 }) {
+  const t = useMessages().music.rail;
   return (
     <MusicPlayerProvider value={player}>
       <div className="text-foreground">
         {player.element}
         <SiteRailLayout>
           <SiteRail
-            groups={railGroups()}
+            groups={railGroups(t)}
             cta={
               <SiteRailCard
-                title="Make your own"
-                body="Every prompt here is yours to copy, edit and render again."
+                title={t.cta.title}
+                body={t.cta.body}
                 action={
                   <Button size="sm" className="w-full" asChild>
-                    <MarketingLink href={GENERATOR_HREF}>Open the generator</MarketingLink>
+                    <MarketingLink href={GENERATOR_HREF}>{t.cta.action}</MarketingLink>
                   </Button>
                 }
               />

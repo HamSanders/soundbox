@@ -17,34 +17,28 @@ import { AlertTriangleIcon, ExternalLinkIcon, HelpCircleIcon, ScaleIcon } from "
 
 import type { CommercialUse, LicenseFinding } from "@/content/models/types";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/i18n/context";
 
-type Tone = { label: string; short: string; chip: string; panel: string };
+/** The words for each state (`label`, `short`) are in `useMessages().models.licence`. */
+type Tone = { chip: string; panel: string };
 
 /** Colours deliberately match `license-badge.tsx` so a model looks the same in
  *  the app and on the site. Grey — not red — for unknown: red reads as "we
  *  checked and the answer is no", which is a claim we have not earned. */
 const TONE: Record<CommercialUse, Tone> = {
   yes: {
-    label: "Commercial use permitted",
-    short: "Commercial OK",
     chip: "bg-ok/10 text-ok ring-ok/30",
     panel: "bg-ok/5 ring-ok/20",
   },
   conditional: {
-    label: "Commercial use: conditions apply",
-    short: "Conditional",
     chip: "bg-warn/10 text-warn ring-warn/35",
     panel: "bg-warn/5 ring-warn/20",
   },
   no: {
-    label: "Non-commercial only",
-    short: "Non-commercial",
     chip: "bg-danger/10 text-danger ring-danger/35",
     panel: "bg-danger/5 ring-danger/20",
   },
   unknown: {
-    label: "Terms unconfirmed",
-    short: "Unconfirmed",
     chip: "bg-muted text-muted-foreground ring-border/70",
     panel: "bg-muted/40 ring-border/60",
   },
@@ -69,6 +63,7 @@ export function ModelsLicenseChip({
   className?: string;
 }) {
   const tone = TONE[license.commercial];
+  const words = useMessages().models.licence[license.commercial];
   const Icon = ICON[license.commercial];
   // The short form is a rack label (mono caps, an LED), the same object as
   // the app's licence badge; the long form is a sentence, so it stays one.
@@ -80,7 +75,7 @@ export function ModelsLicenseChip({
         tone.chip,
         className,
       )}
-      title={short ? tone.label : undefined}
+      title={short ? words.label : undefined}
     >
       {short ? (
         <span
@@ -91,7 +86,7 @@ export function ModelsLicenseChip({
       ) : (
         <Icon className="size-3 shrink-0" aria-hidden="true" />
       )}
-      {short ? tone.short : tone.label}
+      {short ? words.short : words.label}
     </span>
   );
 }

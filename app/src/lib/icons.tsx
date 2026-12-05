@@ -96,6 +96,7 @@ import {
   InfoIcon as HInfoIcon,
   KeyboardIcon as HKeyboardIcon,
   KeyRoundIcon as HKeyRoundIcon,
+  LanguagesIcon as HLanguagesIcon,
   LayersIcon as HLayersIcon,
   LayoutDashboardIcon as HLayoutDashboardIcon,
   LayoutGridIcon as HLayoutGridIcon,
@@ -307,6 +308,7 @@ export const InfoIcon = make(HInfoIcon, "Info");
 export const KeyboardIcon = make(HKeyboardIcon, "Keyboard");
 export const Keyboard = KeyboardIcon;
 export const KeyRoundIcon = make(HKeyRoundIcon, "KeyRound");
+export const LanguagesIcon = make(HLanguagesIcon, "Languages");
 export const LayersIcon = make(HLayersIcon, "Layers");
 export const LayoutDashboardIcon = make(HLayoutDashboardIcon, "LayoutDashboard");
 export const LayoutGridIcon = make(HLayoutGridIcon, "LayoutGrid");

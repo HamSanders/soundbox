@@ -9,6 +9,7 @@
 
 import { assetUrl } from "@/lib/asset-url";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/i18n/context";
 
 export type ArtSlot = "sfx" | "music" | "voice" | "audiobooks" | "agents" | "compare" | "questions" | "download" | "cloud";
 
@@ -53,7 +54,7 @@ export function SiteArt({
   return (
     <img
       src={assetUrl(`/art/${slot}.webp`)}
-      alt={ALT[slot]}
+      alt={(useMessages().common.art as Partial<Record<ArtSlot, string>>)[slot] ?? ALT[slot]}
       loading="lazy"
       decoding="async"
       className={cn("block object-cover", SQUIRCLE, SHAPE[shape], className)}

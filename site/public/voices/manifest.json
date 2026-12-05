@@ -1,0 +1,86 @@
+{
+ "juno-hello": {
+  "durationS": 8.4
+ },
+ "sol-hello": {
+  "durationS": 9
+ },
+ "pip-hello": {
+  "durationS": 5.7
+ },
+ "daily-briefing": {
+  "durationS": 9
+ },
+ "ship-computer": {
+  "durationS": 6
+ },
+ "arena-announcer": {
+  "durationS": 6.3
+ },
+ "bedtime-story": {
+  "durationS": 7.2
+ },
+ "support-call": {
+  "durationS": 15.2
+ },
+ "game-scene": {
+  "durationS": 12.8
+ },
+ "lang-fr": {
+  "durationS": 5
+ },
+ "lang-it": {
+  "durationS": 4.4
+ },
+ "lang-pt": {
+  "durationS": 3.8
+ },
+ "lang-zh": {
+  "durationS": 5.3
+ },
+ "lang-hi": {
+  "durationS": 5.2
+ },
+ "atlas-hello": {
+  "durationS": 8.5
+ },
+ "wren-hello": {
+  "durationS": 5.6
+ },
+ "otis-hello": {
+  "durationS": 5.4
+ },
+ "dex-hello": {
+  "durationS": 7.4
+ },
+ "marisol-hello": {
+  "durationS": 7.2
+ },
+ "audiobook-opening": {
+  "durationS": 10.4
+ },
+ "documentary": {
+  "durationS": 9.7
+ },
+ "podcast-cold-open": {
+  "durationS": 7.9
+ },
+ "sleep-story": {
+  "durationS": 10.9
+ },
+ "voicemail-greeting": {
+  "durationS": 8.2
+ },
+ "appointment-reminder": {
+  "durationS": 8.8
+ },
+ "build-report": {
+  "durationS": 9.2
+ },
+ "quest-giver": {
+  "durationS": 9.9
+ },
+ "lang-es": {
+  "durationS": 5.7
+ }
+}

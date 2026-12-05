@@ -51,17 +51,15 @@ const EXCHANGES: Exchange[] = [
     icon: SparklesIcon,
     actions: ['Generate “rain on a tin roof” onto track 0 at 0.00s'],
     title: "Ask for a sound",
-    detail:
-      "A new sound, generated and placed in one go. The model picks the lane and the start time from the arrangement it was shown.",
+    detail: "Describe a sound and the chat makes it and puts it on the timeline for you.",
   },
   {
     said: "this track needs reverb",
     intent: "edit",
     icon: SlidersHorizontalIcon,
     actions: ["Add reverb to track 3", "Set reverb on track 3: decay 2.4, mix 0.35"],
-    title: "Ask for an effect",
-    detail:
-      "There are eight device kinds: compressor, eq, reverb, delay, distortion, gate, limiter and autotune. The model may only name one of those. Any other name is dropped, because the rack cannot build it.",
+    title: "Add an effect",
+    detail: "It adds the reverb to that track and dials in the settings.",
   },
   {
     said: "rename all tracks to what is on them",
@@ -73,52 +71,42 @@ const EXCHANGES: Exchange[] = [
       "Rename track 2 to “Impacts”",
       "Rename track 3 to “Design”",
     ],
-    title: "Ask for four things at once",
+    title: "Change several things at once",
     detail:
-      "One sentence, four operations, each listed separately. They apply through the same hooks your clicks go through, so the whole batch is a single undo away.",
+      "A single request can rename every track. If you don't like the result, all four renames undo together.",
   },
   {
     said: "write a two-line exchange between the guard and the thief",
     intent: "script",
     icon: AudioLinesIcon,
     actions: ["Write 2 lines for Guard, Thief"],
-    title: "Ask for words",
+    title: "Write lines",
     detail:
-      "Script is its own intent. The lines land in the Script panel as written-but-unspoken clips, holding their place on the timeline before any voice has read them.",
+      "Ask for dialogue and the lines go straight into the script, already sitting where they'll play.",
   },
   {
     said: "read them aloud",
     intent: "edit",
     icon: MicIcon,
     actions: ["Read 2 lines aloud"],
-    title: "Then hear it",
-    detail:
-      "The written lines become audio on the lanes they already sit on. Writing, arranging and voicing all happen in the same view.",
+    title: "Hear them",
+    detail: "Ask it to read them and each line is voiced right where it sits on the timeline.",
   },
 ];
-
-function IntentPill({ intent }: { intent: Exchange["intent"] }) {
-  return (
-    <span className="border-primary/50 bg-primary/10 text-foreground inline-block rounded-full border px-2 py-0.5 font-mono text-[10px]">
-      intent: {intent}
-    </span>
-  );
-}
 
 export function RevealAgenticChat() {
   return (
     <ScrollStage
       id="chat"
-      eyebrow="Chat, script and timeline"
-      title="Say what you want changed, read it back, then apply it"
-      intro="The assistant returns a list of operations and never runs them itself. It picks from the clip ids and lane numbers it was given, and anything it invents is thrown away before it reaches the API."
+      title="Tell the chat what to change"
+      intro="Ask in plain words and the chat shows you exactly what it plans to do. Nothing changes until you say so, and you can undo it afterwards."
       steps={EXCHANGES}
       layout="text-left"
       lane={1}
     >
       {(_progress, step, select) => (
         <figure className="border-border/60 bg-card/80 overflow-hidden rounded-xl border shadow-sm">
-          <WindowChrome label="Chat: a studio panel, beside the timeline it edits" />
+          <WindowChrome label="Chat" />
 
         {/* A column, not a stack of absolutely-positioned pieces: the thread
             and the suggestions each need their own space, and the four-operation
@@ -161,8 +149,7 @@ export function RevealAgenticChat() {
                       <Icon className="size-3.5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <IntentPill intent={ex.intent} />
-                      <ul className="mt-2 space-y-1.5">
+                      <ul className="space-y-1.5">
                         {ex.actions.map((action, a) => (
                           <li
                             key={action}
@@ -181,7 +168,7 @@ export function RevealAgenticChat() {
                         ))}
                       </ul>
                       <p className="text-muted-foreground/70 mt-2.5 text-[11px]">
-                        Review, then apply. Each one lands on the undo stack.
+                        Check the list, then apply it.
                       </p>
                     </div>
                   </div>

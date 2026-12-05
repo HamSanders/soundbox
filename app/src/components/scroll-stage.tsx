@@ -49,7 +49,7 @@ export function ScrollStage({
   children,
 }: {
   id: string;
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   intro: ReactNode;
   /** Hue for the drifting waveform texture behind this section, so the page
@@ -130,9 +130,9 @@ export function ScrollStage({
    */
   const words = (
     <div className={cn(centered && "mx-auto max-w-2xl text-center")}>
-      <p className="label-caps text-primary">{eyebrow}</p>
+      {eyebrow && <p className="label-caps text-primary">{eyebrow}</p>}
 
-      <div className="mt-2 grid">
+      <div className={cn("grid", eyebrow && "mt-2")}>
         <div
           className={cn(
             "col-start-1 row-start-1",

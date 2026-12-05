@@ -60,33 +60,31 @@ interface Route extends StageStep {
 const ROUTES: Route[] = [
   {
     id: "source",
-    title: "The source",
-    detail:
-      "One clip, three seconds, already in your library. Everything below leaves this file on disk untouched and writes a new one beside it.",
+    title: "source",
+    detail: "This is the clip you start from, already in your library.",
   },
   {
     id: "extend",
     title: "extend",
     detail:
-      "The source unchanged, followed by new material up to the target length. Extend is a repaint whose window starts past the end of the clip, so the source survives sample for sample.",
+      "Extend leaves your clip exactly as it is and keeps going, up to the length you ask for.",
   },
   {
     id: "cover",
     title: "cover",
     detail:
-      "The clip re-rendered in the style of a new prompt, locked to the source's length. A strength setting decides how closely it follows the original.",
+      "Cover plays the same clip back in a new style at the same length. Strength sets how much of the original it holds on to.",
   },
   {
     id: "repaint",
     title: "repaint",
     detail:
-      "Regenerate a window inside the clip and keep both edges. Use it when one moment in an otherwise good take is wrong.",
+      "Repaint redoes one stretch of the clip and leaves the rest alone, for the take that's great except for one moment.",
   },
   {
     id: "separate",
-    title: "separation",
-    detail:
-      "Split a mix into stems. htdemucs gives vocals, drums, bass and other. Separation is a task mode of its own, separate from generation. It needs 44.1 kHz, so Mirli resamples first.",
+    title: "separate",
+    detail: "Separate pulls a finished mix apart into vocals, drums, bass and everything else.",
   },
 ];
 
@@ -144,9 +142,8 @@ export function RevealEditRoutes() {
   return (
     <ScrollStage
       id="routes"
-      eyebrow="Covering, extending, repainting"
-      title="Change a clip you already have"
-      intro="Generation is one route of several. The others take a clip you already have, change part of it and keep the rest."
+      title="Change a clip without starting over"
+      intro="Every edit saves a new file next to the original, so the version you started with is always still there."
       steps={ROUTES}
       layout="centered"
       lane={2}
@@ -158,7 +155,7 @@ export function RevealEditRoutes() {
 
         return (
           <figure className="border-border/60 bg-card/80 overflow-hidden rounded-xl border shadow-sm">
-            <WindowChrome label="Sound: edit a clip you already have" />
+            <WindowChrome label="Edit a clip" />
 
             <div className="p-4 sm:p-5">
               {/* The rail is the control. Four routes with genuinely different
@@ -273,11 +270,11 @@ export function RevealEditRoutes() {
               >
                 <span className="flex items-center gap-1.5">
                   <span className="size-2 rounded-full" style={{ backgroundColor: KEPT }} />
-                  original samples, untouched
+                  your original
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="size-2 rounded-full" style={{ backgroundColor: NEW }} />
-                  newly generated
+                  new audio
                 </span>
               </div>
 

@@ -15,7 +15,6 @@
 import type { ExampleId } from "@/content/examples";
 import { MCP_TOOLS } from "@/content/mcp/tools";
 import { COMMERCIAL, FREE, GPU, MAC, OFFLINE, type Faq } from "@/content/faq";
-import { MCP_TOOLS } from "@/content/mcp/tools";
 
 export interface Trick {
   title: string;

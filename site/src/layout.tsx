@@ -2,6 +2,11 @@ import { useEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { Analytics } from "@vercel/analytics/react";
+import { Head } from "vite-react-ssg";
+
+import { I18nProvider, useLocale } from "@/i18n/context";
+import type { Messages } from "@/i18n/en";
+import { localeInfo, type Locale } from "@/i18n/locales";
 
 import { AppFrame, FramedPage } from "./components/app-frame";
 import { installClickTracking } from "./lib/analytics";
@@ -49,8 +54,15 @@ function ScrollToTop() {
 export function Layout() {
   // Named funnel events for Google Analytics; see lib/analytics.ts.
   useEffect(installClickTracking, []);
+  const { tag, dir } = localeInfo(useLocale());
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+      {/* The page's language on <html>, for screen readers, search engines and
+          the browser's own translate prompt. index.html carries none, so this
+          is the only one. */}
+      <Head>
+        <html lang={tag} dir={dir} />
+      </Head>
       <ScrollToTop />
       <AppFrame>
         <FramedPage />
@@ -59,5 +71,18 @@ export function Layout() {
       <div className="film-grain" aria-hidden="true" />
       <Analytics />
     </ThemeProvider>
+  );
+}
+
+/**
+ * A language's pages: the same layout, with that language's strings. Each
+ * language's module in `src/locales/` renders this as its route `Component`
+ * (see `LOCALE_LAYOUTS` in routes.tsx).
+ */
+export function LocaleLayout({ locale, messages }: { locale: Locale; messages: Messages }) {
+  return (
+    <I18nProvider locale={locale} messages={messages}>
+      <Layout />
+    </I18nProvider>
   );
 }

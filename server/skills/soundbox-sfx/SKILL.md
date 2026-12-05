@@ -21,7 +21,7 @@ absolute `path`.
 | `soundbox.delete_sound` | Remove a bad take (only when the user asks) |
 
 If a tool errors with "Cannot reach the Mirli server", tell the user to
-start it (`uv run soundbox`, or open the Mirli app) — do not try to install
+start it by opening the Mirli app — do not try to install
 or run models yourself.
 
 ## Workflow

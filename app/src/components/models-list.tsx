@@ -18,19 +18,19 @@ import { ModelsLicenseChip } from "@/components/models-license";
 import type { ModelCategory, ModelContent } from "@/content/models/types";
 import { MODELS_HUB_HREF } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/i18n/context";
+import { en } from "@/i18n/en";
 
+/**
+ * The English category names, for the per-model pages, which are English
+ * only. The /models list reads them, and each category's blurb, from
+ * `useMessages().models.categories` so it follows the page's language.
+ */
 export const CATEGORY_LABEL: Record<ModelCategory, string> = {
-  sfx: "Sound effects",
-  music: "Music",
-  voice: "Voice",
-  utility: "Utility",
-};
-
-export const CATEGORY_BLURB: Record<ModelCategory, string> = {
-  sfx: "Text-to-audio for foley, impacts, ambience — the thing Mirli was built for.",
-  music: "Text-to-music, some of it lyrics-conditioned, some able to extend or re-render a clip you already have.",
-  voice: "Text-to-speech and voice conversion. The licences here are the most restrictive in the catalog, and the consent questions are the sharpest.",
-  utility: "Not generators. These take audio you already have and pull it apart into stems.",
+  sfx: en.models.categories.sfx.label,
+  music: en.models.categories.music.label,
+  voice: en.models.categories.voice.label,
+  utility: en.models.categories.utility.label,
 };
 
 /**
@@ -71,29 +71,30 @@ export function ModelMonogram({ name, className }: { name: string; className?: s
 /** "Listed" vs "opt-in", and whether anyone here has actually run it. Both are
  *  claims about *us*, not about the model, and the tooltips say so. */
 function StatusTags({ model }: { model: ModelContent }) {
+  const t = useMessages().models.status;
   return (
     <>
       {model.tier === "extra" && (
         <span
           className="text-muted-foreground bg-muted/60 rounded-full px-2 py-0.5 text-[11px] font-medium"
-          title="Catalogued but hidden until you switch it on in Settings."
+          title={t.optIn.title}
         >
-          Opt-in
+          {t.optIn.label}
         </span>
       )}
       {model.verified ? (
         <span
           className="text-muted-foreground bg-muted/60 rounded-full px-2 py-0.5 text-[11px] font-medium"
-          title="Someone here has run this model end-to-end through Mirli. Not a quality or licence claim."
+          title={t.verified.title}
         >
-          Run here
+          {t.verified.label}
         </span>
       ) : (
         <span
           className="text-muted-foreground bg-muted/60 rounded-full px-2 py-0.5 text-[11px] font-medium"
-          title="Catalogued from the model card and the loader, but never run end-to-end here."
+          title={t.untested.title}
         >
-          Untested here
+          {t.untested.label}
         </span>
       )}
     </>
@@ -101,6 +102,7 @@ function StatusTags({ model }: { model: ModelContent }) {
 }
 
 export function ModelRow({ model }: { model: ModelContent }) {
+  const taglines = useMessages().models.taglines;
   return (
     <li>
       <Link
@@ -118,7 +120,7 @@ export function ModelRow({ model }: { model: ModelContent }) {
           </span>
 
           <span className="text-muted-foreground mt-1 block text-sm leading-relaxed">
-            {model.tagline}
+            {taglines[model.slug] ?? model.tagline}
           </span>
 
           <span className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -141,6 +143,7 @@ export function ModelCategorySection({
   category: ModelCategory;
   models: ModelContent[];
 }) {
+  const t = useMessages().models.categories[category];
   if (models.length === 0) return null;
   return (
     <section aria-labelledby={`category-${category}`} className="pt-10">
@@ -148,11 +151,11 @@ export function ModelCategorySection({
         id={`category-${category}`}
         className="font-heading text-xl font-semibold tracking-tight"
       >
-        {CATEGORY_LABEL[category]}{" "}
+        {t.label}{" "}
         <span className="text-muted-foreground text-sm font-normal">({models.length})</span>
       </h2>
       <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-relaxed">
-        {CATEGORY_BLURB[category]}
+        {t.blurb}
       </p>
       <ul className="border-border/60 mt-4 border-t">
         {models.map((model) => (

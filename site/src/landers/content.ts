@@ -13,14 +13,16 @@
  */
 
 import type { ExampleId } from "@/content/examples";
-import { COMMERCIAL, FREE, GPU, MAC, OFFLINE, type Faq } from "@/content/faq";
 import { MCP_TOOLS } from "@/content/mcp/tools";
+import { COMMERCIAL, FREE, GPU, MAC, OFFLINE, type Faq } from "@/content/faq";
 
 export interface Trick {
   title: string;
   body: string;
   /** A real render that shows this off. */
   sample?: ExampleId;
+  /** A page that shows it being done, linked after the body. */
+  link?: { to: string; label: string };
 }
 
 export interface Lander {
@@ -39,6 +41,13 @@ export interface Lander {
   tricks: Trick[];
   /** A real screenshot under the tricks. */
   shot: { src: string; alt: string };
+  /**
+   * Lead with the headline across the full width, the lede and download on
+   * the left and the sample on the right, instead of the centred hero.
+   */
+  heroWide?: boolean;
+  /** In the wide hero, the read-along scene in place of the sample. */
+  readAlong?: boolean;
   /** Show the README's comparison table, headed by this sentence. */
   compare?: string;
   faq: Faq[];
@@ -256,6 +265,7 @@ export const LANDERS: Lander[] = [
       {
         title: "A sound pass, by an agent",
         body: "A bundled skill reads your project, works out which events need a sound, generates each one and wires the files in. You review what it did.",
+        link: { to: "/blog/bring-your-games-to-life", label: "Watch Claude Code do it" },
       },
       {
         title: "A library per game",
@@ -266,7 +276,7 @@ export const LANDERS: Lander[] = [
       {
         question: "How does the agent connect?",
         answer:
-          `Start Mirli, then add it to your client with one command: claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp. Cursor and other MCP clients take the same URL. The agent gets ${MCP_TOOLS.length} tools for sounds, speech and multi-track stories.`,
+          `Start Mirli, then add it to your client with one command: claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp. Cursor and other MCP clients take the same URL. The agent gets ${MCP_TOOLS.length} tools for sounds, speech, multi-track stories and audiobooks.`,
       },
       {
         question: "Can I ship these sounds in a commercial game?",
@@ -333,7 +343,80 @@ export const LANDERS: Lander[] = [
       GPU,
       OFFLINE,
     ],
-    related: ["alternatives/elevenlabs", "make/game-audio", "make/sound-effects"],
+    related: ["audiobooks", "alternatives/elevenlabs", "make/game-audio", "make/sound-effects"],
+  },
+  {
+    // Every line is from docs/AUDIOBOOKS.md. This is the site's /audiobooks
+    // page: the header links here, and the walkthrough sections from
+    // routes/audiobooks.tsx sit under the read-along in place of `tricks`.
+    slug: "audiobooks",
+    path: "audiobooks",
+    seoTitle: "Free multi-voice audiobook maker from EPUB or PDF | Mirli Audiobooks",
+    seoDescription:
+      "Make an audiobook from an EPUB, PDF or Word manuscript with AI narration: a narrator and a text-to-speech voice for each character, ACX checks and MP3, M4B, FLAC or WAV export. Free and MIT licensed.",
+    eyebrow: "Audiobooks",
+    headline: "Give every character in your audiobook their own voice",
+    lede: "Mirli Audiobooks is a free audiobook maker. Import an EPUB, PDF or Word manuscript, cast a narrator and a voice for each character, and export MP3, M4B, FLAC or WAV.",
+    hero: "voice-intro",
+    heroWide: true,
+    readAlong: true,
+    shot: {
+      src: "/product/app-audiobook-cast.webp",
+      alt: "The Mirli audiobook editor: a chapter list, the chapter's paragraphs tagged with who reads each one (Narrator, Tomas, Mara), the Cast tab with a voice and model for the narrator and each character, and the chapter's timeline.",
+    },
+    tricksTitle: "From a manuscript to finished files",
+    tricks: [
+      {
+        title: "Import a file, a web page or pasted text",
+        body: "Mirli reads EPUB, PDF, Word (DOCX), OpenDocument (ODT), RTF, FB2, plain text, Markdown and HTML. Chapters are found from the file's structure, and front and back matter are marked, so a copyright page can stay in the book without being read.",
+      },
+      {
+        title: "A narrator, and a voice for each character",
+        body: "Use one narrator for the whole book, or detect the speakers and give each character a voice. Any paragraph can have a voice of its own.",
+      },
+      {
+        title: "Pronunciation rules for names",
+        body: "Keep a pronunciation dictionary for each book and one shared by every book. A rule can be an alias, IPA or CMU.",
+      },
+      {
+        title: "Redo one paragraph, keep the rest",
+        body: "Each paragraph keeps its takes. Regenerate the one that is wrong, restore an earlier take, and lock the ones that are right.",
+      },
+      {
+        title: "Checked against ACX's published numbers",
+        body: "Mastering presets set loudness and peak. Each chapter is checked for RMS, peak, noise floor, room tone and length, and shown as pass or fail. Export MP3, M4B with chapter markers, FLAC or WAV.",
+      },
+      {
+        title: "Your agent can make the book",
+        body: "Every step has an MCP tool, so Claude Code, Cursor or any MCP client connected to Mirli can import, cast, render and export a book.",
+      },
+    ],
+    faq: [
+      {
+        question: "Which file types can it turn into an audiobook?",
+        answer:
+          "EPUB, PDF, Word (DOCX), OpenDocument (ODT), RTF, FB2, plain text, Markdown and HTML files. It also reads a web page by its address, and text you paste in.",
+      },
+      {
+        question: "Will ACX accept the audiobook?",
+        answer:
+          "Mirli checks each chapter against the audio figures ACX publishes. Passing them does not mean ACX will accept a book: ACX also reviews the audio by ear, and its narration policy applies.",
+      },
+      {
+        question: "Which voices read the book?",
+        answer:
+          "Any text-to-speech model Mirli runs, installed in the app or reached through an endpoint you add. Read the model's licence first: it decides what you may do with the recording.",
+      },
+      {
+        question: "Can an agent make the whole book?",
+        answer:
+          "Yes. Every step has an MCP tool, and the export tool returns the file's path and any ACX check that failed.",
+      },
+      FREE,
+      GPU,
+      OFFLINE,
+    ],
+    related: ["make/voiceovers", "alternatives/elevenlabs", "make/sound-effects"],
   },
 ];
 

@@ -40,6 +40,7 @@ import { RevealStudio } from "@/components/reveal-studio";
 import { RevealAgenticChat } from "@/components/reveal-agentic-chat";
 import { RevealWorkspace } from "@/components/reveal-workspace";
 import { GENERATOR_HREF, MODELS_HUB_HREF } from "@/lib/marketing-links";
+import { useMessages } from "@/i18n/context";
 
 /* ----------------------------------------------------------------- close */
 
@@ -51,6 +52,7 @@ import { GENERATOR_HREF, MODELS_HUB_HREF } from "@/lib/marketing-links";
  * paragraph here would mean two copies to keep true.
  */
 function Close() {
+  const t = useMessages().studio.close;
   return (
     <section
       aria-labelledby="studio-close-heading"
@@ -58,37 +60,29 @@ function Close() {
     >
       <div className="mx-auto w-full max-w-5xl">
         <div className="max-w-2xl">
-          <p className="label-caps text-primary">
-            Running it
-          </p>
           <h2
             id="studio-close-heading"
-            className="font-heading mt-2 text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
+            className="font-heading text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
           >
-            The studio ships with Mirli
+            {t.title}
           </h2>
           <p className="text-muted-foreground mt-3 leading-relaxed">
-            There is no account and nothing extra to buy. The timeline runs
-            against the same local server on{" "}
-            <code className="font-mono text-xs">127.0.0.1:17494</code> as the
-            rest of the app, and generates with the models you downloaded. Read
-            each model's licence first: it decides what you may do with the
-            output.
+            {t.body}
           </p>
         </div>
 
         <div className="mt-8 flex flex-wrap gap-2">
           <Button asChild>
             <a href={GENERATOR_HREF} target="_blank" rel="noreferrer noopener">
-              Install guide
+              {t.install}
               <ExternalLinkIcon aria-hidden="true" />
             </a>
           </Button>
           <Button variant="outline" asChild>
-            <Link to={MODELS_HUB_HREF}>Browse the models</Link>
+            <Link to={MODELS_HUB_HREF}>{t.models}</Link>
           </Button>
           <Button variant="ghost" asChild>
-            <Link to="/docs">Read the docs</Link>
+            <Link to="/docs">{t.docs}</Link>
           </Button>
         </div>
       </div>
@@ -99,21 +93,23 @@ function Close() {
 /* ------------------------------------------------------------------ page */
 
 export function StudioMarketingPage() {
+  const m = useMessages();
+  const t = m.studio;
   return (
     <div className="text-foreground overflow-x-clip">
       <SeoHead
-        title="Multi-track studio for generated audio | Mirli"
-        description="Cast a script across speakers, lay music and sound effects on a timeline, add per-track effects and mix down to one file. Everything is generated and arranged on your own machine."
+        title={t.seo.title}
+        description={t.seo.description}
         path="/studio"
         image="/product/app-studio.jpg"
-        imageAlt="The Mirli studio: a script cast across three voices above a timeline with narration, dialogue, a music bed, ambience and sound effects on five lanes"
+        imageAlt={t.seo.imageAlt}
         jsonLd={[softwareAppJsonLd()]}
       />
       <a
         href="#main"
         className="bg-card ring-ring sr-only rounded-lg px-3 py-2 text-sm font-medium focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:ring-2"
       >
-        Skip to content
+        {m.common.skipToContent}
       </a>
       <main id="main">
         {/* The page opens straight into the workspace — the hero that used to
@@ -125,7 +121,7 @@ export function StudioMarketingPage() {
             would leave the page with no top-level heading at all, which is a
             worse trade than an invisible one. */}
         <h1 id="studio-hero-heading" className="sr-only">
-          The Mirli studio
+          {t.heading}
         </h1>
 
         {/* The workspace goes first because it is the only section a reader

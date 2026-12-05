@@ -160,17 +160,20 @@ A successful response is `200 OK` with the updated
 
 `DELETE /api/sessions/<SESSION_ID>`
 
-Deletes a session and every sound in it.
+Moves a session to the [trash](./API-TRASH.md), and every sound made in it
+leaves the library with it. Restoring the session brings them back. After 30
+days the session and its sounds are deleted for good, audio files included.
 
 > [!WARNING]
-> Deleting a session deletes every sound in it, with its audio file. It cannot
-> be undone.
+> With `?permanent=true`, the session and every sound in it are deleted now,
+> with their audio files. That cannot be undone.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `<SESSION_ID>` | string | Yes | The session's id |
+| `?permanent` | boolean | No | `true` deletes now, skipping the trash |
 
-This request deletes one session and its sounds:
+This request moves one session and its sounds to the trash:
 
 ```bash
 curl -X DELETE -H 'X-Soundbox: 1' \
@@ -181,7 +184,8 @@ A successful response is `204 No Content`.
 
 | Status | Cause |
 |---|---|
-| `404` | No session has this id |
+| `404` | No session has this id, or it is already in the trash |
+| `409` | A sound from the session is on a story's timeline, whether the session is going to the trash or with `permanent=true`. `detail` names the story |
 
 ## List projects
 

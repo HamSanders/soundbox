@@ -88,6 +88,7 @@ export function preferBackground(background: UiPrefs["background"]) {
 export function wantsRail(pathname: string): boolean {
   return (
     pathname.startsWith("/studio/") ||
+    pathname.startsWith("/audiobooks/") || // [audiobooks:core]
     pathname === "/voice/lab" ||
     pathname.startsWith("/voice/lab/") ||
     pathname === "/library/music"

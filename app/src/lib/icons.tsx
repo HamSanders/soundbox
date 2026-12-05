@@ -28,10 +28,15 @@ import {
   AudioLinesIcon as HAudioLinesIcon,
   AudioWaveformIcon as HAudioWaveformIcon,
   BanIcon as HBanIcon,
+  BookHeadphonesIcon as HBookHeadphonesIcon,
+  BookmarkIcon as HBookmarkIcon,
+  BookmarkPlusIcon as HBookmarkPlusIcon,
   BookOpenIcon as HBookOpenIcon,
+  BookPlusIcon as HBookPlusIcon,
   BotIcon as HBotIcon,
   BoxesIcon as HBoxesIcon,
   BriefcaseIcon as HBriefcaseIcon,
+  CaseSensitiveIcon as HCaseSensitiveIcon,
   ChartNoAxesGanttIcon as HChartNoAxesGanttIcon,
   CheckIcon as HCheckIcon,
   CheckmarkCircle02Icon as HCheckmarkCircle02Icon,
@@ -39,13 +44,17 @@ import {
   ChevronLeftIcon as HChevronLeftIcon,
   ChevronRightIcon as HChevronRightIcon,
   ChevronUpIcon as HChevronUpIcon,
+  CircleAlert as HCircleAlert,
   CircleCheckIcon as HCircleCheckIcon,
+  CircleDashedIcon as HCircleDashedIcon,
   CircleIcon as HCircleIcon,
   CircleSlashIcon as HCircleSlashIcon,
+  ClipboardListIcon as HClipboardListIcon,
   ClipboardPasteIcon as HClipboardPasteIcon,
   ClockIcon as HClockIcon,
   CloudIcon as HCloudIcon,
   Columns3 as HColumns3,
+  CompassIcon as HCompassIcon,
   CopyIcon as HCopyIcon,
   CornerLeftUpIcon as HCornerLeftUpIcon,
   CpuIcon as HCpuIcon,
@@ -56,20 +65,28 @@ import {
   EllipsisIcon as HEllipsisIcon,
   ExpandIcon as HExpandIcon,
   ExternalLinkIcon as HExternalLinkIcon,
+  EyeIcon as HEyeIcon,
   EyeOffIcon as HEyeOffIcon,
+  FileAudioIcon as HFileAudioIcon,
   FileCodeIcon as HFileCodeIcon,
   FileTextIcon as HFileTextIcon,
+  FileUpIcon as HFileUpIcon,
   FlameIcon as HFlameIcon,
   FlaskConicalIcon as HFlaskConicalIcon,
+  FolderClockIcon as HFolderClockIcon,
   FolderIcon as HFolderIcon,
   FolderOpenIcon as HFolderOpenIcon,
   FolderPlusIcon as HFolderPlusIcon,
   Gamepad2 as HGamepad2,
   GaugeIcon as HGaugeIcon,
+  GitCompareArrowsIcon as HGitCompareArrowsIcon,
+  GlobeIcon as HGlobeIcon,
   Grid3x3Icon as HGrid3x3Icon,
   GripVerticalIcon as HGripVerticalIcon,
   GuitarIcon as HGuitarIcon,
   HardDriveIcon as HHardDriveIcon,
+  HeadingIcon as HHeadingIcon,
+  HeadphonesIcon as HHeadphonesIcon,
   HelpCircleIcon as HHelpCircleIcon,
   HistoryIcon as HHistoryIcon,
   HomeIcon as HHomeIcon,
@@ -77,22 +94,27 @@ import {
   ImageIcon as HImageIcon,
   ImagePlusIcon as HImagePlusIcon,
   InfoIcon as HInfoIcon,
-  KeyRoundIcon as HKeyRoundIcon,
   KeyboardIcon as HKeyboardIcon,
+  KeyRoundIcon as HKeyRoundIcon,
+  LanguagesIcon as HLanguagesIcon,
   LayersIcon as HLayersIcon,
   LayoutDashboardIcon as HLayoutDashboardIcon,
   LayoutGridIcon as HLayoutGridIcon,
   LibraryBigIcon as HLibraryBigIcon,
   LibraryIcon as HLibraryIcon,
+  LinkIcon as HLinkIcon,
   ListEndIcon as HListEndIcon,
   ListIcon as HListIcon,
   ListMusicIcon as HListMusicIcon,
   LoaderCircleIcon as HLoaderCircleIcon,
+  LocateFixedIcon as HLocateFixedIcon,
   LockIcon as HLockIcon,
   LockOpenIcon as HLockOpenIcon,
   MagnetIcon as HMagnetIcon,
   MenuIcon as HMenuIcon,
+  MergeIcon as HMergeIcon,
   MessageSquareIcon as HMessageSquareIcon,
+  MessageSquarePlusIcon as HMessageSquarePlusIcon,
   MessageSquareTextIcon as HMessageSquareTextIcon,
   MessagesSquareIcon as HMessagesSquareIcon,
   MicIcon as HMicIcon,
@@ -122,15 +144,20 @@ import {
   RadioIcon as HRadioIcon,
   Redo2 as HRedo2,
   RefreshCwIcon as HRefreshCwIcon,
+  RegexIcon as HRegexIcon,
   Repeat1 as HRepeat1,
   RepeatIcon as HRepeatIcon,
   RotateCcwIcon as HRotateCcwIcon,
   RotateCwIcon as HRotateCwIcon,
+  RssIcon as HRssIcon,
+  SaveIcon as HSaveIcon,
   ScaleIcon as HScaleIcon,
+  ScanSearchIcon as HScanSearchIcon,
   ScissorsIcon as HScissorsIcon,
   ScrollTextIcon as HScrollTextIcon,
   SearchIcon as HSearchIcon,
   SendIcon as HSendIcon,
+  Settings2 as HSettings2,
   SettingsIcon as HSettingsIcon,
   SkipBackIcon as HSkipBackIcon,
   SkipForwardIcon as HSkipForwardIcon,
@@ -138,21 +165,27 @@ import {
   SparklesIcon as HSparklesIcon,
   SquareIcon as HSquareIcon,
   StarIcon as HStarIcon,
+  StickyNoteIcon as HStickyNoteIcon,
   SunIcon as HSunIcon,
   TagIcon as HTagIcon,
   TerminalIcon as HTerminalIcon,
+  TimerIcon as HTimerIcon,
   Trash2 as HTrash2,
   TrashIcon as HTrashIcon,
   TriangleAlertIcon as HTriangleAlertIcon,
   Undo2 as HUndo2,
+  Unlock as HUnlock,
   UploadIcon as HUploadIcon,
   UserIcon as HUserIcon,
   UserRoundIcon as HUserRoundIcon,
+  UserRoundPenIcon as HUserRoundPenIcon,
   UsersIcon as HUsersIcon,
   UsersRoundIcon as HUsersRoundIcon,
   Volume2 as HVolume2,
   VolumeXIcon as HVolumeXIcon,
   WandSparklesIcon as HWandSparklesIcon,
+  WavesIcon as HWavesIcon,
+  WholeWordIcon as HWholeWordIcon,
   WifiOffIcon as HWifiOffIcon,
   WrenchIcon as HWrenchIcon,
   XCircle as HXCircle,
@@ -202,51 +235,69 @@ export const ArrowUpRightIcon = make(HArrowUpRightIcon, "ArrowUpRight");
 export const AudioLinesIcon = make(HAudioLinesIcon, "AudioLines");
 export const AudioWaveformIcon = make(HAudioWaveformIcon, "AudioWaveform");
 export const BanIcon = make(HBanIcon, "Ban");
+export const BookHeadphonesIcon = make(HBookHeadphonesIcon, "BookHeadphones");
+export const BookmarkIcon = make(HBookmarkIcon, "Bookmark");
+export const BookmarkPlusIcon = make(HBookmarkPlusIcon, "BookmarkPlus");
 export const BookOpenIcon = make(HBookOpenIcon, "BookOpen");
+export const BookPlusIcon = make(HBookPlusIcon, "BookPlus");
 export const BotIcon = make(HBotIcon, "Bot");
 export const BoxesIcon = make(HBoxesIcon, "Boxes");
 export const BriefcaseIcon = make(HBriefcaseIcon, "Briefcase");
+export const CaseSensitiveIcon = make(HCaseSensitiveIcon, "CaseSensitive");
 export const ChartNoAxesGanttIcon = make(HChartNoAxesGanttIcon, "ChartNoAxesGantt");
+export const GanttChartIcon = ChartNoAxesGanttIcon;
+export const CheckCircle2Icon = make(HCheckmarkCircle02Icon, "CheckCircle2");
 export const CheckIcon = make(HCheckIcon, "Check");
 export const Check = CheckIcon;
-export const CheckCircle2Icon = make(HCheckmarkCircle02Icon, "CheckCircle2");
 export const ChevronDownIcon = make(HChevronDownIcon, "ChevronDown");
 export const ChevronLeftIcon = make(HChevronLeftIcon, "ChevronLeft");
 export const ChevronRightIcon = make(HChevronRightIcon, "ChevronRight");
 export const ChevronUpIcon = make(HChevronUpIcon, "ChevronUp");
-export const CircleIcon = make(HCircleIcon, "Circle");
+export const CircleAlertIcon = make(HCircleAlert, "CircleAlert");
 export const CircleCheckIcon = make(HCircleCheckIcon, "CircleCheck");
+export const CircleDashedIcon = make(HCircleDashedIcon, "CircleDashed");
 export const CircleHelpIcon = make(HHelpCircleIcon, "CircleHelp");
+export const CircleIcon = make(HCircleIcon, "Circle");
 export const CircleSlashIcon = make(HCircleSlashIcon, "CircleSlash");
+export const ClipboardListIcon = make(HClipboardListIcon, "ClipboardList");
 export const ClipboardPasteIcon = make(HClipboardPasteIcon, "ClipboardPaste");
 export const ClockIcon = make(HClockIcon, "Clock");
 export const CloudIcon = make(HCloudIcon, "Cloud");
 export const Columns3Icon = make(HColumns3, "Columns3");
+export const CompassIcon = make(HCompassIcon, "Compass");
 export const CopyIcon = make(HCopyIcon, "Copy");
 export const CornerLeftUpIcon = make(HCornerLeftUpIcon, "CornerLeftUp");
 export const CpuIcon = make(HCpuIcon, "Cpu");
 export const DicesIcon = make(HDicesIcon, "Dices");
-export const DiscIcon = make(HDiscIcon, "Disc");
 export const Disc3Icon = make(HDisc3Icon, "Disc3");
+export const DiscIcon = make(HDiscIcon, "Disc");
 export const DownloadIcon = make(HDownloadIcon, "Download");
 export const EjectIcon = LEject as unknown as LucideIcon;
 export const EllipsisIcon = make(HEllipsisIcon, "Ellipsis");
 export const ExpandIcon = make(HExpandIcon, "Expand");
 export const ExternalLinkIcon = make(HExternalLinkIcon, "ExternalLink");
+export const EyeIcon = make(HEyeIcon, "Eye");
 export const EyeOffIcon = make(HEyeOffIcon, "EyeOff");
+export const FileAudioIcon = make(HFileAudioIcon, "FileAudio");
 export const FileJsonIcon = make(HFileCodeIcon, "FileJson");
 export const FileTextIcon = make(HFileTextIcon, "FileText");
+export const FileUpIcon = make(HFileUpIcon, "FileUp");
 export const FlameIcon = make(HFlameIcon, "Flame");
 export const FlaskConicalIcon = make(HFlaskConicalIcon, "FlaskConical");
+export const FolderClockIcon = make(HFolderClockIcon, "FolderClock");
 export const FolderIcon = make(HFolderIcon, "Folder");
 export const FolderOpenIcon = make(HFolderOpenIcon, "FolderOpen");
 export const FolderPlusIcon = make(HFolderPlusIcon, "FolderPlus");
 export const Gamepad2Icon = make(HGamepad2, "Gamepad2");
 export const GaugeIcon = make(HGaugeIcon, "Gauge");
+export const GitCompareArrowsIcon = make(HGitCompareArrowsIcon, "GitCompareArrows");
+export const GlobeIcon = make(HGlobeIcon, "Globe");
 export const Grid3x3Icon = make(HGrid3x3Icon, "Grid3x3");
 export const GripVerticalIcon = make(HGripVerticalIcon, "GripVertical");
 export const GuitarIcon = make(HGuitarIcon, "Guitar");
 export const HardDriveIcon = make(HHardDriveIcon, "HardDrive");
+export const HeadingIcon = make(HHeadingIcon, "Heading");
+export const HeadphonesIcon = make(HHeadphonesIcon, "Headphones");
 export const HelpCircleIcon = make(HHelpCircleIcon, "HelpCircle");
 export const HistoryIcon = make(HHistoryIcon, "History");
 export const HomeIcon = make(HHomeIcon, "Home");
@@ -254,26 +305,31 @@ export const HouseIcon = make(HHouseIcon, "House");
 export const ImageIcon = make(HImageIcon, "Image");
 export const ImagePlus = make(HImagePlusIcon, "ImagePlus");
 export const InfoIcon = make(HInfoIcon, "Info");
-export const KeyRoundIcon = make(HKeyRoundIcon, "KeyRound");
 export const KeyboardIcon = make(HKeyboardIcon, "Keyboard");
 export const Keyboard = KeyboardIcon;
+export const KeyRoundIcon = make(HKeyRoundIcon, "KeyRound");
+export const LanguagesIcon = make(HLanguagesIcon, "Languages");
 export const LayersIcon = make(HLayersIcon, "Layers");
 export const LayoutDashboardIcon = make(HLayoutDashboardIcon, "LayoutDashboard");
 export const LayoutGridIcon = make(HLayoutGridIcon, "LayoutGrid");
-export const LibraryIcon = make(HLibraryIcon, "Library");
 export const LibraryBigIcon = make(HLibraryBigIcon, "LibraryBig");
-export const ListIcon = make(HListIcon, "List");
+export const LibraryIcon = make(HLibraryIcon, "Library");
+export const LinkIcon = make(HLinkIcon, "Link");
 export const ListEndIcon = make(HListEndIcon, "ListEnd");
+export const ListIcon = make(HListIcon, "List");
 export const ListMusicIcon = make(HListMusicIcon, "ListMusic");
 export const Loader2Icon = make(HLoaderCircleIcon, "Loader2");
 export const Loader2 = Loader2Icon;
 export const LoaderCircleIcon = make(HLoaderCircleIcon, "LoaderCircle");
+export const LocateFixedIcon = make(HLocateFixedIcon, "LocateFixed");
 export const LockIcon = make(HLockIcon, "Lock");
 export const LockOpenIcon = make(HLockOpenIcon, "LockOpen");
 export const MagnetIcon = make(HMagnetIcon, "Magnet");
 export const Maximize2Icon = make(HArrowExpandDiagonal01Icon, "Maximize2");
 export const MenuIcon = make(HMenuIcon, "Menu");
+export const MergeIcon = make(HMergeIcon, "Merge");
 export const MessageSquareIcon = make(HMessageSquareIcon, "MessageSquare");
+export const MessageSquarePlusIcon = make(HMessageSquarePlusIcon, "MessageSquarePlus");
 export const MessageSquareTextIcon = make(HMessageSquareTextIcon, "MessageSquareText");
 export const MessagesSquareIcon = make(HMessagesSquareIcon, "MessagesSquare");
 export const MicIcon = make(HMicIcon, "Mic");
@@ -287,8 +343,8 @@ export const MusicIcon = make(HMusicIcon, "Music");
 export const NewspaperIcon = make(HNewspaperIcon, "Newspaper");
 export const OctagonXIcon = make(HOctagonXIcon, "OctagonX");
 export const PaintbrushIcon = make(HPaintbrushIcon, "Paintbrush");
-export const PanelLeftIcon = make(HPanelLeftIcon, "PanelLeft");
 export const PanelLeftCloseIcon = make(HPanelLeftCloseIcon, "PanelLeftClose");
+export const PanelLeftIcon = make(HPanelLeftIcon, "PanelLeft");
 export const PanelRightOpenIcon = make(HPanelRightOpenIcon, "PanelRightOpen");
 export const PauseIcon = make(HPauseIcon, "Pause");
 export const PencilIcon = make(HPencilIcon, "Pencil");
@@ -307,16 +363,21 @@ export const PowerIcon = make(HPowerIcon, "Power");
 export const RadioIcon = make(HRadioIcon, "Radio");
 export const Redo2Icon = make(HRedo2, "Redo2");
 export const RefreshCwIcon = make(HRefreshCwIcon, "RefreshCw");
-export const RepeatIcon = make(HRepeatIcon, "Repeat");
+export const RegexIcon = make(HRegexIcon, "Regex");
 export const Repeat1Icon = make(HRepeat1, "Repeat1");
+export const RepeatIcon = make(HRepeatIcon, "Repeat");
 export const RotateCcwIcon = make(HRotateCcwIcon, "RotateCcw");
 export const RotateCcw = RotateCcwIcon;
 export const RotateCwIcon = make(HRotateCwIcon, "RotateCw");
+export const RssIcon = make(HRssIcon, "Rss");
+export const SaveIcon = make(HSaveIcon, "Save");
 export const ScaleIcon = make(HScaleIcon, "Scale");
+export const ScanSearchIcon = make(HScanSearchIcon, "ScanSearch");
 export const ScissorsIcon = make(HScissorsIcon, "Scissors");
 export const ScrollTextIcon = make(HScrollTextIcon, "ScrollText");
 export const SearchIcon = make(HSearchIcon, "Search");
 export const SendIcon = make(HSendIcon, "Send");
+export const Settings2Icon = make(HSettings2, "Settings2");
 export const SettingsIcon = make(HSettingsIcon, "Settings");
 export const SkipBackIcon = make(HSkipBackIcon, "SkipBack");
 export const SkipForwardIcon = make(HSkipForwardIcon, "SkipForward");
@@ -325,28 +386,34 @@ export const SparklesIcon = make(HSparklesIcon, "Sparkles");
 export const Sparkles = SparklesIcon;
 export const SquareIcon = make(HSquareIcon, "Square");
 export const StarIcon = make(HStarIcon, "Star");
+export const StickyNoteIcon = make(HStickyNoteIcon, "StickyNote");
 export const SunIcon = make(HSunIcon, "Sun");
 export const TagIcon = make(HTagIcon, "Tag");
 export const TerminalIcon = make(HTerminalIcon, "Terminal");
-export const TrashIcon = make(HTrashIcon, "Trash");
+export const TimerIcon = make(HTimerIcon, "Timer");
 export const Trash2Icon = make(HTrash2, "Trash2");
 export const Trash2 = Trash2Icon;
+export const TrashIcon = make(HTrashIcon, "Trash");
 export const TriangleAlertIcon = make(HTriangleAlertIcon, "TriangleAlert");
 export const Undo2Icon = make(HUndo2, "Undo2");
+export const UnlockIcon = make(HUnlock, "Unlock");
 export const UploadIcon = make(HUploadIcon, "Upload");
 export const UserIcon = make(HUserIcon, "User");
 export const UserRoundIcon = make(HUserRoundIcon, "UserRound");
+export const UserRoundPenIcon = make(HUserRoundPenIcon, "UserRoundPen");
 export const Users = make(HUsersIcon, "Users");
 export const UsersRoundIcon = make(HUsersRoundIcon, "UsersRound");
 export const Volume2Icon = make(HVolume2, "Volume2");
 export const VolumeXIcon = make(HVolumeXIcon, "VolumeX");
 export const Wand2 = make(HWandSparklesIcon, "Wand2");
 export const WandSparklesIcon = make(HWandSparklesIcon, "WandSparkles");
+export const WavesIcon = make(HWavesIcon, "Waves");
+export const WholeWordIcon = make(HWholeWordIcon, "WholeWord");
 export const WifiOffIcon = make(HWifiOffIcon, "WifiOff");
 export const WrenchIcon = make(HWrenchIcon, "Wrench");
+export const XCircleIcon = make(HXCircle, "XCircle");
 export const XIcon = make(HXIcon, "X");
 export const X = XIcon;
-export const XCircleIcon = make(HXCircle, "XCircle");
 export const ZapIcon = make(HZapIcon, "Zap");
 export const ZoomInIcon = make(HZoomInIcon, "ZoomIn");
 export const ZoomOutIcon = make(HZoomOutIcon, "ZoomOut");

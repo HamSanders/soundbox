@@ -23,10 +23,10 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { AmbientBackground } from "@/components/ambient-background";
 import { OnboardingDialog } from "@/components/onboarding/onboarding-dialog";
 import { NowPlayingBar } from "@/components/now-playing-bar";
+import { ListenPlayerHost } from "@/components/listen/mini-player"; // [audiobooks:listen]
+import { TourOffer, TourRunner, WhatsNewDialog } from "@/tours/whats-new";
 import { CreatePanel, CreateRedirect } from "@/components/create-panel";
-import { SoundDetailPanel } from "@/components/sound-detail-panel";
-import { VoiceDetailPanel } from "@/components/voice-detail-panel";
-import { ModelDetailPanel } from "@/components/model-detail-panel";
+import { DetailDock } from "@/components/detail-dock";
 import { Button } from "@/components/ui/button";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { PLAYER_DOCK_HEIGHT_PX } from "@/components/player-dock";
@@ -35,7 +35,7 @@ import { useCapabilities } from "@/lib/queries";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { DashboardPage } from "@/routes/dashboard";
-import { CALLS_ENABLED } from "@/lib/features";
+import { CALLS_ENABLED, SING_ENABLED } from "@/lib/features";
 
 /*
  * Every page but the landing one loads on first visit. As one bundle the app
@@ -56,6 +56,10 @@ const VoiceCloneCreatePage = lazy(() => import("@/routes/voice-create").then((m)
 const VoiceBuiltinCreatePage = lazy(() => import("@/routes/voice-create").then((m) => ({ default: m.VoiceBuiltinCreatePage })));
 const VoiceLabPage = lazy(() => import("@/routes/voice-lab").then((m) => ({ default: m.VoiceLabPage })));
 const SingingVoicesPage = lazy(() => import("@/routes/singing-voices").then((m) => ({ default: m.SingingVoicesPage })));
+const SingingVoicePage = lazy(() => import("@/routes/singing-voice-page").then((m) => ({ default: m.SingingVoicePage })));
+const SingingVoicesIndexPage = lazy(() =>
+  import("@/routes/singing-voices-index").then((m) => ({ default: m.SingingVoicesIndexPage })),
+);
 const ConvertVocalsPage = lazy(() =>
   import("@/routes/convert-vocals").then((m) => ({ default: m.ConvertVocalsPage })),
 );
@@ -63,6 +67,12 @@ const ModelsPage = lazy(() => import("@/routes/models").then((m) => ({ default: 
 const AgentsPage = lazy(() => import("@/routes/agents").then((m) => ({ default: m.AgentsPage })));
 const SettingsPage = lazy(() => import("@/routes/settings").then((m) => ({ default: m.SettingsPage })));
 const ActivityPage = lazy(() => import("@/routes/activity").then((m) => ({ default: m.ActivityPage })));
+const TrashPage = lazy(() => import("@/routes/trash").then((m) => ({ default: m.TrashPage })));
+const AudiobooksPage = lazy(() => import("@/routes/audiobooks").then((m) => ({ default: m.AudiobooksPage }))); // [audiobooks:core]
+const AudiobookPage = lazy(() => import("@/routes/audiobook").then((m) => ({ default: m.AudiobookPage }))); // [audiobooks:core]
+const ListenPage = lazy(() => import("@/routes/listen").then((m) => ({ default: m.ListenPage }))); // [audiobooks:listen]
+const ListenExplorePage = lazy(() => import("@/routes/listen-explore").then((m) => ({ default: m.ListenExplorePage }))); // [audiobooks:listen]
+const ListenBookPage = lazy(() => import("@/routes/listen-book").then((m) => ({ default: m.ListenBookPage }))); // [audiobooks:listen]
 const CallsHomePage = lazy(() => import("@/routes/calls/calls-home").then((m) => ({ default: m.CallsHomePage })));
 const VoiceCallPage = lazy(() => import("@/routes/calls/voice-call").then((m) => ({ default: m.VoiceCallPage })));
 const CharacterEditorPage = lazy(() => import("@/routes/calls/character-editor").then((m) => ({ default: m.CharacterEditorPage })));
@@ -96,7 +106,13 @@ function ScrollToTop() {
  *  every pixel — capping it at 1152px wastes half a wide monitor. */
 function isFullBleed(pathname: string): boolean {
   // A call fills the window: the reply's big type wants every pixel.
-  return pathname.startsWith("/studio/") || pathname.startsWith("/calls/voice");
+  // Convert vocals is two panels of its own (In, Out) on the ground.
+  return (
+    pathname.startsWith("/studio/") ||
+    pathname.startsWith("/audiobooks/") || // [audiobooks:core]
+    pathname.startsWith("/calls/voice") ||
+    pathname === "/voice/convert"
+  );
 }
 
 /** The app shell: sidebar, header, and the routes that live inside them. */
@@ -231,10 +247,23 @@ function AppShellReady() {
                 what comes out of it is an input to the Script Builder rather
                 than a piece of work in it. */}
             <Route path="/voice/lab" element={<VoiceLabPage />} />
-            <Route path="/voice/singing" element={<SingingVoicesPage />} />
-            {/* Beside the Lab rather than in it: the Lab makes voices, this
-                sings an existing vocal in one of them. */}
-            <Route path="/voice/convert" element={<ConvertVocalsPage />} />
+            {/* Singing: pulled from releases until it is ready
+                (lib/features.ts); without the flag an old link lands on the
+                Lab. Convert sits beside the Lab rather than in it: the Lab
+                makes voices, Convert sings an existing vocal in one of them. */}
+            {SING_ENABLED ? (
+              <>
+                <Route path="/voice/singing" element={<SingingVoicesIndexPage />} />
+                <Route path="/voice/singing/:voiceId" element={<SingingVoicePage />} />
+                <Route path="/voice/singing/:voiceId/booth" element={<SingingVoicesPage />} />
+                <Route path="/voice/convert" element={<ConvertVocalsPage />} />
+              </>
+            ) : (
+              <>
+                <Route path="/voice/singing/*" element={<Navigate to="/voice/lab" replace />} />
+                <Route path="/voice/convert" element={<Navigate to="/voice/lab" replace />} />
+              </>
+            )}
             <Route path="/voice/new" element={<VoiceCreatePage />} />
             <Route path="/voice/new/clone" element={<VoiceCloneCreatePage />} />
             <Route path="/voice/new/builtin" element={<VoiceBuiltinCreatePage />} />
@@ -262,10 +291,16 @@ function AppShellReady() {
             <Route path="/library/music" element={<LibraryPage category="music" />} />
             <Route path="/library/speech" element={<SpeechLibraryPage />} />
             <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/audiobooks" element={<AudiobooksPage />} /> {/* [audiobooks:core] */}
+            <Route path="/audiobooks/:id" element={<AudiobookPage />} /> {/* [audiobooks:core] */}
+            <Route path="/listen" element={<ListenPage />} /> {/* [audiobooks:listen] */}
+            <Route path="/listen/explore" element={<ListenExplorePage />} /> {/* [audiobooks:listen] */}
+            <Route path="/listen/:id" element={<ListenBookPage />} /> {/* [audiobooks:listen] */}
             <Route path="/sounds/:id" element={<SoundDetailPage />} />
             <Route path="/models" element={<ModelsPage />} />
             <Route path="/agents" element={<AgentsPage />} />
             <Route path="/activity" element={<ActivityPage />} />
+            <Route path="/trash" element={<TrashPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
@@ -275,6 +310,10 @@ function AppShellReady() {
             excludes the sidebar's width, so `position="sticky"` here never
             draws over the sidebar the way a viewport-`fixed` dock would. */}
         <NowPlayingBar />
+        <ListenPlayerHost /> {/* [audiobooks:listen] */}
+        <TourOffer />
+        <TourRunner />
+        <WhatsNewDialog />
       </SidebarInset>
       {/* Phones only: the five places you go most, always one tap away.
           Everything else stays in the menu behind the header's button. See
@@ -282,10 +321,8 @@ function AppShellReady() {
       <MobileTabBar />
       <NavRail />
       <YouSheet />
-      {/* Docked beside the page, in the shell's row: see sound-detail-panel.tsx. */}
-      <SoundDetailPanel />
-      <VoiceDetailPanel />
-      <ModelDetailPanel />
+      {/* Docked beside the page, in the shell's row: see detail-dock.tsx. */}
+      <DetailDock />
       {/* Inside the shell, not the app root: it offers the shell's pages and
           reads the route to know when to stand down. */}
       <AppCommandPalette />

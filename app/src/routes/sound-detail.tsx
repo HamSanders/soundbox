@@ -22,7 +22,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import {
-  BotIcon,
   CheckIcon,
   ChevronRightIcon,
   CopyIcon,
@@ -33,9 +32,7 @@ import {
   Loader2Icon,
   MicIcon,
   MoreHorizontalIcon,
-  PauseIcon,
   PencilIcon,
-  PlayIcon,
   RotateCcwIcon,
   ScissorsIcon,
   SlidersHorizontalIcon,
@@ -48,15 +45,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -66,7 +54,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
+import { InlineEdit } from "@/components/ui/inline-edit";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -102,6 +90,7 @@ import {
   useUpdateSound,
 } from "@/lib/queries";
 import { recipeText } from "@/lib/recipe";
+import { SiteCollectionHeader } from "@/components/site/site-tracks";
 import { cn } from "@/lib/utils";
 import type { Model, Sound, StemSelection } from "@/lib/api";
 
@@ -128,23 +117,16 @@ function stemRank(name: string): number {
 
 /** The cover: generated art, or the voice's avatar for a read, or the sound's
  *  own envelope drawn large — never a blank square. */
-function Cover({ sound, className }: { sound: Sound; className?: string }) {
+function CoverArt({ sound }: { sound: Sound }) {
   const [failed, setFailed] = useState(false);
   const voice = useVoice(sound.voice_id);
   const art = sound.artwork ?? voice?.artwork ?? null;
-  return (
-    <div
-      className={cn(
-        "bg-muted ring-border text-foreground/55 flex aspect-square shrink-0 items-center justify-center overflow-hidden rounded-md ring-1 ring-inset",
-        className,
-      )}
-    >
-      {art && !failed ? (
-        <img src={art} alt="" onError={() => setFailed(true)} className="size-full object-cover" />
-      ) : (
-        <PeakGlyph peaks={sound.peaks} bars={21} className="h-2/5 w-auto" />
-      )}
-    </div>
+  return art && !failed ? (
+    <img src={art} alt="" onError={() => setFailed(true)} className="size-full object-cover" />
+  ) : (
+    <span className="text-foreground/55 flex size-full items-center justify-center">
+      <PeakGlyph peaks={sound.peaks} bars={21} className="h-2/5 w-auto" />
+    </span>
   );
 }
 
@@ -361,11 +343,11 @@ function SoundDetail() {
 
   const editorRef = useRef<SoundEditorHandle>(null);
   const stemsRef = useRef<HTMLElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [audioFailed, setAudioFailed] = useState(false);
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  /** The name is being edited in place (click it, or Rename in the menu). */
   const [renaming, setRenaming] = useState(false);
-  const [draftName, setDraftName] = useState("");
+  /** Set by the Rename item: the name turns into a field once the menu has
+   *  closed and let go of focus (the same handoff as `sound-card.tsx`). */
+  const renameAfterMenu = useRef(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [work, setWork] = useState<Work | null>(null);
@@ -507,12 +489,6 @@ function SoundDetail() {
     }
   };
 
-  const commitName = () => {
-    const name = draftName.trim();
-    setRenaming(false);
-    if (name && name !== sound.name) update.mutate({ id: sound.id, patch: { name } });
-  };
-
   const hasLyrics = Boolean(sound.lyrics?.trim());
   // A split that ends in the studio shows its progress here too, unless the
   // stems are already on the page and only the hand-off is left.
@@ -586,50 +562,36 @@ function SoundDetail() {
     <div className="mx-auto max-w-5xl pb-8">
       {/* Hero: cover left, words right and bottom-aligned with it. On a
           phone the cover goes on top and the words run under it. */}
-      <header className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-6">
-        <Cover sound={sound} className="w-36 sm:w-48 lg:w-56" />
-        <div className="min-w-0 flex-1">
-          <p className="label-caps text-muted-foreground">
-            {kindLabel(sound, model, isStem)}
+      {/* The same head as a voice's page and a music track's: cover, kicker,
+          title, the log line, the prompt, then the actions. Play is the
+          waveform player's, below. */}
+      <SiteCollectionHeader
+        tile={<CoverArt sound={sound} />}
+        kicker={<>{kindLabel(sound, model, isStem)}
             {sound.parent_id && (
               <>
                 {" of "}
                 <ParentLink parentId={sound.parent_id} />
               </>
-            )}
-          </p>
-          <h1 className="font-display mt-1 text-4xl leading-[0.95] font-extrabold tracking-[0.01em] break-words uppercase sm:text-5xl lg:text-6xl">
-            {sound.name}
-          </h1>
-          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-            <span className="font-medium">{modelName}</span>
-            <span aria-hidden="true" className="text-muted-foreground">
-              •
-            </span>
-            <span className="text-muted-foreground" title={created.toLocaleString()}>
-              {formatRelative(sound.created_at)}
-            </span>
-            <span aria-hidden="true" className="text-muted-foreground">
-              •
-            </span>
-            <span className="text-muted-foreground tabular-nums">{formatClock(sound.duration_s)}</span>
-            {sound.source === "mcp" && (
-              <>
-                <span aria-hidden="true" className="text-muted-foreground">
-                  •
-                </span>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="text-muted-foreground inline-flex items-center gap-1">
-                      <BotIcon className="size-3.5" aria-hidden="true" />
-                      {sound.client ?? "agent"}
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent>Generated by an agent over MCP</TooltipContent>
-                </Tooltip>
-              </>
-            )}
-          </p>
+            )}</>}
+        title={
+          <InlineEdit
+            value={sound.name}
+            label="Sound name"
+            editing={renaming}
+            onEditingChange={setRenaming}
+            onCommit={(name) => update.mutateAsync({ id: sound.id, patch: { name } })}
+          />
+        }
+        log={
+          <>
+            {modelName} · <span title={created.toLocaleString()}>{formatRelative(sound.created_at)}</span> ·{" "}
+            <span className="tabular-nums">{formatClock(sound.duration_s)}</span>
+            {sound.source === "mcp" && <> · {sound.client ?? "agent"}</>}
+          </>
+        }
+        lede={
+          <>
           <PromptLine prompt={sound.prompt} />
           {sound.tags.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -640,27 +602,9 @@ function SoundDetail() {
               ))}
             </div>
           )}
-        </div>
-      </header>
-
-      {/* Actions: Play first and filled; the rest named, in the order they
-          are reached for; everything occasional behind the ··· menu. */}
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        <Button
-          size="icon-lg"
-          className="size-12 rounded-full"
-          aria-label={playing ? "Pause" : `Play ${sound.name}`}
-          // The editor below says why: "Audio unavailable".
-          disabled={audioFailed}
-          onClick={() => editorRef.current?.toggle()}
-        >
-          {playing ? (
-            <PauseIcon className="size-5 fill-current" />
-          ) : (
-            <PlayIcon className="ml-0.5 size-5 fill-current" />
-          )}
-        </Button>
-
+          </>
+        }
+      >
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -714,7 +658,16 @@ function SoundDetail() {
               <MoreHorizontalIcon className="size-5" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-56">
+          <DropdownMenuContent
+            align="start"
+            className="w-56"
+            onCloseAutoFocus={(e) => {
+              if (!renameAfterMenu.current) return;
+              renameAfterMenu.current = false;
+              e.preventDefault();
+              setRenaming(true);
+            }}
+          >
             <DropdownMenuItem onClick={reuse}>
               <RotateCcwIcon />
               Reuse prompt
@@ -730,12 +683,7 @@ function SoundDetail() {
               </DropdownMenuItem>
             )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => {
-                setDraftName(sound.name);
-                setRenaming(true);
-              }}
-            >
+            <DropdownMenuItem onClick={() => (renameAfterMenu.current = true)}>
               <PencilIcon />
               Rename
             </DropdownMenuItem>
@@ -777,13 +725,21 @@ function SoundDetail() {
               </DropdownMenuItem>
             )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onClick={() => setConfirmOpen(true)}>
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => {
+                // No "Are you sure?": it goes at once and the toast offers Undo.
+                const id = sound.id;
+                remove(sound, { onUndo: () => navigate(`/sounds/${encodeURIComponent(id)}`) });
+                navigate("/library");
+              }}
+            >
               <Trash2Icon />
               Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </div>
+      </SiteCollectionHeader>
 
       {/* The timeline: waveform you select on, plus the tools that act on it.
           Every tool writes a new derived clip (see parent_id) rather than
@@ -796,8 +752,6 @@ function SoundDetail() {
           key={sound.id}
           ref={editorRef}
           sound={sound}
-          onPlayingChange={setPlaying}
-          onFailedChange={setAudioFailed}
           waveHeight={144}
         />
       </section>
@@ -896,56 +850,6 @@ function SoundDetail() {
           }}
         />
       )}
-
-      <Dialog open={renaming} onOpenChange={setRenaming}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Rename this sound</DialogTitle>
-          </DialogHeader>
-          <Input
-            autoFocus
-            value={draftName}
-            aria-label="Sound name"
-            onChange={(e) => setDraftName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") commitName();
-            }}
-          />
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline">Cancel</Button>
-            </DialogClose>
-            <Button onClick={commitName}>Save</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Delete this sound?</DialogTitle>
-            <DialogDescription>
-              &ldquo;{sound.name}&rdquo; and its audio file will be removed from disk. This cannot
-              be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline">Cancel</Button>
-            </DialogClose>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                remove.mutate(sound.id);
-                setConfirmOpen(false);
-                navigate("/library");
-              }}
-            >
-              Delete sound
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

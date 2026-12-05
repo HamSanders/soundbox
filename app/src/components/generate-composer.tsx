@@ -545,7 +545,7 @@ export function GenerateComposer({
                       >
                         <span className="flex min-w-0 items-center gap-2">
                           <span className="truncate text-sm font-medium">{e.name}</span>
-                          <ModelStatusPill status={e.status} className="ml-auto shrink-0" />
+                          <ModelStatusPill status={e.status} runtimeOutdated={e.runtime_outdated} className="ml-auto shrink-0" />
                         </span>
                         <span className="mt-1 flex flex-wrap items-center gap-1.5">
                           <LicenseChip license={e.license} />

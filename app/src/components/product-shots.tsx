@@ -39,6 +39,7 @@ import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { assetUrl } from "@/lib/asset-url";
+import { useMessages } from "@/i18n/context";
 
 interface Shot {
   id: string;
@@ -90,13 +91,17 @@ const SHOTS: Shot[] = [
   },
 ];
 
+type ShotId = "library" | "create" | "details" | "voice-clone" | "voice-lab";
+
 export function ProductShots() {
   const [activeId, setActiveId] = useState(SHOTS[0].id);
+  const t = useMessages().common.shots;
   const active = SHOTS.find((s) => s.id === activeId)!;
+  const words = t[active.id as ShotId];
 
   return (
     <div>
-      <div role="tablist" aria-label="Screens" className="flex flex-wrap gap-1.5">
+      <div role="tablist" aria-label={t.tablist} className="flex flex-wrap gap-1.5">
         {SHOTS.map((shot) => (
           <button
             key={shot.id}
@@ -113,7 +118,7 @@ export function ProductShots() {
                 : "border-border/50 text-muted-foreground hover:text-foreground",
             )}
           >
-            {shot.label}
+            {t[shot.id as ShotId].label}
           </button>
         ))}
       </div>
@@ -128,7 +133,7 @@ export function ProductShots() {
             each one decodes and the tab row jumps under the pointer. */}
         <img
           src={assetUrl(active.src)}
-          alt={active.alt}
+          alt={words.alt}
           width={1440}
           height={900}
           // The first shot is the one on screen when the section is reached;
@@ -138,7 +143,7 @@ export function ProductShots() {
           className="aspect-[16/10] w-full object-cover object-top"
         />
         <figcaption className="border-border/60 text-muted-foreground border-t px-4 py-2.5 text-xs leading-relaxed">
-          {active.caption}
+          {words.caption}
         </figcaption>
       </figure>
     </div>

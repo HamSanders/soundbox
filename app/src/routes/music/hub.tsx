@@ -24,6 +24,9 @@ import { FEATURED_SLUG, MUSIC_TRACKS, trackBySlug } from "@/content/music/tracks
 import { getModelByCatalogId } from "@/content/models/models";
 import { GENERATOR_HREF } from "@/lib/marketing-links";
 import { cn } from "@/lib/utils";
+import { useLocale, useMessages, usePlural } from "@/i18n/context";
+import { fmt } from "@/i18n/format";
+import { intlLocale } from "@/i18n/locales";
 import {
   MUSIC_PROMPTING_HREF,
   MusicFrame,
@@ -48,34 +51,11 @@ const SHELF_KEYS = [
   "track:rain-on-glass",
 ];
 
-const STEPS = [
-  { label: "Describe it", body: "Genre, instruments, tempo and mood, in plain words." },
-  { label: "Add lyrics", body: "Optional. Tag the verse and chorus and the model sings them." },
-  { label: "Render it", body: "On your own machine, free, with no account and no per-track bill." },
-];
+/** The three steps under "How it works", in order; the text is `music.how.steps`. */
+const STEPS = ["describe", "lyrics", "render"] as const;
 
-const FAQS = [
-  {
-    question: "Is it really free?",
-    answer:
-      "Yes. Mirli is MIT-licensed and the music models run on your own machine, so there is no account, subscription or credit system.",
-  },
-  {
-    question: "Can I use the music commercially?",
-    answer:
-      "That depends on the model that rendered it, and every track names its model. ACE-Step 1.5 is MIT, with no revenue threshold. Stable Audio 3.0 Small Music is free for commercial use below USD $1M in annual revenue.",
-  },
-  {
-    question: "Can it sing my lyrics?",
-    answer:
-      "Yes. ACE-Step 1.5 and MiniMax-Music3 take a lyric sheet and sing it. The songs here are sung in English, Spanish, Portuguese and Korean.",
-  },
-  {
-    question: "What hardware do I need?",
-    answer:
-      "Stable Audio 3.0 Small Music needs about 2.4 GB of video memory and ACE-Step 1.5 Turbo about 3.9 GB. The XL models need about 14 GB. Every model also runs on the processor, more slowly.",
-  },
-];
+/** The questions, in order; the text is `music.faq.items`. */
+const FAQS = ["free", "commercial", "vocals", "hardware"] as const;
 
 function ShelfTile({ item }: { item: MusicItem }) {
   const { current } = usePlayer();
@@ -113,6 +93,9 @@ function MoreLink({ to, children }: { to: string; children: React.ReactNode }) {
 }
 
 export function MusicHubPage() {
+  const t = useMessages().music;
+  const plural = usePlural();
+  const listFormat = new Intl.ListFormat(intlLocale(useLocale()), { type: "conjunction" });
   const items = useMusicItems();
   const byKey = new Map(items.map((i) => [i.key, i]));
   const shelf = SHELF_KEYS.flatMap((key) => byKey.get(key) ?? []);
@@ -122,30 +105,48 @@ export function MusicHubPage() {
 
   // Every model the library credits, each linked to its page where it has one.
   const models = [...new Map(items.map((i) => [i.modelId, i.modelLabel])).entries()];
+  // "Made with A, B and C.": the language joins the names, the page links them.
+  const [madeWithBefore, madeWithAfter = ""] = t.listen.madeWith.split("{models}");
+  let modelIndex = 0;
+  const modelList = listFormat.formatToParts(models.map(([, label]) => label)).map((part, i) => {
+    if (part.type === "literal") return <span key={i}>{part.value}</span>;
+    const [id, label] = models[modelIndex++];
+    const page = getModelByCatalogId(id);
+    return page ? (
+      <Link key={i} to={`/models/${page.slug}`} className="text-foreground underline underline-offset-4">
+        {label}
+      </Link>
+    ) : (
+      <span key={i} className="text-foreground">
+        {label}
+      </span>
+    );
+  });
+
+  const faqs = FAQS.map((id) => ({ id, ...t.faq.items[id] }));
 
   return (
     <MusicFrame player={player} items={items}>
       <SeoHead
-        title="Free AI music generator: songs and instrumentals | Mirli"
-        description={`Make instrumentals and songs with lyrics from a text prompt. Mirli is a free, open-source AI music generator. Hear ${MUSIC_TRACKS.length} full-length tracks, from country and reggaeton to K-pop and drift phonk, with the exact prompt behind each one.`}
+        title={t.seo.title}
+        description={fmt(t.seo.description, { count: MUSIC_TRACKS.length })}
         path="/music"
-        jsonLd={[faqJsonLd(FAQS), breadcrumbJsonLd([{ name: "Music", path: "/music" }])]}
+        jsonLd={[faqJsonLd(faqs), breadcrumbJsonLd([{ name: t.seo.breadcrumb, path: "/music" }])]}
       />
 
       <section className="grid items-center gap-10 pt-8 md:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16 lg:pt-14 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">
-          <p className="label-caps text-muted-foreground">Free · Open source · Runs on your machine</p>
-          <h1 className="mt-3 max-w-xl text-4xl leading-none text-balance sm:text-6xl">Free AI music generator</h1>
+          <p className="label-caps text-muted-foreground">{t.hero.eyebrow}</p>
+          <h1 className="mt-3 max-w-xl text-4xl leading-none text-balance sm:text-6xl">{t.hero.title}</h1>
           <p className="text-muted-foreground mt-5 max-w-lg text-base leading-relaxed sm:text-lg">
-            Describe a track and get an instrumental, or a full song that sings your lyrics. Every example comes
-            with the prompt that made it.
+            {t.hero.lede}
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Button size="lg" asChild>
-              <MarketingLink href={GENERATOR_HREF}>Generate your own</MarketingLink>
+              <MarketingLink href={GENERATOR_HREF}>{t.hero.generate}</MarketingLink>
             </Button>
             <Button size="lg" variant="ghost" asChild>
-              <Link to="/music/library">Browse the library</Link>
+              <Link to="/music/library">{t.hero.browse}</Link>
             </Button>
           </div>
         </div>
@@ -159,35 +160,24 @@ export function MusicHubPage() {
         )}
       </section>
 
-      <Section id="listen" title="Listen" more={<MoreLink to="/music/library">All {items.length} tracks</MoreLink>}>
+      <Section
+        id="listen"
+        title={t.listen.title}
+        more={<MoreLink to="/music/library">{plural(t.listen.all, items.length)}</MoreLink>}
+      >
         <SiteShelf>
           {shelf.map((item) => (
             <ShelfTile key={item.key} item={item} />
           ))}
         </SiteShelf>
         <p className="text-muted-foreground mt-5 max-w-2xl text-sm leading-relaxed">
-          Made with{" "}
-          {models.map(([id, label], i) => {
-            const page = getModelByCatalogId(id);
-            const sep = i === 0 ? "" : i === models.length - 1 ? " and " : ", ";
-            return (
-              <span key={id}>
-                {sep}
-                {page ? (
-                  <Link to={`/models/${page.slug}`} className="text-foreground underline underline-offset-4">
-                    {label}
-                  </Link>
-                ) : (
-                  <span className="text-foreground">{label}</span>
-                )}
-              </span>
-            );
-          })}
-          .
+          {madeWithBefore}
+          {modelList}
+          {madeWithAfter}
         </p>
       </Section>
 
-      <Section id="genres" title="Browse by genre">
+      <Section id="genres" title={t.genres.title}>
         <ul className="divide-border/60 border-border/60 grid grid-cols-1 divide-y border-y sm:grid-cols-2 sm:gap-x-8 sm:divide-y-0 sm:border-y-0">
           {families.map((family) => {
             const members = familyItems(family, items);
@@ -219,22 +209,22 @@ export function MusicHubPage() {
         </ul>
       </Section>
 
-      <Section id="how" title="How it works" more={<MoreLink to={MUSIC_PROMPTING_HREF}>How to prompt</MoreLink>}>
+      <Section id="how" title={t.how.title} more={<MoreLink to={MUSIC_PROMPTING_HREF}>{t.how.more}</MoreLink>}>
         <ol className="grid gap-6 sm:grid-cols-3">
-          {STEPS.map((step, i) => (
-            <li key={step.label} className="border-border/60 border-t pt-4">
+          {STEPS.map((id, i) => (
+            <li key={id} className="border-border/60 border-t pt-4">
               <p className="label-caps text-muted-foreground">0{i + 1}</p>
-              <p className="mt-2 text-base font-semibold">{step.label}</p>
-              <p className="text-muted-foreground mt-1 text-sm leading-relaxed">{step.body}</p>
+              <p className="mt-2 text-base font-semibold">{t.how.steps[id].label}</p>
+              <p className="text-muted-foreground mt-1 text-sm leading-relaxed">{t.how.steps[id].body}</p>
             </li>
           ))}
         </ol>
       </Section>
 
-      <Section id="faq" title="Questions">
+      <Section id="faq" title={t.faq.title}>
         <dl className="divide-border/60 max-w-2xl divide-y">
-          {FAQS.map((faq) => (
-            <div key={faq.question} className="py-4 first:pt-0">
+          {faqs.map((faq) => (
+            <div key={faq.id} className="py-4 first:pt-0">
               <dt className="text-base font-semibold tracking-tight">{faq.question}</dt>
               <dd className="text-muted-foreground mt-1.5 text-base leading-relaxed">{faq.answer}</dd>
             </div>
@@ -245,12 +235,12 @@ export function MusicHubPage() {
       <section className="border-border/60 mt-16 flex flex-wrap items-center justify-between gap-4 border-t pt-8">
         <p className="flex items-center gap-3 text-base">
           <MusicIcon className="text-muted-foreground size-5" aria-hidden="true" />
-          Make the next one yourself.
+          {t.closing.body}
         </p>
         <Button asChild>
           <Link to="/download">
             <SparklesIcon aria-hidden="true" />
-            Download Mirli
+            {t.closing.download}
           </Link>
         </Button>
       </section>

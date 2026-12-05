@@ -45,6 +45,15 @@ const MAC_TRAFFIC_LIGHTS_PX = 76;
 const INTERACTIVE =
   'button, a, input, textarea, select, [role="button"], [role="menuitem"], [role="tab"], [contenteditable="true"], [data-no-drag]';
 
+/** A press on empty bar space moves the window; a double press maximizes.
+ *  Shared with full-screen pages that draw their own bar (singing-voices.tsx). */
+export function startWindowDrag(event: ReactMouseEvent<HTMLElement>) {
+  if (event.button !== 0) return;
+  if ((event.target as Element).closest(INTERACTIVE)) return;
+  event.preventDefault();
+  void appWindow().then((w) => (event.detail === 2 ? w.toggleMaximize() : w.startDragging()));
+}
+
 export function WindowTitleBar() {
   const mac = desktopPlatform() === "macos";
   const open = useSidebar().state === "expanded";
@@ -56,12 +65,7 @@ export function WindowTitleBar() {
   // maximizes, the way a native title bar does. `detail` counts the clicks;
   // waiting for `dblclick` does not work, because the drag the first press
   // starts swallows the second.
-  const onMouseDown = (event: ReactMouseEvent<HTMLElement>) => {
-    if (event.button !== 0) return;
-    if ((event.target as Element).closest(INTERACTIVE)) return;
-    event.preventDefault();
-    void appWindow().then((w) => (event.detail === 2 ? w.toggleMaximize() : w.startDragging()));
-  };
+  const onMouseDown = startWindowDrag;
 
   return (
     <header
@@ -123,7 +127,7 @@ export function WindowTitleBar() {
  * Windows would ask (tauri-apps/tauri#4531). Dragging to a screen edge still
  * snaps.
  */
-function WindowButtons() {
+export function WindowButtons() {
   const maximized = useMaximized();
   // Segoe Fluent Icons ships with Windows 11 and Segoe MDL2 Assets with 10;
   // the same code points draw the caption glyphs in both. Linux has neither,

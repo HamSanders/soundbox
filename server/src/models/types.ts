@@ -40,6 +40,9 @@ export interface GenerateOptions {
   lyrics?: string | null;
   trackName?: string | null;
   edit?: EditSpec | null;
+  /** Extra per-request model options, by the family's own names (ACE-Step's
+   *  `keyscale`, `bpm`), on top of the catalogue's fixed ones. */
+  requestOptions?: Record<string, string>;
   progress?: ProgressFn;
 }
 

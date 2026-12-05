@@ -12,6 +12,7 @@
  * `/soundbox/` base on GitHub Pages.
  */
 
+import { useMessages } from "@/i18n/context";
 import { assetUrl } from "@/lib/asset-url";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +37,7 @@ export function SiteVideo({
   aspect = "video",
   className,
 }: SiteVideoProps) {
+  const t = useMessages().download.siteVideo;
   return (
     <figure className={cn("min-w-0", className)}>
       <div className="border-border/60 overflow-hidden rounded-xl border bg-dusk shadow-sm">
@@ -53,7 +55,7 @@ export function SiteVideo({
           )}
         >
           <source src={assetUrl(src)} type="video/mp4" />
-          <a href={assetUrl(src)}>Download the video</a>
+          <a href={assetUrl(src)}>{t.fallback}</a>
         </video>
       </div>
       {caption && (

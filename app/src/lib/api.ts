@@ -1274,7 +1274,8 @@ export type JobKind =
   /** Training a singing voice from its clips. */
   | "train_voice"
   /** Setting up the voice trainer's Python environment. */
-  | "install_trainer";
+  | "install_trainer"
+  | "sing";
 /** What `POST /api/transcribe` answers. */
 export interface Transcription {
   text: string;

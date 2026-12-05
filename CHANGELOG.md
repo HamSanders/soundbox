@@ -11,7 +11,7 @@ to follow [Semantic Versioning](https://semver.org/).
 - **The daily update check is counted.** mirli.app now keeps the count it always described (per day, version and platform, nothing else) in its own database table, readable by the maintainer through a token-protected `/api/counts`. What the app sends is unchanged.
 - Contact addresses on the press page and an Investors link in the site footer.
 - **A privacy page.** /docs/privacy lists every request the app makes on its own, and the home footer links to it.
-- **Singing, off for now.** Training your own singing voice (Voice Lab → Singing voices) and Convert vocals are built but hidden until they're ready. Developers can turn them on with `VITE_SING=1` (app build) and `MIRLI_SING=1` (server), which otherwise serves no trainer API. `POST /api/convert` works either way and takes new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
+- **Singing, off for now.** Training your own singing voice, Convert vocals and text to vocals are built but hidden until they're ready. Developers can turn them on with `VITE_SING=1` (app build) and `MIRLI_SING=1` (server), which otherwise serves no trainer or sing API. `POST /api/convert` works either way and takes new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
 
 ### Changed
 - **The home page leads with the agent section.** "Let your coding agent make the sounds" now comes right after the hero, and the game audio page links the Claude Code + Godot walkthrough from its sound-pass point.

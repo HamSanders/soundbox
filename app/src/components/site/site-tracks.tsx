@@ -730,7 +730,7 @@ export function SiteCollectionHeader({
           {title}
         </h1>
         <span className="readout text-muted-foreground">{log}</span>
-        {lede && <p className="text-muted-foreground mt-1 max-w-xl text-base leading-relaxed">{lede}</p>}
+        {lede && <div className="text-muted-foreground mt-1 max-w-xl text-base leading-relaxed">{lede}</div>}
         {children && <div className="flex flex-wrap items-center gap-2 pt-2">{children}</div>}
       </div>
     </header>

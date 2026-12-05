@@ -908,6 +908,8 @@ interface GenerateOptions {
   /** Run an audio-to-audio route on an existing clip instead of a plain
    *  render. The clip must already be at `spec.sample_rate`. */
   edit?: EditSpec | null;
+  /** Per-request options by the family's own names (ACE-Step's keyscale). */
+  requestOptions?: Record<string, string>;
   progress?: ProgressFn;
 }
 
@@ -1684,6 +1686,7 @@ export class AudioCppModel {
       lyrics?: string | null;
       trackName?: string | null;
       edit?: EditSpec | null;
+      requestOptions?: Record<string, string>;
     },
   ): Record<string, unknown> {
     const s = this.spec;
@@ -1697,6 +1700,7 @@ export class AudioCppModel {
     }
     const negKey = s.request_options["negative_prompt"];
     if (options.negativePrompt && negKey) requestOptions[negKey] = options.negativePrompt;
+    Object.assign(requestOptions, options.requestOptions ?? {});
 
     const body: Record<string, unknown> = { task: "gen", text: prompt };
     if (s.supports.steps !== false) {
@@ -1754,6 +1758,7 @@ export class AudioCppModel {
     lyrics: string | null,
     trackName: string | null,
     edit: EditSpec | null,
+    extraOptions: Record<string, string> = {},
   ): Promise<string[]> {
     const binary = await findBinary();
     if (binary === null) throw new ModelError("audiocpp_cli disappeared mid-generation.");
@@ -1861,6 +1866,8 @@ export class AudioCppModel {
     for (const [key, value] of Object.entries(s.request_options)) {
       if (key !== "negative_prompt") cmd.push("--request-option", `${key}=${value}`);
     }
+    // Per request (genBody's `requestOptions`): ACE-Step's keyscale, say.
+    for (const [key, value] of Object.entries(extraOptions)) cmd.push("--request-option", `${key}=${value}`);
     return cmd;
   }
 
@@ -1962,6 +1969,7 @@ export class AudioCppModel {
         options.lyrics ?? null,
         options.trackName ?? null,
         options.edit ?? null,
+        options.requestOptions ?? {},
       );
       progress?.(0.05, "Starting audio.cpp");
       const tail = await runChild(cmd, progress);

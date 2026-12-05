@@ -35,7 +35,7 @@ import { useCapabilities } from "@/lib/queries";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { DashboardPage } from "@/routes/dashboard";
-import { CALLS_ENABLED } from "@/lib/features";
+import { CALLS_ENABLED, SING_ENABLED } from "@/lib/features";
 
 /*
  * Every page but the landing one loads on first visit. As one bundle the app
@@ -231,10 +231,21 @@ function AppShellReady() {
                 what comes out of it is an input to the Script Builder rather
                 than a piece of work in it. */}
             <Route path="/voice/lab" element={<VoiceLabPage />} />
-            <Route path="/voice/singing" element={<SingingVoicesPage />} />
-            {/* Beside the Lab rather than in it: the Lab makes voices, this
-                sings an existing vocal in one of them. */}
-            <Route path="/voice/convert" element={<ConvertVocalsPage />} />
+            {/* Singing: pulled from releases until it is ready
+                (lib/features.ts); without the flag an old link lands on the
+                Lab. Convert sits beside the Lab rather than in it: the Lab
+                makes voices, Convert sings an existing vocal in one of them. */}
+            {SING_ENABLED ? (
+              <>
+              <Route path="/voice/singing" element={<SingingVoicesPage />} />
+              <Route path="/voice/convert" element={<ConvertVocalsPage />} />
+              </>
+            ) : (
+              <>
+              <Route path="/voice/singing" element={<Navigate to="/voice/lab" replace />} />
+              <Route path="/voice/convert" element={<Navigate to="/voice/lab" replace />} />
+              </>
+            )}
             <Route path="/voice/new" element={<VoiceCreatePage />} />
             <Route path="/voice/new/clone" element={<VoiceCloneCreatePage />} />
             <Route path="/voice/new/builtin" element={<VoiceBuiltinCreatePage />} />

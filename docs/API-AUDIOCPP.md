@@ -96,12 +96,18 @@ A successful response is `200 OK` with the status:
     "version": "v0.9.2",
     "path": "/home/me/.mirli/bin/audiocpp/v0.9.2/audiocpp_cli",
     "backend": "cuda",
-    "source": "managed"
+    "source": "managed",
+    "runtime_version": "0.9.2",
+    "older_than": null,
+    "previous_version": "release-0.6.1"
   },
   "models_dir": "/home/me/.mirli/models/audiocpp",
   "models_dir_default": "/home/me/.mirli/models/audiocpp",
   "install_job_id": null,
-  "env_override": null
+  "env_override": null,
+  "latest_version": "v0.9.7",
+  "update_available": true,
+  "outdated_models": []
 }
 ```
 
@@ -113,10 +119,16 @@ A successful response is `200 OK` with the status:
 | `engine.path` | string or null | The binary's path |
 | `engine.backend` | string or null | The backend detected on this machine: `metal` on macOS, `cuda` when an NVIDIA driver answers, otherwise `cpu` |
 | `engine.source` | string or null | `managed`, `env` (from `MIRLI_AUDIOCPP_BIN`) or `path` |
+| `engine.runtime_version` | string or null | The version the binary reports for `--version`, such as `0.9.7`, whatever its source. For a managed install that can't say, the version in its release tag |
+| `engine.older_than` | string or null | Set when the binary is too old to report a version: it is older than this (`0.7.3`) |
+| `engine.previous_version` | string or null | The managed version the last update replaced, kept for a rollback |
 | `models_dir` | string | The weights folder in force |
 | `models_dir_default` | string | The folder a managed install uses, so an override can be told apart |
 | `install_job_id` | string or null | The job installing the runtime right now, or `null` |
 | `env_override` | string or null | The value of `MIRLI_AUDIOCPP_BIN`, or `null` when it is not set |
+| `latest_version` | string or null | The newest audio.cpp release on GitHub. Looked up only for a managed runtime while update checks are on, and cached for 12 hours |
+| `update_available` | boolean | A managed runtime older than `latest_version` |
+| `outdated_models` | string[] | Downloaded models whose `min_runtime_version` is newer than the runtime in use |
 
 This endpoint returns only the common errors.
 
@@ -126,10 +138,14 @@ This endpoint returns only the common errors.
 
 Queues a job that downloads an `audiocpp_cli` release from GitHub, checks it
 against the release's checksums, and installs it under
-`<DATA_DIR>/bin/audiocpp/<VERSION>/`, shared by every profile. The newest
-install is the one used. With an empty body, an install already running,
-including one a model download started, is returned instead of queuing
-another. The body is optional.
+`<DATA_DIR>/bin/audiocpp/<VERSION>/`, shared by every profile. When a runtime
+is already installed, this is the update: the new version installs beside it,
+and Mirli switches to it only after `audiocpp_cli --version` and
+`audiocpp_server --version` both run. Mirli keeps the version it replaced and
+deletes older ones. A version already on disk is switched to without a
+download. With an empty body, an install already running, including one a
+model download started, is returned instead of queuing another. The body is
+optional.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
@@ -158,3 +174,21 @@ install, such as a release with no asset for this machine, fails the job:
 |---|---|
 | `403` | The server's capabilities turn `downloads` off |
 | `409` | `MIRLI_AUDIOCPP_BIN` is set, so an installed runtime would never be used. Unset it first |
+
+## Roll back the audio.cpp runtime
+
+`POST /api/models/audiocpp/engine/rollback`
+
+Switches back to the managed version the last update replaced
+(`engine.previous_version`). No body. Returns the runtime status, as
+`GET /api/models/audiocpp/runtime` does, with the switched version in
+`engine`. The next render starts the older server.
+
+```bash
+curl -X POST "http://127.0.0.1:17494/api/models/audiocpp/engine/rollback"
+```
+
+| Status | Cause |
+|---|---|
+| `403` | The server's capabilities turn `downloads` off |
+| `409` | There is no earlier version on this machine to go back to |

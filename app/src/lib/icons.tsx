@@ -70,6 +70,7 @@ import {
   GripVerticalIcon as HGripVerticalIcon,
   GuitarIcon as HGuitarIcon,
   HardDriveIcon as HHardDriveIcon,
+  HeadphonesIcon as HHeadphonesIcon,
   HelpCircleIcon as HHelpCircleIcon,
   HistoryIcon as HHistoryIcon,
   HomeIcon as HHomeIcon,
@@ -247,6 +248,7 @@ export const Grid3x3Icon = make(HGrid3x3Icon, "Grid3x3");
 export const GripVerticalIcon = make(HGripVerticalIcon, "GripVertical");
 export const GuitarIcon = make(HGuitarIcon, "Guitar");
 export const HardDriveIcon = make(HHardDriveIcon, "HardDrive");
+export const HeadphonesIcon = make(HHeadphonesIcon, "Headphones");
 export const HelpCircleIcon = make(HHelpCircleIcon, "HelpCircle");
 export const HistoryIcon = make(HHistoryIcon, "History");
 export const HomeIcon = make(HHomeIcon, "Home");

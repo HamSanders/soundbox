@@ -103,9 +103,69 @@ An ad-hoc build shows `flags=0x2(adhoc)`, without `runtime`.
 
 ### Windows
 
-An unsigned installer works, behind the SmartScreen prompt. To remove the
-prompt, get a code-signing certificate (Azure Trusted Signing is the cheapest
-current option) and configure it in Tauri's `bundle.windows.signCommand`.
+An unsigned installer works, behind the SmartScreen prompt. Signing uses
+[Azure Artifact Signing](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options)
+(formerly Trusted Signing), about $9.99 a month. Individual developers must be
+in the USA or Canada; organizations can also be in the EU or UK.
+
+1. In Azure, create an Artifact Signing account, complete identity
+   validation, and create a public-trust certificate profile.
+2. Create an App Registration and give it the **Artifact Signing Certificate
+   Profile Signer** role on the account.
+3. In the repository's GitHub settings, add these secrets and variables:
+
+   | Name | Kind | Value |
+   |---|---|---|
+   | `AZURE_CLIENT_ID` | Secret | The App Registration's client ID |
+   | `AZURE_CLIENT_SECRET` | Secret | A client secret for it |
+   | `AZURE_TENANT_ID` | Secret | Its tenant ID |
+   | `AZURE_ARTIFACT_SIGNING_ENDPOINT` | Variable | The account's region endpoint, for example `https://eus.codesigning.azure.net` |
+   | `AZURE_ARTIFACT_SIGNING_ACCOUNT` | Variable | The account name |
+   | `AZURE_ARTIFACT_SIGNING_CERTIFICATE_PROFILE` | Variable | The certificate profile name |
+
+4. Push a release tag. The workflow installs
+   [`artifact-signing-cli`](https://github.com/Levminer/artifact-signing-cli)
+   and sets it as Tauri's `bundle.windows.signCommand`, which signs the app,
+   the bundled Node unless it is signed already, and the installer.
+
+Signing doesn't clear SmartScreen at once. Reputation builds as signed
+downloads accumulate, and carries over between releases signed with the same
+identity.
+
+## Publish to the Microsoft Store
+
+The Store lists Mirli as an EXE app: it links to an installer on GitHub
+Releases instead of hosting a package. The Store doesn't sign EXE installers,
+so this needs [Windows signing](#windows) first.
+
+Once Windows signing is configured, every tagged release also attaches
+`Soundbox_<VERSION>_x64_microsoft-store-setup.exe`. It is built with
+`src-tauri/tauri.microsoftstore.conf.json`, which bundles the WebView2 runtime
+(the Store requires an offline installer) and sets a publisher name that
+differs from the product name, as the Store also requires.
+
+1. Register in [Partner Center](https://storedeveloper.microsoft.com) as an
+   individual or a company.
+2. Create a new **EXE or MSI app** and reserve the name.
+3. Set `bundle.publisher` in `src-tauri/tauri.microsoftstore.conf.json` to
+   your Partner Center publisher name, if it isn't already.
+4. In the submission's package, give the URL of the release's
+   `_microsoft-store-setup.exe` asset, and `/S` as the silent install
+   parameter.
+
+5. For each release, update the package URL to the new version's asset and
+   resubmit. Installed copies update themselves from the regular installer in
+   between.
+
+## Mac App Store
+
+There is no Mac App Store build, and the current app can't pass review.
+[App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
+2.4.5 and 2.5.2 require sandboxing, forbid downloading code that adds
+features, and forbid update mechanisms other than the App Store. Mirli
+downloads audio.cpp engines at runtime, updates itself, and keeps its data
+outside an app container. Use the notarized download from
+[macOS](#macos) instead.
 
 ## What's next
 

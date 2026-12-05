@@ -227,6 +227,12 @@ export interface Model {
   auto_installable?: boolean;
   /** Plain-language explanation shown when auto_installable is false. */
   manual_install_reason?: string | null;
+  /** audio.cpp models: the oldest runtime that runs this one (`0.7.2`).
+   *  Absent from older servers. */
+  min_runtime_version?: string | null;
+  /** The runtime in use is older than `min_runtime_version`; the status is
+   *  then "needs_runtime", and updating the runtime fixes it. */
+  runtime_outdated?: boolean;
   /** The equivalent shell command, for display and copy-to-clipboard. */
   install_command?: string | null;
   error?: string | null;
@@ -1268,7 +1274,8 @@ export type JobKind =
   /** Training a singing voice from its clips. */
   | "train_voice"
   /** Setting up the voice trainer's Python environment. */
-  | "install_trainer";
+  | "install_trainer"
+  | "sing";
 /** What `POST /api/transcribe` answers. */
 export interface Transcription {
   text: string;
@@ -1294,6 +1301,7 @@ export type FailureTopic =
   | "paging_file"
   | "backend_mismatch"
   | "runtime_missing"
+  | "runtime_outdated"
   | "disk_full"
   | "hf_gated"
   | "hf_unreachable"
@@ -1769,6 +1777,12 @@ export interface AudioCppRuntimeStatus {
     backend: string | null;
     /** "managed" is Mirli's own install; "env" and "path" are the user's. */
     source: "managed" | "env" | "path" | null;
+    /** What the binary reports (`0.9.7`). Absent on older servers. */
+    runtime_version?: string | null;
+    /** Set when the binary is too old to report its version. */
+    older_than?: string | null;
+    /** The managed version an update replaced, kept for a rollback. */
+    previous_version?: string | null;
   };
   models_dir: string;
   /** What a managed install would use, so an override can be labelled as one. */
@@ -1779,6 +1793,12 @@ export interface AudioCppRuntimeStatus {
   /** MIRLI_AUDIOCPP_BIN when set: it outranks any install, so while it names a
    *  missing file, installing would not help. Absent on older servers. */
   env_override?: string | null;
+  /** Newest audio.cpp release, when the update check is on. */
+  latest_version?: string | null;
+  /** A managed runtime older than `latest_version`. */
+  update_available?: boolean;
+  /** Downloaded models the runtime in use is too old for. */
+  outdated_models?: string[];
 }
 
 export interface MirliApi {

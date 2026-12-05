@@ -6,6 +6,8 @@ paragraphs are its lines, so a chapter also opens in the studio timeline with
 everything the studio does: trims, fades, the mixer and the device rack. Any
 text-to-speech model Mirli runs can read it, local or through an endpoint.
 
+![The audiobook editor: chapters on the left, the open chapter's paragraphs with each one's speaker and status, the Cast tab with the narrator and two characters, and the chapter timeline along the bottom](../site/public/product/app-audiobook-cast.webp)
+
 The steps below follow the order most books take: import, cast, pronounce,
 render, add beds, master, export, listen. You can do them in any order and go
 back to any of them.
@@ -143,6 +145,8 @@ paragraph", "pronounce Marlow as MAR-low", "replace Netherfield with
 Netherfield Park everywhere", "rename chapter II", "put rain under this
 chapter", "voice this chapter".
 
+![Typing a request into the Assistant tab, the plan card with two steps, Accept all, and the narrator changing to Juno in the header](../site/public/docs/gifs/audiobook-assistant.gif)
+
 It works through the same tools an agent gets over MCP (`soundbox.*`, listed
 in [MCP.md](MCP.md)), so it can do what they do and nothing else. It is shown
 the book, its chapters and characters, the open chapter's first paragraphs,
@@ -172,6 +176,8 @@ Runs are logged in the MCP activity as the "Mirli assistant" client.
 
 The **Pronounce** tab holds rules for words the model gets wrong: names,
 places, invented words.
+
+![The Pronounce tab with a rule that respells Marlow as MAR-low, beside the chapter's paragraphs](../site/public/product/app-audiobook-pronounce.webp)
 
 - An **alias** respells the word ("Hermione" → "her-MY-oh-nee"). It works on
   every model.
@@ -207,6 +213,8 @@ voice or pronunciation changed since it was read) or **locked**.
 ## Beds: music, ambience and effects
 
 The **Beds** section of a chapter's inspector puts sound under the narration.
+
+![Suggest soundscape's proposals for a chapter: an ambience bed per scene and sound effects at the paragraphs that name a sound, each to accept or reject](../site/public/product/app-audiobook-beds.webp)
 
 - **Music** and **ambience** beds play under the chapter. **SFX** play once,
   at a paragraph you choose, plus an offset.
@@ -286,6 +294,8 @@ chapter file; set its length in the book's pacing settings. **Analyze** checks
 every chapter against the ACX numbers and shows each check as pass or fail:
 RMS, peak, noise floor, room tone at each end, and file length.
 
+![The ACX check in the export dialog: each chapter's RMS, peak, noise floor and room tone marked pass, and the count of chapters that pass](../site/public/product/app-audiobook-acx.webp)
+
 Mirli can also generate opening credits, closing credits and a retail sample
 for you.
 
@@ -321,6 +331,8 @@ voiced paragraph to play from there. A book can also be published as a
 self-contained web player or a podcast RSS feed, with a checklist of what each
 store needs.
 
+![The full-screen player: cover, chapter, skips, speed and sleep timer, with the read-along text beside it highlighting the paragraph being read](../site/public/product/app-listen-player.webp)
+
 ### Explore
 
 **Explore** (the second tab in Listen) is for finding the next thing to
@@ -336,6 +348,8 @@ yet. A classic you have already added shows once, as your book. It has:
   books, each with **View all**.
 - **Filters**: genre, tags, narration (voiced, or not voiced yet), language,
   length and sort order, plus search. They apply inside a View all list too.
+
+![Explore: the Top picks carousel above rows of your books and classics to add, with the genre, tag, narration, language and length filters](../site/public/product/app-listen-explore.webp)
 
 A classic's **+** (on its cover, or **Add to library** under Top picks)
 imports the whole work with default settings and leaves you in Explore. The

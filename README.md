@@ -35,6 +35,8 @@ offline. MIT licensed.
 and get foley, game SFX, UI sounds and seamless ambience loops as WAV files.
 [Hear the samples](https://mirli.app/sfx/) · [Prompting guide](docs/GENERATING.md)
 
+<img src="site/public/docs/gifs/sfx-generate.gif" alt="Typing a creaking-door prompt on the SFX tab, clicking Generate, the take rendering at the top of the list, then playing it" width="720">
+
 **Music and songs.** Instrumentals and loops from a style prompt, or full songs
 with vocals from a lyric sheet. Extend a track, cover it in another style, or
 repaint a section. [Hear tracks](https://mirli.app/music/)
@@ -65,6 +67,13 @@ the ACX numbers and export MP3, WAV, FLAC or M4B with chapters. Listen in the
 app's own player, with read-along. An assistant in the editor turns a request
 into steps you accept or reject. [Audiobook docs](docs/AUDIOBOOKS.md)
 
+<img src="site/public/product/app-audiobook-cast.webp" alt="The audiobook editor: chapters on the left, the open chapter's paragraphs with each one's speaker and status, the Cast tab with the narrator and two characters, and the chapter timeline along the bottom" width="720">
+
+**Quality check.** Every render is checked as it is saved for silence,
+clipping and a level that is too loud, and speech is checked against its
+script when a transcription model is installed. A bad take is made once more
+with a new seed; one that fails twice is kept and labelled in the Library.
+
 **Agents, MCP and API.** An MCP server with 49 tools for Claude Code, Cursor
 and other clients, three agent skills including a full game sound pass, a local
 HTTP API, and OpenAI-compatible `/v1/audio/speech` and
@@ -83,11 +92,15 @@ endpoints if you want a hosted model too.
 </picture>
 
 <details>
-<summary><b>More screenshots</b> · library, music, sound effects, models, details, voices</summary>
+<summary><b>More screenshots</b> · studio, audiobooks, library, music, sound effects, models, voices, trash</summary>
 <br>
 
 | | |
 |---|---|
+| <img src="site/public/docs/gifs/studio-play.gif" alt="The demo trailer playing in the studio: the playhead crosses narration, dialogue, music, ambience and effects lanes while the script follows the line being read"> | <img src="site/public/docs/gifs/audiobook-assistant.gif" alt="Typing a request into the audiobook editor's Assistant tab, the plan card with two steps, Accept all, and the narrator changing to Juno"> |
+| **Studio.** Five lanes under a cast script, playing. | **Audiobook assistant.** Ask for a change, accept the plan. |
+| <img src="site/public/product/app-listen-player.webp" alt="The full-screen audiobook player: cover, chapter, skips, speed and sleep timer, with read-along text highlighting the paragraph being read"> | <img src="site/public/product/app-audiobook-acx.webp" alt="The ACX check in the audiobook export dialog: each chapter's RMS, peak, noise floor and room tone marked pass"> |
+| **Listen.** Your books, with read-along. | **ACX check.** Each chapter against the ACX numbers. |
 | <img src="site/public/product/app-library.webp" alt="The Library: kind tabs, a search box with filter pills, music, sound effects and speech in one list with their tags, licence and model, and the bottom player holding Low Tide"> | <img src="site/public/product/app-music.webp" alt="The Music page: the Create panel with model, lyrics switch, styles and tempo, beside seven tracks with their licence, model and length, and the main theme in the player"> |
 | **Library.** Every take in one list, with the player along the bottom. | **Music.** The Create panel beside the tracks it has made. |
 | <img src="site/public/product/app-sfx.webp" alt="The SFX page: a prompt box with duration, variations, seed, steps and CFG, beside ten sound effects from two models with their licence badges and lengths"> | <img src="site/public/product/app-models.webp" alt="The Models page: the Fast, Balanced, Quality and Max packs, each naming one model for sound effects, music and voice with its size"> |
@@ -96,6 +109,8 @@ endpoints if you want a hosted model too.
 | **Details.** Waveform, edits and the exact settings that made it. | **Voice Lab.** Your voices, cloned or built in, and how much each has read. |
 | <img src="site/public/product/app-voice-new.webp" alt="Voice creation: three cards, Clone from clips, Built-in voice from a model, and Import a voice file"> | <img src="site/public/product/app-voice-clone.webp" alt="Clone a voice: an upload or record area for up to five clips, a clip timer, and name, model and notes fields"> |
 | **New voice.** Clone it, pick a built-in, or import one. | **Clone.** Up to five clips of one speaker, recorded or uploaded. |
+| <img src="site/public/docs/gifs/undo-delete.gif" alt="Deleting a sound from its menu, the toast with Undo, and the sound back in the list after Undo"> | <img src="site/public/product/app-trash.webp" alt="The Trash page with a deleted audiobook, when it was deleted and the days left, and Restore and Delete forever"> |
+| **Undo.** Delete without a question; take it back from the toast. | **Trash.** Anything deleted waits 30 days. |
 
 </details>
 

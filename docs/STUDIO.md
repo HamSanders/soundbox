@@ -3,6 +3,8 @@
 Everything you build in the studio is a **story**: a saved arrangement of clips on lanes. A clip points at a sound
 in your library; editing the clip never changes the sound file.
 
+![The demo trailer playing in the Script Builder: the playhead crosses narration, dialogue, music, ambience and effects lanes while the script follows the line being read](../site/public/docs/gifs/studio-play.gif)
+
 ## Two builders, one kind of story
 
 You choose a builder when you start a story, in the **What are you making?** dialog:

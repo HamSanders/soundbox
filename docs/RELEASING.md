@@ -29,6 +29,42 @@ CI and docs. The check is advisory and doesn't block merging.
 
 The Unreleased section becomes the release notes, so write it for users.
 
+## Screens in the release notes
+
+A minor release opens its notes with a `### Screens` section: up to four
+images of what's new, before `### Added`. A patch release skips it unless a
+fix changes what people see. Add it on the release PR's branch at step 3 of
+[Cutting a release](#cutting-a-release), once the version is known.
+
+```markdown
+## [0.8.0] - 2026-12-06
+
+### Screens
+
+![Asking the audiobook assistant for two changes and accepting the plan](https://raw.githubusercontent.com/HamSanders/soundbox/v0.8.0/site/public/docs/gifs/audiobook-assistant.gif)
+
+| | |
+|---|---|
+| ![The audiobook editor with its cast](https://raw.githubusercontent.com/HamSanders/soundbox/v0.8.0/site/public/product/app-audiobook-cast.webp) | ![The Trash with Restore](https://raw.githubusercontent.com/HamSanders/soundbox/v0.8.0/site/public/product/app-trash.webp) |
+| **Audiobooks.** Cast, voice, master, export. | **Trash.** 30 days to change your mind. |
+
+### Added
+```
+
+- **Absolute URLs, pinned to the tag.** The section is copied into the GitHub
+  Release as it is, and a release body can't resolve a relative path.
+  `raw.githubusercontent.com/HamSanders/soundbox/vX.Y.Z/...` exists from the
+  moment the tag does, and keeps showing that version's screens later.
+- **Images from the repo, never pasted in.** Take them with
+  `scripts/capture-media.mjs` (stills) or `--gifs` (clips) so they come from
+  the mock app's demo data: no real library, names, emails or paths. Merge the
+  PR that adds them before the release PR, so the tag includes them.
+- **One GIF at most**, under about 3 MB. Stills as WebP.
+- **Alt text says what's on screen**, the way the docs do; a caption under a
+  pair is a label, not a sentence.
+- Use the same images in the docs pages and the README, and point the release
+  at them rather than making release-only copies.
+
 ## Versions
 
 [Semantic Versioning](https://semver.org/), while the version is 0.x:
@@ -75,6 +111,8 @@ of the release PR (step 2 below).
    packaging (the bundled Node, audio.cpp, signing).
 3. **Review the notes** in the PR. Edit `CHANGELOG.md` on the PR branch if
    needed: that section becomes the GitHub Release text.
+   For a minor release, add the
+   [Screens](#screens-in-the-release-notes) section here.
 4. **Merge the PR.** **Tag release** sees a version with no tag, tags the
    merge commit `vX.Y.Z`, and starts **Release** on the tag. That builds the
    installers again and attaches them to a draft GitHub Release with the

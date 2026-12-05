@@ -7,7 +7,7 @@ import { markdownDocs } from "./plugins/markdown";
 import { blogFeed } from "./plugins/blog-feed";
 import { sharedPublicFiles } from "./plugins/shared-public";
 import { notFoundPage } from "./plugins/not-found";
-import { writeCrawlerFiles } from "./plugins/crawlers";
+import { devMarkdownVersions, writeCrawlerFiles } from "./plugins/crawlers";
 import { writeSitemap } from "./plugins/sitemap";
 import { sfxSampleFacts } from "./plugins/sfx-sample-facts";
 import { developerFacts } from "./plugins/developer-facts";
@@ -112,6 +112,8 @@ export default defineConfig({
     ]),
     // 404.html for static hosts, with links that carry the base path.
     notFoundPage(),
+    // /developers/index.md and /docs/<slug>/index.md under `vite dev`.
+    devMarkdownVersions(),
   ],
   resolve: {
     /**

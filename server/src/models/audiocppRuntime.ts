@@ -217,6 +217,8 @@ export class AudioCppRuntime {
   /** Cached negative result, so a machine without management doesn't pay a
    *  spawn-and-time-out on every status refresh. Cleared by `reconfigure()`. */
   private unavailable: UnavailableReason | null = null;
+  /** Set by `binaryChanged()`: the running process is an older binary. */
+  private stale = false;
 
   /**
    * Forget what we learned about the binary.
@@ -228,6 +230,17 @@ export class AudioCppRuntime {
   async reconfigure(): Promise<void> {
     this.unavailable = null;
     await this.stop();
+  }
+
+  /**
+   * The runtime was updated (or rolled back). Unlike `reconfigure()` this does
+   * not stop the server on the spot: a render in progress finishes on the old
+   * binary, and the next request starts the new one. Resident models reload
+   * themselves there, the same as after an idle stop.
+   */
+  binaryChanged(): void {
+    this.unavailable = null;
+    this.stale = true;
   }
 
   async capability(): Promise<ManagementCapability> {
@@ -267,6 +280,10 @@ export class AudioCppRuntime {
     modelsRoot: string,
     backend: string | null,
   ): Promise<RunningServer | null> {
+    if (this.stale) {
+      this.stale = false;
+      if (this.running) await this.stop();
+    }
     if (this.running && this.running.modelsRoot === modelsRoot) {
       this.lastUsed = Date.now();
       return this.running;

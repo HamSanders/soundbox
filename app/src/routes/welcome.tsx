@@ -257,7 +257,7 @@ function Hero() {
 /* ------------------------------------------------------------ what it makes */
 
 /**
- * A quiet beat between the hero and the studio: one plain line and a row of
+ * A quiet beat between agents and the studio: one plain line and a row of
  * chips. The hero already plays one of each kind of sound, so this only says
  * what Mirli makes and hands off: the first three chips are links to the
  * pages that cover each in full, the rest are plain facts. It used to be three
@@ -600,6 +600,14 @@ function Footer() {
               </Link>
             </li>
             <li>
+              <a
+                href="mailto:investors@mirli.app"
+                className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
+              >
+                Investors
+              </a>
+            </li>
+            <li>
               <Link
                 to="/docs/privacy"
                 className="hover:text-foreground focus-visible:ring-ring rounded focus-visible:ring-2 focus-visible:outline-none"
@@ -690,9 +698,9 @@ export function WelcomePage() {
       <main id="main">
         <Hero />
 
+        <ForAgents />
         <WhatItMakes />
         <Studio />
-        <ForAgents />
         <Compare />
         <Questions />
         <Download />

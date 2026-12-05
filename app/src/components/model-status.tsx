@@ -28,11 +28,17 @@ const DOT: Record<ModelStatus, string> = {
   error: "text-danger",
 };
 
+/** "Runtime missing" would be wrong for a runtime that is there but too old. */
+const OUTDATED_LABEL = "Needs update";
+
 export function ModelStatusPill({
   status,
+  runtimeOutdated,
   className,
 }: {
   status: ModelStatus;
+  /** The model's `runtime_outdated`: relabels needs_runtime. */
+  runtimeOutdated?: boolean;
   className?: string;
 }) {
   return (
@@ -48,11 +54,11 @@ export function ModelStatusPill({
         data-live={status === "downloading" || status === "loaded" || undefined}
         aria-hidden="true"
       />
-      {LABEL[status]}
+      {modelStatusLabel(status, runtimeOutdated)}
     </span>
   );
 }
 
-export function modelStatusLabel(status: ModelStatus): string {
-  return LABEL[status];
+export function modelStatusLabel(status: ModelStatus, runtimeOutdated?: boolean): string {
+  return status === "needs_runtime" && runtimeOutdated ? OUTDATED_LABEL : LABEL[status];
 }

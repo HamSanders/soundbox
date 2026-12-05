@@ -2,7 +2,7 @@
 title: "ElevenLabs is expensive, so I listened to 28 voice models"
 description: I ran the same two scripts through 28 voice models. ElevenLabs costs about 80× the cheapest one and doesn't sound 80× better. The clips are here.
 date: 2026-11-21
-author: Mirli
+author: Anthony Saviano
 tags: [voice, tts, research]
 image: /blog/do-you-need-elevenlabs.jpg
 ---

@@ -14,6 +14,7 @@ to follow [Semantic Versioning](https://semver.org/).
 - **Singing, off for now.** Training your own singing voice, Convert vocals and text to vocals are built but hidden until they're ready. Developers can turn them on with `VITE_SING=1` (app build) and `MIRLI_SING=1` (server), which otherwise serves no trainer or sing API. `POST /api/convert` works either way and takes new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
 
 ### Changed
+- **A sound's page has the same header as a music track's or a voice's:** a squircle cover as tall as the words beside it, the kicker, title, details line, prompt and actions. The extra play button above the waveform is gone; the waveform player plays.
 - **The home page leads with the agent section.** "Let your coding agent make the sounds" now comes right after the hero, and the game audio page links the Claude Code + Godot walkthrough from its sound-pass point.
 - **The home page, /mcp and the press kit mention the agent skills,** including the full game sound pass, and link the Claude Code + Godot walkthrough.
 - **Music track pages say "a rented 24 GB GPU"** for the tracks that weren't rendered on the desktop card.

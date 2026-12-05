@@ -31,8 +31,11 @@ to follow [Semantic Versioning](https://semver.org/).
 - Contact addresses on the press page and an Investors link in the site footer.
 - **A privacy page.** /docs/privacy lists every request the app makes on its own, and the home footer links to it.
 - **Singing, off for now.** Training your own singing voice, Convert vocals and text to vocals are built but hidden until they're ready. Developers can turn them on with `VITE_SING=1` (app build) and `MIRLI_SING=1` (server), which otherwise serves no trainer or sing API. `POST /api/convert` works either way and takes new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
+- **Every render is checked before you hear it.** Mirli now listens for silent, clipped and blown-out renders as it saves them. If a take comes back silent or clipped, it makes it once more with a new seed. If that one fails too, it keeps it and labels it "Silent", "Clipped", "Garbled" or "Too loud" in the Library and the Studio. Agents see the same report as `quality` on generate and get_sound results.
+- **Speech is checked against its script.** With a transcription model (Qwen3-ASR) installed, Mirli transcribes each spoken line on the CPU and compares it with what you wrote. A line that comes back garbled gets a second take, the same as a silent one.
 
 ### Changed
+- **Loudness normalising now stops at -1 dBTP.** Before, a loud, peaky sound could be normalised to within 0.1 dB of full scale, then clip once it was made into an MP3 or played in a browser. Those sounds now come out up to about a decibel quieter.
 - **Every MCP tool says whether it only reads, adds, or changes data.** The 27 tools now carry MCP annotations (`readOnlyHint`, `destructiveHint`), so an agent client can run lookups without asking and ask before a delete. The stdio bridge's six tools carry the same ones.
 - **A sound's page has the same header as a music track's or a voice's:** a squircle cover as tall as the words beside it, the kicker, title, details line, prompt and actions. The extra play button above the waveform is gone; the waveform player plays.
 - **The home page leads with the agent section.** "Let your coding agent make the sounds" now comes right after the hero, and the game audio page links the Claude Code + Godot walkthrough from its sound-pass point.

@@ -26,6 +26,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { GripVerticalIcon, PauseIcon, PlayIcon, SearchIcon } from "@/lib/icons";
 
+import { QualityBadge } from "@/components/quality-badge";
 import { Button } from "@/components/ui/button";
 import { PeakScrubber } from "@/components/peak-scrubber";
 import { Input } from "@/components/ui/input";
@@ -94,6 +95,7 @@ function Row({
       >
         {sound.name}
       </Link>
+      <QualityBadge qa={sound.qa} compact />
       {playing && (
         <PeakScrubber
           peaks={sound.peaks}

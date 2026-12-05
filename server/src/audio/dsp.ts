@@ -551,6 +551,91 @@ function biquad(c: Biquad, x: Float64Array): Float64Array {
   return y;
 }
 
+// ------------------------------------------------------------- true peak
+
+const OVERSAMPLE = 4;
+const HALF_TAPS = 8; // taps either side of the interpolated point, per phase
+
+/**
+ * Polyphase coefficients for 4x interpolation: phase p (1..3) estimates the
+ * value at n + p/4 from x[n-HALF_TAPS+1 .. n+HALF_TAPS]. Kaiser-windowed sinc
+ * (beta 8), cut off at the original Nyquist. Phase 0 is the sample itself.
+ */
+const PHASES: Float64Array[] = (() => {
+  const besselI0 = (x: number): number => {
+    let sum = 1;
+    let term = 1;
+    for (let k = 1; k < 30; k++) {
+      term *= (x / (2 * k)) ** 2;
+      sum += term;
+    }
+    return sum;
+  };
+  const beta = 8;
+  const span = HALF_TAPS; // window half-width in input samples
+  const out: Float64Array[] = [];
+  for (let p = 1; p < OVERSAMPLE; p++) {
+    const frac = p / OVERSAMPLE;
+    const c = new Float64Array(2 * HALF_TAPS);
+    let norm = 0;
+    for (let k = 0; k < 2 * HALF_TAPS; k++) {
+      const t = k - (HALF_TAPS - 1) - frac; // distance from the target point
+      const sinc = t === 0 ? 1 : Math.sin(Math.PI * t) / (Math.PI * t);
+      const w = Math.abs(t) >= span ? 0 : besselI0(beta * Math.sqrt(1 - (t / span) ** 2)) / besselI0(beta);
+      c[k] = sinc * w;
+      norm += c[k];
+    }
+    for (let k = 0; k < c.length; k++) c[k] /= norm; // unity gain at DC
+    out.push(c);
+  }
+  return out;
+})();
+
+/**
+ * True peak as a linear amplitude: the largest of the samples and of the
+ * 4x-interpolated points between them.
+ *
+ * Only gaps where either neighbouring sample is within 6 dB of the sample
+ * peak are interpolated; a point between two samples both under half the
+ * peak cannot plausibly exceed the peak, and skipping them keeps a
+ * three-minute stereo render to a few milliseconds.
+ */
+export function truePeak(audio: Audio): number {
+  let peak = 0;
+  for (const ch of audio) for (let n = 0; n < ch.length; n++) peak = Math.max(peak, Math.abs(ch[n]!));
+  if (peak === 0) return 0;
+  const near = peak * 0.5;
+  let best = peak;
+  for (const ch of audio) {
+    const len = ch.length;
+    for (let n = 0; n + 1 < len; n++) {
+      if (Math.abs(ch[n]!) < near && Math.abs(ch[n + 1]!) < near) continue;
+      for (const c of PHASES) {
+        let acc = 0;
+        for (let k = 0; k < c.length; k++) {
+          const i = n - (HALF_TAPS - 1) + k;
+          if (i >= 0 && i < len) acc += c[k]! * ch[i]!;
+        }
+        const a = Math.abs(acc);
+        if (a > best) best = a;
+      }
+    }
+  }
+  return best;
+}
+
+/** Peak ceiling for loudness normalisation, in dBTP: the EBU R128 limit. */
+export const TRUE_PEAK_CEILING_DB = -1;
+
+/** Turn the audio down, if needed, so its true peak sits at or under `ceilingDb`. */
+export function limitTruePeak(audio: Audio, ceilingDb = TRUE_PEAK_CEILING_DB): Audio {
+  const tp = truePeak(audio);
+  const ceiling = 10 ** (ceilingDb / 20);
+  if (tp <= ceiling) return audio;
+  const scale = ceiling / tp;
+  return audio.map((ch) => ch.map((v) => v * scale));
+}
+
 // ----------------------------------------------------------------- peaks
 
 /**
@@ -640,27 +725,54 @@ export interface ProcessResult {
   channels: number;
 }
 
+export interface ProcessOptions {
+  trim?: boolean;
+  normalizeLufs?: number | null;
+}
+
+/**
+ * The post chain without the write: trim, normalise, clip.
+ *
+ * Split out so a render can be checked (see ./qa.ts) between processing and
+ * writing, and re-rendered without a file ever reaching the library.
+ *
+ * Normalising also holds the true peak to -1 dBTP, the EBU R128 ceiling. A
+ * sample-peak ceiling alone let inter-sample peaks through, which clip once
+ * the file is encoded to MP3 or resampled by a browser.
+ */
+export function processAudio(
+  audio: RawAudio | Audio,
+  sampleRate: number,
+  options: ProcessOptions = {},
+): Audio {
+  const { trim = true, normalizeLufs = -16.0 } = options;
+  let a = toChannelsFirst(audio);
+  if (trim) a = trimSilence(a, sampleRate);
+  if (normalizeLufs !== null && normalizeLufs !== undefined) {
+    a = limitTruePeak(normalizeLoudness(a, sampleRate, normalizeLufs));
+  }
+  return clip(a);
+}
+
+/** Write audio that has already been through `processAudio`. */
+export function writeProcessed(audio: Audio, sampleRate: number, path: string): ProcessResult {
+  const sizeBytes = writeWav(path, audio, sampleRate);
+  return {
+    sizeBytes,
+    durationS: frameCount(audio) / sampleRate,
+    peaks: computePeaks(audio),
+    channels: audio.length,
+  };
+}
+
 /** Full post chain. */
 export function processAndWrite(
   audio: RawAudio | Audio,
   sampleRate: number,
   path: string,
-  options: { trim?: boolean; normalizeLufs?: number | null } = {},
+  options: ProcessOptions = {},
 ): ProcessResult {
-  const { trim = true, normalizeLufs = -16.0 } = options;
-  let a = toChannelsFirst(audio);
-  if (trim) a = trimSilence(a, sampleRate);
-  if (normalizeLufs !== null && normalizeLufs !== undefined) {
-    a = normalizeLoudness(a, sampleRate, normalizeLufs);
-  }
-  a = clip(a);
-  const sizeBytes = writeWav(path, a, sampleRate);
-  return {
-    sizeBytes,
-    durationS: frameCount(a) / sampleRate,
-    peaks: computePeaks(a),
-    channels: a.length,
-  };
+  return writeProcessed(processAudio(audio, sampleRate, options), sampleRate, path);
 }
 
 /** How long one MP3 transcode may run before it is killed. Minutes of WAV

@@ -11,6 +11,7 @@
  * the Python server has already been migrated to it, so the two agree on disk.
  */
 
+import type { AudioQa } from "./audio/qa.js";
 import { randomUUID } from "node:crypto";
 
 import BetterSqlite3 from "better-sqlite3";
@@ -321,6 +322,8 @@ interface SoundRow {
   artwork: string | null;
   /** The saved Voice that read this sound, or null — see `Sound.voice_id`. */
   voice_id: string | null;
+  /** JSON of the quality check's report, or null — see `Sound.qa`. */
+  qa: string | null;
   /** When it went to the trash, or null. */
   deleted_at: string | null;
 }
@@ -571,6 +574,9 @@ export class Database {
       "ALTER TABLE sounds ADD COLUMN edit_options TEXT",
       "ALTER TABLE sounds ADD COLUMN artwork TEXT",
       "ALTER TABLE sounds ADD COLUMN voice_id TEXT",
+      // The automatic quality check's report, as JSON (audio/qa.ts). Null for
+      // every sound made before the check, which reads as "not checked".
+      "ALTER TABLE sounds ADD COLUMN qa TEXT",
       "ALTER TABLE voices ADD COLUMN artwork TEXT",
       // A trained singing voice's state, as JSON (TrainedVoiceInfo). Null for
       // every other kind.
@@ -670,8 +676,8 @@ export class Database {
              lyrics, track_name, edit, edit_options,
              duration_s, seed, steps, cfg, sample_rate, channels, filename,
              peaks, favorite, name, size_bytes, session_id, project_id,
-             source, client, parent_id, voice_id)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+             source, client, parent_id, voice_id, qa)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       ).run(
         s.id,
         s.created_at,
@@ -699,6 +705,7 @@ export class Database {
         s.client ?? null,
         s.parent_id ?? null,
         s.voice_id ?? null,
+        s.qa ? JSON.stringify(s.qa) : null,
       );
       this.setTags(s.id, s.tags);
       if (s.session_id) {
@@ -2455,6 +2462,7 @@ function rowToSound(row: SoundRow, tags: string[]): Sound {
     parent_id: row.parent_id,
     artwork: row.artwork ? `/artwork/${row.artwork}` : null,
     voice_id: row.voice_id,
+    qa: row.qa ? (JSON.parse(row.qa) as AudioQa) : null,
     deleted_at: row.deleted_at ?? null,
   };
 }

@@ -267,11 +267,12 @@ const UNSPACED = /[぀-ヿ㐀-鿿豈-﫿฀-๿가-힯]/;
  * says differently from how they are written. Bracketed stage directions
  * ("[laughs]", "<whisper>") are not spoken at all; numbers are spoken as
  * words ("2026" read as "twenty twenty-six"), so a token with a digit is
- * dropped from both sides rather than counted as a miss.
+ * dropped from both sides rather than counted as a miss. A bracket is at most
+ * 200 characters, so a line full of unclosed "[" stays linear.
  */
 export function werTokens(text: string): string[] {
   const clean = text
-    .replace(/\[[^\]]*\]|<[^>]*>|\{[^}]*\}/g, " ")
+    .replace(/\[[^\]]{0,200}\]|<[^>]{0,200}>|\{[^}]{0,200}\}/g, " ")
     .toLowerCase()
     .normalize("NFKC")
     .replace(/[’']/g, "")

@@ -9,7 +9,7 @@
  * (`app/src/routes/audiobooks.tsx`), which is the shelf inside the running
  * app.
  *
- * The same two rules as `voices.tsx` and `studio-marketing.tsx`:
+ * The same two rules as `voices/hub.tsx` and `studio-marketing.tsx`:
  *
  * 1. **No query hooks.** Prerendered, with no backend behind it.
  * 2. **No overselling.** Every claim traces to the code or the user guide

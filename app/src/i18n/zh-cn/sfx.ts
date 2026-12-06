@@ -10,6 +10,8 @@ const sfx: Messages["sfx"] = {
     browse: "浏览",
     learn: "学习",
     howToPrompt: "如何写提示词",
+    library: "资源库",
+    soundLibrary: "音效库",
     cta: {
       title: "自己做一个",
       body: "这里的每条提示词都可以复制、修改，再重新生成。",

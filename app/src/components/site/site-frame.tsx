@@ -28,6 +28,7 @@ import { getCategory } from "@/content/sfx/categories";
 import { isPublished } from "@/content/sfx/types";
 import { trackBySlug } from "@/content/music/tracks";
 import { familyBySlug } from "@/content/music/families";
+import { agentBySlug } from "@/content/voices/clips";
 import { useMessages } from "@/i18n/context";
 import type { Messages } from "@/i18n/en";
 import { splitLocale } from "@/i18n/locales";
@@ -39,7 +40,18 @@ export interface Crumb {
   to: string;
 }
 
-/** Where a /sfx or /music path sits, as the app's header names a page. */
+const VOICE_PAGE_NAMES: Record<string, string> = {
+  cast: "The cast",
+  scripts: "Scripts",
+  api: "API",
+  narration: "Narration",
+  assistants: "Assistants",
+  characters: "Characters",
+  conversations: "Conversations",
+  languages: "Languages",
+};
+
+/** Where a /sfx, /music or /voices path sits, as the app's header names a page. */
 function siteCrumbs(pathname: string, m: Messages): Crumb[] {
   const parts = pathname.replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
   const [root, slug, leaf] = parts;
@@ -64,7 +76,17 @@ function siteCrumbs(pathname: string, m: Messages): Crumb[] {
     if (track) trail.push({ label: track.title, to: `/music/${track.slug}` });
     return trail;
   }
-  if (root === "voices") return [{ label: "Voices", to: "/voices" }];
+  if (root === "voices") {
+    // English-only pages, so English names. Kept in step with the routes
+    // under app/src/routes/voices/ (the sections' names are VOICE_SECTIONS').
+    const trail: Crumb[] = [{ label: "Voices", to: "/voices" }];
+    const name = slug ? VOICE_PAGE_NAMES[slug] : undefined;
+    if (!name) return trail;
+    trail.push({ label: name, to: `/voices/${slug}` });
+    const agent = slug === "cast" && leaf ? agentBySlug(leaf) : undefined;
+    if (agent) trail.push({ label: agent.name, to: `/voices/cast/${agent.slug}` });
+    return trail;
+  }
   return [];
 }
 

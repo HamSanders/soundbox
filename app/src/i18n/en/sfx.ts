@@ -12,6 +12,9 @@ export default {
     browse: "Browse",
     learn: "Learn",
     howToPrompt: "How to prompt",
+    /** The rail heading and link for the browsable sound library (/sfx/library, English only). */
+    library: "Library",
+    soundLibrary: "Sound library",
     cta: {
       title: "Make your own",
       body: "Every prompt here is yours to copy, edit and generate again.",

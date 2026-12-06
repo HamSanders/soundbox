@@ -10,6 +10,8 @@ const sfx: Messages["sfx"] = {
     browse: "Explorar",
     learn: "Aprender",
     howToPrompt: "Como escrever o prompt",
+    library: "Biblioteca",
+    soundLibrary: "Biblioteca de sons",
     cta: {
       title: "Crie o seu",
       body: "Todo prompt daqui é seu para copiar, editar e gerar de novo.",

@@ -25,8 +25,19 @@ import { MUSIC_FAMILIES, MIN_FAMILY_TRACKS, familySize } from "@/content/music/f
 import { gameMusic } from "@/content/sfx/game-music";
 import { SfxCategoryPage } from "@/routes/sfx/category";
 import { SfxSamplePage } from "@/routes/sfx/sample";
+import { SfxLibraryHubPage } from "@/routes/sfx/library-hub";
+import { SfxLibraryListPage } from "@/routes/sfx/library-list";
+import { SfxLibraryLicencePage } from "@/routes/sfx/library-licence";
+import { SfxLibrarySoundPage, librarySoundLoader } from "@/routes/sfx/library-sound";
+import { libraryStaticPaths } from "@/content/sfx/library";
 import { StudioMarketingPage } from "@/routes/studio-marketing";
-import { VoicesPage } from "@/routes/voices";
+import { VoicesPage } from "@/routes/voices/hub";
+import { VoicesCastPage } from "@/routes/voices/cast";
+import { VoicesVoicePage } from "@/routes/voices/voice";
+import { VoicesSectionPage } from "@/routes/voices/section";
+import { VoicesApiPage, VoicesScriptsPage } from "@/routes/voices/guide";
+import { VOICE_SECTIONS } from "@/routes/voices/shared";
+import { VOICE_AGENTS } from "@/content/voices/clips";
 import { ModelsHubPage } from "@/routes/models-hub";
 import { ModelsDetailPage } from "@/routes/models-detail";
 import { SFX_CATEGORIES } from "@/content/sfx/categories";
@@ -55,6 +66,35 @@ const pages: RouteRecord[] = [
     path: "sfx",
     Component: SfxHubPage,
     entry: "../app/src/routes/sfx/hub.tsx",
+  },
+  {
+    // The sound library on R2. Ranked above `sfx/:slug` by its static
+    // segment; the hub and the subcategory pages come from the index
+    // snapshot (scripts/sync-sfx-library.ts), the items load in the browser.
+    path: "sfx/library",
+    Component: SfxLibraryHubPage,
+    entry: "../app/src/routes/sfx/library-hub.tsx",
+  },
+  {
+    path: "sfx/library/licence",
+    Component: SfxLibraryLicencePage,
+    entry: "../app/src/routes/sfx/library-licence.tsx",
+  },
+  {
+    path: "sfx/library/:category/:slug",
+    Component: SfxLibraryListPage,
+    entry: "../app/src/routes/sfx/library-list.tsx",
+    getStaticPaths: libraryStaticPaths,
+  },
+  {
+    // One page per sound. The sound list is megabytes, so it is only ever
+    // imported here and in the loader, both build-time only, which keeps
+    // it out of every chunk the browser loads (content/sfx/library-sounds.ts).
+    path: "sfx/library/:category/:slug/:sound",
+    Component: SfxLibrarySoundPage,
+    entry: "../app/src/routes/sfx/library-sound.tsx",
+    loader: librarySoundLoader,
+    getStaticPaths: async () => (await import("@/content/sfx/library-sounds")).librarySoundStaticPaths(),
   },
   {
     path: "sfx/:slug",
@@ -123,12 +163,42 @@ const pages: RouteRecord[] = [
     entry: "../app/src/routes/studio-marketing.tsx",
   },
   {
-    // The voice pitch: one-off reads, stories with per-speaker lines, the
-    // Voice Lab, and the honest state of the voice catalog. Like /studio,
-    // one page with nothing dynamic under it.
+    // The voice landing page: the cast, the uses, the licence note and the
+    // questions. The rest of what used to be one long page has its own
+    // routes below; old anchors (/voices#scripts) are redirected by the hub.
     path: "voices",
     Component: VoicesPage,
-    entry: "../app/src/routes/voices.tsx",
+    entry: "../app/src/routes/voices/hub.tsx",
+  },
+  {
+    path: "voices/cast",
+    Component: VoicesCastPage,
+    entry: "../app/src/routes/voices/cast.tsx",
+  },
+  {
+    // One page per cast member.
+    path: "voices/cast/:slug",
+    Component: VoicesVoicePage,
+    entry: "../app/src/routes/voices/voice.tsx",
+    getStaticPaths: () => VOICE_AGENTS.map((a) => `voices/cast/${a.slug}`),
+  },
+  {
+    path: "voices/scripts",
+    Component: VoicesScriptsPage,
+    entry: "../app/src/routes/voices/guide.tsx",
+  },
+  {
+    path: "voices/api",
+    Component: VoicesApiPage,
+    entry: "../app/src/routes/voices/guide.tsx",
+  },
+  {
+    // One page per use (narration, assistants, ...). Ranked below the
+    // static voices/* routes above by its dynamic segment.
+    path: "voices/:section",
+    Component: VoicesSectionPage,
+    entry: "../app/src/routes/voices/section.tsx",
+    getStaticPaths: () => VOICE_SECTIONS.map((s) => `voices/${s.slug}`),
   },
   {
     // Marketing content about the five models Mirli runs locally.

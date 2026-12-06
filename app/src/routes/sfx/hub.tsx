@@ -21,6 +21,7 @@ import { Link } from "react-router-dom";
 import {
   Gamepad2Icon,
   GaugeIcon,
+  LibraryIcon,
   PlayIcon,
   SlidersHorizontalIcon,
   SparklesIcon,
@@ -139,6 +140,10 @@ function railGroups(t: SfxMessages): SiteRailGroup[] {
         label: t.groups[GROUP_KEYS[group]],
         icon: GROUP_ICONS[group],
       })),
+    },
+    {
+      heading: t.rail.library,
+      links: [{ href: "/sfx/library/", label: t.rail.soundLibrary, icon: LibraryIcon }],
     },
     {
       heading: t.rail.learn,
@@ -280,6 +285,9 @@ export function SfxHubPage() {
                 </Button>
                 <Button size="lg" variant="ghost" asChild>
                   <a href="#collections">{t.hero.browse}</a>
+                </Button>
+                <Button size="lg" variant="ghost" asChild>
+                  <Link to="/sfx/library">{t.rail.soundLibrary}</Link>
                 </Button>
               </div>
             </div>

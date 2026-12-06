@@ -39,10 +39,11 @@ def crop_to(im: Image.Image, ratio: float) -> Image.Image:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--keep", action="store_true", help="keep the source PNGs")
+    parser.add_argument("--glob", default="*.png", help='which PNGs to process, e.g. "lib-*.png"')
     args = parser.parse_args()
 
     OG.mkdir(exist_ok=True)
-    pngs = sorted(COVERS.glob("*.png"))
+    pngs = sorted(COVERS.glob(args.glob))
     before = after = 0
     for png in pngs:
         im = Image.open(png).convert("RGB")

@@ -36,6 +36,7 @@ to follow [Semantic Versioning](https://semver.org/).
 - Contact addresses on the press page and an Investors link in the site footer.
 - **A privacy page.** /docs/privacy lists every request the app makes on its own, and the home footer links to it.
 - **Singing, off for now.** Training your own singing voice, Convert vocals and text to vocals are built but hidden until they're ready. Developers can turn them on with `VITE_SING=1` (app build) and `MIRLI_SING=1` (server), which otherwise serves no trainer or sing API. `POST /api/convert` works either way and takes new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
+- **A sound library on mirli.app.** /sfx/library has thousands of ready-made sound effects to browse by category, play, and download as MP3, free for commercial use under the Mirli Sound Licence. Every sound has its own page with its prompt.
 - **Every render is checked before you hear it.** Mirli now listens for silent, clipped and blown-out renders as it saves them. If a take comes back silent or clipped, it makes it once more with a new seed. If that one fails too, it keeps it and labels it "Silent", "Clipped", "Garbled" or "Too loud" in the Library and the Studio. Agents see the same report as `quality` on generate and get_sound results.
 - **Speech is checked against its script.** With a transcription model (Qwen3-ASR) installed, Mirli transcribes each spoken line on the CPU and compares it with what you wrote. A line that comes back garbled gets a second take, the same as a silent one.
 

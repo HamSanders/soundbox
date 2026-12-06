@@ -10,6 +10,8 @@ const sfx: Messages["sfx"] = {
     browse: "둘러보기",
     learn: "알아보기",
     howToPrompt: "프롬프트 쓰는 법",
+    library: "라이브러리",
+    soundLibrary: "사운드 라이브러리",
     cta: {
       title: "직접 만들어 보세요",
       body: "여기 있는 모든 프롬프트는 자유롭게 복사하고 고쳐서 다시 생성할 수 있습니다.",

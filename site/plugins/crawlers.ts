@@ -200,7 +200,7 @@ export function writeCrawlerFiles(
   const PRODUCT = ["", "download/", "mcp/", "studio/", "voices/", "audiobooks/", "models/", "sfx/", "music/", "press/", "blog/"];
   const optional = all.filter(
     (p) =>
-      /^(sfx|models|music|blog)\/[^/]+\/$/.test(p.rel) ||
+      /^(sfx|models|music|voices|blog)\/[^/]+\/$/.test(p.rel) ||
       (/^[^/]+\/$/.test(p.rel) &&
         !PRODUCT.includes(p.rel) &&
         !["developers/", "docs/"].includes(p.rel)),

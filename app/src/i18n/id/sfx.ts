@@ -10,6 +10,8 @@ const sfx: Messages["sfx"] = {
     browse: "Jelajahi",
     learn: "Pelajari",
     howToPrompt: "Cara menulis prompt",
+    library: "Pustaka",
+    soundLibrary: "Pustaka suara",
     cta: {
       title: "Buat sendiri",
       body: "Setiap prompt di sini bebas Anda salin, ubah, dan buat ulang.",

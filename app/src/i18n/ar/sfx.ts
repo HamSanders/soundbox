@@ -10,6 +10,8 @@ const sfx: Messages["sfx"] = {
     browse: "تصفّح",
     learn: "تعلّم",
     howToPrompt: "كيف تكتب الوصف",
+    library: "المكتبة",
+    soundLibrary: "مكتبة الأصوات",
     cta: {
       title: "اصنع صوتك",
       body: "كل وصف هنا متاح لك لتنسخه وتعدّله وتولّده من جديد.",

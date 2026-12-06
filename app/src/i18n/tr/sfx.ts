@@ -10,6 +10,8 @@ const sfx: Messages["sfx"] = {
     browse: "Göz at",
     learn: "Öğren",
     howToPrompt: "İstem nasıl yazılır",
+    library: "Kütüphane",
+    soundLibrary: "Ses kütüphanesi",
     cta: {
       title: "Kendinizinkini yapın",
       body: "Buradaki her istemi kopyalayabilir, düzenleyebilir ve yeniden üretebilirsiniz.",

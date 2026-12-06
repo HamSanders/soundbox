@@ -10,6 +10,8 @@ const sfx: Messages["sfx"] = {
     browse: "Duyệt",
     learn: "Tìm hiểu",
     howToPrompt: "Cách viết prompt",
+    library: "Thư viện",
+    soundLibrary: "Thư viện âm thanh",
     cta: {
       title: "Tự tạo âm thanh",
       body: "Mọi prompt ở đây đều có thể chép, sửa và tạo lại.",

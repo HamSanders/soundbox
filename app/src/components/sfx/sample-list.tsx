@@ -84,6 +84,45 @@ export function sampleQueue(categorySlug: string, samples: SfxSample[]): SiteTra
   );
 }
 
+/** A row's segmented switch between takes of one sound: by model here, by
+ *  take number on the sound library's one-shots. */
+export function TakeChips({
+  options,
+  selected,
+  onSelect,
+  label,
+}: {
+  options: { key: string; label: string; title?: string }[];
+  selected: string;
+  onSelect: (key: string) => void;
+  label: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className="mt-1 flex flex-wrap gap-1">
+      {options.map((o) => {
+        const on = o.key === selected;
+        return (
+          <button
+            key={o.key}
+            type="button"
+            aria-pressed={on}
+            title={o.title}
+            onClick={() => onSelect(o.key)}
+            className={cn(
+              "label-caps h-5 rounded-sm px-1.5 whitespace-nowrap ring-1 ring-inset transition-colors outline-none focus-visible:ring-2",
+              on
+                ? "bg-foreground text-background ring-foreground"
+                : "text-muted-foreground ring-border hover:text-foreground hover:ring-foreground/40",
+            )}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Segmented switch between a sample's takes, one button per model. */
 function TakeSwitch({
   takes,
@@ -98,28 +137,15 @@ function TakeSwitch({
 }) {
   const t = useMessages().tracks.samples;
   return (
-    <div role="group" aria-label={fmt(t.otherModel, { title })} className="mt-1 flex flex-wrap gap-1">
-      {takes.map((take) => {
-        const on = take.slug === selected.slug;
-        return (
-          <button
-            key={take.slug}
-            type="button"
-            aria-pressed={on}
-            title={modelName(take.model)}
-            onClick={() => onSelect(take)}
-            className={cn(
-              "label-caps h-5 rounded-sm px-1.5 whitespace-nowrap ring-1 ring-inset transition-colors outline-none focus-visible:ring-2",
-              on
-                ? "bg-foreground text-background ring-foreground"
-                : "text-muted-foreground ring-border hover:text-foreground hover:ring-foreground/40",
-            )}
-          >
-            {shortModelName(take.model)}
-          </button>
-        );
-      })}
-    </div>
+    <TakeChips
+      label={fmt(t.otherModel, { title })}
+      options={takes.map((t) => ({ key: t.slug, label: shortModelName(t.model), title: modelName(t.model) }))}
+      selected={selected.slug}
+      onSelect={(key) => {
+        const take = takes.find((t) => t.slug === key);
+        if (take) onSelect(take);
+      }}
+    />
   );
 }
 

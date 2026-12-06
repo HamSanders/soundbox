@@ -10,6 +10,8 @@ const sfx: Messages["sfx"] = {
     browse: "探す",
     learn: "学ぶ",
     howToPrompt: "プロンプトの書き方",
+    library: "ライブラリ",
+    soundLibrary: "サウンドライブラリ",
     cta: {
       title: "自分で作る",
       body: "ここにあるプロンプトはどれも、コピーして書き換え、生成し直せます。",

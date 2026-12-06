@@ -19,12 +19,12 @@ Model weights are downloaded from the **Models** page on first use.
 | macOS | `.dmg`: `aarch64` for Apple silicon, `x64` for Intel |
 | Linux (x64) | `Soundbox_<VERSION>_amd64.AppImage`, or a `.deb` for Debian and Ubuntu |
 
-The installers are not signed yet, so the first launch asks for confirmation:
+From 0.8.0 the macOS app is signed and notarized. The Windows installer is not signed yet, so its first launch asks for confirmation:
 
 | System | First launch |
 |---|---|
 | Windows | SmartScreen says it "protected your PC". **More info > Run anyway** starts the app. |
-| macOS | The app is ad-hoc signed but not notarized, so macOS refuses the first open. **System Settings > Privacy & Security** shows a note about `Soundbox` (the bundle keeps that name for now) with **Open Anyway**. |
+| macOS | Opens normally from 0.8.0. Older versions were not notarized: **System Settings > Privacy & Security** shows a note about `Soundbox` with **Open Anyway**. |
 | Linux | The AppImage must be made executable. The `.deb` installs with `apt`. |
 
 If macOS says the app is "damaged", the download's quarantine flag is the
@@ -125,7 +125,7 @@ The server's own daily version check is separate; see
 
 ## Known gaps
 
-- **No code signing yet.** How to turn it on is in
+- **No Windows code signing yet.** How to turn it on is in
   [Sign the installers](./DESKTOP-BUILD.md#sign-the-installers).
 - **Linux is unverified.** Releases include an AppImage and a `.deb` for x64,
   but they have not been run on a real desktop before release. There is no

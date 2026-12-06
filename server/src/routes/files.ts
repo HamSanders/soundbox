@@ -3,13 +3,16 @@
  */
 
 import { createReadStream, statSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, extname, join } from "node:path";
 
 import type { FastifyInstance } from "fastify";
 
 import { transcodeMp3 } from "../audio/dsp.js";
 import type { Config } from "../config.js";
 import { FORMAT_FALLBACK_HEADER, HttpError, strQuery } from "./helpers.js";
+
+/** Generated art is PNG; shipped portraits are WebP or JPEG. */
+const ARTWORK_TYPES: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" };
 
 function isFile(path: string): boolean {
   try {
@@ -65,7 +68,7 @@ export function registerFiles(app: FastifyInstance, config: Config): void {
     const src = join(config.paths.artwork, filename);
     if (!isFile(src)) throw new HttpError(404, "Artwork not found");
     return reply
-      .header("Content-Type", "image/png")
+      .header("Content-Type", ARTWORK_TYPES[extname(filename).toLowerCase()] ?? "image/png")
       .header("Content-Length", statSync(src).size)
       .header("Cache-Control", "public, max-age=31536000, immutable")
       .send(createReadStream(src));

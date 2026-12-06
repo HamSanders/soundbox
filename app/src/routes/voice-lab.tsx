@@ -85,6 +85,7 @@ import {
   qk,
 } from "@/lib/queries";
 import { SING_ENABLED } from "@/lib/features";
+import { VOICE_MODEL_NAMES, type VoiceModelId } from "@/content/voices/clips";
 import type { Job, Model, Voice } from "@/lib/api";
 import { voiceReferenceError } from "@/lib/voice-reference";
 
@@ -594,7 +595,18 @@ export function VoiceLabPage() {
     [models.data],
   );
   const modelName = (voice: Voice) =>
-    voice.model_id ? (modelsById.get(voice.model_id)?.name ?? null) : null;
+    voice.model_id
+      ? (modelsById.get(voice.model_id)?.name ??
+        VOICE_MODEL_NAMES[voice.model_id as VoiceModelId] ??
+        null)
+      : null;
+  /** Not on disk, or not even offered yet: the starters arrive before their
+   *  models do. Waits for the model list so a load doesn't flash "Install". */
+  const modelMissing = (voice: Voice) => {
+    if (!voice.model_id || !models.data) return false;
+    const m = modelsById.get(voice.model_id);
+    return !m || !isReady(m);
+  };
 
   const tabs: VoiceKindTab[] = useMemo(
     () => [
@@ -780,6 +792,7 @@ export function VoiceLabPage() {
                 key={voice.id}
                 voice={voice}
                 modelName={modelName(voice)}
+                modelMissing={modelMissing(voice)}
                 selected={detailId === voice.id}
                 onOpen={() => setDetailId(voice.id)}
                 menu={<VoiceMenu voice={voice} />}
@@ -799,6 +812,7 @@ export function VoiceLabPage() {
                 key={voice.id}
                 voice={voice}
                 modelName={modelName(voice)}
+                modelMissing={modelMissing(voice)}
                 selected={detailId === voice.id}
                 onOpen={() => setDetailId(voice.id)}
                 actions={

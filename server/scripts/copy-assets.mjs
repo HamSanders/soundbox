@@ -30,6 +30,9 @@ const ASSETS = [
   "models/audiocpp_model_params.json",
   "audiobook/classics/classics.json",
   "calls/builtin/santa.jpg",
+  ...["juno", "atlas", "wren", "otis", "sol", "pip", "dex", "marisol"].map((s) => `voices/starters/${s}.webp`),
+  "voices/starters/wren.wav",
+  "voices/starters/otis.wav",
 ];
 
 for (const rel of ASSETS) {

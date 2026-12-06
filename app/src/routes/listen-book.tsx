@@ -150,12 +150,12 @@ export function ListenBookPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="lg" onClick={listen} disabled={!playable}>
+            <Button data-tour="lb-listen" size="lg" onClick={listen} disabled={!playable}>
               <PlayIcon className="fill-current" />
               {started ? `Resume · ${formatLength(remaining)} left` : "Listen"}
             </Button>
             {m.sample && (
-              <Button size="lg" variant="outline" onClick={preview}>
+              <Button data-tour="lb-preview" size="lg" variant="outline" onClick={preview}>
                 <HeadphonesIcon />
                 Preview
               </Button>
@@ -220,7 +220,7 @@ export function ListenBookPage() {
             </section>
           )}
 
-          <section className="space-y-3">
+          <section className="space-y-3" data-tour="lb-toc">
             <h2 className="font-heading text-lg font-semibold">Table of contents</h2>
             <ol className="divide-border border-border divide-y rounded-md border">
               {chapters.map((c, i) => (
@@ -252,7 +252,7 @@ export function ListenBookPage() {
           </section>
 
           {m.bookmarks.length > 0 && (
-            <section className="space-y-3">
+            <section className="space-y-3" data-tour="lb-bookmarks">
               <h2 className="font-heading text-lg font-semibold">Bookmarks and notes</h2>
               <BookmarkList
                 manifest={m}

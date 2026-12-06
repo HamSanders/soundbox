@@ -299,7 +299,7 @@ export function LibraryPage({ category }: { category?: LibraryCategory }) {
         <CollectionHeader project={project} sounds={items} />
       ) : (
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="max-w-2xl">
+          <div className="max-w-2xl" data-tour="lib-header">
             <h1 className="font-heading text-3xl font-semibold tracking-tight">{title}</h1>
             <p className="text-muted-foreground mt-1 text-base leading-relaxed">
               {data && (
@@ -453,7 +453,7 @@ export function LibraryPage({ category }: { category?: LibraryCategory }) {
             />
           ))}
           {items.length > 0 && (
-            <ul aria-label="Sounds" className="@container -mx-2 grid gap-px">
+            <ul data-tour="lib-sounds" aria-label="Sounds" className="@container -mx-2 grid gap-px">
           {items.map((sound, i) => (
             <SoundCard
               key={sound.id}

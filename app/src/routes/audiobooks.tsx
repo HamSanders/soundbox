@@ -105,7 +105,7 @@ export function AudiobooksPage() {
       {!projectId && <ListenTabs />}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          <h1 data-tour="abs-header" className="font-heading text-2xl font-semibold tracking-tight">
             {project ? project.name : "Audiobooks"}
           </h1>
           {projectId && (
@@ -129,11 +129,11 @@ export function AudiobooksPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={openClassics}>
+          <Button data-tour="abs-classics" variant="outline" onClick={openClassics}>
             <LibraryIcon />
             Classics
           </Button>
-          <Button variant="outline" onClick={() => setImporting(true)}>
+          <Button data-tour="abs-import" variant="outline" onClick={() => setImporting(true)}>
             <FileUpIcon />
             Import manuscript
           </Button>
@@ -145,7 +145,7 @@ export function AudiobooksPage() {
       </div>
 
       {all.length >= FILTER_THRESHOLD && (
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
+        <div data-tour="abs-filters" className="flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
           <FilterChip<Status>
             label="Status"
             value={f.status}

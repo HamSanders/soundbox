@@ -111,7 +111,7 @@ function Row({ item }: { item: TrashItem }) {
           {" · "}deleted {formatRelative(item.deleted_at)}, {daysLeft(item)}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1" data-tour="trash-actions">
         <Button
           size="sm"
           variant="outline"
@@ -142,7 +142,7 @@ export function TrashPage() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+        <div data-tour="trash-header">
           <h1 className="font-heading text-2xl font-semibold tracking-tight">Trash</h1>
           <p className="text-muted-foreground text-sm">
             Sounds, sessions and audiobooks you delete stay here for {days} days, then are deleted for good.
@@ -175,7 +175,7 @@ export function TrashPage() {
           Things you delete come here first, so you can bring them back.
         </EmptyState>
       ) : (
-        <ul className="bg-card border-border/70 rounded-xl border px-3" aria-label="Deleted items">
+        <ul data-tour="trash-list" className="bg-card border-border/70 rounded-xl border px-3" aria-label="Deleted items">
           {items.map((item) => (
             <Row key={`${item.kind}:${item.id}`} item={item} />
           ))}

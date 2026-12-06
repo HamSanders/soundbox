@@ -126,7 +126,7 @@ export function ListenPage() {
     <div className="space-y-6">
       <ListenTabs />
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-heading mr-auto text-2xl font-semibold tracking-tight">Listen</h1>
+        <h1 data-tour="ln-header" className="font-heading mr-auto text-2xl font-semibold tracking-tight">Listen</h1>
         <div className="relative w-full sm:w-64">
           <SearchIcon className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
           <Input
@@ -140,7 +140,7 @@ export function ListenPage() {
       </div>
 
       {all.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
+        <div data-tour="ln-filters" className="flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
           <FilterChip
             label="Genre"
             value={genre}
@@ -218,7 +218,7 @@ export function ListenPage() {
           </section>
         )
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-8" data-tour="ln-shelves">
           <Shelf title="Continue listening" books={continuing} />
           <Shelf title="Recently finished" books={finished} />
           {/* Every book, newest first, so one with no genre, series or progress still shows. */}

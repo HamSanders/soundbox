@@ -30,6 +30,7 @@ function MiniPlayer() {
   return (
     <div
       role="region"
+      data-tour="ln-mini"
       aria-label="Audiobook player"
       className="bg-card text-card-foreground border-border fixed right-4 bottom-[calc(var(--dock-h,0px)+1rem)] z-40 w-[min(30rem,calc(100vw-2rem))] overflow-hidden rounded-xl border shadow-lg"
     >

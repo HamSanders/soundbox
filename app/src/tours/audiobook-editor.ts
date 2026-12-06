@@ -1,21 +1,15 @@
 /** The audiobook editor, in the order you use it: text, voices, render, export. */
 
-import { audiobookApi } from "@/lib/audiobook-api";
-
+import { isBookEditor, recentBookEditor } from "./start";
 import type { Tour } from "./types";
 
 export const audiobookEditorTour: Tour = {
   id: "audiobook-editor",
   title: "The audiobook editor",
   summary: "Chapters, voices for each character, rendering and export.",
-  since: "Unreleased",
-  at: (pathname) => /^\/audiobooks\/[^/]+$/.test(pathname),
-  // The most recently edited book, or the shelf when there is none yet.
-  start: async () => {
-    const books = await audiobookApi.listBooks().catch(() => []);
-    const recent = [...books].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
-    return recent ? `/audiobooks/${encodeURIComponent(recent.id)}` : "/audiobooks";
-  },
+  since: "0.8.0",
+  at: isBookEditor,
+  start: recentBookEditor,
   needs: "Start or import a book, and the tour begins when it opens.",
   steps: [
     {
@@ -38,14 +32,14 @@ export const audiobookEditorTour: Tour = {
     },
     {
       target: "ab-inspector",
-      click: "ab-tab-cast",
+      click: ["ab-side-inspector", "ab-tab-cast"],
       title: "A voice for each character",
       body: "Detect the speakers in the text, then give each one a voice. Type in a voice list to search it by name or model.",
       side: "left",
     },
     {
       target: "ab-inspector",
-      click: "ab-tab-pronounce",
+      click: ["ab-side-inspector", "ab-tab-pronounce"],
       title: "Names said right",
       body: "Add a name or an invented word and how to say it. The rule applies everywhere the word appears in the book.",
       side: "left",

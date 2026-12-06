@@ -258,7 +258,7 @@ export function BedsPanel({ bookId, chapterId }: { bookId: string; chapterId: st
   const [adding, setAdding] = useState(false);
 
   return (
-    <section className="border-border/60 space-y-3 border-t px-4 py-4" aria-label="Beds">
+    <section data-tour="ab-beds" className="border-border/60 space-y-3 border-t px-4 py-4" aria-label="Beds">
       <div className="flex min-h-6 items-center justify-between gap-2">
         <h4 className="label-caps text-muted-foreground">Beds{beds.data?.length ? ` · ${beds.data.length}` : ""}</h4>
         <div className="flex items-center gap-0.5">
@@ -270,7 +270,7 @@ export function BedsPanel({ bookId, chapterId }: { bookId: string; chapterId: st
           )}
           <Popover open={adding} onOpenChange={setAdding}>
             <PopoverTrigger asChild>
-              <Button size="xs" variant="ghost">
+              <Button data-tour="ab-beds-add" size="xs" variant="ghost">
                 <PlusIcon />
                 Add
               </Button>

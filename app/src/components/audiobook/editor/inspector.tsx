@@ -223,7 +223,9 @@ export function Inspector({
   return (
     <Tabs defaultValue="inspect" className="flex min-h-0 flex-1 flex-col gap-0">
       <TabsList className="mx-4 mt-3 w-auto">
-        <TabsTrigger value="inspect">Inspect</TabsTrigger>
+        <TabsTrigger value="inspect" data-tour="ab-tab-inspect">
+          Inspect
+        </TabsTrigger>
         <TabsTrigger value="cast" data-tour="ab-tab-cast">
           Cast
         </TabsTrigger>

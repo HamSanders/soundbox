@@ -16,7 +16,7 @@ const TABS = [
 
 export function ListenTabs() {
   return (
-    <nav aria-label="Audiobooks" className="bg-muted inline-flex rounded-lg p-0.5">
+    <nav data-tour="ln-tabs" aria-label="Audiobooks" className="bg-muted inline-flex rounded-lg p-0.5">
       {TABS.map((t) => (
         <NavLink
           key={t.to}

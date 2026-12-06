@@ -19,9 +19,10 @@ export interface TourStep {
   side?: "top" | "right" | "bottom" | "left";
   /**
    * A `data-tour` name to click before the step shows, for a target that is
-   * behind a tab. It is clicked only if it is not already selected.
+   * behind a tab; several are clicked in order (a panel, then a tab in it).
+   * Each is clicked only if it is not already selected.
    */
-  click?: string;
+  click?: string | string[];
 }
 
 export interface Tour {

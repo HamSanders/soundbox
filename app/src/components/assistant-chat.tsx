@@ -421,6 +421,7 @@ export function AssistantChat({
         )}
       >
         <div
+          data-tour="assist-input"
           className={cn(
             "flex items-end gap-2",
             !inset && "border-border bg-card rounded-2xl border p-2 shadow-sm",

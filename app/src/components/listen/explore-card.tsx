@@ -86,6 +86,7 @@ export function ExploreCard({
       </button>
       {onAddClassic && (
         <Button
+          data-tour="ex-add"
           size="icon-sm"
           variant={addState ? "secondary" : "default"}
           aria-label={addState === "added" ? `${item.title} is in your library` : `Add ${item.title} to your library`}

@@ -9,10 +9,29 @@
  * first time someone lands on a page it can run on.
  */
 
+import { audiobookAssistantTour } from "./audiobook-assistant";
+import { audiobookBedsTour } from "./audiobook-beds";
 import { audiobookEditorTour } from "./audiobook-editor";
+import { audiobookExportTour } from "./audiobook-export";
+import { audiobookImportTour } from "./audiobook-import";
+import { listenExploreTour, listenPlayerTour, listenShelfTour } from "./listen";
+import { qualityCheckTour } from "./quality-check";
+import { trashTour } from "./trash";
 import type { Tour } from "./types";
 
-export const TOURS: Tour[] = [audiobookEditorTour];
+/** Newest first; within a version, in the order you would use them. */
+export const TOURS: Tour[] = [
+  audiobookImportTour,
+  audiobookEditorTour,
+  audiobookBedsTour,
+  audiobookAssistantTour,
+  audiobookExportTour,
+  listenShelfTour,
+  listenPlayerTour,
+  listenExploreTour,
+  qualityCheckTour,
+  trashTour,
+];
 
 export function tourById(id: string): Tour | undefined {
   return TOURS.find((t) => t.id === id);

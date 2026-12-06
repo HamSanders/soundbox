@@ -46,14 +46,19 @@ export function useStartTour() {
   };
 }
 
-/** Wait until the first thing a tour points at is on screen (the page and its data have loaded). */
+/**
+ * Wait until the first thing a tour points at is on screen (the page and its
+ * data have loaded): its target, or a tab that opens it.
+ */
 function whenReady(tour: Tour, timeoutMs = 8000): Promise<boolean> {
-  const first = tour.steps.find((s) => s.target)?.target;
-  if (!first) return Promise.resolve(true);
+  const step = tour.steps.find((s) => s.target);
+  if (!step) return Promise.resolve(true);
+  const clicks = step.click === undefined ? [] : Array.isArray(step.click) ? step.click : [step.click];
+  const names = [step.target!, ...clicks];
   const started = Date.now();
   return new Promise((resolve) => {
     const tick = () => {
-      if (document.querySelector(`[data-tour="${first}"]`)) resolve(true);
+      if (names.some((n) => document.querySelector(`[data-tour="${n}"]`))) resolve(true);
       else if (Date.now() - started > timeoutMs) resolve(false);
       else window.setTimeout(tick, 150);
     };
@@ -73,6 +78,7 @@ export function TourRunner() {
       if (cancelled) return;
       useTourStore.getState().setPending(null);
       if (ok) void runTour(tour);
+      else toast(tour.title, { description: tour.needs });
     });
     return () => {
       cancelled = true;
@@ -128,7 +134,7 @@ export function WhatsNew() {
         </PopoverTrigger>
         <PopoverContent side="right" align="end" className="w-80 gap-0 p-0">
           <p className="label-caps text-muted-foreground px-4 pt-3 pb-1">Walkthroughs</p>
-          <div className="px-4">
+          <div className="max-h-[min(32rem,70vh)] overflow-y-auto px-4">
             <TourList
               tours={TOURS}
               onStart={(t) => {
@@ -176,13 +182,15 @@ export function WhatsNewDialog() {
             Short walkthroughs of what changed. You can take them later from What&apos;s new in the sidebar.
           </DialogDescription>
         </DialogHeader>
-        <TourList
-          tours={shown ?? []}
-          onStart={(t) => {
-            setShown(null);
-            void start(t);
-          }}
-        />
+        <div className="-mx-6 max-h-[55vh] overflow-y-auto px-6">
+          <TourList
+            tours={shown ?? []}
+            onStart={(t) => {
+              setShown(null);
+              void start(t);
+            }}
+          />
+        </div>
         <DialogFooter className="sm:justify-between">
           <Button variant="ghost" asChild>
             <a href={CHANGELOG_URL} target="_blank" rel="noreferrer noopener">

@@ -768,6 +768,11 @@ h1 {
  * shadow, the log face for the step count, and ink buttons. The class is set
  * in tours/run.ts.
  * ------------------------------------------------------------------------ */
+/* A control that only shows on hover (Explore's add button) shows while a tour points at it. */
+.driver-active-element[data-tour] {
+  opacity: 1 !important;
+}
+
 .driver-popover.mirli-tour {
   background: var(--popover);
   color: var(--popover-foreground);

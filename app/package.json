@@ -1,7 +1,7 @@
 {
   "name": "app",
   "private": true,
-  "version": "0.7.3",
+  "version": "0.8.0",
   "license": "MIT",
   "homepage": "https://github.com/HamSanders/soundbox#readme",
   "bugs": {
@@ -59,7 +59,7 @@
     "cross-env": "^10.1.0",
     "oxlint": "^1.96.0",
     "shadcn": "^4.23.1",
-    "typescript": "~6.0.2",
+    "typescript": "^6.0.3",
     "vite": "^8.4.1"
   }
 }

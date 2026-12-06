@@ -42,6 +42,8 @@ In the row's **⋯** menu, select **Rename**, **Add to favourites**,
 without asking. A message appears with an **Undo** button for a few seconds.
 After that, see [Restore from the Trash](#restore-from-the-trash).
 
+![Deleting Glass shatter from its ⋯ menu, the toast with Undo, and the sound back in the list after Undo](../site/public/docs/gifs/undo-delete.gif)
+
 Deleting a session in the sidebar works the same way, and takes the sounds
 made in it along.
 
@@ -82,6 +84,8 @@ includes things an AI agent deleted over MCP, which show no **Undo** message.
 2. Click **Restore** on an entry. It comes back as it was: a session with its
    sounds, an audiobook with its chapters and voiced audio.
 
+![The Trash page with a deleted audiobook, when it was deleted and the days left, and its Restore and Delete forever buttons](../site/public/product/app-trash.webp)
+
 After 30 days an item is deleted for good, with its file.
 
 > [!WARNING]
@@ -90,6 +94,18 @@ After 30 days an item is deleted for good, with its file.
 > timeline in the studio can't be moved to the Trash or deleted for good;
 > Mirli names the story that uses it, so take the sound off that timeline
 > first. Deleting a sound for good never deletes a clip derived from it.
+
+## Spot a failed take
+
+Mirli checks every render as it is saved: silence, clipping, a level that is
+too loud, and, for speech with a transcription model installed, words that
+don't match the script. A silent or clipped take is made once more with a new
+seed. If that one fails too, Mirli keeps it and labels it in the list.
+
+![Two rows of the SFX list: Coin pickup, and Thunder crack with a red Clipped label before its model name](../site/public/docs/making/docs-making-quality.webp)
+
+The label is **Silent**, **Clipped**, **Garbled** or **Too loud**. Hover it for
+what the check found, then generate the sound again.
 
 ## Back up your library
 

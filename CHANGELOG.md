@@ -6,8 +6,13 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-05
+
 ### Added
+
+- **Starter voices.** Voice Lab opens with the cast from the website's voices page: Juno, Atlas, Sol, Pip and Marisol on Kokoro, Wren and Otis cloned on Chatterbox from CC0 speakers, and Dex on Chatterbox Turbo, each with its portrait and marked **Starter**. A starter whose model isn't installed says so and links to **Models**. They are added once, also on upgrade; delete one and it stays deleted.
 - **Walkthroughs.** The first time a new version opens, a **What's new** dialog lists short guided tours of what changed; the same list stays under **What's new** in the sidebar, and a new tour is offered once the first time you open the page it covers. Starting a tour from anywhere takes you to the page it needs and starts it there. The first one walks through the audiobook editor: chapters, voices for each character, pronunciation, rendering, the timeline and export. A book's **⋯** menu has **Take the tour** as well.
+- **A tour for each new feature.** What's new has ten walkthroughs: starting a book from a manuscript or a classic, the audiobook editor, beds and the suggested soundscape, the editor's assistant, export and the ACX check, Listen, the player, Explore, the quality check on every render, and Undo with the trash. A tour that can't run yet (no voiced book, the prompt assistant off) says what it needs instead of doing nothing.
 - **Audiobooks.** Build a book from chapters and paragraphs at **Audiobooks**: each chapter is a script you can also open in the studio timeline, each paragraph shows whether it is voiced, unvoiced, stale or locked, and characters give paragraphs their own voices. Each voice reads on the model it was made on, shown beside it in the pickers (pin an older clone to one in Voice Lab under Edit → Reads on); a single paragraph can be read on another model under Advanced. Find and replace works across the whole book and leaves locked paragraphs alone. The API is under `/api/audiobooks`.
 - **Filter and sort the audiobook library.** The Audiobooks page has one row of filters, like a reading app's shelf: status (not started, in progress, voiced), type (novels, novellas, short stories, poetry, children's), genre, length and language, with counts, plus a sort (recently edited or added, title, author, shortest first, oldest first, most voiced) and search. A book's type comes from the classic it was started from or a form genre it carries, and books added from the classics now keep the catalogue's genres. Listen and Explore have a one-row header with the Your shelf and Explore tabs at the top right, and their shelf rows page sideways with arrow buttons instead of a scrollbar.
 - **Undo instead of "Are you sure?".** Deleting a sound (from its card or its page), a project, a voice or a custom endpoint no longer asks first: it disappears at once and a toast offers **Undo** for eight seconds, and the delete is only sent when the toast closes (or the window does). Restoring a book version, clearing the Hugging Face token and running setup again work the same way. Ctrl+Z (Cmd+Z) undoes the newest toast when the page has no undo of its own. Removing a track in the studio or a lane in a chapter's timeline no longer asks either: Undo on the toast, or Ctrl+Z, puts the lane back where it was with its settings and clips. Deleting a chapter in the audiobook editor removes it from the list at once and only sends the delete (which takes its voiced audio) when the toast closes, so Undo or Ctrl+Z in the editor brings it back as it was. In Explore, a classic's **+** adds it to your library without leaving the page, with **Open** and **Undo** on the toast; Add to library in its details does the same instead of jumping to the new book.
@@ -32,8 +37,11 @@ to follow [Semantic Versioning](https://semver.org/).
 - **A privacy page.** /docs/privacy lists every request the app makes on its own, and the home footer links to it.
 - **Singing, off for now.** Training your own singing voice, Convert vocals and text to vocals are built but hidden until they're ready. Developers can turn them on with `VITE_SING=1` (app build) and `MIRLI_SING=1` (server), which otherwise serves no trainer or sing API. `POST /api/convert` works either way and takes new options: `semitones`, `strength`, `model_voice`, `isolate_vocals`.
 - **A sound library on mirli.app.** /sfx/library has thousands of ready-made sound effects to browse by category, play, and download as MP3, free for commercial use under the Mirli Sound Licence. Every sound has its own page with its prompt.
+- **Every render is checked before you hear it.** Mirli now listens for silent, clipped and blown-out renders as it saves them. If a take comes back silent or clipped, it makes it once more with a new seed. If that one fails too, it keeps it and labels it "Silent", "Clipped", "Garbled" or "Too loud" in the Library and the Studio. Agents see the same report as `quality` on generate and get_sound results.
+- **Speech is checked against its script.** With a transcription model (Qwen3-ASR) installed, Mirli transcribes each spoken line on the CPU and compares it with what you wrote. A line that comes back garbled gets a second take, the same as a silent one.
 
 ### Changed
+- **Loudness normalising now stops at -1 dBTP.** Before, a loud, peaky sound could be normalised to within 0.1 dB of full scale, then clip once it was made into an MP3 or played in a browser. Those sounds now come out up to about a decibel quieter.
 - **Every MCP tool says whether it only reads, adds, or changes data.** The 27 tools now carry MCP annotations (`readOnlyHint`, `destructiveHint`), so an agent client can run lookups without asking and ask before a delete. The stdio bridge's six tools carry the same ones.
 - **A sound's page has the same header as a music track's or a voice's:** a squircle cover as tall as the words beside it, the kicker, title, details line, prompt and actions. The extra play button above the waveform is gone; the waveform player plays.
 - **The home page leads with the agent section.** "Let your coding agent make the sounds" now comes right after the hero, and the game audio page links the Claude Code + Godot walkthrough from its sound-pass point.
@@ -516,7 +524,8 @@ Initial public release, MIT-licensed. Everything below is new.
   `SOUNDBOX_ALLOWED_HOSTS`), and requires JSON or an `X-Soundbox` header on
   mutating API requests.
 
-[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.7.3...HEAD
+[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/HamSanders/soundbox/compare/v0.7.3...v0.8.0
 [0.7.3]: https://github.com/HamSanders/soundbox/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/HamSanders/soundbox/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/HamSanders/soundbox/compare/v0.7.0...v0.7.1

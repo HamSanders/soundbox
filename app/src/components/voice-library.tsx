@@ -11,6 +11,7 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { LayoutGridIcon, ListIcon, PauseIcon, PlayIcon } from "@/lib/icons";
 
 import { Badge } from "@/components/ui/badge";
@@ -163,11 +164,30 @@ function AvatarButton({
   );
 }
 
+/** The website's cast, saved on first launch (server voices/starters.ts). */
+const isStarter = (voice: Voice) => voice.id.startsWith("starter-");
+
 function KindPill({ voice }: { voice: Voice }) {
   return (
     <Badge variant="outline" className="readout">
-      {voice.kind === "clone" ? "Clone" : "Built-in"}
+      {isStarter(voice) ? "Starter" : voice.kind === "clone" ? "Clone" : "Built-in"}
     </Badge>
+  );
+}
+
+/** The model a voice reads on, or where to get it when it isn't installed. */
+function ModelLabel({ voice, modelName, missing }: { voice: Voice; modelName: string | null; missing?: boolean }) {
+  const name = modelName ?? voice.model_id ?? "any model";
+  if (!missing) return <>{name}</>;
+  return (
+    <Link
+      to="/models"
+      onClick={(e) => e.stopPropagation()}
+      className="relative z-10 text-warn underline-offset-4 hover:underline"
+      title={`${name} isn't installed`}
+    >
+      Install {name}
+    </Link>
   );
 }
 
@@ -184,12 +204,14 @@ function readsLabel(voice: Voice): string {
 export function VoiceTile({
   voice,
   modelName,
+  modelMissing,
   selected,
   onOpen,
   menu,
 }: {
   voice: Voice;
   modelName: string | null;
+  modelMissing?: boolean;
   selected: boolean;
   onOpen: () => void;
   menu: ReactNode;
@@ -248,7 +270,7 @@ export function VoiceTile({
       <div className="flex min-w-0 items-start gap-1">
         <div className="min-w-0 flex-1">
           <p className="readout truncate" title={voice.model_id ?? undefined}>
-            {modelName ?? voice.model_id ?? "any model"}
+            <ModelLabel voice={voice} modelName={modelName} missing={modelMissing} />
           </p>
           <p className="text-muted-foreground truncate text-xs" title={voice.notes ?? undefined}>
             {voice.notes || (voice.kind === "builtin" ? voice.voice_id : null) || readsLabel(voice)}
@@ -293,12 +315,14 @@ export function VoiceTableHeader() {
 export function VoiceRow({
   voice,
   modelName,
+  modelMissing,
   selected,
   onOpen,
   actions,
 }: {
   voice: Voice;
   modelName: string | null;
+  modelMissing?: boolean;
   selected: boolean;
   onOpen: () => void;
   actions: ReactNode;
@@ -335,7 +359,7 @@ export function VoiceRow({
           {/* On narrow screens the columns fold into this line. */}
           <span className="readout @2xl:hidden">
             {" · "}
-            {voice.kind === "clone" ? "clone" : "built-in"} · {readsLabel(voice)}
+            {isStarter(voice) ? "starter" : voice.kind === "clone" ? "clone" : "built-in"} · {readsLabel(voice)}
           </span>
         </p>
       </div>
@@ -343,7 +367,7 @@ export function VoiceRow({
         <KindPill voice={voice} />
       </span>
       <span className="readout text-muted-foreground hidden truncate @2xl:block" title={voice.model_id ?? undefined}>
-        {modelName ?? voice.model_id ?? "any model"}
+        <ModelLabel voice={voice} modelName={modelName} missing={modelMissing} />
       </span>
       <span className="readout text-muted-foreground hidden text-right tabular-nums @2xl:block">
         {voice.read_count ?? 0}

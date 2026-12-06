@@ -326,6 +326,7 @@ export function AudiobookPage() {
                   key={tab}
                   type="button"
                   role="tab"
+                  data-tour={`ab-side-${tab}`}
                   aria-selected={side === tab}
                   className={cn(
                     "rounded-full px-3 py-1 text-xs font-medium capitalize transition-colors",

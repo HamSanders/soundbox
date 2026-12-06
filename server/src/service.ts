@@ -12,6 +12,8 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve, extname } from "node:path";
 
 import * as dsp from "./audio/dsp.js";
+import * as qa from "./audio/qa.js";
+import type { GenerationModel } from "./models/types.js";
 import { partGapS, type SpokenPart } from "./audiobook/dialogue-parts.js"; // [audiobooks:voice]
 import { extendWindowed as extendInPasses } from "./audio/extendWindowed.js";
 import * as reference from "./audio/reference.js";
@@ -161,6 +163,7 @@ import { McpTelemetry } from "./telemetry.js";
 import { UpdateChecker } from "./updateCheck.js";
 import { envVar } from "./env.js";
 import { InstrumentLibrary, instrumentManifest } from "./instruments/index.js";
+import { seedStarterVoices } from "./voices/starters.js";
 
 const log = getLogger("mirli.service");
 
@@ -237,6 +240,92 @@ export function defaultName(prompt: string): string {
 function g(value: number): string {
   return String(Number(value));
 }
+
+/**
+ * Speak a line through the automatic check: a take the model botched
+ * (silent, clipped inside the model, or garbled when `listen` can hear it) is
+ * spoken again once, unless the seed was pinned. Returns the kept take, why
+ * the first was thrown away, and what the kept take still has wrong.
+ */
+async function speakChecked(
+  speak: () => Promise<{ audio: dsp.Audio; sampleRate: number }>,
+  pinned: boolean,
+  onRetry: (faults: string[]) => void,
+  listen?: (clip: { audio: dsp.Audio; sampleRate: number }) => Promise<qa.SpeechCheck | null>,
+): Promise<{
+  clip: { audio: dsp.Audio; sampleRate: number };
+  retryReasons: string[] | null;
+  faults: string[];
+  speech: qa.SpeechCheck | null;
+}> {
+  const take = async () => {
+    const clip = await speak();
+    const faults = qa.modelFaults(clip.audio, clip.sampleRate);
+    // Only listen to a take that made sound: a silent one is already a fault.
+    const speech = !faults.length && listen ? await listen(clip) : null;
+    if (speech?.fault) faults.push(speech.fault);
+    return { clip, faults, speech };
+  };
+  const first = await take();
+  if (!first.faults.length || pinned) return { ...first, retryReasons: null };
+  onRetry(first.faults);
+  return { ...(await take()), retryReasons: first.faults };
+}
+
+/** What a render's parts found, for `writeChecked` to fold into the file's report. */
+interface RenderFindings {
+  /** Why an earlier take of this same render was thrown away. */
+  retryReasons?: string[] | null;
+  /** The model's own output, when the caller levelled it before writing
+   *  (Convert vocals): the model-fault checks (silence, clipping inside the
+   *  model) look at this, since a ceiling would hide them. */
+  raw?: dsp.Audio;
+  /** Faults in parts of it (a speak's lines) that the whole-file check cannot see. */
+  failures?: string[];
+  warnings?: string[];
+  speech?: qa.AudioQa["speech"];
+}
+
+/**
+ * The post chain, the automatic check, then the write: what every model
+ * render goes through on its way into the library.
+ */
+function writeChecked(
+  raw: dsp.Audio,
+  sampleRate: number,
+  path: string,
+  options: dsp.ProcessOptions,
+  findings: RenderFindings = {},
+): dsp.ProcessResult & { qa: qa.AudioQa } {
+  const processed = dsp.processAudio(raw, sampleRate, options);
+  let report = qa.withFindings(
+    qa.analyseRender(findings.raw ?? raw, processed, sampleRate),
+    findings.failures ?? [],
+    findings.warnings ?? [],
+  );
+  if (findings.retryReasons?.length) report = { ...report, retried: true, retry_reasons: findings.retryReasons };
+  if (findings.speech) report = { ...report, speech: findings.speech };
+  if (report.verdict === "fail") log.warning(`render ${path} failed its check: ${report.reasons.join("; ")}`);
+  return { ...dsp.writeProcessed(processed, sampleRate, path), qa: report };
+}
+
+/** Sum line checks into the report's speech summary: WER weighted by words. */
+function speechSummary(checks: qa.SpeechCheck[], model: string | null): qa.AudioQa["speech"] {
+  const judged = checks.filter((c) => c.words > 0);
+  if (!judged.length || !model) return undefined;
+  const words = judged.reduce((t, c) => t + c.words, 0);
+  const wer = judged.reduce((t, c) => t + c.wer * c.words, 0) / words;
+  return { wer: Math.round(wer * 1000) / 1000, lines_checked: judged.length, model };
+}
+
+/**
+ * Seconds of speech per job the quality check will transcribe. Transcribing
+ * runs on the CPU at roughly a fifth of real time plus a second to start
+ * (Qwen3-ASR 0.6B, measured on a desktop CPU), so this caps what the check
+ * can add to a long read at about 15 seconds. Lines past the budget are not
+ * listened to.
+ */
+const SPEECH_CHECK_BUDGET_S = 60;
 
 /** Seed the generation. There is no global RNG to seed here (the sampler lives
  *  in the audio.cpp process and takes `--seed`), so this only *chooses* the
@@ -396,9 +485,25 @@ export class MirliService {
    *  its worker thread to; here the job worker is a plain async loop. */
   start(): void {
     this.jobs.start();
+    // Tests count voices from an empty library; test/starterVoices.test.ts
+    // covers the seed itself.
+    if (!process.env.VITEST) this.seedStarters();
     // Tests and the dev server must not phone anyone: the endpoint counts
     // requests, and a contributor's restarts are not installs.
     if (!process.env.VITEST && this.serverCapabilities.updates) this.updates.start();
+  }
+
+  /** The website's voice cast, saved once per data folder (voices/starters.ts).
+   *  Never fatal: a voice library that fails to seed is still a working app. */
+  seedStarters(): string[] {
+    try {
+      mkdirSync(this.config.paths.artwork, { recursive: true });
+      mkdirSync(this.config.paths.sounds, { recursive: true });
+      return seedStarterVoices(this.db, this.config.paths);
+    } catch (err) {
+      console.warn(`starter voices: ${(err as Error).message}`);
+      return [];
+    }
   }
 
   async close(): Promise<void> {
@@ -784,33 +889,51 @@ export class MirliService {
 
         // Only reuse an explicit seed for the first variation — otherwise every
         // "variation" would be byte-identical.
-        const usedSeed = chooseSeed(i === 0 ? req.seed : null);
+        const pinned = i === 0 && req.seed !== null && req.seed !== undefined;
+        let usedSeed = chooseSeed(i === 0 ? req.seed : null);
 
-        let generated: { audio: dsp.Audio; sampleRate: number };
-        try {
-          // A target the model cannot reach in one render is assembled from
-          // several windowed passes. Everything downstream — writing the file,
-          // the peaks, the Sound row — is the same either way.
-          generated = windowed
-            ? await this.extendWindowed(model, info, req, windowed, usedSeed, handle)
-            : await model.generate(req.prompt, req.duration_s, {
-                negativePrompt: req.negative_prompt,
-                seed: usedSeed,
-                steps: req.steps,
-                cfg: req.cfg,
-                lyrics: info.supports.lyrics ? req.lyrics : null,
-                trackName: info.supports.lyrics ? req.track_name : null,
-                edit: editSpec,
-                progress: reporter(handle, base, span, label),
-              });
-        } catch (exc) {
-          if (exc instanceof ModelError || exc instanceof CancelledJob) throw exc;
-          // Deviation: the Python ran the exception through
-          // `explain_runtime_error()`, which mapped torch OOM/CUDA failures to
-          // advice. Those cases live inside the audio.cpp process now and the
-          // adapter already turns its failures into ModelError with the child's
-          // output attached, so anything reaching here is genuinely unexpected.
-          throw new ModelError(exc instanceof Error ? exc.message : String(exc));
+        const render = async (seed: number): Promise<{ audio: dsp.Audio; sampleRate: number }> => {
+          try {
+            // A target the model cannot reach in one render is assembled from
+            // several windowed passes. Everything downstream — writing the file,
+            // the peaks, the Sound row — is the same either way.
+            return windowed
+              ? await this.extendWindowed(model, info, req, windowed, seed, handle)
+              : await model.generate(req.prompt, req.duration_s, {
+                  negativePrompt: req.negative_prompt,
+                  seed,
+                  steps: req.steps,
+                  cfg: req.cfg,
+                  lyrics: info.supports.lyrics ? req.lyrics : null,
+                  trackName: info.supports.lyrics ? req.track_name : null,
+                  edit: editSpec,
+                  progress: reporter(handle, base, span, label),
+                });
+          } catch (exc) {
+            if (exc instanceof ModelError || exc instanceof CancelledJob) throw exc;
+            // Deviation: the Python ran the exception through
+            // `explain_runtime_error()`, which mapped torch OOM/CUDA failures to
+            // advice. Those cases live inside the audio.cpp process now and the
+            // adapter already turns its failures into ModelError with the child's
+            // output attached, so anything reaching here is genuinely unexpected.
+            throw new ModelError(exc instanceof Error ? exc.message : String(exc));
+          }
+        };
+
+        // The automatic check (audio/qa.ts). A render the model botched (silent,
+        // or clipped inside the model) is thrown away and made again once with a
+        // new seed, unless the caller pinned the seed: then the same seed would
+        // only make the same fault, and they asked for that exact render.
+        let generated = await render(usedSeed);
+        let retryReasons: string[] | null = null;
+        const faults = qa.modelFaults(generated.audio, generated.sampleRate);
+        if (faults.length && !pinned) {
+          handle.checkCancelled();
+          log.info(`render ${i + 1} of ${req.model} failed its check (${faults.join("; ")}); retrying with a new seed`);
+          handle.phase("generating", `${label}: trying again, the first take was ${faults[0]}`);
+          retryReasons = faults;
+          usedSeed = chooseSeed(null);
+          generated = await render(usedSeed);
         }
 
         handle.checkCancelled();
@@ -819,11 +942,12 @@ export class MirliService {
         const soundId = randomUUID();
         const path = join(this.config.paths.sounds, `${soundId}.wav`);
         const settings = this.config.settings;
-        const { sizeBytes, durationS, peaks, channels } = dsp.processAndWrite(
+        const { sizeBytes, durationS, peaks, channels, qa: report } = writeChecked(
           generated.audio,
           generated.sampleRate,
           path,
           { trim: settings.trim_silence, normalizeLufs: settings.normalize_lufs },
+          { retryReasons },
         );
 
         const sound: Sound = {
@@ -854,6 +978,7 @@ export class MirliService {
           source: origin?.source ?? "api",
           client: originLabel(origin),
           parent_id: source?.id ?? null,
+          qa: report,
         };
         this.db.insertSound(sound, `${soundId}.wav`);
         soundIds.push(soundId);
@@ -1178,18 +1303,26 @@ export class MirliService {
     this.models.touch();
 
     handle?.phase("generating", "Speaking");
-    const clip = parts?.length // [audiobooks:voice] dialogue in the character's voice, the rest narrated
-      ? await this.speakParts(segment, parts, req, handle)
-      : await model.speak(spoken, { // [audiobooks:voice]
-      voiceRefPath: refPath,
-      voiceId: builtinId,
-      seed: req.seed ?? null,
-      steps: req.steps ?? null,
-      cfg: req.cfg ?? null,
-      loadOptions: req.load_options,
-      requestOptions,
-      progress: handle ? reporter(handle, 0.2, 0.7, "Speaking") : undefined,
-    });
+    const listener = await this.qaListener();
+    const budget = { seconds: SPEECH_CHECK_BUDGET_S };
+    const { clip, retryReasons, speech } = await speakChecked(
+      () =>
+        parts?.length // [audiobooks:voice] dialogue in the character's voice, the rest narrated
+          ? this.speakParts(segment, parts, req, handle)
+          : model.speak(spoken, { // [audiobooks:voice]
+              voiceRefPath: refPath,
+              voiceId: builtinId,
+              seed: req.seed ?? null,
+              steps: req.steps ?? null,
+              cfg: req.cfg ?? null,
+              loadOptions: req.load_options,
+              requestOptions,
+              progress: handle ? reporter(handle, 0.2, 0.7, "Speaking") : undefined,
+            }),
+      req.seed !== null && req.seed !== undefined,
+      (f) => handle?.phase("generating", `Speaking: trying again, the first take was ${f[0]}`),
+      listener ? (c) => this.listenTo(c, spoken, listener, budget) : undefined,
+    );
 
     handle?.progress(0.93, "Writing audio", "encoding");
     const story = this.db.getStory(segment.story_id);
@@ -1206,6 +1339,14 @@ export class MirliService {
       // timeline positions clips itself.
       trim: false,
       normalize: true,
+      check: {
+        retryReasons,
+        // Silence and clipping are in the file's own check already; only
+        // what the listener heard is news to it.
+        failures: speech?.fault ? [speech.fault] : [],
+        warnings: speech?.warning ? [speech.warning] : [],
+        speech: speechSummary(speech ? [speech] : [], listener?.id ?? null),
+      },
     });
 
     this.models.touch();
@@ -1791,14 +1932,20 @@ export class MirliService {
       trim: boolean;
       /** Bring it to the `normalize_lufs` setting; false writes it at the level it came in at. */
       normalize: boolean;
+      /** Run the automatic check and store its report: set for model renders,
+       *  left off for imports, splits and mixes of audio already in the library. */
+      check?: RenderFindings;
     },
   ): Sound {
     const soundId = randomUUID();
     const path = join(this.config.paths.sounds, `${soundId}.wav`);
-    const { sizeBytes, durationS, peaks, channels } = dsp.processAndWrite(audio, sampleRate, path, {
+    const options = {
       trim: meta.trim,
       normalizeLufs: meta.normalize ? this.config.settings.normalize_lufs : null,
-    });
+    };
+    const { sizeBytes, durationS, peaks, channels, qa: report } = meta.check
+      ? writeChecked(audio, sampleRate, path, options, meta.check)
+      : { ...dsp.processAndWrite(audio, sampleRate, path, options), qa: null };
     const sound: Sound = {
       id: soundId,
       created_at: now(),
@@ -1822,6 +1969,7 @@ export class MirliService {
       source: "app",
       parent_id: meta.parentId ?? null,
       voice_id: meta.voiceId ?? null,
+      qa: report,
     };
     this.db.insertSound(sound, `${soundId}.wav`);
     return sound;
@@ -2263,6 +2411,58 @@ export class MirliService {
   }
 
   /* ----------------------------------------------------------- transcribe */
+
+  /**
+   * The transcription model the quality check listens with: an installed one
+   * that can run on the CPU beside whatever holds the GPU. Null when none is
+   * installed, which turns the speech check off rather than failing anything.
+   */
+  private async qaListener(): Promise<{ id: string; model: GenerationModel } | null> {
+    try {
+      const ready = (await this.listModels()).filter(
+        (m) => m.task === "asr" && (m.status === "loaded" || m.status === "installed"),
+      );
+      for (const info of ready) {
+        const model = this.models.get(info.id);
+        if (model.transcribeOnCpu) return { id: info.id, model };
+      }
+    } catch (exc) {
+      log.info(`speech check unavailable: ${String(exc)}`);
+    }
+    return null;
+  }
+
+  /**
+   * Transcribe one spoken take and judge it against its script. Null when
+   * the take would overrun the job's budget or the transcription failed: an
+   * unheard line is unjudged, never failed.
+   */
+  private async listenTo(
+    clip: { audio: dsp.Audio; sampleRate: number },
+    script: string,
+    listener: { id: string; model: GenerationModel },
+    budget: { seconds: number },
+  ): Promise<qa.SpeechCheck | null> {
+    const seconds = dsp.frameCount(clip.audio) / clip.sampleRate;
+    if (seconds > budget.seconds || qa.werTokens(script).length < qa.WER_MIN_WORDS) return null;
+    budget.seconds -= seconds;
+    const tmp = await mkdtemp(join(tmpdir(), "soundbox-qa-listen-"));
+    try {
+      const path = join(tmp, "line.wav");
+      const mono =
+        clip.audio.length > 1
+          ? [clip.audio[0]!.map((_, i) => clip.audio.reduce((t, ch) => t + ch[i]!, 0) / clip.audio.length)]
+          : clip.audio;
+      dsp.writeWav(path, dsp.resampleAudio(mono, clip.sampleRate, 16000), 16000);
+      const heard = await listener.model.transcribeOnCpu!(path);
+      return heard === null ? null : qa.judgeSpeech(script, heard);
+    } catch (exc) {
+      log.info(`speech check skipped a line: ${exc instanceof Error ? exc.message : String(exc)}`);
+      return null;
+    } finally {
+      await rm(tmp, { recursive: true, force: true }).catch(() => {});
+    }
+  }
 
   /** A ready speech-recognition model, preferring one already loaded. */
   async pickTranscriber(): Promise<string> {
@@ -3279,6 +3479,12 @@ export class MirliService {
     });
 
     const clips: { audio: dsp.Audio; sampleRate: number }[] = [];
+    const retryReasons: string[] = [];
+    const lineFaults: string[] = [];
+    const lineWarnings: string[] = [];
+    const speechChecks: qa.SpeechCheck[] = [];
+    const listener = await this.qaListener();
+    const budget = { seconds: SPEECH_CHECK_BUDGET_S };
     const n = resolved.length;
     for (let i = 0; i < n; i++) {
       handle.checkCancelled();
@@ -3302,22 +3508,43 @@ export class MirliService {
       this.models.touch();
       handle.phase("generating", label);
 
-      clips.push(
-        await lineModel.speak(line.text, {
-          voiceRefPath: refPath,
-          voiceId: builtinId,
-          // One delivery for the whole read: `speak` is the one-off path with
-          // no story behind it, so there is nothing per-line to merge.
-          requestOptions,
-          // One seed for the whole read, not one per line: varying it between
-          // turns makes the same character drift audibly mid-conversation.
-          seed: req.seed ?? null,
-          steps: req.steps ?? null,
-          cfg: req.cfg ?? null,
-          loadOptions: req.load_options,
-          progress: reporter(handle, base, span, label),
-        }),
+      // Each line is checked on its own: one silent line in a dialogue would
+      // never show in a whole-file check, and re-speaking one line is cheaper
+      // than re-speaking the read.
+      const spoken = await speakChecked(
+        () =>
+          lineModel.speak(line.text, {
+            voiceRefPath: refPath,
+            voiceId: builtinId,
+            // One delivery for the whole read: `speak` is the one-off path with
+            // no story behind it, so there is nothing per-line to merge.
+            requestOptions,
+            // One seed for the whole read, not one per line: varying it between
+            // turns makes the same character drift audibly mid-conversation.
+            seed: req.seed ?? null,
+            steps: req.steps ?? null,
+            cfg: req.cfg ?? null,
+            loadOptions: req.load_options,
+            progress: reporter(handle, base, span, label),
+          }),
+        req.seed !== null && req.seed !== undefined,
+        (f) => {
+          log.info(`line ${i + 1} of a ${req.model} read failed its check (${f.join("; ")}); speaking it again`);
+          handle.phase("generating", `${label}: trying again, the first take was ${f[0]}`);
+        },
+        listener ? (c) => this.listenTo(c, line.text, listener, budget) : undefined,
       );
+      clips.push(spoken.clip);
+      const where = n > 1 ? `line ${i + 1}: ` : "";
+      if (spoken.retryReasons) retryReasons.push(...spoken.retryReasons.map((r) => where + r));
+      // One line's silence or clipping is invisible in a whole dialogue, so a
+      // multi-line read carries them over; a single line's are the file's own.
+      // What the listener heard is never in the file check, so it always is.
+      const heard = spoken.speech?.fault ?? null;
+      const carried = n > 1 ? spoken.faults : spoken.faults.filter((f) => f === heard);
+      lineFaults.push(...carried.map((r) => where + r));
+      if (spoken.speech?.warning) lineWarnings.push(where + spoken.speech.warning);
+      if (spoken.speech) speechChecks.push(spoken.speech);
     }
 
     handle.checkCancelled();
@@ -3334,13 +3561,19 @@ export class MirliService {
     const soundId = randomUUID();
     const path = join(this.config.paths.sounds, `${soundId}.wav`);
     const settings = this.config.settings;
-    const { sizeBytes, durationS, peaks, channels } = dsp.processAndWrite(
+    const { sizeBytes, durationS, peaks, channels, qa: report } = writeChecked(
       joined,
       sampleRate,
       path,
       // Never trim: the gaps between turns are deliberate, and leading silence
       // is part of a performance's timing.
       { trim: false, normalizeLufs: settings.normalize_lufs },
+      {
+        retryReasons: retryReasons.length ? retryReasons : null,
+        failures: lineFaults,
+        warnings: lineWarnings,
+        speech: speechSummary(speechChecks, listener?.id ?? null),
+      },
     );
 
     // The script itself is the prompt — it's what you'd search the library for.
@@ -3378,6 +3611,7 @@ export class MirliService {
       source: origin?.source ?? "api",
       client: originLabel(origin),
       voice_id: soleVoice,
+      qa: report,
     };
     this.db.insertSound(sound, `${soundId}.wav`);
 
@@ -3475,6 +3709,8 @@ export class MirliService {
           // What was heard is what's kept: normalising afterwards would make
           // the saved file louder or quieter than the stream that played.
           normalize: false,
+          // Checked but never re-spoken: the listener has already heard it.
+          check: {},
         });
         if (req.tags.length) this.db.updateSound(sound.id, { tags: req.tags });
         soundId = sound.id;
@@ -3692,11 +3928,12 @@ export class MirliService {
       leveled = dsp.normalizeLoudness(leveled, converted.sampleRate, settings.normalize_lufs);
     }
     leveled = ceilingDb(leveled, -1);
-    const { sizeBytes, durationS, peaks, channels } = dsp.processAndWrite(
+    const { sizeBytes, durationS, peaks, channels, qa: report } = writeChecked(
       leveled,
       converted.sampleRate,
       path,
       { trim: false, normalizeLufs: null },
+      { raw: dsp.toChannelsFirst(converted.audio) },
     );
 
     const shift = semitones ? ` ${semitones > 0 ? "+" : ""}${semitones} st` : "";
@@ -3725,6 +3962,7 @@ export class MirliService {
       client: originLabel(origin) ?? source.client,
       parent_id: source.id,
       voice_id: req.voice_id ?? null,
+      qa: report,
     };
     this.db.insertSound(sound, `${soundId}.wav`);
 

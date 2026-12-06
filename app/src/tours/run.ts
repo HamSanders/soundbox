@@ -8,32 +8,77 @@
  * starts a tour.
  */
 
+import { toast } from "sonner";
+
 import { useTourStore } from "./store";
 import type { Tour, TourStep } from "./types";
 
 const el = (name: string) => document.querySelector<HTMLElement>(`[data-tour="${name}"]`);
 
-/** Click a tab (or similar) the step's target sits behind, unless it is already on. */
-function prepare(step: TourStep): void {
-  if (!step.click) return;
-  const trigger = el(step.click);
-  if (!trigger) return;
-  const on = trigger.getAttribute("aria-selected") === "true" || trigger.getAttribute("data-state") === "active";
-  if (on) return;
-  // Radix tabs select on mousedown, not on click.
-  trigger.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }));
-  trigger.click();
+const tick = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+
+/** Wait up to `ms` for an element to be on the page. */
+async function waitFor(name: string, ms = 600): Promise<HTMLElement | null> {
+  for (let t = 0; t <= ms; t += 60) {
+    const found = el(name);
+    if (found) return found;
+    await tick(60);
+  }
+  return null;
+}
+
+/**
+ * Click the tabs (or similar) the step's target sits behind, in order, each
+ * unless it is already on, and give each a moment to draw what it opens.
+ */
+async function prepare(step: TourStep): Promise<void> {
+  const names = step.click === undefined ? [] : Array.isArray(step.click) ? step.click : [step.click];
+  let clicked = false;
+  for (const name of names) {
+    // Only something a click just opened is waited for.
+    const trigger = clicked ? await waitFor(name) : el(name);
+    if (!trigger) continue;
+    const on = trigger.getAttribute("aria-selected") === "true" || trigger.getAttribute("data-state") === "active";
+    if (on) continue;
+    // Radix tabs select on mousedown, not on click.
+    trigger.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }));
+    trigger.click();
+    // A focused tab takes the arrow keys, which should move the tour.
+    trigger.blur();
+    clicked = true;
+    await tick(120);
+  }
 }
 
 let active: { destroy: () => void } | null = null;
 
+/**
+ * Whether the page has what the tour starts from: the first step that points
+ * at something, unless a click opens it. An editor tour on a book with the
+ * assistant off, say, has nothing to show.
+ */
+export function canRun(tour: Tour): boolean {
+  const first = tour.steps.find((s) => s.target);
+  return !first || Boolean(first.click) || el(first.target!) !== null;
+}
+
 /** Start `tour` on the current page. Marks it seen as soon as it starts. */
 export async function runTour(tour: Tour): Promise<void> {
   active?.destroy();
+  if (!canRun(tour)) {
+    toast(tour.title, { description: tour.needs });
+    return;
+  }
   const [{ driver }] = await Promise.all([import("driver.js"), import("driver.js/dist/driver.css")]);
   useTourStore.getState().markSeen(tour.id);
   useTourStore.getState().markOffered([tour.id]);
 
+  // The first step's tabs open before anything is measured: what they show
+  // is where the next few steps point.
+  if (tour.steps[0]) await prepare(tour.steps[0]);
+  // Lists and shelves arrive a moment after the page: give them a little time.
+  const targets = tour.steps.flatMap((s) => (s.target ? [s.target] : []));
+  for (let t = 0; t < 1500 && targets.some((n) => !el(n)); t += 100) await tick(100);
   // A step whose target is not on the page (a panel that is closed, a
   // narrower window) is left out, so the tour never points at nothing.
   const steps = tour.steps.filter((s) => !s.target || el(s.target) || s.click);
@@ -52,16 +97,25 @@ export async function runTour(tour: Tour): Promise<void> {
       element: s.target ? () => el(s.target!) ?? document.body : undefined,
       popover: { title: s.title, description: s.body, side: s.side, align: "start" as const },
     })),
-    onHighlightStarted: (_element, _step, { state }) => {
-      const step = steps[state.activeIndex ?? 0];
-      if (step) prepare(step);
-    },
+    // The tabs a step sits behind are clicked before the step is shown, so
+    // the library finds its target already drawn.
+    onNextClick: () => void go(1),
+    onPrevClick: () => void go(-1),
     onDestroyed: () => {
       active = null;
     },
   });
+  async function go(by: 1 | -1) {
+    const next = steps[(d.getActiveIndex() ?? 0) + by];
+    if (!next) {
+      d.destroy();
+      return;
+    }
+    await prepare(next);
+    if (by === 1) d.moveNext();
+    else d.movePrevious();
+  }
   active = d;
-  // The first step's tab, if it has one, before the library measures its target.
-  if (steps[0]) prepare(steps[0]);
+  if (steps[0] && steps[0] !== tour.steps[0]) await prepare(steps[0]);
   d.drive();
 }

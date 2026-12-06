@@ -10,6 +10,7 @@
  * server passes around.
  */
 
+import type { AudioQa } from "./audio/qa.js";
 import { z } from "zod";
 
 import { DEVICE_KINDS, MAX_DEVICES_PER_TRACK, type DeviceSpec } from "./devices.js";
@@ -523,6 +524,10 @@ export interface Sound {
    *  (no one avatar is honest) and for everything that isn't speech. Lets a
    *  list show the voice's avatar where a music track would show its cover. */
   voice_id?: string | null;
+  /** The automatic quality check's report (see audio/qa.ts): silent, clipped,
+   *  blown-out or off-level renders. Null for sounds made before the check
+   *  existed, and for imports, stems, splits and mixes, which are not checked. */
+  qa?: AudioQa | null;
   /** When it went to the trash, or null. Lists leave trashed sounds out; a
    *  sound fetched by id still says so, since a timeline can still use it. */
   deleted_at?: string | null;

@@ -107,6 +107,7 @@ export function SoundscapeSuggestions({
   return (
     <div className="space-y-2">
       <Button
+        data-tour="ab-soundscape"
         size="xs"
         variant="ghost"
         className="-ml-2"

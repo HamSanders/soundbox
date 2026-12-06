@@ -1,6 +1,6 @@
 {
   "name": "@soundbox/server",
-  "version": "0.7.3",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "description": "Mirli backend: HTTP API + MCP server driving audio.cpp",
@@ -53,7 +53,7 @@
     "@types/node": "^25.9.12",
     "@vitest/ui": "^5.1.2",
     "tsx": "^4.23.15",
-    "typescript": "^5.7.3",
+    "typescript": "^6.0.3",
     "vitest": "^5.0.5"
   },
   "engines": {

@@ -163,6 +163,7 @@ import { McpTelemetry } from "./telemetry.js";
 import { UpdateChecker } from "./updateCheck.js";
 import { envVar } from "./env.js";
 import { InstrumentLibrary, instrumentManifest } from "./instruments/index.js";
+import { seedStarterVoices } from "./voices/starters.js";
 
 const log = getLogger("mirli.service");
 
@@ -484,9 +485,25 @@ export class MirliService {
    *  its worker thread to; here the job worker is a plain async loop. */
   start(): void {
     this.jobs.start();
+    // Tests count voices from an empty library; test/starterVoices.test.ts
+    // covers the seed itself.
+    if (!process.env.VITEST) this.seedStarters();
     // Tests and the dev server must not phone anyone: the endpoint counts
     // requests, and a contributor's restarts are not installs.
     if (!process.env.VITEST && this.serverCapabilities.updates) this.updates.start();
+  }
+
+  /** The website's voice cast, saved once per data folder (voices/starters.ts).
+   *  Never fatal: a voice library that fails to seed is still a working app. */
+  seedStarters(): string[] {
+    try {
+      mkdirSync(this.config.paths.artwork, { recursive: true });
+      mkdirSync(this.config.paths.sounds, { recursive: true });
+      return seedStarterVoices(this.db, this.config.paths);
+    } catch (err) {
+      console.warn(`starter voices: ${(err as Error).message}`);
+      return [];
+    }
   }
 
   async close(): Promise<void> {

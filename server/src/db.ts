@@ -143,6 +143,13 @@ CREATE TABLE IF NOT EXISTS voices (
 );
 CREATE INDEX IF NOT EXISTS idx_voices_created ON voices(created_at DESC);
 
+-- Which starter voices (voices/starters.ts) this data folder has been given.
+-- What was seeded, not what still exists, so a deleted starter stays deleted.
+CREATE TABLE IF NOT EXISTS starter_voices (
+    slug      TEXT PRIMARY KEY,
+    seeded_at TEXT NOT NULL
+);
+
 -- The clips a clone voice is made from. voices.filename stays the one file a
 -- model is handed as --voice-ref: a voice's only clip, or all of its clips
 -- joined (see audio/reference.ts). Kept as rows rather than a JSON column so
@@ -1615,6 +1622,14 @@ export class Database {
   }
 
   /* ----------------------------------------------------------------- voices */
+
+  starterSeeded(slug: string): boolean {
+    return this.prep("SELECT 1 FROM starter_voices WHERE slug=?").get(slug) !== undefined;
+  }
+
+  markStarterSeeded(slug: string): void {
+    this.prep("INSERT OR IGNORE INTO starter_voices (slug, seeded_at) VALUES (?, ?)").run(slug, isoNow());
+  }
 
   createVoice(voice: Voice, filename: string | null): Voice {
     this.prep(

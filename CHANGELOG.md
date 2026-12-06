@@ -40,7 +40,8 @@ to follow [Semantic Versioning](https://semver.org/).
 - **Speech is checked against its script.** With a transcription model (Qwen3-ASR) installed, Mirli transcribes each spoken line on the CPU and compares it with what you wrote. A line that comes back garbled gets a second take, the same as a silent one.
 
 ### Changed
-- **Loudness normalising now stops at -1 dBTP.** Before, a loud, peaky sound could be normalised to within 0.1 dB of full scale, then clip once it was made into an MP3 or played in a browser. Those sounds now come out up to about a decibel quieter.
+-- **The macOS app is signed and notarized.** It opens like any other downloaded app, without the trip to System Settings → Privacy & Security. The Windows installer is still unsigned.
+ **Loudness normalising now stops at -1 dBTP.** Before, a loud, peaky sound could be normalised to within 0.1 dB of full scale, then clip once it was made into an MP3 or played in a browser. Those sounds now come out up to about a decibel quieter.
 - **Every MCP tool says whether it only reads, adds, or changes data.** The 27 tools now carry MCP annotations (`readOnlyHint`, `destructiveHint`), so an agent client can run lookups without asking and ask before a delete. The stdio bridge's six tools carry the same ones.
 - **A sound's page has the same header as a music track's or a voice's:** a squircle cover as tall as the words beside it, the kicker, title, details line, prompt and actions. The extra play button above the waveform is gone; the waveform player plays.
 - **The home page leads with the agent section.** "Let your coding agent make the sounds" now comes right after the hero, and the game audio page links the Claude Code + Godot walkthrough from its sound-pass point.

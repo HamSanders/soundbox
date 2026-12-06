@@ -30,7 +30,8 @@
 
 import { execFileSync, execSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, openSync, readSync, closeSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -161,6 +162,77 @@ for (const leftover of ["deps", "src"]) {
 if (!existsSync(join(stagedServer, "node_modules", "better-sqlite3", "build", "Release", "better_sqlite3.node"))) {
   console.error("better-sqlite3 has no native module for this target — no prebuild was found.");
   process.exit(1);
+}
+
+// Test fixtures nothing loads at runtime. Apple's notary also can't unpack
+// the pre-compressed ones and says so on every submission.
+rmSync(join(stagedServer, "node_modules", "@fastify", "static", "test"), { recursive: true, force: true });
+
+/*
+ * A Developer ID build: sign the native modules in node_modules.
+ *
+ * Tauri signs the app, its own executable and the Node sidecar, but not what
+ * sits in Resources. Apple's notary checks every Mach-O in the bundle and
+ * rejects the app over an unsigned one (better-sqlite3's prebuilt module:
+ * "not signed with a valid Developer ID certificate", "no secure timestamp").
+ *
+ * The certificate goes into a keychain of our own, removed again before
+ * Tauri imports it into its keychain: the same identity in two keychains
+ * makes `codesign` refuse it as ambiguous.
+ */
+function machOFiles(dir) {
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...machOFiles(path));
+    else if (entry.isFile()) {
+      const fd = openSync(path, "r");
+      const head = Buffer.alloc(4);
+      const n = readSync(fd, head, 0, 4, 0);
+      closeSync(fd);
+      const magic = n === 4 ? head.readUInt32BE(0) : 0;
+      // Thin (both byte orders, 32 and 64 bit) and universal binaries.
+      if ([0xfeedface, 0xfeedfacf, 0xcefaedfe, 0xcffaedfe, 0xcafebabe, 0xbebafeca].includes(magic)) out.push(path);
+    }
+  }
+  return out;
+}
+
+const identity = process.env.APPLE_SIGNING_IDENTITY;
+const certificate = process.env.APPLE_CERTIFICATE;
+if (process.platform === "darwin" && triple.endsWith("apple-darwin") && identity && identity !== "-" && certificate) {
+  const natives = machOFiles(join(stagedServer, "node_modules"));
+  const work = mkdtempSync(join(tmpdir(), "mirli-sign-"));
+  const keychain = join(work, "stage.keychain-db");
+  const p12 = join(work, "cert.p12");
+  const pass = createHash("sha256").update(`${Date.now()}${Math.random()}`).digest("hex");
+  const security = (...a) => execFileSync("security", a, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
+  const before = security("list-keychains", "-d", "user")
+    .split("\n")
+    .map((l) => l.trim().replace(/^"|"$/g, ""))
+    .filter(Boolean);
+  try {
+    writeFileSync(p12, Buffer.from(certificate, "base64"));
+    security("create-keychain", "-p", pass, keychain);
+    security("set-keychain-settings", "-lut", "3600", keychain);
+    security("unlock-keychain", "-p", pass, keychain);
+    security("import", p12, "-k", keychain, "-P", process.env.APPLE_CERTIFICATE_PASSWORD ?? "", "-T", "/usr/bin/codesign");
+    security("set-key-partition-list", "-S", "apple-tool:,apple:", "-s", "-k", pass, keychain);
+    security("list-keychains", "-d", "user", "-s", keychain, ...before);
+    for (const file of natives) {
+      execFileSync(
+        "codesign",
+        ["--force", "--options", "runtime", "--timestamp", "--keychain", keychain, "--sign", identity, file],
+        { stdio: "inherit" },
+      );
+      console.log(`Signed ${file.slice(stage.length + 1)}`);
+    }
+  } finally {
+    try { security("list-keychains", "-d", "user", "-s", ...before); } catch { /* the runner is thrown away */ }
+    try { security("delete-keychain", keychain); } catch { /* never created */ }
+    rmSync(work, { recursive: true, force: true });
+  }
+  console.log(`Signed ${natives.length} native module(s) for notarization.`);
 }
 
 /* -------------------------------------------------------------- the Node */

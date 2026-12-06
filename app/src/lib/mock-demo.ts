@@ -448,6 +448,34 @@ const effects: SeedSound[] = [
     hours_ago: 52,
     source: "api",
   },
+  {
+    // The oldest effect, so it sits below the fold of the other shots: the
+    // one take in the demo that failed the quality check twice, for the
+    // docs shot of the Clipped label.
+    id: "snd-demo-thunder",
+    name: "Thunder crack",
+    prompt: "close thunder crack splitting the sky, long rolling tail",
+    tags: ["weather", "impact"],
+    ...made(SFX),
+    duration_s: 4.6,
+    shape: "burst",
+    favorite: false,
+    hours_ago: 60,
+    qa: {
+      verdict: "fail",
+      reasons: ["clipped (31 flat tops)"],
+      lufs: -11.2,
+      true_peak_db: 0,
+      overs: 6,
+      flat_tops: 31,
+      silence: 0.04,
+      dc_offset: 0,
+      clicks: 0,
+      retried: true,
+      retry_reasons: ["clipped (24 flat tops)"],
+      version: 1,
+    },
+  },
 ];
 
 /**

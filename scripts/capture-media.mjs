@@ -5,6 +5,7 @@
  *   node scripts/capture-media.mjs              # every shot
  *   node scripts/capture-media.mjs studio sfx   # only these
  *   node scripts/capture-media.mjs --out tmp/   # somewhere else
+ *   node scripts/capture-media.mjs --gifs       # the GIFs in site/public/docs/gifs/ (needs ffmpeg)
  *
  * It starts the app on its in-browser mock backend (no server, no GPU, no data
  * directory) with the demo fixture in `app/src/lib/mock-demo.ts`, drives it
@@ -20,7 +21,8 @@
  */
 
 import { spawn, execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import { createServer } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -435,6 +437,21 @@ const SHOTS = [
     prepare: async (page) => {
       await page.keyboard.press("Control+b");
       await page.getByRole("button", { name: "More actions for Vault door slam", exact: true }).click();
+    },
+  },
+  {
+    // The demo's one failed take, Thunder crack, at the foot of the SFX list
+    // with its Clipped label, and the two effects above it for context.
+    name: "docs-making-quality",
+    route: "#/library/sfx",
+    prepare: async (page) => {
+      await page.getByText("Thunder crack", { exact: true }).first().scrollIntoViewIfNeeded();
+      await page.mouse.move(4, 4);
+    },
+    clip: async (page) => {
+      const top = await docsBox(page.getByText("Coin pickup", { exact: true }).first(), { rowOf: true, pad: 10 });
+      const end = await docsBox(page.getByText("Thunder crack", { exact: true }).first(), { rowOf: true, pad: 10 });
+      return { ...top, height: end.y + end.height - top.y };
     },
   },
   {
@@ -1185,20 +1202,211 @@ async function studioWidenLeft(page) {
   await page.waitForTimeout(300);
 }
 
+/* ------------------------------------------------------------------ GIFs */
+
+/**
+ * Short animated captures of a feature in use, for the README, the docs and
+ * release notes: `node scripts/capture-media.mjs --gifs [name...]`, written to
+ * `site/public/docs/gifs/`, where both GitHub and the site's docs pages find
+ * them (site/plugins/markdown.ts only resolves `../site/public/` images).
+ * Each is a Playwright video of the mock app, cut to the part after `setup`
+ * and turned into a GIF by ffmpeg (on PATH, or set FFMPEG).
+ *
+ * A video has no mouse pointer, so the page gets a drawn one, and clicks go
+ * through `tap`, which glides the pointer to the target first: a GIF where
+ * things change with no visible cause is hard to follow.
+ */
+const GIF_FPS = 10;
+/** Under ~3 MB each keeps the README quick to load. */
+const GIF_BUDGET = 3 * 1024 * 1024;
+
+/** A drawn pointer that follows the real one, with a ring on each click. */
+function installPointer() {
+  const add = () => {
+    if (document.getElementById("__capture_pointer")) return;
+    const p = document.createElement("div");
+    p.id = "__capture_pointer";
+    p.style.cssText =
+      "position:fixed;left:0;top:0;width:22px;height:22px;pointer-events:none;z-index:2147483647;transform:translate(-40px,-40px)";
+    p.innerHTML =
+      '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M3 2l14 9-6.2 1.2L14 19l-2.6 1.2-3.2-6.8L3 17z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+    const ring = document.createElement("div");
+    ring.style.cssText =
+      "position:fixed;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:2px solid #f5a524;opacity:0;pointer-events:none;z-index:2147483646;transition:opacity .35s,transform .35s";
+    document.body.append(ring, p);
+    let x = -40;
+    let y = -40;
+    document.addEventListener(
+      "mousemove",
+      (e) => {
+        x = e.clientX;
+        y = e.clientY;
+        p.style.transform = `translate(${x}px,${y}px)`;
+      },
+      true,
+    );
+    document.addEventListener(
+      "mousedown",
+      () => {
+        ring.style.transition = "none";
+        ring.style.opacity = "1";
+        ring.style.transform = `translate(${x}px,${y}px) scale(.5)`;
+        requestAnimationFrame(() => {
+          ring.style.transition = "opacity .45s, transform .45s";
+          ring.style.opacity = "0";
+          ring.style.transform = `translate(${x}px,${y}px) scale(1.4)`;
+        });
+      },
+      true,
+    );
+  };
+  if (document.body) add();
+  else document.addEventListener("DOMContentLoaded", add);
+}
+
+/** Move the pointer to the middle of `locator` the way a hand would. */
+async function glide(page, locator) {
+  await locator.scrollIntoViewIfNeeded();
+  const b = await locator.boundingBox();
+  if (!b) throw new Error("Nothing to point at");
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 20 });
+  await page.waitForTimeout(180);
+}
+
+async function tap(page, locator) {
+  await glide(page, locator);
+  await locator.click();
+  await page.waitForTimeout(300);
+}
+
+/** Click into a box and type at a readable pace. */
+async function typeInto(page, locator, text) {
+  await tap(page, locator);
+  await page.keyboard.type(text, { delay: 28 });
+  await page.waitForTimeout(300);
+}
+
+/**
+ * `setup` gets the page to the starting point and is cut from the GIF;
+ * `record` is the part that is kept, followed by `hold` ms of the result.
+ *
+ * `crop` (CSS pixels) keeps one part of the window at full size, which reads
+ * better than the whole window scaled down; `width` scales what is left.
+ *
+ * @type {{ name: string, route: string, viewport?: { width: number, height: number }, crop?: { x: number, y: number, width: number, height: number }, width?: number, hold?: number, setup?: (page: import("playwright").Page) => Promise<void>, record: (page: import("playwright").Page) => Promise<void> }[]}
+ */
+const GIFS = [
+  {
+    // Describe a sound, generate, and play the take that lands in the list.
+    name: "sfx-generate",
+    route: "#/library/sfx",
+    setup: async (page) => {
+      await page.mouse.move(700, 420);
+    },
+    record: async (page) => {
+      const prompt = page.locator('aside[aria-label="Create"]').locator("#prompt");
+      await typeInto(page, prompt, "heavy wooden door creaking open in an empty stone church");
+      await tap(page, page.getByRole("button", { name: "Generate", exact: true }).first());
+      const play = page.getByRole("button", { name: /^Play heavy wooden door creaking/ }).first();
+      await play.waitFor({ timeout: 30_000 });
+      await page.waitForTimeout(600);
+      await tap(page, play);
+    },
+    hold: 2500,
+  },
+  {
+    // Delete without a question, then take it back from the toast.
+    name: "undo-delete",
+    route: "#/library/sfx",
+    // The list and the toast; the Create panel plays no part.
+    crop: { x: 410, y: 140, width: 790, height: 610 },
+    setup: async (page) => {
+      await page.mouse.move(700, 300);
+    },
+    record: async (page) => {
+      await tap(page, page.getByRole("button", { name: "More actions for Glass shatter", exact: true }).first());
+      await tap(page, page.getByRole("menuitem", { name: /^Delete/ }).first());
+      await page.waitForTimeout(1200);
+      await tap(page, page.locator("[data-sonner-toast]").getByRole("button", { name: "Undo" }).first());
+      await page.getByText("Glass shatter", { exact: true }).first().waitFor();
+    },
+    hold: 1800,
+  },
+  {
+    // Ask the editor's assistant for two changes and accept its plan.
+    name: "audiobook-assistant",
+    route: "#/audiobooks",
+    viewport: BOOK_VIEWPORT,
+    width: 1080,
+    setup: async (page) => {
+      await assistantOn(page);
+      await openBook(page);
+      await castBook(page);
+      await hideTimeline(page);
+      await page.getByRole("tab", { name: "assistant" }).click();
+      await page.mouse.move(900, 400);
+    },
+    record: async (page) => {
+      await typeInto(page, page.locator("textarea").last(), "Make Juno the narrator and pronounce Marlow as MAR-low");
+      await tap(page, page.getByRole("button", { name: "Send", exact: true }));
+      const accept = page.getByRole("button", { name: /^Accept all/ });
+      await accept.waitFor({ timeout: 20_000 });
+      await page.waitForTimeout(1200);
+      await tap(page, accept);
+    },
+    hold: 2500,
+  },
+  {
+    // Play the demo trailer: the playhead runs over five lanes.
+    name: "studio-play",
+    route: STUDIO,
+    setup: async (page) => {
+      await frameStudio(page);
+      await page.mouse.move(600, 380);
+    },
+    record: async (page) => {
+      await tap(page, page.getByRole("button", { name: "Play", exact: true }).first());
+      await page.waitForTimeout(6000);
+    },
+    hold: 0,
+  },
+];
+
+function ffmpegBin() {
+  return process.env.FFMPEG || "ffmpeg";
+}
+
+/** WebM in, GIF out: one palette for the clip, frames diffed, so a mostly
+ *  still UI stays small. */
+function webmToGif(webm, gif, { start, width, crop }) {
+  const cut = crop ? `crop=${crop.width}:${crop.height}:${crop.x}:${crop.y},` : "";
+  const filters =
+    `fps=${GIF_FPS},${cut}scale=${width}:-1:flags=lanczos,split[a][b];` +
+    `[a]palettegen=max_colors=96:stats_mode=diff[p];` +
+    `[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`;
+  execFileSync(
+    ffmpegBin(),
+    ["-y", "-loglevel", "error", "-ss", start.toFixed(2), "-i", webm, "-vf", filters, "-loop", "0", gif],
+    { stdio: ["ignore", "ignore", "inherit"] },
+  );
+}
+
 /* ------------------------------------------------------------------ args */
 
 const args = process.argv.slice(2);
-let outDir = path.join(ROOT, "site", "public", "product");
+const gifMode = args.includes("--gifs");
+let outDir = gifMode ? path.join(ROOT, "site", "public", "docs", "gifs") : path.join(ROOT, "site", "public", "product");
 const only = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === "--out") outDir = path.resolve(args[++i]);
-  else only.push(args[i].replace(/^app-/, ""));
+  else if (args[i] !== "--gifs") only.push(args[i].replace(/^app-/, ""));
 }
+const table = gifMode ? GIFS : SHOTS;
 const shots = only.length
-  ? SHOTS.filter((s) => only.includes(s.name.replace(/^app-/, "")))
-  : SHOTS;
+  ? table.filter((s) => only.includes(s.name.replace(/^app-/, "")))
+  : table;
 if (shots.length === 0) {
-  console.error(`No shot named ${only.join(", ")}. Known: ${SHOTS.map((s) => s.name).join(", ")}`);
+  console.error(`No ${gifMode ? "GIF" : "shot"} named ${only.join(", ")}. Known: ${table.map((s) => s.name).join(", ")}`);
   process.exit(1);
 }
 
@@ -1260,6 +1468,16 @@ async function settle(page, ms = 1200) {
   await page.waitForTimeout(ms);
 }
 
+/** The What's new dialog opens on the first visit to each version (tours/
+ *  whats-new.tsx), and every capture is a first visit. Close it the way a
+ *  person would, which also marks its tours offered so no toast follows. */
+async function closeWhatsNew(page) {
+  const dialog = page.getByRole("dialog", { name: /^What's new/ });
+  if (!(await dialog.isVisible().catch(() => false))) return;
+  await dialog.getByRole("button", { name: "Close", exact: true }).last().click();
+  await dialog.waitFor({ state: "hidden" });
+}
+
 /** PNG in, WebP out, encoded by the browser so the script needs no image
  *  library of its own. */
 async function toWebp(encoder, png) {
@@ -1299,7 +1517,54 @@ try {
   await encoder.goto("about:blank");
 
   const written = [];
-  for (const shot of shots) {
+  if (gifMode) {
+    const videoDir = path.join(os.tmpdir(), `mirli-capture-${process.pid}`);
+    for (const gif of shots) {
+      const viewport = gif.viewport ?? VIEWPORT;
+      const context = await browser.newContext({
+        viewport,
+        deviceScaleFactor: 1,
+        colorScheme: "dark",
+        recordVideo: { dir: videoDir, size: viewport },
+      });
+      await context.addInitScript(() => {
+        try {
+          localStorage.setItem("theme", "dark");
+        } catch {
+          /* the default theme is the dark one anyway */
+        }
+      });
+      await context.addInitScript(installPointer);
+      const page = await context.newPage();
+      // The video starts with the page; everything before `record` is cut.
+      const born = Date.now();
+      page.on("pageerror", (err) => console.warn(`  [${gif.name}] page error: ${err.message}`));
+      await page.goto(base + gif.route);
+      await settle(page);
+      await closeWhatsNew(page);
+      if (gif.setup) {
+        await gif.setup(page);
+        await settle(page, 600);
+      }
+      const start = (Date.now() - born) / 1000;
+      await gif.record(page);
+      await page.waitForTimeout(gif.hold ?? 1500);
+      const video = page.video();
+      await context.close();
+      const file = `${gif.name}.gif`;
+      const out = path.join(outDir, file);
+      webmToGif(await video.path(), out, {
+        start,
+        crop: gif.crop,
+        width: gif.width ?? gif.crop?.width ?? 880,
+      });
+      const size = statSync(out).size;
+      const over = size > GIF_BUDGET ? "  (over the 3 MB budget: shorten it or narrow it)" : "";
+      console.log(`  ${file}  ${(size / 1024 / 1024).toFixed(2)} MB${over}`);
+    }
+    rmSync(videoDir, { recursive: true, force: true });
+  }
+  for (const shot of gifMode ? [] : shots) {
     // A context per shot: the mock keeps its state in the page, so every shot
     // starts from the same fixture whatever the one before it clicked.
     const context = await browser.newContext({
@@ -1320,6 +1585,7 @@ try {
     page.on("pageerror", (err) => console.warn(`  [${shot.name}] page error: ${err.message}`));
     await page.goto(base + shot.route);
     await settle(page);
+    await closeWhatsNew(page);
     if (shot.prepare) {
       await shot.prepare(page);
       await settle(page, 600);
@@ -1345,7 +1611,7 @@ try {
 
   // Only a full run describes the folder; a partial one would leave a
   // manifest that names a commit most of the images were not taken at.
-  if (!only.length) {
+  if (!only.length && !gifMode) {
     const manifest = {
       generated_by: "scripts/capture-media.mjs",
       captured_on: new Date().toISOString().slice(0, 10),

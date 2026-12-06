@@ -20,6 +20,8 @@ You make sound effects, music and speech in the **Create** panel.
    on **SFX**, or **Speak** on **Speech**. The new sound appears first in the
    page's sound list while it renders, and is saved when it finishes.
 
+![Typing a creaking-door prompt on the SFX tab, clicking Generate, the take rendering at the top of the list, then playing it](../site/public/docs/gifs/sfx-generate.gif)
+
 ## Choose a guide
 
 | To do this | Guide |

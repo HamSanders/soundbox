@@ -248,9 +248,72 @@ function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** The pattern for a find/replace request. Throws ModelError on a bad regex. */
+/** Longest `find` text accepted: plain text, and (shorter) a regular expression. */
+export const MAX_FIND_LENGTH = 1000;
+export const MAX_REGEX_LENGTH = 200;
+
+/**
+ * Refuse regular expressions that can backtrack catastrophically: back-
+ * references, and a repeated group that itself repeats or alternates
+ * (`(a+)+`, `(a|a)*`, `(\w*)\s*{2,}`). That rules out the classic ReDoS
+ * shapes while leaving the find/replace patterns people actually write
+ * (`colou?r`, `\bMr\.\s+(\w+)`, `(\d+)-(\d+)`) alone.
+ */
+export function assertSafeRegex(source: string): void {
+  if (source.length > MAX_REGEX_LENGTH) {
+    throw new ModelError(`That pattern is too long (at most ${MAX_REGEX_LENGTH} characters).`);
+  }
+  const unsafe = () => new ModelError("That pattern could take too long to run: avoid back-references and repeating a group that itself repeats.");
+  type Group = { repeats: boolean; alternates: boolean };
+  const stack: Group[] = [{ repeats: false, alternates: false }];
+  const isOuterQuantifier = (c: string | undefined) => c === "*" || c === "+" || c === "{";
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i]!;
+    const top = stack[stack.length - 1]!;
+    if (c === "\\") {
+      const next = source[i + 1] ?? "";
+      if (/[1-9]/.test(next) || next === "k") throw unsafe();
+      i++;
+      continue;
+    }
+    if (c === "[") {
+      // Skip a character class; quantifier characters inside it are literals.
+      for (i++; i < source.length && source[i] !== "]"; i++) if (source[i] === "\\") i++;
+      continue;
+    }
+    if (c === "(") {
+      stack.push({ repeats: false, alternates: false });
+      if (source[i + 1] === "?") i++; // group syntax, not a quantifier
+      continue;
+    }
+    if (c === ")") {
+      if (stack.length === 1) continue; // unbalanced: RegExp itself reports it
+      const group = stack.pop()!;
+      const parent = stack[stack.length - 1]!;
+      if (isOuterQuantifier(source[i + 1]) && (group.repeats || group.alternates)) throw unsafe();
+      if (group.repeats) parent.repeats = true;
+      continue;
+    }
+    if (c === "|") top.alternates = true;
+    else if (c === "*" || c === "+" || c === "?" || c === "{") top.repeats = true;
+  }
+}
+
+/** The pattern for a find/replace request. Throws ModelError on a bad or
+ *  unsafe pattern. Plain text is always escaped; `find` is read as a regular
+ *  expression only when `regex` is set, and then only a safe one. */
 export function replacePattern(req: ReplaceRequest): RegExp {
-  let source = req.regex ? req.find : escapeRegex(req.find);
+  const find = String(req.find ?? "");
+  if (find.length > MAX_FIND_LENGTH) {
+    throw new ModelError(`That search text is too long (at most ${MAX_FIND_LENGTH} characters).`);
+  }
+  let source: string;
+  if (req.regex === true) {
+    assertSafeRegex(find);
+    source = find;
+  } else {
+    source = escapeRegex(find);
+  }
   if (req.whole_word) source = `(?<![\\p{L}\\p{N}_])(?:${source})(?![\\p{L}\\p{N}_])`;
   try {
     return new RegExp(source, `gu${req.case_sensitive ? "" : "i"}`);

@@ -8,10 +8,11 @@
  * metadata service), unique-local IPv6 (fc00::/7, so fd00:ec2::254 too),
  * multicast, documentation and reserved ranges are refused.
  *
- * The check runs where it can't be raced: in the DNS `lookup` hook of the
- * socket, on the address actually connected to, for every request and every
- * redirect hop (the caller follows redirects itself). An IP literal never
- * reaches `lookup`, so `assertHostAllowed` checks those up front.
+ * The check can't be raced: `guardedFetch` resolves the host once, checks
+ * every address (IP literals included), then connects only to a vetted
+ * address through a pinned socket `lookup`, for every request and every
+ * redirect hop (the caller follows redirects itself). `assertHostAllowed`
+ * also refuses literals and local names up front, before any DNS.
  *
  * Opt-out: `MIRLI_IMPORT_PRIVATE_HOSTS` lists host names (or IPs) that may be
  * private, comma-separated, or `*` for any. Read at call time, like the other
@@ -139,7 +140,13 @@ export function guardedLookup(
   env: NodeJS.ProcessEnv = process.env,
 ): LookupFunction {
   return ((hostname: string, options: LookupOptions, callback: (...args: unknown[]) => void) => {
-    resolver(hostname, { ...options, all: true }, (err, addresses) => {
+    const bare = hostname.replace(/^\[|\]$/g, "");
+    const literal = isIP(bare);
+    // An IP literal is checked as it stands: no resolver gets to reinterpret it.
+    const resolve: Resolver = literal
+      ? (_h, _o, cb) => cb(null, [{ address: bare, family: literal }])
+      : resolver;
+    resolve(hostname, { ...options, all: true }, (err, addresses) => {
       if (err) return callback(err);
       const list = addresses ?? [];
       if (!privateAllowed(hostname, env)) {
@@ -155,30 +162,81 @@ export function guardedLookup(
 
 const NULL_BODY = new Set([101, 103, 204, 205, 304]);
 
+/** The schemes URL import may speak, and the client for each. Anything else
+ *  (file:, ftp:, data:, gopher:...) is refused before any socket opens. */
+const CLIENTS = { "http:": httpRequest, "https:": httpsRequest } as const;
+
+/** Resolve `hostname` through the guarded lookup (every address checked),
+ *  returning the vetted addresses. IP literals are checked too. */
+function vetHost(lookup: LookupFunction, hostname: string): Promise<LookupAddress[]> {
+  return new Promise((resolve, reject) => {
+    (lookup as unknown as (h: string, o: LookupAllOptions, cb: (e: Error | null, a?: LookupAddress[]) => void) => void)(
+      hostname,
+      { all: true },
+      (err, addresses) => (err ? reject(err) : resolve(addresses ?? [])),
+    );
+  });
+}
+
+/** A socket `lookup` that answers only with addresses already vetted, so the
+ *  connection goes to exactly the IP that was checked: no second DNS answer
+ *  (DNS rebinding) can swap in a private address between check and connect. */
+function pinnedLookup(addresses: LookupAddress[]): LookupFunction {
+  return ((_hostname: string, options: LookupOptions, callback: (...args: unknown[]) => void) => {
+    if (options.all) return callback(null, addresses);
+    const pick = addresses.find((a) => !options.family || a.family === options.family) ?? addresses[0]!;
+    callback(null, pick.address, pick.family);
+  }) as LookupFunction;
+}
+
 /**
- * A `fetch` over node:http/https whose sockets resolve through
- * `guardedLookup`. It never follows redirects (the caller checks each hop)
- * and asks for an uncompressed body, so the size cap counts real bytes.
+ * A `fetch` over node:http/https for URL import. Before each request it
+ * checks the scheme, resolves the host through `lookup` (`guardedLookup`,
+ * which refuses private and local addresses, literals included) and then
+ * connects to that vetted address only, on a fresh socket (no pooled
+ * keep-alive connection is reused). It never follows redirects (the caller
+ * checks each hop and calls this again) and asks for an uncompressed body,
+ * so the size cap counts real bytes.
  */
 export function guardedFetch(lookup: LookupFunction = guardedLookup()): typeof fetch {
-  return ((input: string | URL, init: RequestInit = {}) =>
-    new Promise<Response>((resolve, reject) => {
-      const url = new URL(String(input));
-      const send = url.protocol === "https:" ? httpsRequest : httpRequest;
-      const headers: Record<string, string> = { "Accept-Encoding": "identity" };
-      new Headers(init.headers).forEach((v, k) => (headers[k] = v));
-      const req = send(url, { method: "GET", headers, lookup, signal: init.signal ?? undefined }, (res: IncomingMessage) => {
-        const out = new Headers();
-        for (const [k, v] of Object.entries(res.headers)) {
-          if (v === undefined) continue;
-          for (const one of Array.isArray(v) ? v : [v]) out.append(k, one);
-        }
-        const status = res.statusCode ?? 502;
-        const body = NULL_BODY.has(status) ? null : (Readable.toWeb(res) as ReadableStream<Uint8Array>);
-        if (!body) res.resume();
-        resolve(new Response(body, { status, statusText: res.statusMessage, headers: out }));
-      });
+  return (async (input: string | URL, init: RequestInit = {}) => {
+    const url = new URL(String(input));
+    const scheme = url.protocol;
+    if (scheme !== "http:" && scheme !== "https:") throw new TypeError(`Unsupported scheme ${scheme}`);
+    if (url.username || url.password) throw new TypeError("Credentials in the address are not allowed");
+    const hostname = url.hostname.replace(/^\[|\]$/g, "");
+    const addresses = await vetHost(lookup, hostname);
+    if (!addresses.length) throw Object.assign(new Error(`No address for ${hostname}`), { code: "ENOTFOUND" });
+    const send = CLIENTS[scheme];
+    const headers: Record<string, string> = { "Accept-Encoding": "identity" };
+    new Headers(init.headers).forEach((v, k) => (headers[k] = v));
+    return new Promise<Response>((resolve, reject) => {
+      const req = send(
+        {
+          protocol: scheme,
+          hostname,
+          port: url.port || undefined,
+          path: `${url.pathname}${url.search}`,
+          method: "GET",
+          headers,
+          lookup: pinnedLookup(addresses),
+          agent: false,
+          signal: init.signal ?? undefined,
+        },
+        (res: IncomingMessage) => {
+          const out = new Headers();
+          for (const [k, v] of Object.entries(res.headers)) {
+            if (v === undefined) continue;
+            for (const one of Array.isArray(v) ? v : [v]) out.append(k, one);
+          }
+          const status = res.statusCode ?? 502;
+          const body = NULL_BODY.has(status) ? null : (Readable.toWeb(res) as ReadableStream<Uint8Array>);
+          if (!body) res.resume();
+          resolve(new Response(body, { status, statusText: res.statusMessage, headers: out }));
+        },
+      );
       req.on("error", reject);
       req.end();
-    })) as typeof fetch;
+    });
+  }) as typeof fetch;
 }

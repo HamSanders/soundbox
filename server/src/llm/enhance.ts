@@ -190,12 +190,25 @@ function guidanceFor(input: EnhanceInput): string {
   return parts.join(" ");
 }
 
-export function buildEnhanceMessages(input: EnhanceInput): ChatMessage[] {
+/** Most variations one request may ask for (the HTTP and MCP schemas say the
+ *  same); `input.n` is clamped to this before it sizes anything. */
+export const MAX_VARIATIONS = 5;
+
+export function clampVariations(n: number): number {
+  return Number.isFinite(n) ? Math.min(MAX_VARIATIONS, Math.max(1, Math.trunc(n))) : 1;
+}
+
+function jsonShapeFor(n: number): string {
+  const count = clampVariations(n);
+  const slots: string[] = [];
+  for (let i = 0; i < count; i++) slots.push('"..."');
+  return `{"variations": [${slots.join(", ")}], "tags": ["...", "..."]}`;
+}
+
+export function buildEnhanceMessages(raw: EnhanceInput): ChatMessage[] {
+  const input = { ...raw, n: clampVariations(raw.n) };
   const guidance = guidanceFor(input);
-  const jsonShape =
-    input.n > 1
-      ? `{"variations": [${Array(input.n).fill('"..."').join(", ")}], "tags": ["...", "..."]}`
-      : `{"variations": ["..."], "tags": ["...", "..."]}`;
+  const jsonShape = jsonShapeFor(input.n);
   const system =
     (input.n > 1
       ? `You help sound designers write prompts for local audio-generation models. ` +
@@ -357,11 +370,9 @@ export function briefSummary(brief: MusicBrief): string {
  * them alternatives worth choosing between, where a one-shot "give me three"
  * returns the same sentence with its adjectives shuffled.
  */
-export function buildDraftMessages(input: EnhanceInput, brief: MusicBrief): ChatMessage[] {
-  const jsonShape =
-    input.n > 1
-      ? `{"variations": [${Array(input.n).fill('"..."').join(", ")}], "tags": ["...", "..."]}`
-      : `{"variations": ["..."], "tags": ["...", "..."]}`;
+export function buildDraftMessages(raw: EnhanceInput, brief: MusicBrief): ChatMessage[] {
+  const input = { ...raw, n: clampVariations(raw.n) };
+  const jsonShape = jsonShapeFor(input.n);
   const system =
     `You help sound designers write prompts for local audio-generation models. ` +
     `${guidanceFor(input)} ` +
@@ -511,7 +522,8 @@ export interface EnhanceResult {
 /** Response-format payload for `chatCompletion` — a JSON-schema llama-server
  *  compiles into a grammar. External endpoints that ignore it fall back to
  *  `parseEnhanceResponse`'s text parsing below. */
-export function enhanceResponseFormat(n: number): Record<string, unknown> {
+export function enhanceResponseFormat(rawN: number): Record<string, unknown> {
+  const n = clampVariations(rawN);
   return {
     type: "json_schema",
     json_schema: {
@@ -636,7 +648,7 @@ export function temperatureFor(n: number): number {
 }
 
 export function maxTokensFor(n: number): number {
-  return 120 * n;
+  return 120 * clampVariations(n);
 }
 
 /* --------------------------------------------------------------- lyrics */

@@ -494,7 +494,7 @@ export async function masterAndExport(
     return {
       export_id: done.id,
       status: done.status,
-      note: "Still exporting. It carries on in the app; call soundbox.get_audiobook later or open the export history.",
+      note: "Still exporting. It carries on in the app; call mirli.get_audiobook later or open the export history.",
       request,
     };
   }
@@ -633,7 +633,7 @@ async function characterId(svc: MirliService, bookId: string, who: string | null
   if (!match) {
     throw new Error(
       `No character '${name}' in this book. Known: ${characters.map((c) => c.name).join(", ") || "none"}. ` +
-        "Add one with soundbox.set_character_voice and create: true.",
+        "Add one with mirli.set_character_voice and create: true.",
     );
   }
   return match.id;

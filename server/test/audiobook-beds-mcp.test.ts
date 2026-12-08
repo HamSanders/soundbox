@@ -115,15 +115,15 @@ function wavSound(seconds: number, hz: number, amp: number): string {
 }
 
 const AUDIOBOOK_TOOLS = [
-  "soundbox.create_audiobook",
-  "soundbox.import_manuscript",
-  "soundbox.list_audiobooks",
-  "soundbox.get_audiobook",
-  "soundbox.set_character_voice",
-  "soundbox.add_pronunciation",
-  "soundbox.render_audiobook",
-  "soundbox.master_and_export_audiobook",
-  "soundbox.add_bed",
+  "mirli.create_audiobook",
+  "mirli.import_manuscript",
+  "mirli.list_audiobooks",
+  "mirli.get_audiobook",
+  "mirli.set_character_voice",
+  "mirli.add_pronunciation",
+  "mirli.render_audiobook",
+  "mirli.master_and_export_audiobook",
+  "mirli.add_bed",
 ];
 
 describe("audiobook MCP tools", () => {
@@ -136,7 +136,7 @@ describe("audiobook MCP tools", () => {
   });
 
   it("create, list, get, cast the narrator, and add a bed", async () => {
-    const created = await tool("soundbox.create_audiobook", {
+    const created = await tool("mirli.create_audiobook", {
       title: "Agent Book",
       author: "A. Writer",
       cast_mode: "multi",
@@ -146,7 +146,7 @@ describe("audiobook MCP tools", () => {
     expect(created.chapters).toHaveLength(1);
     expect(created.open_in_app).toContain(`/audiobooks/${created.book_id}`);
 
-    const { books } = await tool("soundbox.list_audiobooks");
+    const { books } = await tool("mirli.list_audiobooks");
     expect(books.some((b: any) => b.book_id === created.book_id)).toBe(true);
 
     const chapterId = created.chapters[0].chapter_id;
@@ -156,7 +156,7 @@ describe("audiobook MCP tools", () => {
       headers: { "x-soundbox": "1" },
       payload: { text: "It was a quiet night." },
     });
-    const got = await tool("soundbox.get_audiobook", { book_id: created.book_id, chapter_id: chapterId });
+    const got = await tool("mirli.get_audiobook", { book_id: created.book_id, chapter_id: chapterId });
     expect(got.total_paragraphs).toBeGreaterThan(0);
     expect(got.paragraphs.some((p: any) => p.text === "It was a quiet night.")).toBe(true);
     const p = got.paragraphs.find((x: any) => x.text === "It was a quiet night.");
@@ -167,14 +167,14 @@ describe("audiobook MCP tools", () => {
       { id: voiceId, name: "Reader", kind: "builtin", created_at: new Date().toISOString(), voice_id: "reader", model_id: "test" },
       null,
     );
-    const cast = await tool("soundbox.set_character_voice", {
+    const cast = await tool("mirli.set_character_voice", {
       book_id: created.book_id,
       character: "Narrator",
       voice_id: voiceId,
     });
     expect(cast.book.settings.narrator_voice_id).toBe(voiceId);
 
-    const bed = await tool("soundbox.add_bed", {
+    const bed = await tool("mirli.add_bed", {
       book_id: created.book_id,
       chapter_id: chapterId,
       kind: "ambience",
@@ -187,7 +187,7 @@ describe("audiobook MCP tools", () => {
     expect(bed.open_in_studio).toContain("/studio/script/");
 
     // The bed does not show up as a paragraph.
-    const after = await tool("soundbox.get_audiobook", { book_id: created.book_id, chapter_id: chapterId });
+    const after = await tool("mirli.get_audiobook", { book_id: created.book_id, chapter_id: chapterId });
     expect(after.total_paragraphs).toBe(got.total_paragraphs);
   });
 
@@ -204,32 +204,32 @@ describe("audiobook MCP tools", () => {
         "Morning came.",
       ].join("\n\n"),
     );
-    const fromFile = await tool("soundbox.import_manuscript", { path: file, author: "A. Writer", cast_mode: "multi" });
+    const fromFile = await tool("mirli.import_manuscript", { path: file, author: "A. Writer", cast_mode: "multi" });
     expect(fromFile.author).toBe("A. Writer");
     expect(fromFile.settings.cast_mode).toBe("multi");
     expect(fromFile.chapters.length).toBeGreaterThanOrEqual(2);
     expect(fromFile.chapters.map((c: any) => c.title)).toEqual(expect.arrayContaining(["Chapter One", "Chapter Two"]));
     expect(Array.isArray(fromFile.warnings)).toBe(true);
 
-    const pasted = await tool("soundbox.import_manuscript", {
+    const pasted = await tool("mirli.import_manuscript", {
       text: ["Chapter 1", "It was dark.", "Chapter 2", "It was light."].join("\n\n"),
       title: "Pasted Book",
     });
     expect(pasted.title).toBe("Pasted Book");
     expect(pasted.chapters.length).toBeGreaterThanOrEqual(1);
-    const got = await tool("soundbox.get_audiobook", { book_id: pasted.book_id, chapter_id: pasted.chapters[0].chapter_id });
+    const got = await tool("mirli.get_audiobook", { book_id: pasted.book_id, chapter_id: pasted.chapters[0].chapter_id });
     expect(got.paragraphs.some((p: any) => /dark/.test(p.text))).toBe(true);
   });
 
   it("refuses manuscript paths it should not read, before calling the importer", async () => {
-    await expect(tool("soundbox.import_manuscript", { path: "relative/book.epub" })).rejects.toThrow(/absolute/);
-    await expect(tool("soundbox.import_manuscript", { path: join(dataDir, "secrets.json") })).rejects.toThrow(
+    await expect(tool("mirli.import_manuscript", { path: "relative/book.epub" })).rejects.toThrow(/absolute/);
+    await expect(tool("mirli.import_manuscript", { path: join(dataDir, "secrets.json") })).rejects.toThrow(
       /imports/,
     );
-    await expect(tool("soundbox.import_manuscript", { path: join(dataDir, "missing.txt") })).rejects.toThrow(
+    await expect(tool("mirli.import_manuscript", { path: join(dataDir, "missing.txt") })).rejects.toThrow(
       /No file/,
     );
-    await expect(tool("soundbox.import_manuscript", { text: "a", url: "https://example.com/" })).rejects.toThrow(
+    await expect(tool("mirli.import_manuscript", { text: "a", url: "https://example.com/" })).rejects.toThrow(
       /exactly one/,
     );
   });
@@ -241,7 +241,7 @@ describe("audiobook MCP tools", () => {
     const was = caps.filesystem;
     caps.filesystem = false;
     try {
-      await expect(tool("soundbox.import_manuscript", { path: file })).rejects.toThrow(/own disk/);
+      await expect(tool("mirli.import_manuscript", { path: file })).rejects.toThrow(/own disk/);
     } finally {
       caps.filesystem = was;
     }
@@ -255,7 +255,7 @@ describe("audiobook MCP tools", () => {
   });
 
   it("masters and exports through the real export routes, with the bed mixed in", async () => {
-    const created = await tool("soundbox.create_audiobook", { title: "Export Book" });
+    const created = await tool("mirli.create_audiobook", { title: "Export Book" });
     const chapterId = created.chapters[0].chapter_id;
     for (const text of ["First line.", "Second line."]) {
       await app.inject({
@@ -267,7 +267,7 @@ describe("audiobook MCP tools", () => {
     }
     const ps = audiobooks(svc).getParagraphs(chapterId)!.filter((p) => p.kind === "line" && p.text.trim());
     ps.forEach((p, i) => svc.updateSegment(p.id, { sound_id: wavSound(4, 220, 0.1), start_s: i * 4.5, duration_s: 4 }));
-    const bed = await tool("soundbox.add_bed", {
+    const bed = await tool("mirli.add_bed", {
       book_id: created.book_id,
       chapter_id: chapterId,
       kind: "ambience",
@@ -275,7 +275,7 @@ describe("audiobook MCP tools", () => {
     });
     expect(bed.bed.status).toBe("ready");
 
-    const out = await tool("soundbox.master_and_export_audiobook", {
+    const out = await tool("mirli.master_and_export_audiobook", {
       book_id: created.book_id,
       format: "wav",
       layout: "single",
@@ -293,7 +293,7 @@ describe("audiobook MCP tools", () => {
     expect(dl.statusCode).toBe(200);
 
     // The same export without beds: the gap between paragraphs is quieter.
-    const dry = await tool("soundbox.master_and_export_audiobook", {
+    const dry = await tool("mirli.master_and_export_audiobook", {
       book_id: created.book_id,
       format: "wav",
       layout: "single",

@@ -6,20 +6,20 @@ absolute `path` to a WAV on the server's machine, a `url` under `/files/`, and i
 
 | Tool | Description |
 |---|---|
-| [`soundbox.generate`](#soundboxgenerate) | Render sounds from a text description |
-| [`soundbox.separate`](#soundboxseparate) | Split a sound into stems |
-| [`soundbox.enhance_prompt`](#soundboxenhance_prompt) | Rewrite a prompt for a sound model |
-| [`soundbox.list_models`](#soundboxlist_models) | List models with licence and capabilities |
-| [`soundbox.list_sounds`](#soundboxlist_sounds) | Search the library |
-| [`soundbox.get_sound`](#soundboxget_sound) | Get one sound |
-| [`soundbox.delete_sound`](#soundboxdelete_sound) | Move a sound to the trash |
-| [`soundbox.list_trash`](#soundboxlist_trash) | List what is in the trash |
-| [`soundbox.restore_from_trash`](#soundboxrestore_from_trash) | Bring a sound, session or audiobook back |
-| [`soundbox.search_docs`](#soundboxsearch_docs) | Search Mirli's documentation |
+| [`mirli.generate`](#soundboxgenerate) | Render sounds from a text description |
+| [`mirli.separate`](#soundboxseparate) | Split a sound into stems |
+| [`mirli.enhance_prompt`](#soundboxenhance_prompt) | Rewrite a prompt for a sound model |
+| [`mirli.list_models`](#soundboxlist_models) | List models with licence and capabilities |
+| [`mirli.list_sounds`](#soundboxlist_sounds) | Search the library |
+| [`mirli.get_sound`](#soundboxget_sound) | Get one sound |
+| [`mirli.delete_sound`](#soundboxdelete_sound) | Move a sound to the trash |
+| [`mirli.list_trash`](#soundboxlist_trash) | List what is in the trash |
+| [`mirli.restore_from_trash`](#soundboxrestore_from_trash) | Bring a sound, session or audiobook back |
+| [`mirli.search_docs`](#soundboxsearch_docs) | Search Mirli's documentation |
 
 ## Sounds
 
-### `soundbox.generate`
+### `mirli.generate`
 
 Renders one or more sounds from a text description, saves them to the library, and blocks until the audio is on disk.
 
@@ -46,7 +46,7 @@ Renders one or more sounds from a text description, saves them to the library, a
 
 Example arguments:
 
-```json title="soundbox.generate arguments"
+```json title="mirli.generate arguments"
 {
   "prompt": "heavy wooden door slamming in a stone corridor",
   "duration_s": 3,
@@ -65,7 +65,7 @@ Example arguments:
 - No model installed, or only models that bill per render and none named.
 - The job failed, was cancelled, or ran past 15 minutes.
 
-### `soundbox.separate`
+### `mirli.separate`
 
 Splits a library sound into stems (vocals, drums, bass, other), saves each as its own sound, and blocks until the audio
 is on disk.
@@ -81,7 +81,7 @@ is on disk.
 
 **Errors:** no separation model installed; no sound with that id; the job failed or was cancelled.
 
-### `soundbox.enhance_prompt`
+### `mirli.enhance_prompt`
 
 Rewrites a vague prompt into one or more concrete ones for a sound model.
 
@@ -98,7 +98,7 @@ Rewrites a vague prompt into one or more concrete ones for a sound model.
 **Errors:** none. When the prompt assistant is off, or it fails, the tool returns a plain-text explanation instead of
 JSON.
 
-### `soundbox.list_models`
+### `mirli.list_models`
 
 Lists every model, generation and otherwise, with its status and licence. Takes no arguments.
 
@@ -120,7 +120,7 @@ these names have an effect. The stdio bridge returns `supports` but not `task`, 
 
 **Errors:** none.
 
-### `soundbox.list_sounds`
+### `mirli.list_sounds`
 
 Searches the library.
 
@@ -135,7 +135,7 @@ Searches the library.
 
 **Errors:** none.
 
-### `soundbox.get_sound`
+### `mirli.get_sound`
 
 Gets one sound by id.
 
@@ -147,7 +147,7 @@ Gets one sound by id.
 
 **Errors:** `No sound with id <SOUND_ID>`.
 
-### `soundbox.delete_sound`
+### `mirli.delete_sound`
 
 Moves a sound to the trash. It leaves the library and is deleted for good, file included, after 30 days.
 `restore_from_trash` brings it back. Nothing over MCP deletes from the trash for good; the app's **Trash** page and
@@ -162,7 +162,7 @@ Moves a sound to the trash. It leaves the library and is deleted for good, file 
 
 **Errors:** `No sound with id <SOUND_ID>`, also when it is already in the trash.
 
-### `soundbox.list_trash`
+### `mirli.list_trash`
 
 Lists the sounds, sessions and audiobooks in the trash, newest first. Takes no arguments.
 
@@ -172,7 +172,7 @@ such as `12 sounds` or `Jane Austen · 4 chapters`, `deleted_at`, `purge_at` (wh
 
 **Errors:** none.
 
-### `soundbox.restore_from_trash`
+### `mirli.restore_from_trash`
 
 Brings one thing back from the trash as it was: a session with its sounds, a book with its chapters and voiced
 audio. Sessions are moved to the trash from the app or the HTTP API; no MCP tool deletes one.
@@ -188,7 +188,7 @@ audio. Sessions are moved to the trash from the app or the HTTP API; no MCP tool
 
 ## Documentation
 
-### `soundbox.search_docs`
+### `mirli.search_docs`
 
 Finds the sections of Mirli's README and `docs/` that match a question. Needs no studio open.
 

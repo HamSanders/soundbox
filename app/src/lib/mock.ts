@@ -2539,28 +2539,28 @@ async function runDownloadJob(job: Job, modelId: string) {
 
 const MOCK_TOOLS: Omit<McpToolInfo, "calls">[] = DEMO ? demoMcpTools : [
   {
-    name: "soundbox.generate",
+    name: "mirli.generate",
     title: "Generate a sound effect",
     description:
       "Generate one or more sound effects from a text description and save them to the library.",
   },
   {
-    name: "soundbox.list_models",
+    name: "mirli.list_models",
     title: "List sound models",
     description: "List available generation models with their status and licence.",
   },
   {
-    name: "soundbox.list_sounds",
+    name: "mirli.list_sounds",
     title: "Search the sound library",
     description: "Search previously generated sounds. Use before generating something new.",
   },
   {
-    name: "soundbox.get_sound",
+    name: "mirli.get_sound",
     title: "Get one sound",
     description: "Fetch a single sound by id, including its absolute file path.",
   },
   {
-    name: "soundbox.delete_sound",
+    name: "mirli.delete_sound",
     title: "Delete a sound",
     description: "Permanently delete a sound and its audio file.",
   },
@@ -2573,7 +2573,7 @@ const mcpCalls: McpCall[] = [
   {
     id: "call-1",
     ts: ago(0.3),
-    tool: "soundbox.generate",
+    tool: "mirli.generate",
     status: "ok",
     client_name: "claude-code",
     client_version: "2.1.0",
@@ -2588,7 +2588,7 @@ const mcpCalls: McpCall[] = [
   {
     id: "call-2",
     ts: ago(2),
-    tool: "soundbox.list_models",
+    tool: "mirli.list_models",
     status: "ok",
     client_name: "claude-code",
     client_version: "2.1.0",
@@ -2603,7 +2603,7 @@ const mcpCalls: McpCall[] = [
   {
     id: "call-3",
     ts: ago(2.2),
-    tool: "soundbox.list_sounds",
+    tool: "mirli.list_sounds",
     status: "ok",
     client_name: "claude-code",
     client_version: "2.1.0",
@@ -2618,7 +2618,7 @@ const mcpCalls: McpCall[] = [
   {
     id: "call-4",
     ts: ago(60 * 26),
-    tool: "soundbox.generate",
+    tool: "mirli.generate",
     status: "ok",
     client_name: "cursor",
     client_version: "1.4.2",
@@ -2633,7 +2633,7 @@ const mcpCalls: McpCall[] = [
   {
     id: "call-5",
     ts: ago(60 * 26 + 3),
-    tool: "soundbox.delete_sound",
+    tool: "mirli.delete_sound",
     status: "error",
     client_name: "cursor",
     client_version: "1.4.2",
@@ -2656,7 +2656,7 @@ if (DEMO) {
     ...demoMcpCalls.map((c, i): McpCall => ({
       id: `call-demo-${i + 1}`,
       ts: ago(c.min),
-      tool: `soundbox.${c.tool}`,
+      tool: `mirli.${c.tool}`,
       status: c.error ? "error" : "ok",
       client_name: c.client,
       client_version: versions[c.client],
@@ -4295,18 +4295,18 @@ export const mockApi: MirliApi = {
     // "the narrator" names the role, not the voice called Narrator.
     const voice = voices.find((v) => v.name.toLowerCase() !== "narrator" && q.includes(v.name.toLowerCase()));
     if (voice && /narrat/.test(q)) {
-      calls.push({ tool: "soundbox.set_character_voice", arguments: { book_id, character: "narrator", voice_id: voice.id }, risk: "write" });
+      calls.push({ tool: "mirli.set_character_voice", arguments: { book_id, character: "narrator", voice_id: voice.id }, risk: "write" });
     }
     const say = /pronounce (\w+) (?:as|like) ([\w-]+)/.exec(req.instruction);
     if (say) {
-      calls.push({ tool: "soundbox.add_pronunciation", arguments: { book_id, term: say[1], replacement: say[2] }, risk: "write" });
+      calls.push({ tool: "mirli.add_pronunciation", arguments: { book_id, term: say[1], replacement: say[2] }, risk: "write" });
     }
     if (/voice (this|the) chapter|render/.test(q) && chapter_id) {
-      calls.push({ tool: "soundbox.render_audiobook", arguments: { book_id, chapter_id }, risk: "costly" });
+      calls.push({ tool: "mirli.render_audiobook", arguments: { book_id, chapter_id }, risk: "costly" });
     }
     if (/delete the first paragraph/.test(q) && chapter_id) {
       const first = (await mockAudiobookApi.listParagraphs(book_id, chapter_id))[0];
-      if (first) calls.push({ tool: "soundbox.delete_line", arguments: { line_id: first.id }, risk: "destructive" });
+      if (first) calls.push({ tool: "mirli.delete_line", arguments: { line_id: first.id }, risk: "destructive" });
     }
     if (calls.length === 0) {
       const book = await mockAudiobookApi.getBook(book_id);
@@ -4320,7 +4320,7 @@ export const mockApi: MirliApi = {
     const { mockAudiobookApi } = await import("./audiobook-mock");
     const a = call.arguments as Record<string, string>;
     switch (call.tool) {
-      case "soundbox.set_character_voice": {
+      case "mirli.set_character_voice": {
         const before = await mockAudiobookApi.getBook(a.book_id!);
         await mockAudiobookApi.updateBook(a.book_id!, { settings: { ...before.settings, narrator_voice_id: a.voice_id ?? null } });
         return {
@@ -4328,10 +4328,10 @@ export const mockApi: MirliApi = {
           undo: [{ tool: call.tool, arguments: { ...a, voice_id: before.settings.narrator_voice_id } }],
         };
       }
-      case "soundbox.delete_line":
+      case "mirli.delete_line":
         // The real tool deletes; the mock only says it did.
         return { result: { deleted: a.line_id }, undo: null };
-      case "soundbox.render_audiobook":
+      case "mirli.render_audiobook":
         return { result: { note: "Voicing in the mock does nothing." }, undo: null };
       default:
         return { result: { ok: true }, undo: null };
@@ -4695,7 +4695,7 @@ export const mockApi: MirliApi = {
     return {
       endpoint: `${window.location.origin.replace(/:\d+$/, ":17494")}/mcp`,
       stdio_command: "node /absolute/path/to/soundbox/server/dist/mcp/stdio.js",
-      server_name: "soundbox",
+      server_name: "mirli",
       server_version: "0.1.0-mock",
       tools: MOCK_TOOLS.map((t) => ({ ...t, calls: perTool.get(t.name) ?? 0 })),
       clients: computeMcpClients(),

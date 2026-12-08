@@ -28,6 +28,7 @@
  */
 
 import type { ChatMessage } from "./client.js";
+import { canonicalToolName, TOOL_PREFIX } from "../mcp/names.js";
 
 /* ---------------------------------------------------------------- shapes */
 
@@ -94,24 +95,24 @@ export interface AgentPlan {
 /** Tools that make audio (minutes of GPU, files on disk) or read a file
  *  from disk: worth a click even though nothing is lost. */
 const COSTLY = new Set([
-  "soundbox.generate",
-  "soundbox.speak",
-  "soundbox.speak_story",
-  "soundbox.separate",
-  "soundbox.open_in_studio",
-  "soundbox.render_audiobook",
-  "soundbox.master_and_export_audiobook",
-  "soundbox.export_story",
-  "soundbox.import_manuscript",
+  "mirli.generate",
+  "mirli.speak",
+  "mirli.speak_story",
+  "mirli.separate",
+  "mirli.open_in_studio",
+  "mirli.render_audiobook",
+  "mirli.master_and_export_audiobook",
+  "mirli.export_story",
+  "mirli.import_manuscript",
 ]);
 
 const DESTRUCTIVE = new Set([
-  "soundbox.delete_audiobook",
-  "soundbox.delete_chapter",
-  "soundbox.delete_sound",
-  "soundbox.delete_line",
-  "soundbox.remove_track",
-  "soundbox.remove_device",
+  "mirli.delete_audiobook",
+  "mirli.delete_chapter",
+  "mirli.delete_sound",
+  "mirli.delete_line",
+  "mirli.remove_track",
+  "mirli.remove_device",
 ]);
 
 /** Reading changes nothing; everything else is a proposal. A tool this
@@ -119,7 +120,7 @@ const DESTRUCTIVE = new Set([
 export function riskOf(tool: string): AgentRisk {
   if (DESTRUCTIVE.has(tool)) return "destructive";
   if (COSTLY.has(tool)) return "costly";
-  const verb = tool.replace(/^soundbox\./, "");
+  const verb = tool.replace(/^(mirli|soundbox)\./, "");
   if (/^(list|get)_/.test(verb) || verb === "enhance_prompt") return "read";
   return "write";
 }
@@ -218,7 +219,7 @@ export const TOOL_GROUPS = [
 export type ToolGroup = (typeof TOOL_GROUPS)[number]["id"] | "other" | "answer";
 
 export function groupOf(tool: string): ToolGroup {
-  const verb = tool.replace(/^soundbox\./, "");
+  const verb = tool.replace(/^(mirli|soundbox)\./, "");
   return TOOL_GROUPS.find((g) => (g.verbs as readonly string[]).includes(verb))?.id ?? "other";
 }
 
@@ -448,13 +449,13 @@ export function signature(tool: AgentTool): string {
 /** Optional arguments worth showing, for every tool ("*") and per tool. */
 const OPTIONAL_SHOWN: Record<string, string[]> = {
   "*": ["prompt", "text"],
-  "soundbox.add_bed": ["kind"],
-  "soundbox.master_and_export_audiobook": ["format"],
-  "soundbox.edit_paragraph": ["character", "locked"],
-  "soundbox.lock_paragraphs": ["locked"],
-  "soundbox.split_paragraph": ["before"],
-  "soundbox.add_chapter": ["position"],
-  "soundbox.edit_chapter": ["title", "included"],
+  "mirli.add_bed": ["kind"],
+  "mirli.master_and_export_audiobook": ["format"],
+  "mirli.edit_paragraph": ["character", "locked"],
+  "mirli.lock_paragraphs": ["locked"],
+  "mirli.split_paragraph": ["before"],
+  "mirli.add_chapter": ["position"],
+  "mirli.edit_chapter": ["title", "included"],
 };
 
 /** What a small model writes when it means "nothing". */
@@ -539,18 +540,18 @@ function contextBlock(ctx: AgentContext, aliases: Aliases, groups: ToolGroup[]):
  *  model reached for `generate` to put rain under a chapter and for
  *  `speak_story` to voice one; these say which is meant. */
 const BOOK_HINTS: [string, string][] = [
-  ["soundbox.set_character_voice", 'Choose the voice a character speaks with: set_character_voice. The narrator is character "narrator".'],
-  ["soundbox.render_audiobook", "Voice a chapter or the book with render_audiobook (chapter_id for one chapter)."],
-  ["soundbox.add_bed", "Music, ambience or an effect under a chapter: add_bed with a prompt."],
-  ["soundbox.edit_paragraph", "Change a paragraph's words: edit_paragraph with paragraph_id and the whole new text."],
-  ["soundbox.find_replace", "The same change in many places: find_replace."],
-  ["soundbox.split_paragraph", "Split a paragraph: split_paragraph with before = the exact words that start the second part."],
-  ["soundbox.cast_paragraphs", "\"X reads paragraph N\": cast_paragraphs with those paragraph_ids and character X. Not set_character_voice."],
-  ["soundbox.lock_paragraphs", "Keep paragraphs as they are: lock_paragraphs."],
-  ["soundbox.add_chapter", "A new chapter: add_chapter with a title (and its text, if given)."],
-  ["soundbox.edit_chapter", "Rename a chapter, or leave it out with included false: edit_chapter."],
-  ["soundbox.add_pronunciation", "Pronunciation: term and how to say it as replacement; leave kind out."],
-  ["soundbox.master_and_export_audiobook", "Export the book: master_and_export_audiobook with format."],
+  ["mirli.set_character_voice", 'Choose the voice a character speaks with: set_character_voice. The narrator is character "narrator".'],
+  ["mirli.render_audiobook", "Voice a chapter or the book with render_audiobook (chapter_id for one chapter)."],
+  ["mirli.add_bed", "Music, ambience or an effect under a chapter: add_bed with a prompt."],
+  ["mirli.edit_paragraph", "Change a paragraph's words: edit_paragraph with paragraph_id and the whole new text."],
+  ["mirli.find_replace", "The same change in many places: find_replace."],
+  ["mirli.split_paragraph", "Split a paragraph: split_paragraph with before = the exact words that start the second part."],
+  ["mirli.cast_paragraphs", "\"X reads paragraph N\": cast_paragraphs with those paragraph_ids and character X. Not set_character_voice."],
+  ["mirli.lock_paragraphs", "Keep paragraphs as they are: lock_paragraphs."],
+  ["mirli.add_chapter", "A new chapter: add_chapter with a title (and its text, if given)."],
+  ["mirli.edit_chapter", "Rename a chapter, or leave it out with included false: edit_chapter."],
+  ["mirli.add_pronunciation", "Pronunciation: term and how to say it as replacement; leave kind out."],
+  ["mirli.master_and_export_audiobook", "Export the book: master_and_export_audiobook with format."],
 ];
 
 /**
@@ -710,7 +711,8 @@ export function validateCalls(
     if (!item || typeof item !== "object") continue;
     const rec = item as Record<string, unknown>;
     let name = String(rec.tool ?? rec.name ?? "");
-    if (name && !name.startsWith("soundbox.") && byName.has(`soundbox.${name}`)) name = `soundbox.${name}`;
+    name = canonicalToolName(name);
+    if (name && !name.startsWith(TOOL_PREFIX) && byName.has(`${TOOL_PREFIX}${name}`)) name = `${TOOL_PREFIX}${name}`;
     const tool = byName.get(name);
     if (!tool) {
       // Not offered for this request, or not a tool at all. A worked example
@@ -738,7 +740,7 @@ export function validateCalls(
     // given to "Mara". A voice's name given as the character, in a request
     // about narrating, means the narrator.
     if (
-      (name === "soundbox.set_character_voice" || name === "soundbox.cast_paragraphs" || name === "soundbox.edit_paragraph") &&
+      (name === "mirli.set_character_voice" || name === "mirli.cast_paragraphs" || name === "mirli.edit_paragraph") &&
       typeof args.character === "string" &&
       /narrat/i.test(instruction) &&
       ctx.voices.some((v) => v.name.toLowerCase() === String(args.character).toLowerCase()) &&
@@ -749,7 +751,7 @@ export function validateCalls(
     // A character the book doesn't have yet is added by the same call, which
     // the person sees on the card before anything runs.
     if (
-      name === "soundbox.set_character_voice" &&
+      name === "mirli.set_character_voice" &&
       typeof args.character === "string" &&
       args.character.toLowerCase() !== "narrator" &&
       !ctx.book?.characters.some((c) => c.name.toLowerCase() === String(args.character).toLowerCase())
@@ -771,7 +773,7 @@ export function validateCalls(
       if (named) args.paragraph_ids = [named];
     }
     // Split before words that are in another paragraph: the one with them.
-    if (name === "soundbox.split_paragraph" && typeof args.before === "string" && ctx.chapter) {
+    if (name === "mirli.split_paragraph" && typeof args.before === "string" && ctx.chapter) {
       const before = args.before;
       const current = ctx.chapter.paragraphs.find((p) => p.paragraph_id === args.paragraph_id);
       if (!current || current.text.indexOf(before) <= 0) {
@@ -787,11 +789,11 @@ export function validateCalls(
       if (named && named !== args.chapter_id) args.chapter_id = named;
     }
     // Shown `included`, the model set it false on a plain rename.
-    if (name === "soundbox.edit_chapter" && args.included !== undefined && !/\b(include|exclude|leave|out of|back in)\b/i.test(instruction)) {
+    if (name === "mirli.edit_chapter" && args.included !== undefined && !/\b(include|exclude|leave|out of|back in)\b/i.test(instruction)) {
       delete args.included;
     }
     // "At the end" came back as position 2252 (the paragraph count).
-    if (name === "soundbox.add_chapter" && typeof args.position === "number" && ctx.book && args.position >= ctx.book.chapters.length) {
+    if (name === "mirli.add_chapter" && typeof args.position === "number" && ctx.book && args.position >= ctx.book.chapters.length) {
       delete args.position;
     }
     // The open book, when the tool takes one and the model left it out.
@@ -834,7 +836,7 @@ export function validateCalls(
     // words, which would have replaced the whole paragraph. Unless the
     // request gives the new wording ("…to say: …"), new text much shorter
     // than the paragraph it replaces is refused.
-    if ((name === "soundbox.update_line" || name === "soundbox.edit_paragraph") && typeof args.text === "string") {
+    if ((name === "mirli.update_line" || name === "mirli.edit_paragraph") && typeof args.text === "string") {
       const was = ctx.chapter?.paragraphs.find((p) => p.paragraph_id === target)?.text ?? "";
       const givesWording = /\b(to say|to read|say:|read:|replace (?:it|the \w+) with|with the text)\b/i.test(instruction);
       if (was.length > 60 && args.text.trim().length < was.length * 0.5 && !givesWording) {
@@ -859,8 +861,8 @@ const READS_PARAGRAPHS = /\breads?\b.{0,40}\bparagraphs?\b|\bparagraphs?\b.{0,40
  */
 export function toolsFor(tools: AgentTool[], groups: ToolGroup[], instruction = ""): AgentTool[] {
   if (groups.includes("answer")) return [];
-  if (READS_PARAGRAPHS.test(instruction) && tools.some((t) => t.name === "soundbox.cast_paragraphs")) {
-    return tools.filter((t) => t.name === "soundbox.cast_paragraphs");
+  if (READS_PARAGRAPHS.test(instruction) && tools.some((t) => t.name === "mirli.cast_paragraphs")) {
+    return tools.filter((t) => t.name === "mirli.cast_paragraphs");
   }
   return tools.filter((t) => groups.includes(groupOf(t.name)));
 }

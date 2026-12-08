@@ -58,7 +58,7 @@ body:
     attributes:
       label: Which file
       description: The installer or package you used.
-      placeholder: "Soundbox_0.6.2_x64-setup.exe"
+      placeholder: "Mirli_0.9.0_x64-setup.exe"
   - type: input
     id: gpu
     attributes:

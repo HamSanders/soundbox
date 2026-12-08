@@ -51,7 +51,7 @@ import { cn } from "@/lib/utils";
 /* --------------------------------------------------------------- helpers */
 
 function toolShortName(tool: string): string {
-  return tool.replace(/^soundbox\./, "");
+  return tool.replace(/^(mirli|soundbox)\./, "");
 }
 
 const STATUS_ICON: Record<McpCall["status"], React.ReactNode> = {
@@ -99,7 +99,7 @@ function ConnectCard({
           <p className="text-sm font-medium">Claude Code</p>
           <CopyBlock
             label="Copy the claude mcp add command"
-            code={`claude mcp add --transport http soundbox ${endpoint}`}
+            code={`claude mcp add --transport http mirli ${endpoint}`}
           />
         </div>
         <div className="space-y-1.5">
@@ -445,7 +445,7 @@ export function AgentsPage() {
                 ) : (
                   <p className="text-muted-foreground py-4 text-center text-sm">
                     No agent has connected yet. Add the endpoint above to your client and call{" "}
-                    <code className="font-mono">soundbox.list_models</code> to check.
+                    <code className="font-mono">mirli.list_models</code> to check.
                   </p>
                 )}
               </CardContent>

@@ -30,7 +30,7 @@ const mcp: Messages["mcp"] = {
   },
   path: {
     title: "Wraca ścieżka do pliku",
-    body: "Każdy wynik <code>soundbox.generate</code> zawiera bezwzględną ścieżkę do pliku WAV na twoim dysku. Agent nie musi dekodować base64, nie dostaje podpisanego URL-a, który wygasa, ani identyfikatora do wymiany na bajty w drugim wywołaniu. Następny krok to zwykła praca w powłoce:",
+    body: "Każdy wynik <code>mirli.generate</code> zawiera bezwzględną ścieżkę do pliku WAV na twoim dysku. Agent nie musi dekodować base64, nie dostaje podpisanego URL-a, który wygasa, ani identyfikatora do wymiany na bajty w drugim wywołaniu. Następny krok to zwykła praca w powłoce:",
     copy: "Kopiuj przykład z ffmpeg",
     why: "To działa, bo agent i Mirli działają na tym samym komputerze i dzielą system plików.",
   },
@@ -61,7 +61,7 @@ const mcp: Messages["mcp"] = {
       voices: {
         title: "Głosy",
         intro:
-          "Słowa mówione idą osobną drogą: soundbox.generate ich nie wypowie. speak to jednorazowy odczyt. Wszystko, co chcesz zachować i dopracować, umieść w historii (story).",
+          "Słowa mówione idą osobną drogą: mirli.generate ich nie wypowie. speak to jednorazowy odczyt. Wszystko, co chcesz zachować i dopracować, umieść w historii (story).",
       },
       stories: {
         title: "Historie",

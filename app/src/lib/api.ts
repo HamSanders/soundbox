@@ -1844,7 +1844,7 @@ export interface SkillInstallResult {
 /**
  * Which audio.cpp binary won, and where its weights live.
  *
- * Until this existed the answer was only available from `soundbox model status
+ * Until this existed the answer was only available from `mirli model status
  * audiocpp` on the command line, so someone whose binary resolved from
  * MIRLI_AUDIOCPP_BIN or PATH had no way to see it in the app.
  */

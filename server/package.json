@@ -15,6 +15,8 @@
     "directory": "server"
   },
   "bin": {
+    "mirli": "./bin/mirli.js",
+    "mirli-mcp": "./bin/mirli-mcp.js",
     "soundbox": "./bin/soundbox.js",
     "soundbox-mcp": "./bin/soundbox-mcp.js"
   },

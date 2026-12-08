@@ -75,7 +75,7 @@ const developers: Messages["developers"] = {
         when: "Desktop Linux, pengembangan, atau arm64. Membutuhkan Node 22.12+ dan git. CLI-nya tidak dipublikasikan ke npm.",
         steps: [
           "Clone, build, instal runtime audio.cpp untuk komputer ini, lalu jalankan server:",
-          "`npx soundbox` menjalankan server di port 17494 dan menyajikan aplikasi web di alamat yang sama. `npx soundbox --help` menampilkan daftar subperintah.",
+          "`npx mirli` menjalankan server di port 17494 dan menyajikan aplikasi web di alamat yang sama. `npx mirli --help` menampilkan daftar subperintah.",
         ],
       },
     },
@@ -130,8 +130,8 @@ const developers: Messages["developers"] = {
       "Nama server di konfigurasi di atas (`soundbox`) adalah label di sisi klien; nama tool-nya tetap `soundbox.*` apa pun nama yang Anda berikan.",
       "Proses generate berjalan berurutan: satu GPU, satu job dalam satu waktu. Panggilan paralel akan masuk antrean. Pakai `variations` untuk beberapa hasil dari satu ide.",
       "Panggilan tool menunggu sampai audio tersimpan di disk dan mengembalikan path file absolut, jadi tidak ada id job yang perlu dipantau lewat MCP.",
-      "Lisensi berlaku per model. `soundbox.list_models` melaporkan `commercial_use` sebagai yes, conditional, atau no; cek ini sebelum membuat audio untuk pekerjaan komersial.",
-      "Skill agen opsional disertakan bersama server: `soundbox skills install` menyalinnya ke `~/.claude/skills/` (`--target cursor` untuk `~/.cursor/skills/`).",
+      "Lisensi berlaku per model. `mirli.list_models` melaporkan `commercial_use` sebagai yes, conditional, atau no; cek ini sebelum membuat audio untuk pekerjaan komersial.",
+      "Skill agen opsional disertakan bersama server: `mirli skills install` menyalinnya ke `~/.claude/skills/` (`--target cursor` untuk `~/.cursor/skills/`).",
     ],
   },
   tools: {
@@ -192,7 +192,7 @@ const developers: Messages["developers"] = {
     },
     { label: "Tanpa GPU", value: "Bisa, tetapi lambat: klip yang butuh beberapa detik di GPU bisa makan waktu beberapa menit di CPU." },
     { label: "Disk", value: "Bobot model masing-masing berukuran satu sampai sepuluh gigabyte, di `~/.mirli/models`." },
-    { label: "Panjang klip", value: "`duration_s` 0,5–300, dibatasi oleh `max_duration_s` milik masing-masing model (lihat `soundbox.list_models`)." },
+    { label: "Panjang klip", value: "`duration_s` 0,5–300, dibatasi oleh `max_duration_s` milik masing-masing model (lihat `mirli.list_models`)." },
     { label: "Konkurensi", value: "Satu job dalam satu waktu di satu GPU; sisanya masuk antrean. Stream tidak pernah masuk antrean dan menjawab `409` saat GPU sibuk." },
     { label: "Render panjang", value: "`/api/render` menahan request tetap terbuka. Di balik proxy dengan timeout ~100 detik, pakai `/api/generate` dan pantau job-nya." },
     { label: "Platform", value: "Installer desktop untuk Windows 10/11 x64, macOS, dan Linux x64 (AppImage, .deb). Linux arm64 dijalankan dari kode sumber atau Docker. Image Docker hanya untuk amd64." },

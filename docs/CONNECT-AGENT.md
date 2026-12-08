@@ -28,17 +28,17 @@ computer, and every sound lands in your library.
    The command or entry for each assistant:
 
    ```bash title="Claude Code"
-   claude mcp add --transport http -s user soundbox http://127.0.0.1:17494/mcp
+   claude mcp add --transport http -s user mirli http://127.0.0.1:17494/mcp
    ```
 
    ```bash title="Codex"
-   codex mcp add soundbox --url http://127.0.0.1:17494/mcp
+   codex mcp add mirli --url http://127.0.0.1:17494/mcp
    ```
 
    ```json title="Cursor"
    {
      "mcpServers": {
-       "soundbox": {
+       "mirli": {
          "url": "http://127.0.0.1:17494/mcp"
        }
      }
@@ -48,7 +48,7 @@ computer, and every sound lands in your library.
    ```json title="VS Code"
    {
      "servers": {
-       "soundbox": {
+       "mirli": {
          "type": "http",
          "url": "http://127.0.0.1:17494/mcp"
        }
@@ -59,7 +59,7 @@ computer, and every sound lands in your library.
    ```json title="Claude Desktop"
    {
      "mcpServers": {
-       "soundbox": {
+       "mirli": {
          "command": "npx",
          "args": ["-y", "mcp-remote", "http://127.0.0.1:17494/mcp"]
        }
@@ -70,7 +70,7 @@ computer, and every sound lands in your library.
    ```json title="Antigravity"
    {
      "mcpServers": {
-       "soundbox": {
+       "mirli": {
          "serverUrl": "http://127.0.0.1:17494/mcp"
        }
      }
@@ -78,13 +78,13 @@ computer, and every sound lands in your library.
    ```
 
    ```bash title="Devin Desktop"
-   devin mcp add soundbox http://127.0.0.1:17494/mcp
+   devin mcp add mirli http://127.0.0.1:17494/mcp
    ```
 
    ```json title="Zed"
    {
      "context_servers": {
-       "soundbox": {
+       "mirli": {
          "url": "http://127.0.0.1:17494/mcp"
        }
      }
@@ -94,7 +94,7 @@ computer, and every sound lands in your library.
    ```json title="Cline"
    {
      "mcpServers": {
-       "soundbox": {
+       "mirli": {
          "type": "streamableHttp",
          "url": "http://127.0.0.1:17494/mcp",
          "disabled": false,
@@ -106,8 +106,8 @@ computer, and every sound lands in your library.
 
    ```yaml title="Goose"
    extensions:
-     soundbox:
-       name: soundbox
+     mirli:
+       name: mirli
        type: streamable_http
        uri: http://127.0.0.1:17494/mcp
        enabled: true
@@ -117,7 +117,7 @@ computer, and every sound lands in your library.
    ```json title="LM Studio"
    {
      "mcpServers": {
-       "soundbox": {
+       "mirli": {
          "url": "http://127.0.0.1:17494/mcp"
        }
      }
@@ -125,12 +125,12 @@ computer, and every sound lands in your library.
    ```
 
    ```bash title="opencode"
-   opencode mcp add soundbox --url http://127.0.0.1:17494/mcp
+   opencode mcp add mirli --url http://127.0.0.1:17494/mcp
    ```
 
    ```yaml title="Continue"
    mcpServers:
-     - name: soundbox
+     - name: mirli
        type: streamable-http
        url: http://127.0.0.1:17494/mcp
    ```
@@ -231,7 +231,7 @@ computer, and every sound lands in your library.
    ```
 
    ```text title="Continue"
-   File:  .continue/mcpServers/soundbox.yaml, or your main
+   File:  .continue/mcpServers/mirli.yaml, or your main
           Continue config
    Check: in Agent mode, the tools list includes soundbox.
    Fix:   a file of its own in .continue/mcpServers/ also needs

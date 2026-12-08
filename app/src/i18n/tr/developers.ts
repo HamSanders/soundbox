@@ -75,7 +75,7 @@ const developers: Messages["developers"] = {
         when: "Linux masaüstleri, geliştirme ya da arm64. Node 22.12+ ve git gerekir. CLI npm'de yayımlanmıyor.",
         steps: [
           "Depoyu klonlayın, derleyin, bu makine için audio.cpp çalışma ortamını kurun ve sunucuyu başlatın:",
-          "`npx soundbox` sunucuyu 17494 portunda başlatır ve web uygulamasını aynı adreste sunar. `npx soundbox --help` alt komutları listeler.",
+          "`npx mirli` sunucuyu 17494 portunda başlatır ve web uygulamasını aynı adreste sunar. `npx mirli --help` alt komutları listeler.",
         ],
       },
     },
@@ -130,8 +130,8 @@ const developers: Messages["developers"] = {
       "Yukarıdaki yapılandırmalardaki sunucu adı (`soundbox`) istemci tarafındaki etikettir; ona ne ad verirseniz verin araç adları `soundbox.*` olarak kalır.",
       "Üretim sıralıdır: tek GPU, aynı anda tek iş. Paralel çağrılar kuyruğa girer. Tek bir fikrin birkaç farklı kaydı için `variations` kullanın.",
       "Araç çağrıları ses diske yazılana kadar bekler ve mutlak dosya yolları döndürür; bu yüzden MCP üzerinden sorgulanacak bir iş kimliği yoktur.",
-      "Lisanslar model başınadır. `soundbox.list_models`, `commercial_use` değerini yes, conditional ya da no olarak bildirir; ticari bir iş için üretmeden önce kontrol edin.",
-      "İsteğe bağlı ajan becerileri sunucuyla birlikte gelir: `soundbox skills install` onları `~/.claude/skills/` klasörüne kopyalar (`~/.cursor/skills/` için `--target cursor`).",
+      "Lisanslar model başınadır. `mirli.list_models`, `commercial_use` değerini yes, conditional ya da no olarak bildirir; ticari bir iş için üretmeden önce kontrol edin.",
+      "İsteğe bağlı ajan becerileri sunucuyla birlikte gelir: `mirli skills install` onları `~/.claude/skills/` klasörüne kopyalar (`~/.cursor/skills/` için `--target cursor`).",
     ],
   },
   tools: {
@@ -192,7 +192,7 @@ const developers: Messages["developers"] = {
     },
     { label: "GPU yok", value: "Çalışır ama yavaş: GPU'da saniyeler süren bir klip CPU'da dakikalar sürer." },
     { label: "Disk", value: "Model ağırlıkları tanesi bir ile on gigabayt arasındadır ve `~/.mirli/models` altında durur." },
-    { label: "Klip uzunluğu", value: "`duration_s` 0.5–300, her modelin kendi `max_duration_s` değeriyle sınırlanır (bkz. `soundbox.list_models`)." },
+    { label: "Klip uzunluğu", value: "`duration_s` 0.5–300, her modelin kendi `max_duration_s` değeriyle sınırlanır (bkz. `mirli.list_models`)." },
     { label: "Eşzamanlılık", value: "Tek GPU'da aynı anda tek iş; diğerleri kuyruğa girer. Akışlar asla kuyruğa girmez ve GPU meşgulken `409` ile yanıt verir." },
     { label: "Uzun üretimler", value: "`/api/render` isteği açık tutar. Yaklaşık 100 sn zaman aşımı olan bir proxy'nin arkasında `/api/generate` kullanın ve işi takip edin." },
     { label: "Platformlar", value: "Windows 10/11 x64, macOS ve Linux x64 (AppImage, .deb) için masaüstü yükleyicileri. Linux arm64 kaynak koddan ya da Docker ile çalışır. Docker imajları yalnızca amd64." },

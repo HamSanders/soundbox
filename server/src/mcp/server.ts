@@ -57,29 +57,30 @@ import * as audiobook from "./audiobook.js"; // [audiobooks:soundscape]
 import { listTrash, restoreItem, TRASH_DAYS, trashItem } from "../trash.js";
 import { CHAPTER_KINDS } from "../audiobook/store.js";
 import type { ChapterKind } from "../audiobook/types.js";
+import { aliasLegacyToolNames } from "./names.js";
 
 export const MCP_INSTRUCTIONS = `Mirli makes audio locally from open-weight models: sound effects, music, and speech.
 
-Call soundbox.generate with a descriptive prompt — the models respond to
+Call mirli.generate with a descriptive prompt — the models respond to
 material, action and space ("heavy wooden door slamming in a stone corridor"),
 not to abstract labels ("scary sound"). Generation takes seconds to a minute
 depending on the model and blocks until the audio is written to disk. If your
 prompt is abstract and you'd rather not write the descriptive version
-yourself, call soundbox.enhance_prompt first and pass its result to generate —
+yourself, call mirli.enhance_prompt first and pass its result to generate —
 pass the \`model\` id you intend to generate with so the rewrite follows that
 model's own prompting conventions (Stable Audio's tempo/instrumentation
 emphasis, ACE-Step's comma-tag style, etc.) rather than generic advice. It
 only works when the user has enabled the local prompt assistant, and says so
 if not.
 
-Each result carries an absolute \`path\` to a WAV file. Check soundbox.list_models
+Each result carries an absolute \`path\` to a WAV file. Check mirli.list_models
 first if you care about licensing: models differ, and some are non-commercial.
 
 For lyrics-conditioned vocal music (ACE-Step), pass \`lyrics\` — a block like
 "[verse]\\nGame over\\nYou have fallen" — and \`prompt\` switches roles to set
 genre/instrumentation instead of a sound description. Omit \`lyrics\` for an
 instrumental render on the same model. Check \`supports.lyrics\` in
-soundbox.list_models before relying on it; other models ignore the field.
+mirli.list_models before relying on it; other models ignore the field.
 
 To build on a sound that already exists, pass \`source_sound_id\` with
 \`edit\`: "extend" makes it longer (set \`duration_s\` to the new total; the
@@ -87,15 +88,15 @@ original stays intact at the start), "cover" re-renders it in the style of
 \`prompt\` at the same length. Only models with \`supports.extend\` /
 \`supports.cover\` can — ACE-Step yes, MiniMax Music 3 no.
 
-Spoken words are a different path: soundbox.generate will not say them. For one
-read, call soundbox.speak. For anything you want to keep, arrange or hand back
-in pieces, build a story — soundbox.create_story, soundbox.add_lines,
-soundbox.speak_story, soundbox.export_story — because a story persists, each
+Spoken words are a different path: mirli.generate will not say them. For one
+read, call mirli.speak. For anything you want to keep, arrange or hand back
+in pieces, build a story — mirli.create_story, mirli.add_lines,
+mirli.speak_story, mirli.export_story — because a story persists, each
 line can be re-read on its own, and the lines carry a place in time. Cast lines
-to real voices with soundbox.list_voices first; a line with no voice_id falls
+to real voices with mirli.list_voices first; a line with no voice_id falls
 back to the model's default, and some families have none.
 
-Leave \`model\` off soundbox.speak and soundbox.speak_story unless you mean to
+Leave \`model\` off mirli.speak and mirli.speak_story unless you mean to
 override the cast: each line is then read on its own voice's \`model_id\` (a
 voice is made on a model, and a clone read on another family does not sound
 like it), lines with voices on different models are each read on their own, and
@@ -106,35 +107,35 @@ installed and the line was read on something else; pass that on to the user.
 How a line is *performed* is a separate lever from what it says, and it lives
 in flags rather than in the text: writing "(whispering)" into a line makes the
 model say the word "whispering". Pass \`delivery\` instead — on
-soundbox.create_story for the whole script, on a line in soundbox.add_lines, or
-on soundbox.update_line for one exception. The names are per model family and
-soundbox.list_models returns them as \`delivery\`; an unknown name is ignored
+mirli.create_story for the whole script, on a line in mirli.add_lines, or
+on mirli.update_line for one exception. The names are per model family and
+mirli.list_models returns them as \`delivery\`; an unknown name is ignored
 silently rather than rejected, so take them from there. A model with no
 \`delivery\` list has none: its words and its voice are the only controls.
 
 Each lane of a story has an insert chain, the studio's device rack:
-soundbox.add_device puts a compressor, eq, reverb, delay, distortion, gate,
-limiter or autotune on a track, soundbox.set_device turns its knobs or
-bypasses it, and soundbox.remove_device takes it off. The studio shows each
-change as it lands. soundbox.export_story renders each track through its
+mirli.add_device puts a compressor, eq, reverb, delay, distortion, gate,
+limiter or autotune on a track, mirli.set_device turns its knobs or
+bypasses it, and mirli.remove_device takes it off. The studio shows each
+change as it lands. mirli.export_story renders each track through its
 devices, bypassed ones excepted, so the exported file has the effects on it.
 
-Speaking is slow: one subprocess per line. soundbox.speak_story blocks until
+Speaking is slow: one subprocess per line. mirli.speak_story blocks until
 every silent line has been read, so expect minutes on a long script.
 
-A mixed track can be pulled apart: soundbox.separate splits a library sound
+A mixed track can be pulled apart: mirli.separate splits a library sound
 into vocals, drums, bass and other, each saved as its own sound with its own
 path. Pass \`stems\` to keep only some — \`rest: "merge"\` sums the ones you
 did not name back into a single "rest" sound, so "take the vocal off this" is
 one call and both halves still play as the take you started from. It needs a
-model with \`task: "sep"\` installed. soundbox.open_in_studio does the same
+model with \`task: "sep"\` installed. mirli.open_in_studio does the same
 split but lays the result out on a timeline instead of handing back files, and
 reuses stems the sound already has rather than making more.
 
 When the user has a studio open in Mirli and talks about "this", "the vocal",
 "here" or "what I've selected", they mean that studio as it is on screen.
-soundbox.studio_context reads it — lanes, clips with ids, playhead, selection,
-voices, each lane's effects — and soundbox.studio_apply edits it through the
+mirli.studio_context reads it — lanes, clips with ids, playhead, selection,
+voices, each lane's effects — and mirli.studio_apply edits it through the
 studio's own controls, so every change is on the user's undo stack. One
 studio_apply action can cover many clips with \`select\` (all, selected, a lane,
 or a label match) and can generate a take straight onto a lane. Read the
@@ -142,20 +143,20 @@ context first: only its ids apply. Deletes need \`allow_delete\` and the user's
 say-so.
 
 For questions about Mirli itself — which model, what a licence allows, how a
-feature works — call soundbox.search_docs and answer from what it returns.
+feature works — call mirli.search_docs and answer from what it returns.
 
 The story tools answer with a short summary and an \`open_in_studio\` link, not
 with every line. Give the user that link — a timeline is a thing to look at,
 and reciting its clips back at them is not the same as showing it. Call
-soundbox.get_story when you need the lines themselves.
+mirli.get_story when you need the lines themselves.
 
-A book is a different scale: soundbox.create_audiobook or
-soundbox.import_manuscript (a file path, pasted text or a URL) makes a book of
-chapters, each chapter its own story. Cast it with soundbox.set_character_voice
-("narrator" sets the default voice), fix names with soundbox.add_pronunciation,
-voice it with soundbox.render_audiobook, put music or ambience under a chapter
-with soundbox.add_bed, and finish with soundbox.master_and_export_audiobook,
-which reports the ACX checks. soundbox.get_audiobook shows where it stands.
+A book is a different scale: mirli.create_audiobook or
+mirli.import_manuscript (a file path, pasted text or a URL) makes a book of
+chapters, each chapter its own story. Cast it with mirli.set_character_voice
+("narrator" sets the default voice), fix names with mirli.add_pronunciation,
+voice it with mirli.render_audiobook, put music or ambience under a chapter
+with mirli.add_bed, and finish with mirli.master_and_export_audiobook,
+which reports the ACX checks. mirli.get_audiobook shows where it stands.
 `;
 
 /** A generated sound, with an absolute path the caller can actually open. */
@@ -209,7 +210,7 @@ export interface GenerateResult {
 
 /**
  * The slice of `ModelInfo.supports` an agent can act on: one flag per optional
- * soundbox.generate argument. The rest of that table (`steps`, `cfg`,
+ * mirli.generate argument. The rest of that table (`steps`, `cfg`,
  * `streaming`, …) drives the app's own controls and has no MCP argument, so it
  * is left out rather than listed for every model on every call.
  */
@@ -236,11 +237,11 @@ export interface ModelSummary {
   id: string;
   name: string;
   /**
-   * Which surface the model belongs to: "gen" for soundbox.generate, "tts"
-   * for the speech tools, "sep" for soundbox.separate.
+   * Which surface the model belongs to: "gen" for mirli.generate, "tts"
+   * for the speech tools, "sep" for mirli.separate.
    *
    * Carried because it is one list: a separator sitting next to a music model
-   * with nothing to tell them apart reads as something soundbox.generate
+   * with nothing to tell them apart reads as something mirli.generate
    * could be called with, and it isn't.
    */
   task: string;
@@ -254,14 +255,14 @@ export interface ModelSummary {
   sample_rate: number;
   gated: boolean;
   /**
-   * What soundbox.generate can ask of this model beyond a prompt. `lyrics` on
+   * What mirli.generate can ask of this model beyond a prompt. `lyrics` on
    * a model without `supports.lyrics` is dropped without a word and an `edit`
    * the model does not declare is refused, so this is what to read first.
    */
   supports: SupportsSummary;
   /**
    * For a text-to-speech model, the knobs it will actually listen to — pass
-   * them as `delivery` to soundbox.speak, add_lines or update_line.
+   * them as `delivery` to mirli.speak, add_lines or update_line.
    *
    * Only for `tts` models, and only where the family lists any, because those
    * are the only ones Mirli forwards. An absent list is a real answer: the
@@ -301,7 +302,7 @@ async function separatorIds(svc: MirliService): Promise<Set<string>> {
  * The separation model to use when the caller named none.
  *
  * The service picks one too, but only where it separates on its way to
- * somewhere else; an agent calling soundbox.separate directly needs the same
+ * somewhere else; an agent calling mirli.separate directly needs the same
  * choice made, and needs "none installed" to say so in words rather than come
  * back as a failed job.
  */
@@ -312,7 +313,7 @@ async function defaultSeparator(svc: MirliService): Promise<string> {
   if (!ready.length) {
     throw new Error(
       "No stem-separation model is installed. Open the Mirli app and download " +
-        "one from the Models tab, or call soundbox.list_models to see the options.",
+        "one from the Models tab, or call mirli.list_models to see the options.",
     );
   }
   return (ready.find((m) => m.status === "loaded") ?? ready[0]).id;
@@ -390,13 +391,13 @@ function summarise(info: ModelInfo): ModelSummary {
  */
 export const MCP_TOOLS: McpToolInfo[] = [
   {
-    name: "soundbox.enhance_prompt",
+    name: "mirli.enhance_prompt",
     title: "Rewrite a prompt for a sound model",
     description:
       "Rewrite a short or abstract prompt into a concrete, descriptive one a " +
       "text-to-audio model responds to, optionally returning several " +
       "variations, plus a few suggested library tags (a separate field from " +
-      "the prompt — pass these to soundbox.generate's `tags`, not into the " +
+      "the prompt — pass these to mirli.generate's `tags`, not into the " +
       "prompt itself). Prefer writing a descriptive prompt yourself when you " +
       "already know the material/action/space; use this when the prompt is " +
       "vague ('scary sound') or you want options. Only useful when the local " +
@@ -404,7 +405,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.generate",
+    name: "mirli.generate",
     title: "Generate a sound effect",
     description:
       "Generate one or more sound effects from a text description and save " +
@@ -414,7 +415,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.separate",
+    name: "mirli.separate",
     title: "Split a sound into stems",
     description:
       "Split a library sound into its stems — vocals, drums, bass, other — " +
@@ -422,19 +423,19 @@ export const MCP_TOOLS: McpToolInfo[] = [
       "keep only some of them; `rest: \"merge\"` sums the ones you didn't " +
       "name into a single \"rest\" sound, which is the original minus what " +
       "you took out. Blocks until the audio is on disk. Needs a separation " +
-      "model installed (`task: \"sep\"` in soundbox.list_models).",
+      "model installed (`task: \"sep\"` in mirli.list_models).",
     calls: 0,
   },
   {
-    name: "soundbox.list_models",
+    name: "mirli.list_models",
     title: "List sound models",
     description:
       "List every model, generation and otherwise, with its status and " +
       "licence. `task` says which surface a model belongs to — \"gen\" for " +
-      "soundbox.generate, \"tts\" for the speech tools, \"sep\" for " +
-      "soundbox.separate — and calling one on the wrong surface is refused. " +
+      "mirli.generate, \"tts\" for the speech tools, \"sep\" for " +
+      "mirli.separate — and calling one on the wrong surface is refused. " +
       "Check `commercial_use` before using output commercially. `supports` " +
-      "says which optional soundbox.generate arguments a model takes: " +
+      "says which optional mirli.generate arguments a model takes: " +
       "`lyrics`, `negative_prompt`, `seed`, and the `extend` / `cover` / " +
       "`repaint` edits. For a " +
       "text-to-speech model this is also where the `delivery` knobs it accepts " +
@@ -443,7 +444,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.list_sounds",
+    name: "mirli.list_sounds",
     title: "Search the sound library",
     description:
       "Search previously generated sounds. Use this before generating — " +
@@ -452,7 +453,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.get_sound",
+    name: "mirli.get_sound",
     title: "Get one sound",
     description:
       "Fetch a single sound by id, including its absolute file path and its " +
@@ -460,15 +461,15 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.delete_sound",
+    name: "mirli.delete_sound",
     title: "Delete a sound",
     description:
       "Move a sound to the trash. It leaves the library and is deleted for " +
-      "good after 30 days; soundbox.restore_from_trash brings it back.",
+      "good after 30 days; mirli.restore_from_trash brings it back.",
     calls: 0,
   },
   {
-    name: "soundbox.list_voices",
+    name: "mirli.list_voices",
     title: "List saved voices",
     description:
       "List the saved voices a script can be read in. Call this before " +
@@ -476,7 +477,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.speak",
+    name: "mirli.speak",
     title: "Speak a line or a dialogue",
     description:
       "Read text aloud in a saved voice and save it to the library. One line " +
@@ -488,7 +489,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.create_story",
+    name: "mirli.create_story",
     title: "Start a story",
     description:
       "Create a story — a script that persists, whose lines carry a place in " +
@@ -497,13 +498,13 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.list_stories",
+    name: "mirli.list_stories",
     title: "List stories",
     description: "List existing stories, most recently worked on first.",
     calls: 0,
   },
   {
-    name: "soundbox.get_story",
+    name: "mirli.get_story",
     title: "Read a story",
     description:
       "Fetch a story with every line: text, voice, timing, and whether it has " +
@@ -514,7 +515,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.add_lines",
+    name: "mirli.add_lines",
     title: "Add lines to a story",
     description:
       "Append lines to a story's script — spoken lines, pauses, or existing " +
@@ -523,7 +524,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.update_line",
+    name: "mirli.update_line",
     title: "Edit or arrange a line",
     description:
       "Change a line's words, voice, delivery, or where it sits in time — " +
@@ -533,7 +534,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.speak_story",
+    name: "mirli.speak_story",
     title: "Voice a story",
     description:
       "Read every line of a story that has no audio yet, in its assigned " +
@@ -542,7 +543,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.open_in_studio",
+    name: "mirli.open_in_studio",
     title: "Open a sound in the studio",
     description:
       "Open a library sound on a timeline, split into its stems on separate " +
@@ -551,7 +552,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.mix_track",
+    name: "mirli.mix_track",
     title: "Mute, solo or set a track's level",
     description:
       "Control one lane of a story: name it, mute it, solo it, or set its " +
@@ -559,18 +560,18 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.add_device",
+    name: "mirli.add_device",
     title: "Add an effect to a track",
     description:
       "Put a device (compressor, eq, reverb, delay, distortion, gate, limiter, " +
       "autotune) on one lane of a story, at the end of its chain or at " +
       "`position`. It starts at its defaults; pass `params` to set knobs as it " +
       "goes on. The studio's device rack shows it straight away. Heard in the " +
-      "studio's playback and in soundbox.export_story's mixdown.",
+      "studio's playback and in mirli.export_story's mixdown.",
     calls: 0,
   },
   {
-    name: "soundbox.set_device",
+    name: "mirli.set_device",
     title: "Turn a device's knobs",
     description:
       "Change the knobs on a device already on a track, or bypass it (it stays " +
@@ -580,30 +581,30 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.remove_device",
+    name: "mirli.remove_device",
     title: "Take an effect off a track",
     description:
       "Remove one device from a track's chain, by id, or by kind when the " +
-      "track has only one of that kind. Use `bypassed` on soundbox.set_device " +
+      "track has only one of that kind. Use `bypassed` on mirli.set_device " +
       "instead to switch it off and keep its settings.",
     calls: 0,
   },
   {
-    name: "soundbox.remove_track",
+    name: "mirli.remove_track",
     title: "Remove a track",
     description:
       "Delete a lane and the clips on it. Lanes above slide down. Use " +
-      "soundbox.get_story first if you are not certain what is on it.",
+      "mirli.get_story first if you are not certain what is on it.",
     calls: 0,
   },
   {
-    name: "soundbox.delete_line",
+    name: "mirli.delete_line",
     title: "Delete a line",
     description: "Remove one line from a story. Its audio stays in the library.",
     calls: 0,
   },
   {
-    name: "soundbox.split_line",
+    name: "mirli.split_line",
     title: "Split a line in two",
     description:
       "Cut a voiced line at a point in it, as it plays on the timeline, giving " +
@@ -613,7 +614,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.export_story",
+    name: "mirli.export_story",
     title: "Mix a story down",
     description:
       "Mix the whole arrangement to one sound, honouring where each clip sits, " +
@@ -623,16 +624,16 @@ export const MCP_TOOLS: McpToolInfo[] = [
   },
   // [audiobooks:soundscape] audiobook tools, implemented in ./audiobook.ts
   {
-    name: "soundbox.create_audiobook",
+    name: "mirli.create_audiobook",
     title: "Start an audiobook",
     description:
       "Create an empty book with one chapter. Each chapter is a story, so " +
       "the story tools work on it too. To start from a manuscript, use " +
-      "soundbox.import_manuscript instead.",
+      "mirli.import_manuscript instead.",
     calls: 0,
   },
   {
-    name: "soundbox.import_manuscript",
+    name: "mirli.import_manuscript",
     title: "Import a manuscript as a book",
     description:
       "Turn an EPUB, PDF, DOCX, TXT, Markdown or HTML file (an absolute " +
@@ -642,13 +643,13 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.list_audiobooks",
+    name: "mirli.list_audiobooks",
     title: "List audiobooks",
     description: "Every book, with how much of it is voiced.",
     calls: 0,
   },
   {
-    name: "soundbox.get_audiobook",
+    name: "mirli.get_audiobook",
     title: "Read an audiobook",
     description:
       "A book's chapters, cast and progress. Pass `chapter_id` for that " +
@@ -657,16 +658,16 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.set_character_voice",
+    name: "mirli.set_character_voice",
     title: "Cast a character",
     description:
-      "Give a character a voice (from soundbox.list_voices), by name, alias " +
+      "Give a character a voice (from mirli.list_voices), by name, alias " +
       "or id. Every paragraph of theirs follows. Use the name narrator to set " +
       "the voice for everything not spoken by a character.",
     calls: 0,
   },
   {
-    name: "soundbox.add_pronunciation",
+    name: "mirli.add_pronunciation",
     title: "Add a pronunciation rule",
     description:
       "Say how a word should be read: an alias (respelling), or IPA or CMU " +
@@ -676,7 +677,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.render_audiobook",
+    name: "mirli.render_audiobook",
     title: "Voice an audiobook",
     description:
       "Voice every unvoiced paragraph of a book, one chapter, or chosen " +
@@ -685,7 +686,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.master_and_export_audiobook",
+    name: "mirli.master_and_export_audiobook",
     title: "Master and export an audiobook",
     description:
       "Master each chapter (ACX loudness and peak by default), check it " +
@@ -694,7 +695,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.add_bed",
+    name: "mirli.add_bed",
     title: "Put music or ambience under a chapter",
     description:
       "Add a music or ambience bed, or a sound effect at a paragraph, to a " +
@@ -703,7 +704,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.edit_paragraph",
+    name: "mirli.edit_paragraph",
     title: "Edit a paragraph",
     description:
       "Change one paragraph of a book: its text, who reads it (a character's " +
@@ -712,7 +713,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.cast_paragraphs",
+    name: "mirli.cast_paragraphs",
     title: "Give paragraphs to a character",
     description:
       "Have a character read these paragraphs (by name, alias or id), or the " +
@@ -720,7 +721,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.lock_paragraphs",
+    name: "mirli.lock_paragraphs",
     title: "Lock or unlock paragraphs",
     description:
       "Lock paragraphs so rendering, find and replace and re-voicing leave " +
@@ -728,7 +729,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.split_paragraph",
+    name: "mirli.split_paragraph",
     title: "Split a paragraph",
     description:
       "Split a paragraph's text in two, before a piece of its text (`before`) " +
@@ -736,13 +737,13 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.merge_paragraphs",
+    name: "mirli.merge_paragraphs",
     title: "Merge a paragraph with the next",
     description: "Join a paragraph and the one after it into one paragraph.",
     calls: 0,
   },
   {
-    name: "soundbox.find_replace",
+    name: "mirli.find_replace",
     title: "Find and replace in a book",
     description:
       "Replace text across a book's paragraphs, or some chapters'. Locked " +
@@ -750,7 +751,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.add_chapter",
+    name: "mirli.add_chapter",
     title: "Add a chapter",
     description:
       "Add a chapter to a book, empty or from text (split into paragraphs the " +
@@ -758,7 +759,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.edit_chapter",
+    name: "mirli.edit_chapter",
     title: "Rename or change a chapter",
     description:
       "Change a chapter's title, its kind (a chapter, front or back matter, " +
@@ -767,22 +768,22 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.move_chapter",
+    name: "mirli.move_chapter",
     title: "Move a chapter",
     description: "Move a chapter to a position in the book (0 is first).",
     calls: 0,
   },
   {
-    name: "soundbox.delete_audiobook",
+    name: "mirli.delete_audiobook",
     title: "Delete an audiobook",
     description:
       "Move a book to the trash, with its chapters and voiced audio. It leaves " +
       "the shelf and is deleted for good after 30 days; " +
-      "soundbox.restore_from_trash brings it back.",
+      "mirli.restore_from_trash brings it back.",
     calls: 0,
   },
   {
-    name: "soundbox.list_trash",
+    name: "mirli.list_trash",
     title: "List the trash",
     description:
       "What is in the trash: deleted sounds, sessions and audiobooks, when " +
@@ -790,13 +791,13 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.restore_from_trash",
+    name: "mirli.restore_from_trash",
     title: "Restore from the trash",
     description: "Bring a deleted sound, session or audiobook back from the trash, as it was.",
     calls: 0,
   },
   {
-    name: "soundbox.delete_chapter",
+    name: "mirli.delete_chapter",
     title: "Delete a chapter",
     description:
       "Delete a chapter, its paragraphs and their voiced audio. Cannot be " +
@@ -804,18 +805,18 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.studio_context",
+    name: "mirli.studio_context",
     title: "Read the open studio",
     description:
       "What the studio open in Mirli shows right now: its lanes (name, mute, " +
       "solo, effects), every clip with its id, lane, position and label, the " +
       "playhead, the selection and the voices a line can be cast to. Needs a " +
       "studio open in the app; omit story_id when there is only one. Read this " +
-      "before soundbox.studio_apply — its ids are the only ones that will apply.",
+      "before mirli.studio_apply — its ids are the only ones that will apply.",
     calls: 0,
   },
   {
-    name: "soundbox.studio_apply",
+    name: "mirli.studio_apply",
     title: "Edit the open studio",
     description:
       "Apply edits to the studio open in Mirli through its own controls, so " +
@@ -830,7 +831,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     calls: 0,
   },
   {
-    name: "soundbox.search_docs",
+    name: "mirli.search_docs",
     title: "Search Mirli's documentation",
     description:
       "Find the sections of Mirli's own documentation (README and docs/) that " +
@@ -855,60 +856,60 @@ const CHANGES: ToolAnnotations = { readOnlyHint: false, destructiveHint: true };
  * or delete data. A test checks that every tool in MCP_TOOLS has one here.
  */
 export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
-  "soundbox.enhance_prompt": READ_ONLY,
-  "soundbox.generate": ADDS,
-  "soundbox.separate": ADDS,
-  "soundbox.list_models": READ_ONLY,
-  "soundbox.list_sounds": READ_ONLY,
-  "soundbox.get_sound": READ_ONLY,
-  "soundbox.delete_sound": CHANGES,
-  "soundbox.list_voices": READ_ONLY,
-  "soundbox.speak": ADDS,
-  "soundbox.create_story": ADDS,
-  "soundbox.list_stories": READ_ONLY,
-  "soundbox.get_story": READ_ONLY,
-  "soundbox.add_lines": ADDS,
-  "soundbox.update_line": CHANGES,
+  "mirli.enhance_prompt": READ_ONLY,
+  "mirli.generate": ADDS,
+  "mirli.separate": ADDS,
+  "mirli.list_models": READ_ONLY,
+  "mirli.list_sounds": READ_ONLY,
+  "mirli.get_sound": READ_ONLY,
+  "mirli.delete_sound": CHANGES,
+  "mirli.list_voices": READ_ONLY,
+  "mirli.speak": ADDS,
+  "mirli.create_story": ADDS,
+  "mirli.list_stories": READ_ONLY,
+  "mirli.get_story": READ_ONLY,
+  "mirli.add_lines": ADDS,
+  "mirli.update_line": CHANGES,
   // Fills in audio for lines that have none; lines already voiced are left alone.
-  "soundbox.speak_story": ADDS,
-  "soundbox.open_in_studio": ADDS,
-  "soundbox.mix_track": CHANGES,
-  "soundbox.add_device": ADDS,
-  "soundbox.set_device": CHANGES,
-  "soundbox.remove_device": CHANGES,
-  "soundbox.remove_track": CHANGES,
-  "soundbox.delete_line": CHANGES,
-  "soundbox.split_line": CHANGES,
+  "mirli.speak_story": ADDS,
+  "mirli.open_in_studio": ADDS,
+  "mirli.mix_track": CHANGES,
+  "mirli.add_device": ADDS,
+  "mirli.set_device": CHANGES,
+  "mirli.remove_device": CHANGES,
+  "mirli.remove_track": CHANGES,
+  "mirli.delete_line": CHANGES,
+  "mirli.split_line": CHANGES,
   // Mixes down to a new library sound; the story is untouched.
-  "soundbox.export_story": ADDS,
-  "soundbox.studio_context": READ_ONLY,
-  "soundbox.studio_apply": CHANGES,
-  "soundbox.search_docs": READ_ONLY,
+  "mirli.export_story": ADDS,
+  "mirli.studio_context": READ_ONLY,
+  "mirli.studio_apply": CHANGES,
+  "mirli.search_docs": READ_ONLY,
   // Audiobooks. [audiobooks:mcp]
-  "soundbox.create_audiobook": ADDS,
-  "soundbox.import_manuscript": ADDS,
-  "soundbox.list_audiobooks": READ_ONLY,
-  "soundbox.get_audiobook": READ_ONLY,
-  "soundbox.set_character_voice": CHANGES,
-  "soundbox.add_pronunciation": ADDS,
+  "mirli.create_audiobook": ADDS,
+  "mirli.import_manuscript": ADDS,
+  "mirli.list_audiobooks": READ_ONLY,
+  "mirli.get_audiobook": READ_ONLY,
+  "mirli.set_character_voice": CHANGES,
+  "mirli.add_pronunciation": ADDS,
   // Can redo chosen paragraphs that already have audio.
-  "soundbox.render_audiobook": CHANGES,
+  "mirli.render_audiobook": CHANGES,
   // Writes new export files; the book is untouched.
-  "soundbox.master_and_export_audiobook": ADDS,
-  "soundbox.add_bed": ADDS,
-  "soundbox.edit_paragraph": CHANGES,
-  "soundbox.cast_paragraphs": CHANGES,
-  "soundbox.lock_paragraphs": CHANGES,
-  "soundbox.split_paragraph": CHANGES,
-  "soundbox.merge_paragraphs": CHANGES,
-  "soundbox.find_replace": CHANGES,
-  "soundbox.add_chapter": ADDS,
-  "soundbox.edit_chapter": CHANGES,
-  "soundbox.move_chapter": CHANGES,
-  "soundbox.delete_audiobook": CHANGES,
-  "soundbox.list_trash": READ_ONLY,
-  "soundbox.restore_from_trash": ADDS,
-  "soundbox.delete_chapter": CHANGES,
+  "mirli.master_and_export_audiobook": ADDS,
+  "mirli.add_bed": ADDS,
+  "mirli.edit_paragraph": CHANGES,
+  "mirli.cast_paragraphs": CHANGES,
+  "mirli.lock_paragraphs": CHANGES,
+  "mirli.split_paragraph": CHANGES,
+  "mirli.merge_paragraphs": CHANGES,
+  "mirli.find_replace": CHANGES,
+  "mirli.add_chapter": ADDS,
+  "mirli.edit_chapter": CHANGES,
+  "mirli.move_chapter": CHANGES,
+  "mirli.delete_audiobook": CHANGES,
+  "mirli.list_trash": READ_ONLY,
+  "mirli.restore_from_trash": ADDS,
+  "mirli.delete_chapter": CHANGES,
 };
 
 /** Fresh copies so a caller mutating `calls` can't corrupt the module table. */
@@ -934,7 +935,7 @@ const GENERATE_INPUT = {
     .describe(
       "Clip length in seconds. A value above the model's own max_duration_s " +
         "is refused with an error, except for edit \"extend\", which renders a longer " +
-        "target in windowed passes; check soundbox.list_models for per-model limits.",
+        "target in windowed passes; check mirli.list_models for per-model limits.",
     ),
   model: z
     .string()
@@ -960,7 +961,7 @@ const GENERATE_INPUT = {
     .describe(
       "Words for a lyrics-conditioned vocal music model (ACE-Step) to sing, " +
         "e.g. '[verse]\\nGame over\\nYou have fallen'. Ignored by models that " +
-        "don't support lyrics — check `supports.lyrics` via soundbox.list_models. " +
+        "don't support lyrics — check `supports.lyrics` via mirli.list_models. " +
         "Omit for an instrumental render.",
     ),
   track_name: z
@@ -974,7 +975,7 @@ const GENERATE_INPUT = {
     .describe(
       "Edit an existing library sound instead of rendering from scratch. " +
         "Pair with `edit`. The model must declare `supports.<edit>` in " +
-        "soundbox.list_models (ACE-Step does; MiniMax Music 3 does not). " +
+        "mirli.list_models (ACE-Step does; MiniMax Music 3 does not). " +
         "The result is a new sound whose `parent_id` is this one.",
     ),
   edit: z
@@ -1019,9 +1020,9 @@ const ENHANCE_INPUT = {
     .string()
     .optional()
     .describe(
-      "The model id you intend to pass to soundbox.generate. Grounds the " +
+      "The model id you intend to pass to mirli.generate. Grounds the " +
         "rewrite in that model's own documented prompting conventions — " +
-        "check soundbox.list_models for ids. Omit for generic guidance.",
+        "check mirli.list_models for ids. Omit for generic guidance.",
     ),
 };
 
@@ -1032,7 +1033,7 @@ const LIST_SOUNDS_INPUT = {
     .string()
     .optional()
     .describe(
-      "Only sounds read in this saved voice (an id from soundbox.list_voices). " +
+      "Only sounds read in this saved voice (an id from mirli.list_voices). " +
         "Multi-voice dialogues are not filed under any one speaker.",
     ),
   limit: z.number().int().min(1).max(100).default(20),
@@ -1142,7 +1143,7 @@ function studioUrl(svc: MirliService, story_id: string): string {
  * Returning every line means a chat full of JSON that nobody reads and that
  * pushes the actual result off the screen. The counts are what a person checks
  * — did it get all my lines, is anything still silent — and the link is how
- * they see the rest. `soundbox.get_story` still returns the lines, because
+ * they see the rest. `mirli.get_story` still returns the lines, because
  * that call is explicitly asking for them.
  */
 function storySummary(svc: MirliService, storyId: string) {
@@ -1176,7 +1177,7 @@ function storySummary(svc: MirliService, storyId: string) {
  *
  * Deliberately free-form rather than an enum: the names differ per family
  * (Chatterbox's `exaggeration`, IndexTTS2's `emotion_text`) and the authority
- * on them is the `delivery` list soundbox.list_models returns for that model.
+ * on them is the `delivery` list mirli.list_models returns for that model.
  * Values are strings because that is what audio.cpp takes.
  *
  * The trap worth knowing: audio.cpp accepts an unknown key silently. A
@@ -1187,7 +1188,7 @@ const DELIVERY_INPUT = z
   .record(z.string().max(60), z.string().max(2000))
   .describe(
     "How to read it, using this model's own option names — see the `delivery` " +
-      "list from soundbox.list_models (e.g. {\"exaggeration\": \"1.4\"}). " +
+      "list from mirli.list_models (e.g. {\"exaggeration\": \"1.4\"}). " +
       "Unknown names are ignored silently, so take them from there.",
   );
 
@@ -1199,7 +1200,7 @@ const SPEAK_INPUT = {
         voice_id: z
           .string()
           .nullish()
-          .describe("A saved voice id from soundbox.list_voices. Omit for the model default."),
+          .describe("A saved voice id from mirli.list_voices. Omit for the model default."),
         speaker: z.string().max(80).nullish().describe("Display name, e.g. 'Narrator'."),
       }),
     )
@@ -1226,7 +1227,7 @@ const ADD_LINES_INPUT = {
       z.object({
         text: z.string().max(20000).optional().describe("What is said. Empty for a pause."),
         speaker: z.string().max(80).nullish(),
-        voice_id: z.string().nullish().describe("A saved voice id from soundbox.list_voices."),
+        voice_id: z.string().nullish().describe("A saved voice id from mirli.list_voices."),
         kind: z
           .enum(["line", "pause"])
           .optional()
@@ -1328,7 +1329,7 @@ interface TtsChoice {
  * Resolve which model reads each line of a script.
  *
  * Speaking needs a "tts" model specifically, and the resident one is usually a
- * sound-effects model — so unlike soundbox.generate this cannot just fall back
+ * sound-effects model — so unlike mirli.generate this cannot just fall back
  * to whatever is loaded. The order, per line:
  *
  *   1. an explicit `model` — the caller asked, every line uses it;
@@ -1438,11 +1439,11 @@ export function buildMcp(
   const meta = Object.fromEntries(MCP_TOOLS.map((t) => [t.name, t]));
 
   mcp.registerTool(
-    "soundbox.generate",
+    "mirli.generate",
     {
-      title: meta["soundbox.generate"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.generate"],
-      description: meta["soundbox.generate"].description,
+      title: meta["mirli.generate"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.generate"],
+      description: meta["mirli.generate"].description,
       inputSchema: GENERATE_INPUT,
     },
     async (args, extra) => {
@@ -1452,7 +1453,7 @@ export function buildMcp(
       } = args;
       return await track(
         extra,
-        "soundbox.generate",
+        "mirli.generate",
         {
           prompt, duration_s, model, negative_prompt, seed, variations, tags, lyrics, track_name,
           source_sound_id, edit, edit_options,
@@ -1473,9 +1474,9 @@ export function buildMcp(
               throw new Error(
                 models.some((e) => e.metered)
                   ? "No free model is installed, and metered models (charged per render) are " +
-                    "never picked by default. Pass one as `model`; soundbox.list_models lists them."
+                    "never picked by default. Pass one as `model`; mirli.list_models lists them."
                   : "No local model is installed yet. Open the Mirli app and download " +
-                    "one from the Models tab, or call soundbox.list_models to see options.",
+                    "one from the Models tab, or call mirli.list_models to see options.",
               );
             }
             modelId = ready[0].id;
@@ -1519,15 +1520,15 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.enhance_prompt",
+    "mirli.enhance_prompt",
     {
-      title: meta["soundbox.enhance_prompt"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.enhance_prompt"],
-      description: meta["soundbox.enhance_prompt"].description,
+      title: meta["mirli.enhance_prompt"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.enhance_prompt"],
+      description: meta["mirli.enhance_prompt"].description,
       inputSchema: ENHANCE_INPUT,
     },
     async ({ prompt, n, category, lyrics, model }, extra) =>
-      await track(extra, "soundbox.enhance_prompt", { prompt, n, category, model }, async () => {
+      await track(extra, "mirli.enhance_prompt", { prompt, n, category, model }, async () => {
         try {
           const result = await getService().enhancePrompt({ prompt, n, category, lyrics, model });
           return json(result);
@@ -1540,28 +1541,28 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.list_models",
+    "mirli.list_models",
     {
-      title: meta["soundbox.list_models"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.list_models"],
-      description: meta["soundbox.list_models"].description,
+      title: meta["mirli.list_models"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.list_models"],
+      description: meta["mirli.list_models"].description,
     },
     async (extra) =>
-      await track(extra, "soundbox.list_models", {}, async () =>
+      await track(extra, "mirli.list_models", {}, async () =>
         json((await getService().listModels()).map(summarise)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.list_sounds",
+    "mirli.list_sounds",
     {
-      title: meta["soundbox.list_sounds"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.list_sounds"],
-      description: meta["soundbox.list_sounds"].description,
+      title: meta["mirli.list_sounds"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.list_sounds"],
+      description: meta["mirli.list_sounds"].description,
       inputSchema: LIST_SOUNDS_INPUT,
     },
     async ({ q, tag, voice_id, limit }, extra) =>
-      await track(extra, "soundbox.list_sounds", { q, tag, voice_id, limit }, async (rec) => {
+      await track(extra, "mirli.list_sounds", { q, tag, voice_id, limit }, async (rec) => {
         const svc = getService();
         const page = svc.listSounds({
           limit,
@@ -1576,15 +1577,15 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.get_sound",
+    "mirli.get_sound",
     {
-      title: meta["soundbox.get_sound"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.get_sound"],
-      description: meta["soundbox.get_sound"].description,
+      title: meta["mirli.get_sound"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.get_sound"],
+      description: meta["mirli.get_sound"].description,
       inputSchema: { sound_id: z.string() },
     },
     async ({ sound_id }, extra) =>
-      await track(extra, "soundbox.get_sound", { sound_id }, async (rec) => {
+      await track(extra, "mirli.get_sound", { sound_id }, async (rec) => {
         const svc = getService();
         const sound = svc.getSound(sound_id);
         if (sound === null) throw new Error(`No sound with id ${sound_id}`);
@@ -1594,22 +1595,22 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.delete_sound",
+    "mirli.delete_sound",
     {
-      title: meta["soundbox.delete_sound"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.delete_sound"],
-      description: meta["soundbox.delete_sound"].description,
+      title: meta["mirli.delete_sound"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.delete_sound"],
+      description: meta["mirli.delete_sound"].description,
       inputSchema: { sound_id: z.string() },
     },
     async ({ sound_id }, extra) =>
-      await track(extra, "soundbox.delete_sound", { sound_id }, async (rec) => {
+      await track(extra, "mirli.delete_sound", { sound_id }, async (rec) => {
         if (!(await trashItem(getService(), "sound", sound_id))) {
           throw new Error(`No sound with id ${sound_id}`);
         }
         rec.setSounds([sound_id]);
         return json({
           trashed: sound_id,
-          note: "In the trash for 30 days. soundbox.restore_from_trash with kind sound brings it back.",
+          note: "In the trash for 30 days. mirli.restore_from_trash with kind sound brings it back.",
         });
       }),
   );
@@ -1617,14 +1618,14 @@ export function buildMcp(
   /* ------------------------------------------------------------- voice */
 
   mcp.registerTool(
-    "soundbox.list_voices",
+    "mirli.list_voices",
     {
-      title: meta["soundbox.list_voices"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.list_voices"],
-      description: meta["soundbox.list_voices"].description,
+      title: meta["mirli.list_voices"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.list_voices"],
+      description: meta["mirli.list_voices"].description,
     },
     async (extra) =>
-      await track(extra, "soundbox.list_voices", {}, () =>
+      await track(extra, "mirli.list_voices", {}, () =>
         json(
           getService()
             .listVoices()
@@ -1642,15 +1643,15 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.speak",
+    "mirli.speak",
     {
-      title: meta["soundbox.speak"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.speak"],
-      description: meta["soundbox.speak"].description,
+      title: meta["mirli.speak"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.speak"],
+      description: meta["mirli.speak"].description,
       inputSchema: SPEAK_INPUT,
     },
     async ({ lines, model, gap_s, name, delivery }, extra) =>
-      await track(extra, "soundbox.speak", { lines, model, gap_s, name, delivery }, async (rec) => {
+      await track(extra, "mirli.speak", { lines, model, gap_s, name, delivery }, async (rec) => {
         const svc = getService();
         const resolve = await ttsResolver(svc, model);
         const choices = lines.map((l) => resolve(l.voice_id));
@@ -1696,11 +1697,11 @@ export function buildMcp(
   /* ----------------------------------------------------------- stories */
 
   mcp.registerTool(
-    "soundbox.create_story",
+    "mirli.create_story",
     {
-      title: meta["soundbox.create_story"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.create_story"],
-      description: meta["soundbox.create_story"].description,
+      title: meta["mirli.create_story"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.create_story"],
+      description: meta["mirli.create_story"].description,
       inputSchema: {
         title: z.string().max(200).optional().describe("What this story is."),
         delivery: DELIVERY_INPUT.optional().describe(
@@ -1711,7 +1712,7 @@ export function buildMcp(
       },
     },
     async ({ title, delivery }, extra) =>
-      await track(extra, "soundbox.create_story", { title, delivery }, () => {
+      await track(extra, "mirli.create_story", { title, delivery }, () => {
         const svc = getService();
         const story = svc.createStory(title ?? null);
         if (delivery && Object.keys(delivery).length > 0) {
@@ -1722,29 +1723,29 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.list_stories",
+    "mirli.list_stories",
     {
-      title: meta["soundbox.list_stories"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.list_stories"],
-      description: meta["soundbox.list_stories"].description,
+      title: meta["mirli.list_stories"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.list_stories"],
+      description: meta["mirli.list_stories"].description,
       inputSchema: { limit: z.number().int().min(1).max(200).default(20) },
     },
     async ({ limit }, extra) =>
-      await track(extra, "soundbox.list_stories", { limit }, () =>
+      await track(extra, "mirli.list_stories", { limit }, () =>
         json(getService().listStories(limit)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.get_story",
+    "mirli.get_story",
     {
-      title: meta["soundbox.get_story"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.get_story"],
-      description: meta["soundbox.get_story"].description,
+      title: meta["mirli.get_story"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.get_story"],
+      description: meta["mirli.get_story"].description,
       inputSchema: { story_id: z.string() },
     },
     async ({ story_id }, extra) =>
-      await track(extra, "soundbox.get_story", { story_id }, () => {
+      await track(extra, "mirli.get_story", { story_id }, () => {
         const svc = getService();
         const story = svc.getStory(story_id);
         if (story === null) throw new Error("No story with id " + story_id);
@@ -1760,15 +1761,15 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.add_lines",
+    "mirli.add_lines",
     {
-      title: meta["soundbox.add_lines"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.add_lines"],
-      description: meta["soundbox.add_lines"].description,
+      title: meta["mirli.add_lines"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.add_lines"],
+      description: meta["mirli.add_lines"].description,
       inputSchema: ADD_LINES_INPUT,
     },
     async ({ story_id, lines }, extra) =>
-      await track(extra, "soundbox.add_lines", { story_id, lines }, () => {
+      await track(extra, "mirli.add_lines", { story_id, lines }, () => {
         const svc = getService();
         if (svc.getStory(story_id) === null) throw new Error("No story with id " + story_id);
         return claiming(svc, story_id, "writing lines", () => {
@@ -1794,15 +1795,15 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.update_line",
+    "mirli.update_line",
     {
-      title: meta["soundbox.update_line"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.update_line"],
-      description: meta["soundbox.update_line"].description,
+      title: meta["mirli.update_line"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.update_line"],
+      description: meta["mirli.update_line"].description,
       inputSchema: UPDATE_LINE_INPUT,
     },
     async (args, extra) =>
-      await track(extra, "soundbox.update_line", { ...args }, () => {
+      await track(extra, "mirli.update_line", { ...args }, () => {
         const { line_id, delivery, ...rest } = args;
         // `delivery` is this surface's name for the stored request options —
         // the same rename `line_id` makes for a segment id. Sent-at-all rather
@@ -1815,11 +1816,11 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.speak_story",
+    "mirli.speak_story",
     {
-      title: meta["soundbox.speak_story"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.speak_story"],
-      description: meta["soundbox.speak_story"].description,
+      title: meta["mirli.speak_story"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.speak_story"],
+      description: meta["mirli.speak_story"].description,
       inputSchema: {
         story_id: z.string(),
         model: z
@@ -1837,7 +1838,7 @@ export function buildMcp(
       },
     },
     async ({ story_id, model, regenerate }, extra) =>
-      await track(extra, "soundbox.speak_story", { story_id, model, regenerate }, async (rec) => {
+      await track(extra, "mirli.speak_story", { story_id, model, regenerate }, async (rec) => {
         const svc = getService();
         if (svc.getStory(story_id) === null) throw new Error("No story with id " + story_id);
         const resolve = await ttsResolver(svc, model);
@@ -1873,15 +1874,15 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.export_story",
+    "mirli.export_story",
     {
-      title: meta["soundbox.export_story"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.export_story"],
-      description: meta["soundbox.export_story"].description,
+      title: meta["mirli.export_story"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.export_story"],
+      description: meta["mirli.export_story"].description,
       inputSchema: { story_id: z.string() },
     },
     async ({ story_id }, extra) =>
-      await track(extra, "soundbox.export_story", { story_id }, async (rec) => {
+      await track(extra, "mirli.export_story", { story_id }, async (rec) => {
         const svc = getService();
         return claiming(svc, story_id, "mixing it down", async () => {
         const progress = new ProgressReporter(extra);
@@ -1897,11 +1898,11 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.separate",
+    "mirli.separate",
     {
-      title: meta["soundbox.separate"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.separate"],
-      description: meta["soundbox.separate"].description,
+      title: meta["mirli.separate"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.separate"],
+      description: meta["mirli.separate"].description,
       inputSchema: {
         sound_id: z.string().describe("Library sound to split."),
         model: z
@@ -1930,7 +1931,7 @@ export function buildMcp(
       },
     },
     async ({ sound_id, model, stems, rest }, extra) =>
-      await track(extra, "soundbox.separate", { sound_id, model, stems, rest }, async (rec) => {
+      await track(extra, "mirli.separate", { sound_id, model, stems, rest }, async (rec) => {
         const svc = getService();
         // Blocking like generate and speak: separation is a queued job, but a
         // job id is not an answer to "give me the vocal" — the stems are.
@@ -1967,11 +1968,11 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.open_in_studio",
+    "mirli.open_in_studio",
     {
-      title: meta["soundbox.open_in_studio"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.open_in_studio"],
-      description: meta["soundbox.open_in_studio"].description,
+      title: meta["mirli.open_in_studio"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.open_in_studio"],
+      description: meta["mirli.open_in_studio"].description,
       inputSchema: {
         sound_id: z.string(),
         separate: z
@@ -1999,7 +2000,7 @@ export function buildMcp(
       },
     },
     async ({ sound_id, separate, stems, rest }, extra) =>
-      await track(extra, "soundbox.open_in_studio", { sound_id, separate, stems, rest }, async (rec) => {
+      await track(extra, "mirli.open_in_studio", { sound_id, separate, stems, rest }, async (rec) => {
         const svc = getService();
         // Separation can take a while, and the story only exists once it is
         // done — there is nothing useful to hand back before then.
@@ -2021,11 +2022,11 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.mix_track",
+    "mirli.mix_track",
     {
-      title: meta["soundbox.mix_track"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.mix_track"],
-      description: meta["soundbox.mix_track"].description,
+      title: meta["mirli.mix_track"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.mix_track"],
+      description: meta["mirli.mix_track"].description,
       inputSchema: {
         story_id: z.string(),
         track_index: z.number().int().min(-16).max(16).describe("Which lane."),
@@ -2041,7 +2042,7 @@ export function buildMcp(
     async ({ story_id, track_index, ...patch }, extra) =>
       await track(
         extra,
-        "soundbox.mix_track",
+        "mirli.mix_track",
         { story_id, track_index, ...patch },
         () => {
           const svc = getService();
@@ -2053,18 +2054,18 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.remove_track",
+    "mirli.remove_track",
     {
-      title: meta["soundbox.remove_track"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.remove_track"],
-      description: meta["soundbox.remove_track"].description,
+      title: meta["mirli.remove_track"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.remove_track"],
+      description: meta["mirli.remove_track"].description,
       inputSchema: {
         story_id: z.string(),
         track_index: z.number().int().min(-16).max(16),
       },
     },
     async ({ story_id, track_index }, extra) =>
-      await track(extra, "soundbox.remove_track", { story_id, track_index }, () => {
+      await track(extra, "mirli.remove_track", { story_id, track_index }, () => {
         const svc = getService();
         const removed = svc.deleteTrack(story_id, track_index);
         if (removed === null) throw new Error("No story with id " + story_id);
@@ -2117,7 +2118,7 @@ export function buildMcp(
       track_index: trackIndex,
       ...extra,
       devices: chainOf(svc, storyId, trackIndex),
-      note: "Heard in the studio's playback and in soundbox.export_story's mixdown.",
+      note: "Heard in the studio's playback and in mirli.export_story's mixdown.",
       open_in_studio: studioUrl(svc, storyId),
     });
   }
@@ -2157,11 +2158,11 @@ export function buildMcp(
     );
 
   mcp.registerTool(
-    "soundbox.add_device",
+    "mirli.add_device",
     {
-      title: meta["soundbox.add_device"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.add_device"],
-      description: meta["soundbox.add_device"].description,
+      title: meta["mirli.add_device"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.add_device"],
+      description: meta["mirli.add_device"].description,
       inputSchema: {
         story_id: z.string(),
         track_index: z.number().int().min(-16).max(16).describe("Which lane."),
@@ -2179,7 +2180,7 @@ export function buildMcp(
     async ({ story_id, track_index, kind, params, bypassed, position }, extra) =>
       await track(
         extra,
-        "soundbox.add_device",
+        "mirli.add_device",
         { story_id, track_index, kind, params, bypassed, position },
         () => {
           const svc = getService();
@@ -2203,11 +2204,11 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.set_device",
+    "mirli.set_device",
     {
-      title: meta["soundbox.set_device"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.set_device"],
-      description: meta["soundbox.set_device"].description,
+      title: meta["mirli.set_device"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.set_device"],
+      description: meta["mirli.set_device"].description,
       inputSchema: {
         story_id: z.string(),
         track_index: z.number().int().min(-16).max(16),
@@ -2222,7 +2223,7 @@ export function buildMcp(
     async ({ story_id, track_index, device, params, bypassed }, extra) =>
       await track(
         extra,
-        "soundbox.set_device",
+        "mirli.set_device",
         { story_id, track_index, device, params, bypassed },
         () => {
           const svc = getService();
@@ -2249,11 +2250,11 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.remove_device",
+    "mirli.remove_device",
     {
-      title: meta["soundbox.remove_device"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.remove_device"],
-      description: meta["soundbox.remove_device"].description,
+      title: meta["mirli.remove_device"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.remove_device"],
+      description: meta["mirli.remove_device"].description,
       inputSchema: {
         story_id: z.string(),
         track_index: z.number().int().min(-16).max(16),
@@ -2261,7 +2262,7 @@ export function buildMcp(
       },
     },
     async ({ story_id, track_index, device }, extra) =>
-      await track(extra, "soundbox.remove_device", { story_id, track_index, device }, () => {
+      await track(extra, "mirli.remove_device", { story_id, track_index, device }, () => {
         const svc = getService();
         if (svc.getStory(story_id) === null) throw new Error("No story with id " + story_id);
         const chain = [...chainOf(svc, story_id, track_index)];
@@ -2273,15 +2274,15 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.delete_line",
+    "mirli.delete_line",
     {
-      title: meta["soundbox.delete_line"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.delete_line"],
-      description: meta["soundbox.delete_line"].description,
+      title: meta["mirli.delete_line"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.delete_line"],
+      description: meta["mirli.delete_line"].description,
       inputSchema: { line_id: z.string() },
     },
     async ({ line_id }, extra) =>
-      await track(extra, "soundbox.delete_line", { line_id }, () => {
+      await track(extra, "mirli.delete_line", { line_id }, () => {
         const svc = getService();
         // Read the parent before the row goes, so the summary still has a
         // story to describe.
@@ -2292,11 +2293,11 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.split_line",
+    "mirli.split_line",
     {
-      title: meta["soundbox.split_line"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.split_line"],
-      description: meta["soundbox.split_line"].description,
+      title: meta["mirli.split_line"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.split_line"],
+      description: meta["mirli.split_line"].description,
       inputSchema: {
         line_id: z.string(),
         at_s: z
@@ -2306,7 +2307,7 @@ export function buildMcp(
       },
     },
     async ({ line_id, at_s }, extra) =>
-      await track(extra, "soundbox.split_line", { line_id, at_s }, () => {
+      await track(extra, "mirli.split_line", { line_id, at_s }, () => {
         const svc = getService();
         const halves = svc.splitSegment(line_id, at_s);
         if (halves === null) throw new Error("No line with id " + line_id);
@@ -2320,8 +2321,8 @@ export function buildMcp(
   // [audiobooks:soundscape] audiobook tools. Each one calls the audiobook
   // HTTP API in-process; see ./audiobook.ts.
   const BOOK_SETTINGS_INPUT = {
-    model_id: z.string().optional().describe("Default text-to-speech model for the book (soundbox.list_models)."),
-    narrator_voice_id: z.string().optional().describe("Narrator voice (soundbox.list_voices)."),
+    model_id: z.string().optional().describe("Default text-to-speech model for the book (mirli.list_models)."),
+    narrator_voice_id: z.string().optional().describe("Narrator voice (mirli.list_voices)."),
     cast_mode: z
       .enum(["single", "multi"])
       .optional()
@@ -2329,11 +2330,11 @@ export function buildMcp(
   };
 
   mcp.registerTool(
-    "soundbox.create_audiobook",
+    "mirli.create_audiobook",
     {
-      title: meta["soundbox.create_audiobook"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.create_audiobook"],
-      description: meta["soundbox.create_audiobook"].description,
+      title: meta["mirli.create_audiobook"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.create_audiobook"],
+      description: meta["mirli.create_audiobook"].description,
       inputSchema: {
         title: z.string().min(1).max(300),
         author: z.string().max(300).optional(),
@@ -2343,17 +2344,17 @@ export function buildMcp(
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.create_audiobook", { ...args }, async () =>
+      await track(extra, "mirli.create_audiobook", { ...args }, async () =>
         json(await audiobook.createAudiobook(getService(), args)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.import_manuscript",
+    "mirli.import_manuscript",
     {
-      title: meta["soundbox.import_manuscript"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.import_manuscript"],
-      description: meta["soundbox.import_manuscript"].description,
+      title: meta["mirli.import_manuscript"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.import_manuscript"],
+      description: meta["mirli.import_manuscript"].description,
       inputSchema: {
         path: z.string().optional().describe("Absolute path to an .epub, .pdf, .docx, .txt, .md or .html file."),
         text: z.string().max(5_000_000).optional().describe("The manuscript itself, instead of a file."),
@@ -2370,30 +2371,30 @@ export function buildMcp(
     async (args, extra) =>
       await track(
         extra,
-        "soundbox.import_manuscript",
+        "mirli.import_manuscript",
         { ...args, text: args.text ? `${args.text.length} chars` : undefined },
         async () => json(await audiobook.importManuscript(getService(), args)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.list_audiobooks",
+    "mirli.list_audiobooks",
     {
-      title: meta["soundbox.list_audiobooks"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.list_audiobooks"],
-      description: meta["soundbox.list_audiobooks"].description,
+      title: meta["mirli.list_audiobooks"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.list_audiobooks"],
+      description: meta["mirli.list_audiobooks"].description,
       inputSchema: {},
     },
     async (_args, extra) =>
-      await track(extra, "soundbox.list_audiobooks", {}, async () => json(await audiobook.listAudiobooks(getService()))),
+      await track(extra, "mirli.list_audiobooks", {}, async () => json(await audiobook.listAudiobooks(getService()))),
   );
 
   mcp.registerTool(
-    "soundbox.get_audiobook",
+    "mirli.get_audiobook",
     {
-      title: meta["soundbox.get_audiobook"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.get_audiobook"],
-      description: meta["soundbox.get_audiobook"].description,
+      title: meta["mirli.get_audiobook"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.get_audiobook"],
+      description: meta["mirli.get_audiobook"].description,
       inputSchema: {
         book_id: z.string(),
         chapter_id: z.string().optional().describe("Include this chapter's paragraphs."),
@@ -2402,21 +2403,21 @@ export function buildMcp(
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.get_audiobook", { ...args }, async () =>
+      await track(extra, "mirli.get_audiobook", { ...args }, async () =>
         json(await audiobook.getAudiobook(getService(), args)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.set_character_voice",
+    "mirli.set_character_voice",
     {
-      title: meta["soundbox.set_character_voice"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.set_character_voice"],
-      description: meta["soundbox.set_character_voice"].description,
+      title: meta["mirli.set_character_voice"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.set_character_voice"],
+      description: meta["mirli.set_character_voice"].description,
       inputSchema: {
         book_id: z.string(),
         character: z.string().describe("A character's name, alias or id, or narrator."),
-        voice_id: z.string().nullable().describe("A voice from soundbox.list_voices, or null to clear it."),
+        voice_id: z.string().nullable().describe("A voice from mirli.list_voices, or null to clear it."),
         model_id: z
           .string()
           .nullable()
@@ -2426,17 +2427,17 @@ export function buildMcp(
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.set_character_voice", { ...args }, async () =>
+      await track(extra, "mirli.set_character_voice", { ...args }, async () =>
         json(await audiobook.setCharacterVoice(getService(), args)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.add_pronunciation",
+    "mirli.add_pronunciation",
     {
-      title: meta["soundbox.add_pronunciation"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.add_pronunciation"],
-      description: meta["soundbox.add_pronunciation"].description,
+      title: meta["mirli.add_pronunciation"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.add_pronunciation"],
+      description: meta["mirli.add_pronunciation"].description,
       inputSchema: {
         book_id: z.string().optional().describe("Omit for a rule shared by every book."),
         term: z.string().min(1).max(200).describe("The word or phrase as written."),
@@ -2447,17 +2448,17 @@ export function buildMcp(
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.add_pronunciation", { ...args }, async () =>
+      await track(extra, "mirli.add_pronunciation", { ...args }, async () =>
         json(await audiobook.addPronunciation(getService(), args)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.render_audiobook",
+    "mirli.render_audiobook",
     {
-      title: meta["soundbox.render_audiobook"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.render_audiobook"],
-      description: meta["soundbox.render_audiobook"].description,
+      title: meta["mirli.render_audiobook"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.render_audiobook"],
+      description: meta["mirli.render_audiobook"].description,
       inputSchema: {
         book_id: z.string(),
         chapter_id: z.string().optional().describe("Voice only this chapter."),
@@ -2477,18 +2478,18 @@ export function buildMcp(
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.render_audiobook", { ...args }, async () => {
+      await track(extra, "mirli.render_audiobook", { ...args }, async () => {
         const progress = new ProgressReporter(extra);
         return json(await audiobook.renderAudiobook(getService(), args, (f, m) => progress.update(f, m)));
       }),
   );
 
   mcp.registerTool(
-    "soundbox.master_and_export_audiobook",
+    "mirli.master_and_export_audiobook",
     {
-      title: meta["soundbox.master_and_export_audiobook"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.master_and_export_audiobook"],
-      description: meta["soundbox.master_and_export_audiobook"].description,
+      title: meta["mirli.master_and_export_audiobook"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.master_and_export_audiobook"],
+      description: meta["mirli.master_and_export_audiobook"].description,
       inputSchema: {
         book_id: z.string(),
         format: z.enum(["mp3", "wav", "flac", "m4b"]).default("mp3"),
@@ -2509,18 +2510,18 @@ export function buildMcp(
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.master_and_export_audiobook", { ...args }, async () => {
+      await track(extra, "mirli.master_and_export_audiobook", { ...args }, async () => {
         const progress = new ProgressReporter(extra);
         return json(await audiobook.masterAndExport(getService(), args, (f, m) => progress.update(f, m)));
       }),
   );
 
   mcp.registerTool(
-    "soundbox.add_bed",
+    "mirli.add_bed",
     {
-      title: meta["soundbox.add_bed"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.add_bed"],
-      description: meta["soundbox.add_bed"].description,
+      title: meta["mirli.add_bed"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.add_bed"],
+      description: meta["mirli.add_bed"].description,
       inputSchema: {
         book_id: z.string(),
         chapter_id: z.string(),
@@ -2546,7 +2547,7 @@ export function buildMcp(
         loop: z.boolean().optional().describe("Repeat to fill. Default on for music and ambience."),
         fade_in_s: z.number().min(0).max(60).optional(),
         fade_out_s: z.number().min(0).max(60).optional(),
-        paragraph_id: z.string().optional().describe("SFX: the paragraph it plays at (soundbox.get_audiobook)."),
+        paragraph_id: z.string().optional().describe("SFX: the paragraph it plays at (mirli.get_audiobook)."),
         offset_s: z.number().min(-600).max(600).optional().describe("SFX: seconds after the paragraph starts."),
         duck_db: z
           .number()
@@ -2557,7 +2558,7 @@ export function buildMcp(
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.add_bed", { ...args }, async () => {
+      await track(extra, "mirli.add_bed", { ...args }, async () => {
         const progress = new ProgressReporter(extra);
         return json(await audiobook.addBed(getService(), args, (f, m) => progress.update(f, m)));
       }),
@@ -2566,14 +2567,14 @@ export function buildMcp(
   /* ---------------------------------------------- paragraphs and chapters */
 
   mcp.registerTool(
-    "soundbox.edit_paragraph",
+    "mirli.edit_paragraph",
     {
-      title: meta["soundbox.edit_paragraph"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.edit_paragraph"],
-      description: meta["soundbox.edit_paragraph"].description,
+      title: meta["mirli.edit_paragraph"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.edit_paragraph"],
+      description: meta["mirli.edit_paragraph"].description,
       inputSchema: {
         book_id: z.string(),
-        paragraph_id: z.string().describe("From soundbox.get_audiobook with a chapter_id."),
+        paragraph_id: z.string().describe("From mirli.get_audiobook with a chapter_id."),
         text: z.string().max(20000).optional().describe("The whole new text of the paragraph."),
         character: z
           .string()
@@ -2585,17 +2586,17 @@ export function buildMcp(
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.edit_paragraph", { ...args }, async () =>
+      await track(extra, "mirli.edit_paragraph", { ...args }, async () =>
         json(await audiobook.editParagraph(getService(), args)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.cast_paragraphs",
+    "mirli.cast_paragraphs",
     {
-      title: meta["soundbox.cast_paragraphs"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.cast_paragraphs"],
-      description: meta["soundbox.cast_paragraphs"].description,
+      title: meta["mirli.cast_paragraphs"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.cast_paragraphs"],
+      description: meta["mirli.cast_paragraphs"].description,
       inputSchema: {
         book_id: z.string(),
         paragraph_ids: z.array(z.string()).min(1).max(5000),
@@ -2603,17 +2604,17 @@ export function buildMcp(
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.cast_paragraphs", { ...args }, async () =>
+      await track(extra, "mirli.cast_paragraphs", { ...args }, async () =>
         json(await audiobook.castParagraphs(getService(), args)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.lock_paragraphs",
+    "mirli.lock_paragraphs",
     {
-      title: meta["soundbox.lock_paragraphs"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.lock_paragraphs"],
-      description: meta["soundbox.lock_paragraphs"].description,
+      title: meta["mirli.lock_paragraphs"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.lock_paragraphs"],
+      description: meta["mirli.lock_paragraphs"].description,
       inputSchema: {
         book_id: z.string(),
         paragraph_ids: z.array(z.string()).min(1).max(5000),
@@ -2621,17 +2622,17 @@ export function buildMcp(
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.lock_paragraphs", { ...args }, async () =>
+      await track(extra, "mirli.lock_paragraphs", { ...args }, async () =>
         json(await audiobook.lockParagraphs(getService(), args)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.split_paragraph",
+    "mirli.split_paragraph",
     {
-      title: meta["soundbox.split_paragraph"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.split_paragraph"],
-      description: meta["soundbox.split_paragraph"].description,
+      title: meta["mirli.split_paragraph"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.split_paragraph"],
+      description: meta["mirli.split_paragraph"].description,
       inputSchema: {
         book_id: z.string(),
         paragraph_id: z.string(),
@@ -2640,34 +2641,34 @@ export function buildMcp(
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.split_paragraph", { ...args }, async () =>
+      await track(extra, "mirli.split_paragraph", { ...args }, async () =>
         json(await audiobook.splitParagraph(getService(), args)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.merge_paragraphs",
+    "mirli.merge_paragraphs",
     {
-      title: meta["soundbox.merge_paragraphs"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.merge_paragraphs"],
-      description: meta["soundbox.merge_paragraphs"].description,
+      title: meta["mirli.merge_paragraphs"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.merge_paragraphs"],
+      description: meta["mirli.merge_paragraphs"].description,
       inputSchema: {
         book_id: z.string(),
         paragraph_id: z.string().describe("The first of the two; the next one joins it."),
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.merge_paragraphs", { ...args }, async () =>
+      await track(extra, "mirli.merge_paragraphs", { ...args }, async () =>
         json(await audiobook.mergeParagraphs(getService(), args)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.find_replace",
+    "mirli.find_replace",
     {
-      title: meta["soundbox.find_replace"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.find_replace"],
-      description: meta["soundbox.find_replace"].description,
+      title: meta["mirli.find_replace"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.find_replace"],
+      description: meta["mirli.find_replace"].description,
       inputSchema: {
         book_id: z.string(),
         find: z.string().min(1).max(1000),
@@ -2679,17 +2680,17 @@ export function buildMcp(
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.find_replace", { ...args }, async () =>
+      await track(extra, "mirli.find_replace", { ...args }, async () =>
         json(await audiobook.findReplace(getService(), args)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.add_chapter",
+    "mirli.add_chapter",
     {
-      title: meta["soundbox.add_chapter"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.add_chapter"],
-      description: meta["soundbox.add_chapter"].description,
+      title: meta["mirli.add_chapter"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.add_chapter"],
+      description: meta["mirli.add_chapter"].description,
       inputSchema: {
         book_id: z.string(),
         title: z.string().min(1).max(300),
@@ -2698,17 +2699,17 @@ export function buildMcp(
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.add_chapter", { title: args.title, position: args.position }, async () =>
+      await track(extra, "mirli.add_chapter", { title: args.title, position: args.position }, async () =>
         json(await audiobook.addChapter(getService(), args)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.edit_chapter",
+    "mirli.edit_chapter",
     {
-      title: meta["soundbox.edit_chapter"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.edit_chapter"],
-      description: meta["soundbox.edit_chapter"].description,
+      title: meta["mirli.edit_chapter"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.edit_chapter"],
+      description: meta["mirli.edit_chapter"].description,
       inputSchema: {
         book_id: z.string(),
         chapter_id: z.string(),
@@ -2721,17 +2722,17 @@ export function buildMcp(
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.edit_chapter", { ...args }, async () =>
+      await track(extra, "mirli.edit_chapter", { ...args }, async () =>
         json(await audiobook.editChapter(getService(), args)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.move_chapter",
+    "mirli.move_chapter",
     {
-      title: meta["soundbox.move_chapter"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.move_chapter"],
-      description: meta["soundbox.move_chapter"].description,
+      title: meta["mirli.move_chapter"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.move_chapter"],
+      description: meta["mirli.move_chapter"].description,
       inputSchema: {
         book_id: z.string(),
         chapter_id: z.string(),
@@ -2739,85 +2740,85 @@ export function buildMcp(
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.move_chapter", { ...args }, async () =>
+      await track(extra, "mirli.move_chapter", { ...args }, async () =>
         json(await audiobook.moveChapter(getService(), args)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.delete_audiobook",
+    "mirli.delete_audiobook",
     {
-      title: meta["soundbox.delete_audiobook"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.delete_audiobook"],
-      description: meta["soundbox.delete_audiobook"].description,
+      title: meta["mirli.delete_audiobook"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.delete_audiobook"],
+      description: meta["mirli.delete_audiobook"].description,
       inputSchema: { book_id: z.string() },
     },
     async ({ book_id }, extra) =>
-      await track(extra, "soundbox.delete_audiobook", { book_id }, async () => {
+      await track(extra, "mirli.delete_audiobook", { book_id }, async () => {
         const svc = getService();
         const title = (await audiobook.getAudiobook(svc, { book_id })).title;
         if (!(await trashItem(svc, "book", book_id))) throw new Error(`No audiobook with id ${book_id}`);
         return json({
           trashed: book_id,
           title,
-          note: "In the trash for 30 days. soundbox.restore_from_trash with kind book brings it back.",
+          note: "In the trash for 30 days. mirli.restore_from_trash with kind book brings it back.",
         });
       }),
   );
 
   mcp.registerTool(
-    "soundbox.list_trash",
+    "mirli.list_trash",
     {
-      title: meta["soundbox.list_trash"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.list_trash"],
-      description: meta["soundbox.list_trash"].description,
+      title: meta["mirli.list_trash"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.list_trash"],
+      description: meta["mirli.list_trash"].description,
       inputSchema: {},
     },
     async (_args, extra) =>
-      await track(extra, "soundbox.list_trash", {}, async () => json({ days: TRASH_DAYS, items: listTrash(getService()) })),
+      await track(extra, "mirli.list_trash", {}, async () => json({ days: TRASH_DAYS, items: listTrash(getService()) })),
   );
 
   mcp.registerTool(
-    "soundbox.restore_from_trash",
+    "mirli.restore_from_trash",
     {
-      title: meta["soundbox.restore_from_trash"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.restore_from_trash"],
-      description: meta["soundbox.restore_from_trash"].description,
+      title: meta["mirli.restore_from_trash"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.restore_from_trash"],
+      description: meta["mirli.restore_from_trash"].description,
       inputSchema: {
         kind: z.enum(["sound", "session", "book"]),
-        id: z.string().describe("From soundbox.list_trash, or the id that was deleted."),
+        id: z.string().describe("From mirli.list_trash, or the id that was deleted."),
       },
     },
     async ({ kind, id }, extra) =>
-      await track(extra, "soundbox.restore_from_trash", { kind, id }, async () => {
+      await track(extra, "mirli.restore_from_trash", { kind, id }, async () => {
         if (!restoreItem(getService(), kind, id)) throw new Error(`No ${kind} ${id} in the trash.`);
         return json({ restored: id, kind });
       }),
   );
 
   mcp.registerTool(
-    "soundbox.delete_chapter",
+    "mirli.delete_chapter",
     {
-      title: meta["soundbox.delete_chapter"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.delete_chapter"],
-      description: meta["soundbox.delete_chapter"].description,
+      title: meta["mirli.delete_chapter"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.delete_chapter"],
+      description: meta["mirli.delete_chapter"].description,
       inputSchema: {
         book_id: z.string(),
         chapter_id: z.string(),
       },
     },
     async (args, extra) =>
-      await track(extra, "soundbox.delete_chapter", { ...args }, async () =>
+      await track(extra, "mirli.delete_chapter", { ...args }, async () =>
         json(await audiobook.deleteChapter(getService(), args)),
       ),
   );
 
   mcp.registerTool(
-    "soundbox.studio_context",
+    "mirli.studio_context",
     {
-      title: meta["soundbox.studio_context"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.studio_context"],
-      description: meta["soundbox.studio_context"].description,
+      title: meta["mirli.studio_context"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.studio_context"],
+      description: meta["mirli.studio_context"].description,
       inputSchema: {
         story_id: z
           .string()
@@ -2826,7 +2827,7 @@ export function buildMcp(
       },
     },
     async ({ story_id }, extra) =>
-      await track(extra, "soundbox.studio_context", { story_id }, async () => {
+      await track(extra, "mirli.studio_context", { story_id }, async () => {
         const svc = getService();
         const id = resolveStudio(svc, story_id);
         const ctx = await liveContext(svc, id);
@@ -2840,11 +2841,11 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.studio_apply",
+    "mirli.studio_apply",
     {
-      title: meta["soundbox.studio_apply"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.studio_apply"],
-      description: meta["soundbox.studio_apply"].description,
+      title: meta["mirli.studio_apply"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.studio_apply"],
+      description: meta["mirli.studio_apply"].description,
       inputSchema: {
         story_id: z
           .string()
@@ -2869,7 +2870,7 @@ export function buildMcp(
     async ({ story_id, actions, summary, allow_delete }, extra) =>
       await track(
         extra,
-        "soundbox.studio_apply",
+        "mirli.studio_apply",
         { story_id, actions: actions.length, allow_delete },
         async () => {
           const svc = getService();
@@ -2882,7 +2883,7 @@ export function buildMcp(
           if (outcome.dropped) {
             notes.push(
               `${outcome.dropped} action(s) referred to nothing in the studio or were ` +
-                "malformed, and were dropped. Read soundbox.studio_context for the real ids.",
+                "malformed, and were dropped. Read mirli.studio_context for the real ids.",
             );
           }
           if (outcome.held_deletes) {
@@ -2894,7 +2895,7 @@ export function buildMcp(
           if (outcome.applied.some((a) => a.type === "generate_clip" || a.type === "speak_lines")) {
             notes.push(
               "Generating and reading run in the background in the studio; the clips " +
-                "fill in as they finish. Read soundbox.studio_context again to see them.",
+                "fill in as they finish. Read mirli.studio_context again to see them.",
             );
           }
           return json({
@@ -2911,18 +2912,18 @@ export function buildMcp(
   );
 
   mcp.registerTool(
-    "soundbox.search_docs",
+    "mirli.search_docs",
     {
-      title: meta["soundbox.search_docs"].title ?? undefined,
-      annotations: TOOL_ANNOTATIONS["soundbox.search_docs"],
-      description: meta["soundbox.search_docs"].description,
+      title: meta["mirli.search_docs"].title ?? undefined,
+      annotations: TOOL_ANNOTATIONS["mirli.search_docs"],
+      description: meta["mirli.search_docs"].description,
       inputSchema: {
         query: z.string().min(1).max(500).describe("The question, in plain words."),
         limit: z.number().int().min(1).max(8).default(4),
       },
     },
     async ({ query, limit }, extra) =>
-      await track(extra, "soundbox.search_docs", { query, limit }, () => {
+      await track(extra, "mirli.search_docs", { query, limit }, () => {
         const sections = findSections(query, limit);
         return json({
           sections: sections.map((s) => ({
@@ -2937,6 +2938,7 @@ export function buildMcp(
       }),
   );
 
+  aliasLegacyToolNames(mcp);
   return mcp;
 }
 

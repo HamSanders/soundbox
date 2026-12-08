@@ -52,7 +52,7 @@ const SOUND_RESULT = `{
 /* --------------------------------------------------------------- connect */
 
 export function McpConnect({ origin }: { origin: string }) {
-  // Spawned by absolute path rather than by name. `npx soundbox-mcp` cannot
+  // Spawned by absolute path rather than by name. `npx mirli-mcp` cannot
   // resolve — the package is private — and npm links the bin only into the
   // checkout's own node_modules/.bin, which is not on the PATH an MCP client
   // spawns with. The Agents page shows this line with the path already filled
@@ -60,7 +60,7 @@ export function McpConnect({ origin }: { origin: string }) {
   const stdioConfig = JSON.stringify(
     {
       mcpServers: {
-        soundbox: {
+        mirli: {
           command: "node",
           args: ["/absolute/path/to/soundbox/server/dist/mcp/stdio.js"],
           env: { MIRLI_URL: origin },
@@ -85,7 +85,7 @@ export function McpConnect({ origin }: { origin: string }) {
       <Note>
         Before connecting a client, install at least one model on the{" "}
         <strong className="text-foreground">Models</strong> page. An agent calling{" "}
-        <C>soundbox.generate</C> with nothing installed gets an error telling the user to go there.
+        <C>mirli.generate</C> with nothing installed gets an error telling the user to go there.
       </Note>
 
       <McpClientGuides clients={mcpClients(`${origin}/mcp`)} />
@@ -191,7 +191,7 @@ export function McpTools() {
 
       <Note>
         Generation is serialised (one GPU, one job at a time), so five parallel{" "}
-        <C>soundbox.generate</C> calls queue and run one after another. Use <C>variations</C> for
+        <C>mirli.generate</C> calls queue and run one after another. Use <C>variations</C> for
         several takes of one idea. If no model is installed, <C>generate</C> returns an
         actionable error naming the Models screen: surface it, do not retry.
       </Note>
@@ -244,7 +244,7 @@ export function McpWorkedExample() {
           <CopyBlock
             language="json"
             label="Copy the example tool call"
-            code={`soundbox.generate({
+            code={`mirli.generate({
   "prompt": "heavy wooden door slamming shut in a stone corridor, hard impact, long tail",
   "duration_s": 3,
   "variations": 2,
@@ -349,7 +349,7 @@ export function McpDebugging({ origin }: { origin: string }) {
           <p className="text-muted-foreground mt-2 text-xs leading-relaxed">
             In the Inspector, pick transport <C>Streamable HTTP</C> and URL <C>{origin}/mcp</C>,
             then Connect → List Tools. You should see all {MCP_TOOLS.length} tools; run{" "}
-            <C>soundbox.list_models</C> as the cheapest end-to-end check, since it needs no GPU.
+            <C>mirli.list_models</C> as the cheapest end-to-end check, since it needs no GPU.
           </p>
         </li>
         <li>

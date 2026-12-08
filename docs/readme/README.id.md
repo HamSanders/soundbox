@@ -135,7 +135,7 @@ suara lalu memberi tahu Anda lokasi file WAV-nya.
 Jalankan Mirli, lalu tambahkan ke klien Anda.
 
 ```bash
-claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp
+claude mcp add --transport http mirli http://127.0.0.1:17494/mcp
 ```
 
 Cursor dan klien MCP lainnya menerima `{ "type": "http", "url": "http://127.0.0.1:17494/mcp" }`.
@@ -177,7 +177,7 @@ VibeVoice 1.5B, MiDashengLM-Gen, HTDemucs 6-stem, dan Chatterbox Turbo juga
 sudah dijalankan dari awal sampai akhir; sisanya ditandai belum terverifikasi
 sampai ada yang melaporkan. 19 model yang ditambahkan pada Oktober 2026
 membutuhkan audio.cpp 0.9.2 atau yang lebih baru
-(`soundbox model install audiocpp` mengambil versi terbaru).
+(`mirli model install audiocpp` mengambil versi terbaru).
 
 </details>
 

@@ -373,7 +373,7 @@ export function binaryOverride(): string | null {
 }
 
 /**
- * Locate audiocpp_cli: explicit env var, then a `soundbox model install
+ * Locate audiocpp_cli: explicit env var, then a `mirli model install
  * audiocpp`-managed install, then PATH.
  *
  * The managed dir is checked before PATH so a user who ran the installer

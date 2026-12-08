@@ -75,7 +75,7 @@ const developers: Messages["developers"] = {
         when: "Linux 데스크톱, 개발용, 또는 arm64. Node 22.12 이상과 git이 필요합니다. CLI는 npm에 배포되지 않습니다.",
         steps: [
           "클론하고, 빌드하고, 이 컴퓨터용 audio.cpp 런타임을 설치한 뒤 서버를 시작합니다.",
-          "`npx soundbox`는 17494 포트에서 서버를 시작하고 같은 주소에서 웹 앱을 제공합니다. `npx soundbox --help`로 하위 명령어 목록을 볼 수 있습니다.",
+          "`npx mirli`는 17494 포트에서 서버를 시작하고 같은 주소에서 웹 앱을 제공합니다. `npx mirli --help`로 하위 명령어 목록을 볼 수 있습니다.",
         ],
       },
     },
@@ -130,8 +130,8 @@ const developers: Messages["developers"] = {
       "위 설정의 서버 이름(`soundbox`)은 클라이언트 쪽 라벨일 뿐이며, 무엇이라고 부르든 도구 이름은 `soundbox.*`입니다.",
       "생성은 순차적으로 처리됩니다. GPU 하나에 작업 하나씩. 병렬 호출은 대기열에 들어갑니다. 한 아이디어로 여러 테이크를 원하면 `variations`를 쓰세요.",
       "도구 호출은 오디오가 디스크에 저장될 때까지 기다린 뒤 절대 파일 경로를 반환하므로, MCP에서는 확인해야 할 작업 ID가 없습니다.",
-      "라이선스는 모델마다 다릅니다. `soundbox.list_models`가 `commercial_use`를 yes, conditional, no로 알려 주니, 상업 작업용으로 생성하기 전에 확인하세요.",
-      "선택 사항인 에이전트 스킬이 서버에 함께 들어 있습니다. `soundbox skills install`은 스킬을 `~/.claude/skills/`에 복사합니다(`~/.cursor/skills/`에는 `--target cursor`).",
+      "라이선스는 모델마다 다릅니다. `mirli.list_models`가 `commercial_use`를 yes, conditional, no로 알려 주니, 상업 작업용으로 생성하기 전에 확인하세요.",
+      "선택 사항인 에이전트 스킬이 서버에 함께 들어 있습니다. `mirli skills install`은 스킬을 `~/.claude/skills/`에 복사합니다(`~/.cursor/skills/`에는 `--target cursor`).",
     ],
   },
   tools: {
@@ -192,7 +192,7 @@ const developers: Messages["developers"] = {
     },
     { label: "GPU 없음", value: "작동하지만 느립니다. GPU에서 몇 초 걸리는 클립이 CPU에서는 몇 분 걸립니다." },
     { label: "디스크", value: "모델 웨이트는 각각 1~10 GB이며 `~/.mirli/models` 아래에 저장됩니다." },
-    { label: "클립 길이", value: "`duration_s`는 0.5–300이며, 모델별 `max_duration_s`로 제한됩니다(`soundbox.list_models` 참고)." },
+    { label: "클립 길이", value: "`duration_s`는 0.5–300이며, 모델별 `max_duration_s`로 제한됩니다(`mirli.list_models` 참고)." },
     { label: "동시 실행", value: "GPU 하나에 작업 하나씩, 나머지는 대기열에 들어갑니다. 스트림은 대기열에 들어가지 않으며 GPU가 사용 중이면 `409`로 응답합니다." },
     { label: "긴 렌더링", value: "`/api/render`는 요청을 열어 둔 채 기다립니다. 타임아웃이 약 100초인 프록시 뒤에서는 `/api/generate`를 쓰고 작업을 추적하세요." },
     { label: "플랫폼", value: "Windows 10/11 x64, macOS, Linux x64(AppImage, .deb)용 데스크톱 설치 프로그램. Linux arm64는 소스나 Docker로 실행합니다. Docker 이미지는 amd64 전용입니다." },

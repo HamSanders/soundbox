@@ -8,8 +8,8 @@ data folder. Nothing is installed system-wide.
 
 | Binary | Upstream | Role | Installed by |
 |---|---|---|---|
-| `audiocpp_cli` | [`0xShug0/audio.cpp`](https://github.com/0xShug0/audio.cpp) | Audio inference runtime | With the first model download, **Install runtime** on the Models page, or `soundbox model install audiocpp` |
-| `llama-server` | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | Optional prompt assistant | `soundbox model install llm`, or the app when the prompt assistant is set to managed |
+| `audiocpp_cli` | [`0xShug0/audio.cpp`](https://github.com/0xShug0/audio.cpp) | Audio inference runtime | With the first model download, **Install runtime** on the Models page, or `mirli model install audiocpp` |
+| `llama-server` | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | Optional prompt assistant | `mirli model install llm`, or the app when the prompt assistant is set to managed |
 | `sd-server` | [`leejet/stable-diffusion.cpp`](https://github.com/leejet/stable-diffusion.cpp) | Optional artwork generator | The app, when artwork is turned on in the setup wizard or in **Settings > Prompt assistant & artwork** (`POST /api/image/engine/install`) |
 
 The install and status commands and their flags are in the
@@ -56,7 +56,7 @@ When Mirli needs an engine, it uses the first of these that exists:
    desktop launcher often inherits a `PATH` without Homebrew.
 
 The managed install comes before `PATH`, so a binary installed through Mirli
-wins over a system-wide copy. `soundbox model status` reports which one was
+wins over a system-wide copy. `mirli model status` reports which one was
 used: a managed install shows its version, an override shows
 `external (env)`, and a binary found on `PATH` shows `external (PATH)`.
 

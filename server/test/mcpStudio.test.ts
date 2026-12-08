@@ -42,7 +42,7 @@ async function call(name: string, args: Record<string, unknown>): Promise<any> {
 }
 
 async function newStory(title = "Studio"): Promise<string> {
-  return (await call("soundbox.create_story", { title })).story_id;
+  return (await call("mirli.create_story", { title })).story_id;
 }
 
 /** A live studio snapshot, in the shape the page's `studioContext()` sends. */
@@ -135,19 +135,19 @@ describe("the tools are listed", () => {
   it("advertises studio_context, studio_apply and search_docs", async () => {
     const { tools } = await client.listTools();
     const names = tools.map((t) => t.name);
-    for (const n of ["soundbox.studio_context", "soundbox.studio_apply", "soundbox.search_docs"]) {
+    for (const n of ["mirli.studio_context", "mirli.studio_apply", "mirli.search_docs"]) {
       expect(names).toContain(n);
     }
-    const apply = tools.find((t) => t.name === "soundbox.studio_apply")!;
+    const apply = tools.find((t) => t.name === "mirli.studio_apply")!;
     // The vocabulary travels in the description, so an agent never guesses a shape.
     expect(apply.description).toContain('"type":"generate_clip"');
     expect(apply.description).toContain("select");
   });
 });
 
-describe("soundbox.studio_context", () => {
+describe("mirli.studio_context", () => {
   it("says so when no studio is open", async () => {
-    const res = await callRaw("soundbox.studio_context", {});
+    const res = await callRaw("mirli.studio_context", {});
     expect(res.isError).toBe(true);
     expect(res.text).toContain("No studio is open");
   });
@@ -155,7 +155,7 @@ describe("soundbox.studio_context", () => {
   it("reads the one open studio without being told which", async () => {
     const storyId = await newStory();
     track(openStudio(storyId));
-    const ctx = await call("soundbox.studio_context", {});
+    const ctx = await call("mirli.studio_context", {});
     expect(ctx.story_id).toBe(storyId);
     expect(ctx.clips.map((c: any) => c.id)).toEqual(["c-kick", "c-vox1", "c-vox2"]);
     expect(ctx.tracks[0].devices).toEqual(["eq"]);
@@ -170,11 +170,11 @@ describe("soundbox.studio_context", () => {
     const closed = await newStory("Closed");
     track(openStudio(a));
     track(openStudio(b));
-    const res = await callRaw("soundbox.studio_context", {});
+    const res = await callRaw("mirli.studio_context", {});
     expect(res.isError).toBe(true);
     expect(res.text).toContain("2 studios are open");
-    expect((await call("soundbox.studio_context", { story_id: b })).story_id).toBe(b);
-    const notOpen = await callRaw("soundbox.studio_context", { story_id: closed });
+    expect((await call("mirli.studio_context", { story_id: b })).story_id).toBe(b);
+    const notOpen = await callRaw("mirli.studio_context", { story_id: closed });
     expect(notOpen.isError).toBe(true);
     expect(notOpen.text).toContain("not open in a studio");
   });
@@ -182,17 +182,17 @@ describe("soundbox.studio_context", () => {
   it("ignores watchers that did not offer to answer", async () => {
     const storyId = await newStory();
     const watcher = track(openStudio(storyId, { answers: false }));
-    const res = await callRaw("soundbox.studio_context", {});
+    const res = await callRaw("mirli.studio_context", {});
     expect(res.isError).toBe(true);
     expect(watcher.received.some((e) => e.type === "request")).toBe(false);
   });
 });
 
-describe("soundbox.studio_apply", () => {
+describe("mirli.studio_apply", () => {
   it("sends only what refers to something real, expanding selectors", async () => {
     const storyId = await newStory();
     const studio = track(openStudio(storyId));
-    const out = await call("soundbox.studio_apply", {
+    const out = await call("mirli.studio_apply", {
       summary: "Tidy the mix",
       actions: [
         { type: "set_track", track_index: 0, muted: true },
@@ -216,14 +216,14 @@ describe("soundbox.studio_apply", () => {
   it("holds deletes unless allow_delete is set", async () => {
     const storyId = await newStory();
     const studio = track(openStudio(storyId));
-    const held = await call("soundbox.studio_apply", {
+    const held = await call("mirli.studio_apply", {
       actions: [{ type: "delete_clip", select: { scope: "selected" } }],
     });
     expect(held.applied).toBe(0);
     expect(held.held_deletes).toBe(1);
     expect(studio.applied).toHaveLength(0);
 
-    const done = await call("soundbox.studio_apply", {
+    const done = await call("mirli.studio_apply", {
       actions: [{ type: "delete_clip", select: { scope: "selected" } }],
       allow_delete: true,
     });
@@ -234,7 +234,7 @@ describe("soundbox.studio_apply", () => {
   it("casts only to voices the studio has, and notes background work", async () => {
     const storyId = await newStory();
     const studio = track(openStudio(storyId));
-    const out = await call("soundbox.studio_apply", {
+    const out = await call("mirli.studio_apply", {
       actions: [
         {
           type: "add_lines",
@@ -260,7 +260,7 @@ describe("the request channel", () => {
     const storyId = await newStory();
     const older = track(openStudio(storyId));
     const newer = track(openStudio(storyId));
-    await call("soundbox.studio_context", {});
+    await call("mirli.studio_context", {});
     expect(newer.received.some((e) => e.type === "request")).toBe(true);
     expect(older.received.some((e) => e.type === "request")).toBe(false);
   });
@@ -307,9 +307,9 @@ describe("the request channel", () => {
   });
 });
 
-describe("soundbox.search_docs", () => {
+describe("mirli.search_docs", () => {
   it("returns sections with their source", async () => {
-    const out = await call("soundbox.search_docs", { query: "connect an MCP agent", limit: 3 });
+    const out = await call("mirli.search_docs", { query: "connect an MCP agent", limit: 3 });
     expect(out.sections.length).toBeGreaterThan(0);
     expect(out.sections.length).toBeLessThanOrEqual(3);
     for (const s of out.sections) {

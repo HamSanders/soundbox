@@ -181,7 +181,7 @@ describe("a library from before clips kept notes", () => {
   });
 });
 
-describe("soundbox.get_story", () => {
+describe("mirli.get_story", () => {
   let client: Client;
   let svc: MirliService;
   let dataDir: string;
@@ -208,7 +208,7 @@ describe("soundbox.get_story", () => {
     svc.createSegment(story.id, { ...base, start_s: 3 });
 
     const res = (await client.callTool({
-      name: "soundbox.get_story",
+      name: "mirli.get_story",
       arguments: { story_id: story.id },
     })) as { content: { text: string }[] };
     const lines = JSON.parse(res.content.map((c) => c.text).join("")).lines as {

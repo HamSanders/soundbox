@@ -133,7 +133,7 @@ https://github.com/HamSanders/soundbox/blob/main/docs/INSTALL-AGENT.md
 شغّل Mirli، ثم أضفه إلى عميلك.
 
 ```bash
-claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp
+claude mcp add --transport http mirli http://127.0.0.1:17494/mcp
 ```
 
 يقبل Cursor وعملاء MCP الآخرون `{ "type": "http", "url": "http://127.0.0.1:17494/mcp" }`.
@@ -172,7 +172,7 @@ claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp
 شُغّلت أيضًا VibeVoice 1.5B و MiDashengLM-Gen و HTDemucs 6-stem و Chatterbox Turbo
 بالكامل، أما البقية فمعلَّمة بأنها غير متحقق منها حتى يرسل أحدٌ تقريرًا. والنماذج
 الـ19 المضافة في أكتوبر 2026 تحتاج إلى audio.cpp 0.9.2 أو أحدث
-(يجلب `soundbox model install audiocpp` أحدث إصدار).
+(يجلب `mirli model install audiocpp` أحدث إصدار).
 
 </details>
 

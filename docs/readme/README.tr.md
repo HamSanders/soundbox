@@ -137,7 +137,7 @@ olduğunu size söylemesini anlatır.
 Mirli'yi başlatın, ardından istemcinize ekleyin.
 
 ```bash
-claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp
+claude mcp add --transport http mirli http://127.0.0.1:17494/mcp
 ```
 
 Cursor ve diğer MCP istemcileri `{ "type": "http", "url": "http://127.0.0.1:17494/mcp" }` alır.
@@ -178,7 +178,7 @@ varsayılan olarak açık olanlar:
 VibeVoice 1.5B, MiDashengLM-Gen, HTDemucs 6-stem ve Chatterbox Turbo da baştan
 sona çalıştırıldı; geri kalanı biri geri bildirim verene kadar doğrulanmamış
 olarak işaretli. Ekim 2026'da eklenen 19 model audio.cpp 0.9.2 ya da daha yeni
-bir sürüm gerektirir (`soundbox model install audiocpp` en yenisini getirir).
+bir sürüm gerektirir (`mirli model install audiocpp` en yenisini getirir).
 
 </details>
 

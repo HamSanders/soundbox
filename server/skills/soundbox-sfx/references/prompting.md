@@ -42,7 +42,7 @@ Bad → why:
 | Mechanical (model, machine loop) | 4 – 8 |
 | Ambience bed | 8 – 20 |
 
-Models cap duration (check `max_duration_s` from `soundbox.list_models`).
+Models cap duration (check `max_duration_s` from `mirli.list_models`).
 Long requests for short events give you the event followed by nothing useful.
 
 ## Negative prompts
@@ -73,5 +73,5 @@ tell the user how to sequence them. Games and DAWs mix; models don't.
 - **Stable Audio 3.0 Small Music** — fast, music-focused.
 - **ACE-Step 1.5 Turbo** — permissively licensed, general all-rounder.
 
-Always confirm with `soundbox.list_models` — the user may only have one installed,
+Always confirm with `mirli.list_models` — the user may only have one installed,
 and `commercial_use` differs per model.

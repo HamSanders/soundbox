@@ -135,7 +135,7 @@ WAV nằm ở đâu.
 Mở Mirli, rồi thêm nó vào client của bạn.
 
 ```bash
-claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp
+claude mcp add --transport http mirli http://127.0.0.1:17494/mcp
 ```
 
 Cursor và các MCP client khác nhận `{ "type": "http", "url": "http://127.0.0.1:17494/mcp" }`.
@@ -175,7 +175,7 @@ không phải cài Python. Đã kiểm chứng đầy đủ và bật sẵn:
 VibeVoice 1.5B, MiDashengLM-Gen, HTDemucs 6-stem và Chatterbox Turbo cũng đã được
 chạy đầy đủ; số còn lại được đánh dấu chưa kiểm chứng cho đến khi có người báo
 lại. 19 mô hình thêm vào tháng 10 năm 2026 cần audio.cpp 0.9.2 trở lên
-(`soundbox model install audiocpp` sẽ tải bản mới nhất).
+(`mirli model install audiocpp` sẽ tải bản mới nhất).
 
 </details>
 

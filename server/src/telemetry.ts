@@ -5,7 +5,7 @@
  *
  * 1. **The Agents page.** Every tool call is written to the `mcp_calls` table
  *    (see `db.ts`) and pushed to live subscribers over SSE, so the app can show
- *    "Claude Code called soundbox.generate 4s ago → 2 sounds" the moment it
+ *    "Claude Code called mirli.generate 4s ago → 2 sounds" the moment it
  *    happens, and still show it tomorrow.
  * 2. **The log file.** One structured line per call, so grepping the server log
  *    gives the same trail without the app.

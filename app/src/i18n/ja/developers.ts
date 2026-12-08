@@ -75,7 +75,7 @@ const developers: Messages["developers"] = {
         when: "Linux デスクトップ、開発用、arm64 向け。Node 22.12 以降と git が必要です。CLI は npm には公開していません。",
         steps: [
           "クローンしてビルドし、このマシン用の audio.cpp ランタイムをインストールして、サーバーを起動します:",
-          "`npx soundbox` でポート 17494 にサーバーが起動し、同じアドレスで Web アプリが表示されます。`npx soundbox --help` でサブコマンドの一覧が出ます。",
+          "`npx mirli` でポート 17494 にサーバーが起動し、同じアドレスで Web アプリが表示されます。`npx mirli --help` でサブコマンドの一覧が出ます。",
         ],
       },
     },
@@ -130,8 +130,8 @@ const developers: Messages["developers"] = {
       "上の設定にあるサーバー名 (`soundbox`) はクライアント側のラベルです。どう名付けても、ツール名は `soundbox.*` です。",
       "生成は直列に処理されます。GPU 1 つにつきジョブは 1 つずつで、並列の呼び出しはキューに入ります。1 つのアイデアで複数のテイクがほしいときは `variations` を使ってください。",
       "ツールの呼び出しは音声がディスクに書き込まれるまで待ち、絶対ファイルパスを返すので、MCP でジョブ ID をポーリングする必要はありません。",
-      "ライセンスはモデルごとです。`soundbox.list_models` は `commercial_use` を yes、conditional、no のいずれかで返します。商用の作業で生成する前に確認してください。",
-      "サーバーにはオプションのエージェントスキルが付属しています。`soundbox skills install` で `~/.claude/skills/` にコピーされます (`~/.cursor/skills/` に入れるなら `--target cursor`)。",
+      "ライセンスはモデルごとです。`mirli.list_models` は `commercial_use` を yes、conditional、no のいずれかで返します。商用の作業で生成する前に確認してください。",
+      "サーバーにはオプションのエージェントスキルが付属しています。`mirli skills install` で `~/.claude/skills/` にコピーされます (`~/.cursor/skills/` に入れるなら `--target cursor`)。",
     ],
   },
   tools: {
@@ -192,7 +192,7 @@ const developers: Messages["developers"] = {
     },
     { label: "GPU なし", value: "動きますが遅く、GPU なら数秒のクリップが CPU では数分かかります。" },
     { label: "ディスク", value: "モデルのウェイトは 1 つあたり 1〜10 GB で、`~/.mirli/models` に置かれます。" },
-    { label: "クリップの長さ", value: "`duration_s` は 0.5〜300 で、各モデル自身の `max_duration_s` に丸められます (`soundbox.list_models` を参照)。" },
+    { label: "クリップの長さ", value: "`duration_s` は 0.5〜300 で、各モデル自身の `max_duration_s` に丸められます (`mirli.list_models` を参照)。" },
     { label: "同時実行", value: "GPU 1 つにつきジョブは 1 つずつで、残りはキューに入ります。ストリームはキューに入らず、GPU が使用中なら `409` を返します。" },
     { label: "長い生成", value: "`/api/render` はリクエストを開いたまま待ちます。タイムアウトが約 100 秒のプロキシの後ろでは、`/api/generate` を使ってジョブを追ってください。" },
     { label: "プラットフォーム", value: "Windows 10/11 x64、macOS、Linux x64 (AppImage、.deb) 向けのデスクトップインストーラー。Linux arm64 はソースか Docker で実行します。Docker イメージは amd64 のみです。" },

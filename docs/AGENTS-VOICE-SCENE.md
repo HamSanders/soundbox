@@ -10,20 +10,20 @@ studio. The call order behind it is in [Sequence story calls](./AGENTS-STORY-CAL
 
 ## Cast the voices
 
-1. Call `soundbox.list_voices` with no arguments.
+1. Call `mirli.list_voices` with no arguments.
 
    The result lists each voice's `id`, `name` and `model_id`. Choose one for the guard and one for the thief. In the
    examples that follow, `<GUARD_VOICE_ID>` and `<THIEF_VOICE_ID>` stand for those ids.
 
-2. Call `soundbox.list_models` and find each voice's `model_id`.
+2. Call `mirli.list_models` and find each voice's `model_id`.
 
    Its `delivery` list names the performance controls that model takes. A model with no list has none.
 
 ## Write the script
 
-1. Call `soundbox.create_story` with a title:
+1. Call `mirli.create_story` with a title:
 
-   ```json title="soundbox.create_story arguments"
+   ```json title="mirli.create_story arguments"
    {
      "title": "Guard and thief"
    }
@@ -31,9 +31,9 @@ studio. The call order behind it is in [Sequence story calls](./AGENTS-STORY-CAL
 
    Keep the `story_id` from the result. `<STORY_ID>` stands for it from here on.
 
-2. Call `soundbox.add_lines` with both lines and a beat between them:
+2. Call `mirli.add_lines` with both lines and a beat between them:
 
-   ```json title="soundbox.add_lines arguments"
+   ```json title="mirli.add_lines arguments"
    {
      "story_id": "<STORY_ID>",
      "lines": [
@@ -59,9 +59,9 @@ studio. The call order behind it is in [Sequence story calls](./AGENTS-STORY-CAL
 
 ## Read it aloud
 
-1. Call `soundbox.speak_story`:
+1. Call `mirli.speak_story`:
 
-   ```json title="soundbox.speak_story arguments"
+   ```json title="mirli.speak_story arguments"
    {
      "story_id": "<STORY_ID>"
    }
@@ -75,13 +75,13 @@ studio. The call order behind it is in [Sequence story calls](./AGENTS-STORY-CAL
 
 ## Check and hand over
 
-1. Call `soundbox.get_story` with the `story_id`.
+1. Call `mirli.get_story` with the `story_id`.
 
    Both spoken lines show `voiced: true`, with a `duration_s` and a `start_s` that follow one another. The pause has
    no audio of its own, so it shows `voiced: false`.
 
 2. Give the user the `open_in_studio` link from any of the results, so they can listen and keep editing.
-3. Optional: if the user wants one file, call `soundbox.export_story` with the `story_id`. The result is a library
+3. Optional: if the user wants one file, call `mirli.export_story` with the `story_id`. The result is a library
    sound with an absolute `path`.
 
 ## What's next

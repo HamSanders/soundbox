@@ -30,7 +30,7 @@ const mcp: Messages["mcp"] = {
   },
   path: {
     title: "Geri gelen şey bir dosya yolu",
-    body: "<code>soundbox.generate</code> aracından gelen her sonuç, diskinizdeki bir WAV dosyasının mutlak yolunu taşır. Ajanın çözmesi gereken bir base64 verisi, süresi dolan imzalı bir URL ya da ikinci bir çağrıda baytlarla değiştirilecek bir kimlik yoktur. Bir sonraki adımı sıradan bir kabuk işidir:",
+    body: "<code>mirli.generate</code> aracından gelen her sonuç, diskinizdeki bir WAV dosyasının mutlak yolunu taşır. Ajanın çözmesi gereken bir base64 verisi, süresi dolan imzalı bir URL ya da ikinci bir çağrıda baytlarla değiştirilecek bir kimlik yoktur. Bir sonraki adımı sıradan bir kabuk işidir:",
     copy: "ffmpeg örneğini kopyala",
     why: "Bu, ajan ile Mirli aynı bilgisayarda çalıştığı ve aynı dosya sistemini paylaştığı için işe yarar.",
   },
@@ -61,7 +61,7 @@ const mcp: Messages["mcp"] = {
       voices: {
         title: "Konuşma",
         intro:
-          "Konuşulan kelimeler ayrı bir yoldan gider: soundbox.generate onları söylemez. speak tek seferlik okumadır. Saklamak ve üzerinde yeniden çalışmak istediğiniz her şeyi bir hikâyeye koyun.",
+          "Konuşulan kelimeler ayrı bir yoldan gider: mirli.generate onları söylemez. speak tek seferlik okumadır. Saklamak ve üzerinde yeniden çalışmak istediğiniz her şeyi bir hikâyeye koyun.",
       },
       stories: {
         title: "Hikâyeler",

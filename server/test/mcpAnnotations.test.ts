@@ -62,17 +62,17 @@ describe("tool annotations", () => {
     const { tools } = await client.listTools();
     const hints = Object.fromEntries(tools.map((t) => [t.name, t.annotations]));
     for (const name of [
-      "soundbox.delete_sound",
-      "soundbox.delete_line",
-      "soundbox.remove_track",
-      "soundbox.remove_device",
-      "soundbox.studio_apply",
+      "mirli.delete_sound",
+      "mirli.delete_line",
+      "mirli.remove_track",
+      "mirli.remove_device",
+      "mirli.studio_apply",
     ]) {
       expect(hints[name]?.destructiveHint, name).toBe(true);
     }
-    for (const name of ["soundbox.list_sounds", "soundbox.get_story", "soundbox.search_docs"]) {
+    for (const name of ["mirli.list_sounds", "mirli.get_story", "mirli.search_docs"]) {
       expect(hints[name]?.readOnlyHint, name).toBe(true);
     }
-    expect(hints["soundbox.generate"]).toEqual({ readOnlyHint: false, destructiveHint: false });
+    expect(hints["mirli.generate"]).toEqual({ readOnlyHint: false, destructiveHint: false });
   });
 });

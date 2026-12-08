@@ -75,7 +75,7 @@ const developers: Messages["developers"] = {
         when: "Desktops Linux, desenvolvimento ou arm64. Precisa de Node 22.12+ e git. A CLI não é publicada no npm.",
         steps: [
           "Clone, compile, instale o runtime do audio.cpp para esta máquina e inicie o servidor:",
-          "`npx soundbox` inicia o servidor na porta 17494 e serve o app web no mesmo endereço. `npx soundbox --help` lista os subcomandos.",
+          "`npx mirli` inicia o servidor na porta 17494 e serve o app web no mesmo endereço. `npx mirli --help` lista os subcomandos.",
         ],
       },
     },
@@ -130,8 +130,8 @@ const developers: Messages["developers"] = {
       "O nome do servidor nas configurações acima (`soundbox`) é o rótulo do lado do cliente; as ferramentas se chamam `soundbox.*` seja qual for o nome que você der.",
       "A geração é serial: uma GPU, um job por vez. Chamadas em paralelo entram na fila. Use `variations` para várias versões de uma mesma ideia.",
       "As chamadas de ferramenta esperam até o áudio estar no disco e devolvem caminhos absolutos, então não há id de job para consultar via MCP.",
-      "As licenças são por modelo. `soundbox.list_models` informa `commercial_use` como yes, conditional ou no; confira antes de gerar para trabalho comercial.",
-      "Skills opcionais para agentes vêm com o servidor: `soundbox skills install` as copia para `~/.claude/skills/` (`--target cursor` para `~/.cursor/skills/`).",
+      "As licenças são por modelo. `mirli.list_models` informa `commercial_use` como yes, conditional ou no; confira antes de gerar para trabalho comercial.",
+      "Skills opcionais para agentes vêm com o servidor: `mirli skills install` as copia para `~/.claude/skills/` (`--target cursor` para `~/.cursor/skills/`).",
     ],
   },
   tools: {
@@ -192,7 +192,7 @@ const developers: Messages["developers"] = {
     },
     { label: "Sem GPU", value: "Funciona, devagar: um clipe que leva segundos na GPU leva minutos na CPU." },
     { label: "Disco", value: "Os pesos de cada modelo têm de um a dez gigabytes e ficam em `~/.mirli/models`." },
-    { label: "Duração do clipe", value: "`duration_s` de 0,5 a 300, limitado ao `max_duration_s` de cada modelo (veja `soundbox.list_models`)." },
+    { label: "Duração do clipe", value: "`duration_s` de 0,5 a 300, limitado ao `max_duration_s` de cada modelo (veja `mirli.list_models`)." },
     { label: "Concorrência", value: "Um job por vez em uma GPU; o resto entra na fila. Streams nunca entram na fila e respondem `409` quando a GPU está ocupada." },
     { label: "Gerações longas", value: "`/api/render` mantém a requisição aberta. Atrás de um proxy com timeout de ~100 s, use `/api/generate` e acompanhe o job." },
     { label: "Plataformas", value: "Instaladores de desktop para Windows 10/11 x64, macOS e Linux x64 (AppImage, .deb). Linux arm64 roda a partir do código-fonte ou via Docker. As imagens Docker são só amd64." },

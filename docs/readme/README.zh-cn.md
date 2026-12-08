@@ -101,7 +101,7 @@ https://github.com/HamSanders/soundbox/blob/main/docs/INSTALL-AGENT.md
 启动 Mirli，然后把它添加到你的客户端。
 
 ```bash
-claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp
+claude mcp add --transport http mirli http://127.0.0.1:17494/mcp
 ```
 
 Cursor 和其他 MCP 客户端使用 `{ "type": "http", "url": "http://127.0.0.1:17494/mcp" }`。然后就可以提要求了：“给这个游戏加一个关门声和一个拾取金币的声音”“用两个角色的声音读这三句台词”“写一段 20 秒的加载界面循环音乐”。智能体会得到 27 个工具，涵盖声音、语音、多轨 story 和你打开的 Studio，还有三个技能：`soundbox-sfx`、`soundbox-sound-pass` 和 `soundbox-voice-story`。所有工具、stdio 桥接和技能的说明见 [docs/MCP.md](../../docs/MCP.md)。
@@ -131,7 +131,7 @@ Cursor 和其他 MCP 客户端使用 `{ "type": "http", "url": "http://127.0.0.1
 | 音轨分离 | 4 | HTDemucs（4 轨和 6 轨）、BS-RoFormer、Mel-Band RoFormer |
 | 声音转换 | 4 | RVC、Seed-VC、MioCodec、MeanVC2 |
 
-VibeVoice 1.5B、MiDashengLM-Gen、HTDemucs 6 轨和 Chatterbox Turbo 也已端到端运行过；其余的在有人反馈之前都标记为未验证。2026 年 10 月新增的 19 个模型需要 audio.cpp 0.9.2 或更新版本（`soundbox model install audiocpp` 会获取最新版）。
+VibeVoice 1.5B、MiDashengLM-Gen、HTDemucs 6 轨和 Chatterbox Turbo 也已端到端运行过；其余的在有人反馈之前都标记为未验证。2026 年 10 月新增的 19 个模型需要 audio.cpp 0.9.2 或更新版本（`mirli model install audiocpp` 会获取最新版）。
 
 </details>
 

@@ -218,19 +218,19 @@ describe("voice transcripts", () => {
   it("passes saved transcripts through MCP Speak and speak_story", async () => {
     const a = clone("MCP Alpha.");
     const b = clone("MCP Beta.");
-    const result = await client.callTool({ name: "soundbox.speak", arguments: {
+    const result = await client.callTool({ name: "mirli.speak", arguments: {
       model: FISH, lines: [{ text: "A", voice_id: a.id }, { text: "B", voice_id: b.id }],
     } });
     expect(result.isError).not.toBe(true);
     const story = app.soundbox.createStory("MCP");
     app.soundbox.createSegment(story.id, { text: "B", voice_id: b.id });
-    const read = await client.callTool({ name: "soundbox.speak_story",
+    const read = await client.callTool({ name: "mirli.speak_story",
       arguments: { model: FISH, story_id: story.id } });
     expect(read.isError).not.toBe(true);
     expect(fish().mock.calls.map((c) => c[1]?.requestOptions?.reference_text))
       .toEqual(["MCP Alpha.", "MCP Beta.", "MCP Beta."]);
     const missing = clone();
-    const bad = await client.callTool({ name: "soundbox.speak", arguments: {
+    const bad = await client.callTool({ name: "mirli.speak", arguments: {
       model: FISH, lines: [{ text: "Bad", voice_id: missing.id }],
     } });
     expect(bad.isError).toBe(true);

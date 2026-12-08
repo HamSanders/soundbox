@@ -1,6 +1,6 @@
 # Studio action vocabulary
 
-The actions `soundbox.studio_apply` takes, which are also what the studio's own **Chat** panel produces. The
+The actions `mirli.studio_apply` takes, which are also what the studio's own **Chat** panel produces. The
 vocabulary is kept beside the code that checks it, in `STUDIO_ACTIONS_HELP` in `server/src/studio-link.ts`, and the
 tool's description carries the same text.
 
@@ -40,7 +40,7 @@ A clip action takes `select` in place of `clip_id` to act on many clips. Keys in
 
 Example `studio_apply` arguments that turn lane 2 down, name lane 1 and fade in every clip on lane 3:
 
-```json title="soundbox.studio_apply arguments"
+```json title="mirli.studio_apply arguments"
 {
   "summary": "Quieter drums, named lanes",
   "actions": [
@@ -59,7 +59,7 @@ Example `studio_apply` arguments that turn lane 2 down, name lane 1 and fade in 
 
 | Rule | Detail |
 |---|---|
-| Ids | Lane numbers, clip ids and voice ids must come from `soundbox.studio_context`. An action that names something not in the studio, or is malformed, is dropped and counted in `dropped` |
+| Ids | Lane numbers, clip ids and voice ids must come from `mirli.studio_context`. An action that names something not in the studio, or is malformed, is dropped and counted in `dropped` |
 | New lanes | `add_clip` may name the next free lane. `generate_clip` with an unknown lane goes on the next free one |
 | Devices | `kind` must be one of the eight the rack builds: `compressor`, `eq`, `reverb`, `delay`, `distortion`, `gate`, `limiter`, `autotune` |
 | Deletes | `delete_clip` is held and counted in `held_deletes` unless `allow_delete` is true |

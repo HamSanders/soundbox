@@ -397,7 +397,7 @@ function Audiobooks() {
 
 /* ------------------------------------------------------------------ agents */
 
-const MCP_ADD = "claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp";
+const MCP_ADD = "claude mcp add --transport http mirli http://127.0.0.1:17494/mcp";
 
 /**
  * One section for the agent story, where there used to be three (a card, the

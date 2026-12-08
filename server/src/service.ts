@@ -4705,7 +4705,7 @@ export class MirliService {
   /**
    * Which audio.cpp binary is in force, and where its weights live.
    *
-   * The information existed only in `soundbox model status audiocpp` before
+   * The information existed only in `mirli model status audiocpp` before
    * this — so a user whose binary resolved via MIRLI_AUDIOCPP_BIN or PATH
    * had no way to see in the app which one won, or what backend it picked.
    */
@@ -4747,7 +4747,7 @@ export class MirliService {
   }
 
   /**
-   * Install the runtime on its own (Models, Settings, `soundbox model install
+   * Install the runtime on its own (Models, Settings, `mirli model install
    * audiocpp` over HTTP). With no version or backend asked for, an install
    * already running (one a model download started, say) is the answer: the
    * caller follows that job rather than queueing a second one.
@@ -4842,10 +4842,10 @@ export class MirliService {
       endpoint: `${trimTrailingSlashes(baseUrl)}/mcp`,
       // The absolute path to this install's own bridge, not a name.
       //
-      // `npx soundbox-mcp` cannot work: the package is private and named
+      // `npx mirli-mcp` cannot work: the package is private and named
       // @soundbox/server, so nothing resolves from the registry. npm does link
       // the bin, but only into the checkout's own node_modules/.bin, which is
-      // not on the PATH an MCP client spawns with — so a bare `soundbox-mcp`
+      // not on the PATH an MCP client spawns with — so a bare `mirli-mcp`
       // fails too, and fails as "command not found" with nothing to go on.
       // Printing the resolved path means the copy button yields a line that
       // works on the machine reading it.
@@ -4854,7 +4854,7 @@ export class MirliService {
       // src through tsx, but the bridge a client spawns is plain node, which
       // cannot execute the TypeScript sitting next to it.
       stdio_command: `node ${resolve(import.meta.dirname, "..", "dist", "mcp", "stdio.js")}`,
-      server_name: "soundbox",
+      server_name: "mirli",
       server_version: VERSION,
       tools,
       clients,

@@ -59,11 +59,11 @@ HTTP API, which is documented in full in [API.md](API.md).
      cd soundbox
      npm install
      npm run build
-     npx soundbox model install audiocpp
-     npx soundbox
+     npx mirli model install audiocpp
+     npx mirli
      ```
 
-     `npx soundbox` starts the server on port 17494 and serves the web app at
+     `npx mirli` starts the server on port 17494 and serves the web app at
      the same address. [INSTALL.md](INSTALL.md) covers the CLI, and
      [INSTALL-ENV.md](INSTALL-ENV.md) the environment variables.
 
@@ -75,7 +75,7 @@ HTTP API, which is documented in full in [API.md](API.md).
 
    Report `version`, `device`, `gpu_name` and `vram_total_mb` to the user. If
    `device` is `cpu` on a machine with an NVIDIA GPU, the audio.cpp runtime was
-   not matched to the driver; `npx soundbox model status audiocpp` says which
+   not matched to the driver; `npx mirli model status audiocpp` says which
    binary and backend resolved, and
    [AUDIOCPP-BINARY.md](AUDIOCPP-BINARY.md#choose-a-backend) explains how to
    force one.
@@ -113,7 +113,7 @@ HTTP API, which is documented in full in [API.md](API.md).
    `http://127.0.0.1:17494/mcp`. For Claude Code:
 
    ```bash
-   claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp
+   claude mcp add --transport http mirli http://127.0.0.1:17494/mcp
    ```
 
    Other clients and the three bundled skills are in [MCP.md](MCP.md).
@@ -128,7 +128,7 @@ HTTP API, which is documented in full in [API.md](API.md).
 - `GET /api/health` does not answer: on the desktop the app starts the server
   itself; wait a few seconds after launch. From source, check that nothing
   else owns port 17494.
-- A model shows `needs_runtime`: run `npx soundbox model install audiocpp`,
+- A model shows `needs_runtime`: run `npx mirli model install audiocpp`,
   or on the desktop open the Models page, which offers the install.
 - A download fails with 401 or 403: the model is gated on Hugging Face. The
   user has to accept its terms on the model's page and add a token in

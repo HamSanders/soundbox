@@ -1,7 +1,7 @@
 # Command-line reference
 
 The `soundbox` command starts the server and manages models and engines. From
-a clone it runs as `npx soundbox` after `npm run build`, or as
+a clone it runs as `npx mirli` after `npm run build`, or as
 `npx tsx server/src/cli.ts` without a build. Both take the same arguments.
 
 ## soundbox

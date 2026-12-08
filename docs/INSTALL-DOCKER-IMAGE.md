@@ -65,7 +65,7 @@ A Vulkan image runs with `--device /dev/dri` and the host's `render` and
 |---|---|
 | `--host` | `0.0.0.0`, because a published port cannot reach loopback inside a container. Unless `MIRLI_API_TOKEN` is set, the server logs a warning about binding beyond loopback on every start. |
 | Port | 17494 |
-| audio.cpp | Set through `SOUNDBOX_AUDIOCPP_BIN`, the older spelling of `MIRLI_AUDIOCPP_BIN`, so `soundbox model install audiocpp` is never needed. |
+| audio.cpp | Set through `SOUNDBOX_AUDIOCPP_BIN`, the older spelling of `MIRLI_AUDIOCPP_BIN`, so `mirli model install audiocpp` is never needed. |
 | Prompt assistant | The managed `llama-server` is not included. Point the assistant at an external OpenAI-compatible endpoint. |
 
 ## Host names and the MCP endpoint

@@ -30,7 +30,7 @@ const mcp: Messages["mcp"] = {
   },
   path: {
     title: "Thứ trả về là một đường dẫn",
-    body: "Mọi kết quả từ <code>soundbox.generate</code> đều mang đường dẫn tuyệt đối tới một file WAV trên ổ đĩa của bạn. Agent không phải giải mã base64, không có URL ký số hết hạn, và không có id phải đổi lấy dữ liệu bằng lệnh gọi thứ hai. Bước tiếp theo của nó chỉ là thao tác shell thông thường:",
+    body: "Mọi kết quả từ <code>mirli.generate</code> đều mang đường dẫn tuyệt đối tới một file WAV trên ổ đĩa của bạn. Agent không phải giải mã base64, không có URL ký số hết hạn, và không có id phải đổi lấy dữ liệu bằng lệnh gọi thứ hai. Bước tiếp theo của nó chỉ là thao tác shell thông thường:",
     copy: "Chép ví dụ ffmpeg",
     why: "Cách này hoạt động vì agent và Mirli chạy trên cùng một máy và dùng chung hệ thống file.",
   },
@@ -61,7 +61,7 @@ const mcp: Messages["mcp"] = {
       voices: {
         title: "Giọng nói",
         intro:
-          "Lời nói đi theo một đường riêng: soundbox.generate sẽ không đọc chúng. speak dùng để đọc một lần. Những gì bạn muốn giữ và chỉnh sửa thì hãy đặt trong một story.",
+          "Lời nói đi theo một đường riêng: mirli.generate sẽ không đọc chúng. speak dùng để đọc một lần. Những gì bạn muốn giữ và chỉnh sửa thì hãy đặt trong một story.",
       },
       stories: {
         title: "Story",

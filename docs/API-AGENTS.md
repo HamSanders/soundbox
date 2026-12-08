@@ -50,7 +50,7 @@ A successful response is `200 OK` with the status. The example is abridged:
 {
   "endpoint": "http://127.0.0.1:17494/mcp",
   "stdio_command": "node C:\\mirli\\server\\dist\\mcp\\stdio.js",
-  "server_name": "soundbox",
+  "server_name": "mirli",
   "server_version": "0.6.4",
   "calls_total": 42,
   "errors_total": 1,
@@ -107,7 +107,7 @@ A successful response is `200 OK` with an array of
   {
     "id": "8c1d0f52-6a3e-4b7d-9e21-5f4a0c3b7d19",
     "ts": "2026-11-29T09:12:44.000Z",
-    "tool": "soundbox.split_line",
+    "tool": "mirli.split_line",
     "status": "error",
     "error": "ModelError: Split point has to fall inside the clip."
     // ...the rest of the call object
@@ -146,7 +146,7 @@ curl -X POST "http://127.0.0.1:17494/api/mcp/calls" \
   -d '{
     "id": "<CALL_ID>",
     "ts": "",
-    "tool": "soundbox.generate",
+    "tool": "mirli.generate",
     "transport": "stdio",
     "args": {
       "prompt": "door slam"

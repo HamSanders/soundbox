@@ -142,7 +142,7 @@ générant un son et en vous indiquant où se trouve le WAV.
 Lancez Mirli, puis ajoutez-le à votre client.
 
 ```bash
-claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp
+claude mcp add --transport http mirli http://127.0.0.1:17494/mcp
 ```
 
 Cursor et les autres clients MCP acceptent `{ "type": "http", "url": "http://127.0.0.1:17494/mcp" }`.
@@ -183,7 +183,7 @@ n'y a pas de Python à installer. Vérifiés de bout en bout et activés par dé
 VibeVoice 1.5B, MiDashengLM-Gen, HTDemucs 6 stems et Chatterbox Turbo ont aussi
 été testés de bout en bout ; les autres restent marqués non vérifiés jusqu'à ce
 que quelqu'un fasse un retour. Les 19 ajoutés en octobre 2026 nécessitent
-audio.cpp 0.9.2 ou plus récent (`soundbox model install audiocpp` récupère la
+audio.cpp 0.9.2 ou plus récent (`mirli model install audiocpp` récupère la
 dernière version).
 
 </details>

@@ -172,16 +172,16 @@ describe("the trash", () => {
         undo: { tool: string; arguments: Record<string, unknown> }[] | null;
       };
     const id = await upload("Agent deleted");
-    const del = await run("soundbox.delete_sound", { sound_id: id });
+    const del = await run("mirli.delete_sound", { sound_id: id });
     expect(del.result.trashed).toBe(id);
     expect(await listed()).not.toContain(id);
-    const listedTrash = await run("soundbox.list_trash", {});
+    const listedTrash = await run("mirli.list_trash", {});
     expect(listedTrash.result.items.some((i: { id: string }) => i.id === id)).toBe(true);
     for (const c of del.undo!) await run(c.tool, c.arguments);
     expect(await listed()).toContain(id);
 
     const book = (await app.inject({ method: "POST", url: "/api/audiobooks", headers: H, payload: { title: "Agent Book" } })).json();
-    const gone = await run("soundbox.delete_audiobook", { book_id: book.id });
+    const gone = await run("mirli.delete_audiobook", { book_id: book.id });
     expect(gone.result).toMatchObject({ trashed: book.id, title: "Agent Book" });
     expect((await app.inject({ method: "GET", url: `/api/audiobooks/${book.id}` })).statusCode).toBe(404);
     for (const c of gone.undo!) await run(c.tool, c.arguments);

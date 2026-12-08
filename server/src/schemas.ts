@@ -1631,7 +1631,7 @@ export const skillInstallRequestSchema = z.object({
  * applied. Tightening it here would only move the same check earlier.
  */
 /** The live studio as a planner sees it: what the command bar sends, and
- *  what an open studio answers `soundbox.studio_context` with. */
+ *  what an open studio answers `mirli.studio_context` with. */
 export const studioContextSchema = z.object({
   tracks: z
     .array(

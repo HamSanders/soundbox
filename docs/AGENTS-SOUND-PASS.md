@@ -28,19 +28,19 @@ wires the files in. The bundled `soundbox-sound-pass` skill teaches the same met
 
 ## Choose a model
 
-1. Call `soundbox.list_models`.
+1. Call `mirli.list_models`.
 2. Pick a model whose `task` is `gen` and whose `max_duration_s` covers the longest event.
 
    If the game is commercial, pick one whose `commercial_use` is `yes`. A model marked `no` has a licence that forbids
    commercial use.
 
-3. Optional: call `soundbox.list_sounds` with `q` set to each event. A sound already in the library can be reused.
+3. Optional: call `mirli.list_sounds` with `q` set to each event. A sound already in the library can be reused.
 
 ## Make the sounds
 
-1. For each event, call `soundbox.generate` with its description, its length and two or three takes:
+1. For each event, call `mirli.generate` with its description, its length and two or three takes:
 
-   ```json title="soundbox.generate arguments"
+   ```json title="mirli.generate arguments"
    {
      "prompt": "heavy wooden door creaking open, iron hinges",
      "duration_s": 1.5,

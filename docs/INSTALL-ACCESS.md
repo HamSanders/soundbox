@@ -25,7 +25,7 @@ How each client sends the token:
 |---|---|
 | Web UI | A sign-in screen. The browser then holds an HttpOnly cookie for 30 days. The cookie holds a value derived from the token, not the token itself. |
 | Scripts, MCP clients, another Mirli | `Authorization: Bearer <TOKEN>` |
-| Stdio MCP bridge, `soundbox ps`, `soundbox enhance` | Sent automatically when `MIRLI_API_TOKEN` is set in their own environment. |
+| Stdio MCP bridge, `mirli ps`, `mirli enhance` | Sent automatically when `MIRLI_API_TOKEN` is set in their own environment. |
 
 Over plain `http://`, the token and the cookie cross the network unencrypted.
 Behind a proxy that terminates HTTPS, the cookie is marked `Secure` when the

@@ -30,7 +30,7 @@ const mcp: Messages["mcp"] = {
   },
   path: {
     title: "Lo que recibes es una ruta",
-    body: "Cada resultado de <code>soundbox.generate</code> incluye una ruta absoluta a un WAV en tu disco. El agente no tiene que decodificar base64, ni lidiar con una URL firmada que caduca, ni cambiar un id por bytes en una segunda llamada. Su siguiente paso es trabajo normal de terminal:",
+    body: "Cada resultado de <code>mirli.generate</code> incluye una ruta absoluta a un WAV en tu disco. El agente no tiene que decodificar base64, ni lidiar con una URL firmada que caduca, ni cambiar un id por bytes en una segunda llamada. Su siguiente paso es trabajo normal de terminal:",
     copy: "Copiar el ejemplo de ffmpeg",
     why: "Esto funciona porque el agente y Mirli se ejecutan en el mismo equipo y comparten el sistema de archivos.",
   },
@@ -61,7 +61,7 @@ const mcp: Messages["mcp"] = {
       voices: {
         title: "Voces",
         intro:
-          "Las palabras habladas van por otro camino: soundbox.generate no las dice. speak es la lectura puntual. Lo que quieras conservar y retocar, ponlo en una historia.",
+          "Las palabras habladas van por otro camino: mirli.generate no las dice. speak es la lectura puntual. Lo que quieras conservar y retocar, ponlo en una historia.",
       },
       stories: {
         title: "Historias",

@@ -83,12 +83,12 @@ describe("book-editing MCP tools", () => {
       "move_chapter",
       "delete_chapter",
     ]) {
-      expect(MCP_TOOLS.some((t) => t.name === `soundbox.${name}`)).toBe(true);
+      expect(MCP_TOOLS.some((t) => t.name === `mirli.${name}`)).toBe(true);
     }
   });
 
   it("edit_paragraph changes text and reader, and undoes", async () => {
-    const r = await run("soundbox.edit_paragraph", { book_id: bookId, paragraph_id: ids[1], text: "Changed.", character: "Ann" });
+    const r = await run("mirli.edit_paragraph", { book_id: bookId, paragraph_id: ids[1], text: "Changed.", character: "Ann" });
     expect(r.status).toBe(200);
     expect((await paragraphs())[1]).toMatchObject({ text: "Changed.", character_id: expect.any(String) });
     await undo(r.body.undo);
@@ -96,32 +96,32 @@ describe("book-editing MCP tools", () => {
   });
 
   it("cast_paragraphs and lock_paragraphs, and their undo", async () => {
-    const cast = await run("soundbox.cast_paragraphs", { book_id: bookId, paragraph_ids: [ids[1], ids[2]], character: "ann" });
+    const cast = await run("mirli.cast_paragraphs", { book_id: bookId, paragraph_ids: [ids[1], ids[2]], character: "ann" });
     expect(cast.body.result.changed).toBe(2);
     expect((await paragraphs()).slice(1).every((p) => p.character_id !== null)).toBe(true);
     await undo(cast.body.undo);
     expect((await paragraphs()).every((p) => p.character_id === null)).toBe(true);
 
-    const lock = await run("soundbox.lock_paragraphs", { book_id: bookId, paragraph_ids: [ids[0]], locked: true });
+    const lock = await run("mirli.lock_paragraphs", { book_id: bookId, paragraph_ids: [ids[0]], locked: true });
     expect((await paragraphs())[0]!.locked).toBe(true);
     await undo(lock.body.undo);
     expect((await paragraphs())[0]!.locked).toBe(false);
   });
 
   it("refuses a character the book doesn't have, with the names it does", async () => {
-    const r = await run("soundbox.cast_paragraphs", { book_id: bookId, paragraph_ids: [ids[1]], character: "Zed" });
+    const r = await run("mirli.cast_paragraphs", { book_id: bookId, paragraph_ids: [ids[1]], character: "Zed" });
     expect(r.status).toBe(422);
     expect(r.body.detail).toMatch(/No character 'Zed'.*Known: Ann/);
   });
 
   it("split_paragraph before some text, and merge undoes it; merge, and split undoes it", async () => {
-    const split = await run("soundbox.split_paragraph", { book_id: bookId, paragraph_id: ids[0], before: "However" });
+    const split = await run("mirli.split_paragraph", { book_id: bookId, paragraph_id: ids[0], before: "However" });
     expect(split.status).toBe(200);
     expect((await paragraphs()).map((p) => p.text).slice(0, 2)).toEqual(["It was dark.", "However, it rained."]);
     await undo(split.body.undo);
     expect((await paragraphs()).map((p) => p.text)).toEqual(["It was dark. However, it rained.", "Second.", "Third."]);
 
-    const merge = await run("soundbox.merge_paragraphs", { book_id: bookId, paragraph_id: ids[1] });
+    const merge = await run("mirli.merge_paragraphs", { book_id: bookId, paragraph_id: ids[1] });
     expect(merge.status).toBe(200);
     expect((await paragraphs()).map((p) => p.text)).toEqual(["It was dark. However, it rained.", "Second. Third."]);
     await undo(merge.body.undo);
@@ -130,13 +130,13 @@ describe("book-editing MCP tools", () => {
   });
 
   it("split_paragraph says what the paragraph reads when the text isn't in it", async () => {
-    const r = await run("soundbox.split_paragraph", { book_id: bookId, paragraph_id: ids[0], before: "snow" });
+    const r = await run("mirli.split_paragraph", { book_id: bookId, paragraph_id: ids[0], before: "snow" });
     expect(r.status).toBe(422);
     expect(r.body.detail).toMatch(/'snow' isn't in the paragraph\. It reads: It was dark/);
   });
 
   it("find_replace, and its undo puts each paragraph's text back", async () => {
-    const r = await run("soundbox.find_replace", { book_id: bookId, find: "rained", replace: "poured" });
+    const r = await run("mirli.find_replace", { book_id: bookId, find: "rained", replace: "poured" });
     expect(r.body.result.matches).toBe(1);
     expect((await paragraphs())[0]!.text).toBe("It was dark. However, it poured.");
     await undo(r.body.undo);
@@ -144,18 +144,18 @@ describe("book-editing MCP tools", () => {
   });
 
   it("add, edit and move chapters, each undone", async () => {
-    const add = await run("soundbox.add_chapter", { book_id: bookId, title: "Two", text: "One line.\n\nAnother line." });
+    const add = await run("mirli.add_chapter", { book_id: bookId, title: "Two", text: "One line.\n\nAnother line." });
     expect(add.status).toBe(200);
     const added = add.body.result.chapter_id as string;
     // The title becomes its heading, as "Chapter from text" does in the app.
     expect((await paragraphs(added)).map((p) => p.text)).toEqual(["Two", "One line.", "Another line."]);
 
-    const edit = await run("soundbox.edit_chapter", { book_id: bookId, chapter_id: added, title: "The Second", included: false });
+    const edit = await run("mirli.edit_chapter", { book_id: bookId, chapter_id: added, title: "The Second", included: false });
     expect((await chapters()).find((c) => c.id === added)).toMatchObject({ title: "The Second", included: false });
     await undo(edit.body.undo);
     expect((await chapters()).find((c) => c.id === added)).toMatchObject({ title: "Two", included: true });
 
-    const move = await run("soundbox.move_chapter", { book_id: bookId, chapter_id: added, position: 0 });
+    const move = await run("mirli.move_chapter", { book_id: bookId, chapter_id: added, position: 0 });
     expect((await chapters()).map((c) => c.id)[0]).toBe(added);
     await undo(move.body.undo);
     expect((await chapters()).map((c) => c.id)).toEqual([chapterId, added]);
@@ -165,11 +165,11 @@ describe("book-editing MCP tools", () => {
   });
 
   it("delete_chapter has no undo, and a book keeps one chapter", async () => {
-    const add = await run("soundbox.add_chapter", { book_id: bookId, title: "Doomed" });
-    const del = await run("soundbox.delete_chapter", { book_id: bookId, chapter_id: add.body.result.chapter_id });
+    const add = await run("mirli.add_chapter", { book_id: bookId, title: "Doomed" });
+    const del = await run("mirli.delete_chapter", { book_id: bookId, chapter_id: add.body.result.chapter_id });
     expect(del.status).toBe(200);
     expect(del.body.undo).toBeNull();
-    const last = await run("soundbox.delete_chapter", { book_id: bookId, chapter_id: chapterId });
+    const last = await run("mirli.delete_chapter", { book_id: bookId, chapter_id: chapterId });
     expect(last.status).toBe(422);
     expect(last.body.detail).toMatch(/at least one chapter/);
   });

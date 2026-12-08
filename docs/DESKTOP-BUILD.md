@@ -139,7 +139,7 @@ Releases instead of hosting a package. The Store doesn't sign EXE installers,
 so this needs [Windows signing](#windows) first.
 
 Once Windows signing is configured, every tagged release also attaches
-`Soundbox_<VERSION>_x64_microsoft-store-setup.exe`. It is built with
+`Mirli_<VERSION>_x64_microsoft-store-setup.exe`. It is built with
 `src-tauri/tauri.microsoftstore.conf.json`, which bundles the WebView2 runtime
 (the Store requires an offline installer) and sets a publisher name that
 differs from the product name, as the Store also requires.

@@ -325,7 +325,7 @@ export function SiteDock({ audio, trailing }: { audio: SiteAudio; trailing?: Rea
           {current.href ? (
             <Link
               to={current.href}
-              className="block truncate text-sm leading-tight font-semibold underline-offset-4 hover:underline"
+              className="relative -my-1 block truncate py-1 text-sm leading-tight font-semibold underline-offset-4 hover:underline"
             >
               {current.title}
             </Link>

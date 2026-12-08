@@ -58,7 +58,7 @@ export function ModelMonogram({ name, className }: { name: string; className?: s
   return (
     <span
       className={cn(
-        "bg-muted text-muted-foreground/70 flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-semibold",
+        "bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-semibold",
         className,
       )}
       aria-hidden="true"

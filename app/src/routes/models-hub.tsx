@@ -30,9 +30,11 @@ import { fmt } from "@/i18n/format";
 
 function Stat({ value, label }: { value: number; label: string }) {
   return (
-    <div className="bg-card/80 ring-border/60 rounded-xl px-4 py-3 ring-1">
-      <div className="font-heading text-2xl font-semibold tracking-tight">{value}</div>
-      <div className="text-muted-foreground mt-0.5 text-xs leading-snug">{label}</div>
+    // A dl group is dt then dd, so the label comes first in the markup and
+    // column-reverse keeps the number on top.
+    <div className="bg-card/80 ring-border/60 flex flex-col-reverse justify-end rounded-xl px-4 py-3 ring-1">
+      <dt className="text-muted-foreground mt-0.5 text-xs leading-snug">{label}</dt>
+      <dd className="font-heading text-2xl font-semibold tracking-tight">{value}</dd>
     </div>
   );
 }

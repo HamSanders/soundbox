@@ -238,7 +238,7 @@ export const MODELS: ModelContent[] = [
     tier: "listed",
     verified: true,
     capabilities: ["generation"],
-    metaTitle: "Stable Audio 3.0 SFX, run locally | Mirli",
+    metaTitle: "Stable Audio 3.0 SFX: run it locally, free | Mirli",
     metaDescription:
       "Stability AI's sound-effect model, run through audio.cpp from a quantised GGUF: 44.1kHz stereo, ~2.5 GB VRAM, Stability Community License with a $1M revenue cap.",
     tagline: "The default sound-effect model: 44.1kHz stereo, eight steps, about 2.5 GB of VRAM.",
@@ -280,7 +280,7 @@ export const MODELS: ModelContent[] = [
     tier: "listed",
     verified: true,
     capabilities: ["generation"],
-    metaTitle: "Stable Audio 3.0 Small Music, run locally | Mirli",
+    metaTitle: "Stable Audio 3.0 Small Music: run it locally, free | Mirli",
     metaDescription:
       "The music-tuned sibling of Stable Audio 3.0 SFX: same loader, same GGUF repo, different fine-tune. Stability Community License, $1M revenue cap.",
     tagline: "Same loader and footprint as the SFX model, fine-tuned for music instead.",
@@ -317,9 +317,9 @@ export const MODELS: ModelContent[] = [
     tier: "listed",
     verified: true,
     capabilities: ["generation", "lyrics", "extend", "cover", "repaint"],
-    metaTitle: "ACE-Step 1.5 Turbo: local lyrics-conditioned music | Mirli",
+    metaTitle: "ACE-Step 1.5 Turbo: run it locally, free | Mirli",
     metaDescription:
-      "Lyrics-conditioned vocal music at 48kHz stereo through audio.cpp, with extend, cover and repaint. MIT licensed (verified; the shipped catalog's Apache-2.0 label is wrong).",
+      "ACE-Step 1.5 Turbo sings lyrics at 48kHz stereo, locally in Mirli, with extend, cover and repaint. MIT, not the Apache-2.0 the shipped catalog claims.",
     tagline: "Generates sung vocals. Distilled for few-step sampling, and the only listed model that can extend, cover and repaint.",
     distinctiveness:
       "The most capable entry in the catalog. It is lyrics-conditioned: the prompt sets genre and production, and the lyrics are sung. It is also the only listed model with the three audio-to-audio routes: extend a clip past its end with the original preserved sample-for-sample, re-render a clip in a new style at its original length, or regenerate a window inside it. The turbo variant is distilled for few-step sampling, so all of this runs at eight steps.",
@@ -355,7 +355,7 @@ export const MODELS: ModelContent[] = [
     tier: "listed",
     verified: true,
     capabilities: ["generation", "lyrics"],
-    metaTitle: "MiniMax Music 3: local lyrics-conditioned music | Mirli",
+    metaTitle: "MiniMax Music 3: run it locally, free | Mirli",
     metaDescription:
       "A five-component package model, run locally through audio.cpp. MiniMax Music 3 Community License: commercial use under $20M revenue, with attribution.",
     tagline: "Lyrics-conditioned, ~10 GB of VRAM, and the only entry that loads a package of five components.",
@@ -426,9 +426,9 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["generation", "lyrics", "extend", "cover", "repaint"],
-    metaTitle: "ACE-Step 1.5 Base, non-distilled | Mirli",
+    metaTitle: "ACE-Step 1.5 Base: run it locally, free | Mirli",
     metaDescription:
-      "The base fine-tune the ACE-Step turbo was distilled from: slower, needs higher guidance and roughly 3x the steps, same MIT licence. Opt-in and untested here.",
+      "ACE-Step 1.5 Base, the model the Turbo was distilled from: slower, higher guidance, about 3x the steps. Same MIT licence. Runs in Mirli; untested here.",
     tagline: "The model the turbo was distilled from. Slower, needs higher guidance, higher quality ceiling.",
     distinctiveness:
       "The non-distilled fine-tune, on the same ace_step loader and conversion repo. It needs roughly three times the steps and higher guidance: its defaults are 27 steps at CFG 4.0, against the turbo's 8 at 1.0. In return it has the higher quality ceiling the turbo was distilled from. Try it when a turbo render is nearly right but thin.",
@@ -463,9 +463,9 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: true,
     capabilities: ["generation", "lyrics", "extend", "cover", "repaint"],
-    metaTitle: "ACE-Step 1.5 XL Turbo, the larger few-step model | Mirli",
+    metaTitle: "ACE-Step 1.5 XL Turbo: run it locally, free | Mirli",
     metaDescription:
-      "The XL size of ACE-Step 1.5 (April 2026), distilled for 8-step sampling like the Turbo, on the same loader: lyrics, extend, cover and repaint carry over. MIT.",
+      "ACE-Step 1.5 XL Turbo (April 2026), run locally in Mirli at 8 steps like the Turbo. Lyrics, extend, cover and repaint carry over. MIT.",
     tagline: "The XL size of ACE-Step 1.5, still eight steps a render.",
     distinctiveness:
       "The larger ACE-Step 1.5 checkpoint, released in April 2026 and distilled for few-step sampling like the 1.5 Turbo, so it keeps the turbo's 8 steps at CFG 1.0. It runs on the same ace_step loader, so lyrics, extend, cover and repaint work the same way. Almost all the game music on the /sfx pages was rendered with it.",
@@ -501,7 +501,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["generation"],
-    metaTitle: "Stable Audio 3.0 Medium (2B) | Mirli",
+    metaTitle: "Stable Audio 3.0 Medium: run it locally, free | Mirli",
     metaDescription:
       "The larger Stable Audio 3.0, ~5 GB VRAM, same stable_audio loader and same Stability Community License. Opt-in and untested here.",
     tagline: "The 2B sibling of the Small models: twice the VRAM, same loader, same licence.",
@@ -538,9 +538,9 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["generation"],
-    metaTitle: "HeartMuLa music generation via audio.cpp | Mirli",
+    metaTitle: "HeartMuLa music: run it locally, free | Mirli",
     metaDescription:
-      "Music generation through the heartmula loader. Apache-2.0 per the upstream README and the HF tag; the shipped catalog says 'Unknown'. Opt-in and untested here.",
+      "HeartMuLa, the 3B open music model, run locally in Mirli through audio.cpp. Apache-2.0 per upstream; the shipped catalog says 'Unknown'. Untested here.",
     tagline: "Apache-2.0 music generation. Not yet run here.",
     distinctiveness:
       "A 3B open-source music model, released with its own codec and transcriptor. The shipped catalog calls this its least verified entry, and that still holds for the numbers: every default below was copied from a sibling and not measured. The licence has been checked, and it is the most permissive of any music model in this catalog.",
@@ -592,7 +592,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["generation"],
-    metaTitle: "MiniMax H3: ~36 GB VRAM, region-limited licence | Mirli",
+    metaTitle: "MiniMax H3 music, run locally (region-limited) | Mirli",
     metaDescription:
       "The largest entry in the catalog. Its licence excludes the US, EU, UK and South Korea. Opt-in and untested.",
     tagline: "~36 GB of VRAM, and a licence that excludes the US, EU, UK and South Korea by name.",
@@ -670,7 +670,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["separation"],
-    metaTitle: "HTDemucs stem separation via audio.cpp | Mirli",
+    metaTitle: "HTDemucs stem separation: run it locally, free | Mirli",
     metaDescription:
       "Splits a mix into vocals, drums, bass and other. The code is MIT; the pretrained weights are research-only per the maintainer. The shipped catalog had this wrong.",
     tagline: "Four stems: vocals, drums, bass, other. MIT code, research-only weights.",
@@ -730,7 +730,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["separation"],
-    metaTitle: "BS-RoFormer stem separation via audio.cpp | Mirli",
+    metaTitle: "BS-RoFormer stem separation: run it locally, free | Mirli",
     metaDescription:
       "Band-split RoFormer separation. The reference code is MIT, but the checkpoint's own licence is undeclared upstream and could not be confirmed.",
     tagline: "MIT reference code. The checkpoint's licence is not declared anywhere upstream.",
@@ -789,7 +789,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["separation"],
-    metaTitle: "Mel-Band RoFormer separation via audio.cpp | Mirli",
+    metaTitle: "Mel-Band RoFormer stems: run it locally, free | Mirli",
     metaDescription:
       "Mel-band RoFormer vocal separation. The author's Hugging Face repo tags the checkpoint MIT, but there is no LICENSE file upstream.",
     tagline: "The vocal-separation sibling. Author-tagged MIT, though only as repo metadata.",
@@ -857,9 +857,9 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: true,
     capabilities: ["tts"],
-    metaTitle: "VibeVoice 1.5B: local long-form TTS | Mirli",
+    metaTitle: "VibeVoice 1.5B TTS: run it locally, free | Mirli",
     metaDescription:
-      "Microsoft's MIT-licensed 1.5B speech model, run through audio.cpp. The only voice entry that has been run here, and the only one whose code Microsoft pulled.",
+      "Microsoft's VibeVoice 1.5B TTS, run locally in Mirli. MIT, though the model card says research only. The only voice model run end to end here.",
     tagline: "MIT-licensed, up to ten minutes of speech, and the only voice model run end-to-end here.",
     distinctiveness:
       "The only voice model here that has been run end-to-end, and the only one built for long output: 600 seconds, against 60 for the others. Microsoft removed the inference code from GitHub after finding misuse, and later restored the repo without the synthesis code. The weights stayed up. The licence is MIT, but the model card says the model is intended for research and not for commercial deployment. Those two statements conflict; know both before you rely on either.",
@@ -914,9 +914,9 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Chatterbox: MIT-licensed local TTS | Mirli",
+    metaTitle: "Chatterbox TTS: run it locally, free | Mirli",
     metaDescription:
-      "Resemble AI's Chatterbox, run through audio.cpp. Plain MIT: no revenue cap, no gate, no research-only clause.",
+      "Chatterbox TTS from Resemble AI, run locally and free in Mirli through audio.cpp. Plain MIT: no revenue cap, no gate, no research-only clause.",
     tagline: "Plain MIT, no revenue cap, no gate.",
     distinctiveness:
       "MIT, ungated, no revenue threshold, no research carve-out. Resemble embeds its Perth neural watermark in everything the model generates, and says the watermark survives MP3 compression and editing. That is a design decision, not a licence term. It matters if the output is meant to be indistinguishable from a recording.",
@@ -952,7 +952,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Fish Audio S2 Pro: research-only licence | Mirli",
+    metaTitle: "Fish Audio S2 Pro TTS: run it locally, free | Mirli",
     metaDescription:
       "Fish Audio S2 Pro through audio.cpp. Research and non-commercial only: commercial use needs a separate written agreement.",
     tagline: "Research and non-commercial only. Commercial use needs a written agreement.",
@@ -1006,9 +1006,9 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "IndexTTS2, bilibili's speech model | Mirli",
+    metaTitle: "IndexTTS2: run it locally, free | Mirli",
     metaDescription:
-      "IndexTTS2 through audio.cpp. Its Hugging Face repo declares no licence at all; the upstream project now ships the bilibili Model Use License. Treat it as bilibili-licensed.",
+      "IndexTTS2, run locally in Mirli. Its Hugging Face repo declares no licence; upstream now ships the bilibili Model Use License, so assume that applies.",
     tagline: "The Hugging Face repo declares no licence. Assume the bilibili agreement applies.",
     distinctiveness:
       "Its Hugging Face repo has no licence field and its card has no licence section. The upstream GitHub project now carries the bilibili Model Use License Agreement. Blog posts calling IndexTTS2 Apache-2.0 appear to describe the older v1 era. No authoritative page resolves this, so this page points to the more restrictive reading.",
@@ -1062,9 +1062,9 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "IndexTTS2.5: bilibili Model Use License | Mirli",
+    metaTitle: "IndexTTS2.5: run it locally, free | Mirli",
     metaDescription:
-      "IndexTTS2.5 through audio.cpp. Commercial use permitted below 100M monthly users or RMB 1bn revenue, a Llama-style scale cap.",
+      "IndexTTS2.5, run locally in Mirli through audio.cpp. Commercial use is permitted below 100M monthly users or RMB 1bn revenue, a Llama-style scale cap.",
     tagline: "Commercial use is fine below 100M monthly users or RMB 1bn revenue.",
     distinctiveness:
       "The successor to IndexTTS2, with an unambiguous licence. The cap is Llama-style: written authorisation is needed only if you exceeded 100 million monthly active users in the preceding month or a billion RMB in annual revenue. The card states that the model does not check whether the speaker in your reference clip consented, and that getting that consent is your job.",
@@ -1117,7 +1117,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Higgs Audio v3 TTS 4B: Creator Use Grant | Mirli",
+    metaTitle: "Higgs Audio v3 TTS: run it locally, free | Mirli",
     metaDescription:
       "Boson AI's 4B speech model through audio.cpp. Research and non-commercial by default, with a Creator Use Grant that permits monetised creative work if you credit them.",
     tagline: "Non-commercial by default, with a carve-out that lets creators monetise if they credit it.",
@@ -1171,7 +1171,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts", "voice-conversion"],
-    metaTitle: "Vevo2: non-commercial weights | Mirli",
+    metaTitle: "Vevo2 voice model: run it locally, free | Mirli",
     metaDescription:
       "Vevo2 from the Amphion project through audio.cpp. The code is MIT but the checkpoints are CC-BY-NC-ND-4.0: non-commercial, no derivatives, attribution required.",
     tagline: "MIT code, CC-BY-NC-ND weights. You run the weights, so it is non-commercial.",
@@ -1232,7 +1232,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "NeuTTS 2E: $5M revenue cap | Mirli",
+    metaTitle: "NeuTTS 2E: run it locally, free | Mirli",
     metaDescription:
       "Neuphonic's NeuTTS 2E through audio.cpp. The sources disagree: the conversion table says Apache-2.0, the upstream repo ships a custom licence with a $5M revenue cap.",
     tagline: "Two sources give two different licences. This page follows the stricter one: a $5M revenue cap.",
@@ -1286,7 +1286,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Supertonic 3: Open RAIL-M licence | Mirli",
+    metaTitle: "Supertonic 3 TTS: run it locally, free | Mirli",
     metaDescription:
       "Supertone's Supertonic 3 through audio.cpp: ~800 MB of VRAM, BigScience Open RAIL-M, with use restrictions that travel into anything you redistribute.",
     tagline: "~800 MB of VRAM, licensed Open RAIL-M with its use restrictions.",
@@ -1341,7 +1341,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "DramaBox: LTX-2 Community License | Mirli",
+    metaTitle: "DramaBox TTS: run it locally, free | Mirli",
     metaDescription:
       "DramaBox through audio.cpp: ~21 GB of VRAM and the LTX-2 Community License, which caps free commercial use at $10M revenue and bars training on its output.",
     tagline: "~21 GB of VRAM, a $10M revenue cap, and outputs you may not train on.",
@@ -1398,9 +1398,9 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "OmniVoice: non-commercial weights | Mirli",
+    metaTitle: "OmniVoice TTS: run it locally, free | Mirli",
     metaDescription:
-      "OmniVoice through audio.cpp. Apache-2.0 code, CC-BY-NC weights because of the training data. No commercial use, whatever the conversion table says.",
+      "OmniVoice TTS from k2-fsa, run locally in Mirli through audio.cpp. Apache-2.0 code, but CC-BY-NC weights because of the training data: no commercial use.",
     tagline: "Apache-2.0 code, CC-BY-NC weights. Non-commercial.",
     distinctiveness:
       "The project states that the code is Apache-2.0 and the pre-trained weights are CC-BY-NC because of constraints from their training data. audio.cpp's conversion table lists this package as Apache-2.0, which is the code's licence. You download the weights.",
@@ -1445,7 +1445,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["voice-conversion"],
-    metaTitle: "Seed-VC voice conversion, GPL-3.0 | Mirli",
+    metaTitle: "Seed-VC voice conversion: run it locally, free | Mirli",
     metaDescription:
       "Seed-VC through audio.cpp. GPL-3.0 on both code and weights: the only copyleft licence in this catalog, and a constraint if you ship closed source.",
     tagline: "The only copyleft entry here: GPL-3.0 on the code and the weights alike.",
@@ -1502,7 +1502,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["voice-conversion"],
-    metaTitle: "RVC voice conversion, MIT | Mirli",
+    metaTitle: "RVC voice conversion: run it locally, free | Mirli",
     metaDescription:
       "Retrieval-based Voice Conversion through audio.cpp. MIT on both code and weights, with the caveat that RVC bundles third-party components that were not separately checked.",
     tagline: "MIT on both code and weights. Bundled components not separately checked.",
@@ -1555,7 +1555,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["voice-conversion"],
-    metaTitle: "MioCodec: MIT neural audio codec | Mirli",
+    metaTitle: "MioCodec audio codec: run it locally, free | Mirli",
     metaDescription:
       "MioCodec through audio.cpp: ~700 MB of VRAM, MIT licensed. Upstream it is the neural audio codec behind MioTTS, not a voice-conversion model.",
     tagline: "~700 MB of VRAM. MIT. Upstream, it is a codec.",
@@ -1592,7 +1592,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Confucius4 TTS: Apache-2.0, 14 languages | Mirli",
+    metaTitle: "Confucius4 TTS: run it locally, free | Mirli",
     metaDescription:
       "NetEase Youdao's Confucius4 TTS through audio.cpp. Apache-2.0. It advertises unconstrained voice cloning and has no consent clause.",
     tagline: "Apache-2.0, 14 languages, voice cloning, and no consent clause.",
@@ -1631,7 +1631,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Inflect Micro v2: 9M parameters, Apache-2.0 | Mirli",
+    metaTitle: "Inflect Micro v2 TTS: run it locally, free | Mirli",
     metaDescription:
       "A 9.36M-parameter speech model with one fixed synthetic voice, Apache-2.0, ~400 MB of VRAM. It takes no reference audio, so it cannot clone a voice.",
     tagline: "9.36M parameters, ~400 MB, one fixed synthetic voice. Apache-2.0.",
@@ -1673,7 +1673,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "VoxCPM2: Apache-2.0 speech from OpenBMB | Mirli",
+    metaTitle: "VoxCPM2 TTS: run it locally, free | Mirli",
     metaDescription:
       "OpenBMB's VoxCPM2 through audio.cpp. Apache-2.0 on weights and code, with the model card explicitly stating it is free for commercial use.",
     tagline: "Apache-2.0 on weights and code, and the card says commercial use is fine.",
@@ -1709,7 +1709,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "MOSS TTS Local v1.5, Apache-2.0 | Mirli",
+    metaTitle: "MOSS TTS Local v1.5: run it locally, free | Mirli",
     metaDescription:
       "OpenMOSS's 4B local speech transformer through audio.cpp. Apache-2.0 across the whole MOSS-TTS family, with no acceptable-use policy attached.",
     tagline: "The 4B half of OpenMOSS's pair. Apache-2.0, ~8.6 GB of VRAM.",
@@ -1743,7 +1743,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "MOSS TTS Nano 100M: Apache-2.0, ~600 MB | Mirli",
+    metaTitle: "MOSS TTS Nano: run it locally, free | Mirli",
     metaDescription:
       "The 100M-parameter member of OpenMOSS's MOSS-TTS family, ~600 MB of VRAM, Apache-2.0 like the rest of the family.",
     tagline: "100M parameters, ~600 MB of VRAM, same Apache-2.0 as its 4B sibling.",
@@ -1777,7 +1777,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "MioTTS 1.7B: Apache-2.0, Qwen3-based | Mirli",
+    metaTitle: "MioTTS 1.7B: run it locally, free | Mirli",
     metaDescription:
       "MioTTS 1.7B through audio.cpp. Apache-2.0, built on Qwen3-1.7B-Base (also Apache-2.0), so nothing restrictive is inherited from the base model.",
     tagline: "Apache-2.0 on an Apache-2.0 base, so no inherited restrictions.",
@@ -1813,7 +1813,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Irodori TTS 500M v3: MIT, ~1.5 GB | Mirli",
+    metaTitle: "Irodori TTS 500M v3: run it locally, free | Mirli",
     metaDescription:
       "The smallest Irodori TTS variant, MIT licensed, ~1.5 GB of VRAM, through audio.cpp with no Python stack.",
     tagline: "The compact Irodori: MIT, ~1.5 GB of VRAM.",
@@ -1846,7 +1846,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Irodori TTS 600M v3 VoiceDesign, MIT | Mirli",
+    metaTitle: "Irodori TTS VoiceDesign: run it locally, free | Mirli",
     metaDescription:
       "Describe a voice in text; no reference clip needed. MIT licensed, and it watermarks what it generates with SilentCipher.",
     tagline: "Describe the voice in words; no clip needed. MIT, and watermarked.",
@@ -1885,7 +1885,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Irodori TTS v4 Small: MIT, superseded upstream | Mirli",
+    metaTitle: "Irodori TTS v4 Small: run it locally, free | Mirli",
     metaDescription:
       "The newest Irodori variant in the shipped catalog, MIT licensed. Its model card points to a newer v4.1 Small that this catalog does not carry.",
     tagline: "The newest Irodori carried here. Its card points to a newer one.",
@@ -1922,7 +1922,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Dots TTS SOAR, Apache-2.0 | Mirli",
+    metaTitle: "dots.tts SOAR: run it locally, free | Mirli",
     metaDescription:
       "The SOAR variant of rednote HiLab's dots.tts, Apache-2.0 and ungated, run locally through audio.cpp.",
     tagline: "Apache-2.0 and ungated, one of three dots.tts variants here.",
@@ -1955,7 +1955,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Dots TTS MF, Apache-2.0 | Mirli",
+    metaTitle: "dots.tts MF: run it locally, free | Mirli",
     metaDescription:
       "The MF variant of rednote HiLab's dots.tts, Apache-2.0 with the licence linked from the model card itself, run locally through audio.cpp.",
     tagline: "Apache-2.0, with the licence text linked from the card.",
@@ -1988,7 +1988,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Dots TTS Edit: licence unresolved | Mirli",
+    metaTitle: "dots.tts Edit: run it locally, free | Mirli",
     metaDescription:
       "The Edit variant of dots.tts declares 'other' with no licence name, link or LICENSE file, while its siblings are Apache-2.0. Its terms could not be confirmed.",
     tagline: "Its siblings are Apache-2.0. This one declares 'other' and names nothing.",
@@ -2041,9 +2041,9 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Qwen3 TTS 0.6B Base, Apache-2.0 | Mirli",
+    metaTitle: "Qwen3-TTS 0.6B Base: run it locally, free | Mirli",
     metaDescription:
-      "The smallest Qwen3 TTS variant, Apache-2.0 and ungated like the rest of the family, run locally through audio.cpp.",
+      "The smallest Qwen3-TTS model, run locally and free in Mirli through audio.cpp. Apache-2.0 and ungated, like the rest of the family.",
     tagline: "The small Qwen3 TTS. Apache-2.0, ungated, ~2.5 GB.",
     distinctiveness:
       "The smallest of four Qwen3 TTS entries in this catalog. All four share the qwen3_tts loader and all are Apache-2.0. Each repo was checked individually, because size tiers sometimes differ in licence; here they do not. No separate Qwen licence applies.",
@@ -2075,9 +2075,9 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Qwen3 TTS 1.7B Base, Apache-2.0 | Mirli",
+    metaTitle: "Qwen3-TTS 1.7B Base: run it locally, free | Mirli",
     metaDescription:
-      "The 1.7B Qwen3 TTS base model, Apache-2.0 and ungated, run locally through audio.cpp with no Python stack.",
+      "The 1.7B Qwen3-TTS base model, run locally and free in Mirli through audio.cpp with no Python stack. Apache-2.0 and ungated.",
     tagline: "The larger Qwen3 TTS base model. Apache-2.0, ungated, ~3.3 GB.",
     distinctiveness:
       "Same family and same licence as the 0.6B, with roughly three times the parameters. Start here for the general-purpose Qwen3 TTS model. The CustomVoice and VoiceDesign entries are specialisations of the same size class.",
@@ -2108,9 +2108,9 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Qwen3 TTS 1.7B CustomVoice, Apache-2.0 | Mirli",
+    metaTitle: "Qwen3-TTS 1.7B CustomVoice: run it locally, free | Mirli",
     metaDescription:
-      "The voice-cloning variant of Qwen3 TTS 1.7B. Apache-2.0 has no consent clause, so consent is your responsibility.",
+      "Qwen3-TTS 1.7B CustomVoice clones a voice from a reference clip, locally in Mirli. Apache-2.0 has no consent clause, so consent is your responsibility.",
     tagline: "Clones a voice from a reference. Apache-2.0, with no consent clause.",
     distinctiveness:
       "The reference-conditioned variant of the 1.7B model, Apache-2.0 like the rest of the family. Apache-2.0 imposes no consent requirement, so nothing in this model's terms stops you cloning a voice you have no right to. That obligation is yours.",
@@ -2141,9 +2141,9 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Qwen3 TTS 1.7B VoiceDesign, Apache-2.0 | Mirli",
+    metaTitle: "Qwen3-TTS 1.7B VoiceDesign: run it locally, free | Mirli",
     metaDescription:
-      "Generates a voice from a text description, with no cloning. Apache-2.0 and ungated, run locally through audio.cpp.",
+      "Qwen3-TTS 1.7B VoiceDesign makes a voice from a text description, with no cloning. Run it locally and free in Mirli. Apache-2.0 and ungated.",
     tagline: "Describe the voice in text; no cloning. Apache-2.0, ungated.",
     distinctiveness:
       "The text-described-voice variant of the 1.7B model: the same idea as Irodori's VoiceDesign. Describing a voice avoids most of the consent problems of cloning from a reference clip, so prefer it where it does the job.",
@@ -2174,7 +2174,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Pocket TTS English: CC-BY-4.0 weights | Mirli",
+    metaTitle: "Pocket TTS English: run it locally, free | Mirli",
     metaDescription:
       "Kyutai's Pocket TTS with 26 bundled speakers. CC-BY-4.0 weights and MIT code. Each voice carries its own licence, and some collections are non-commercial.",
     tagline: "26 named speakers, CC-BY-4.0 weights, and a separate licence for each voice.",
@@ -2215,7 +2215,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Pocket TTS German: CC-BY-4.0 weights | Mirli",
+    metaTitle: "Pocket TTS German: run it locally, free | Mirli",
     metaDescription:
       "The German Pocket TTS package. Same CC-BY-4.0 weights and MIT code as the English entry, same per-voice licensing caveat.",
     tagline: "The German package. Same weights licence, same per-voice caveat.",
@@ -2253,7 +2253,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Pocket TTS Italian: CC-BY-4.0 weights | Mirli",
+    metaTitle: "Pocket TTS Italian: run it locally, free | Mirli",
     metaDescription:
       "The Italian Pocket TTS package. Same CC-BY-4.0 weights and MIT code as the English entry, same per-voice licensing caveat.",
     tagline: "The Italian package. Same weights licence, same per-voice caveat.",
@@ -2291,7 +2291,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Pocket TTS Portuguese: CC-BY-4.0 weights | Mirli",
+    metaTitle: "Pocket TTS Portuguese: run it locally, free | Mirli",
     metaDescription:
       "The Portuguese Pocket TTS package. Same CC-BY-4.0 weights and MIT code as the English entry, same per-voice licensing caveat.",
     tagline: "The Portuguese package. Same weights licence, same per-voice caveat.",
@@ -2329,7 +2329,7 @@ export const MODELS: ModelContent[] = [
     tier: "extra",
     verified: false,
     capabilities: ["tts"],
-    metaTitle: "Pocket TTS Spanish: CC-BY-4.0 weights | Mirli",
+    metaTitle: "Pocket TTS Spanish: run it locally, free | Mirli",
     metaDescription:
       "The Spanish Pocket TTS package. Same CC-BY-4.0 weights and MIT code as the English entry, same per-voice licensing caveat.",
     tagline: "The Spanish package. Same weights licence, same per-voice caveat.",

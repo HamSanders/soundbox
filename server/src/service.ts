@@ -108,7 +108,7 @@ import { imageModelSpec } from "./image/catalog.js";
 import type { EnhanceCategory, EnhanceResult, ModelContext } from "./llm/enhance.js";
 import { getLogger } from "./logging.js";
 import { isUncPath, isWithin, samePath } from "./pathGuards.js";
-import { importSourceFile, resolveInside, type ImportKind } from "./safePath.js";
+import { TRAINED_VOICE_IMPORT, importSourceFile, resolveInside } from "./safePath.js";
 import type {
   ModelSelfTest,
   AudioCppCatalogEntry,
@@ -362,14 +362,13 @@ function openDatabase(path: string, prune: boolean): Database {
   return db;
 }
 
+/** What each file of an imported trained voice may be: the same kinds
+ *  routes/training.ts checks against (see `TRAINED_VOICE_IMPORT`). */
+const IMPORT_MODEL = TRAINED_VOICE_IMPORT.model;
+const IMPORT_INDEX = TRAINED_VOICE_IMPORT.index;
+const IMPORT_PORTRAIT = TRAINED_VOICE_IMPORT.portrait;
+const IMPORT_DEMO = TRAINED_VOICE_IMPORT.demo;
 /** The ids `randomUUID()` mints for voices. */
-/** What each file of an imported trained voice may be (routes/training.ts
- *  offers the same types). RVC models and Applio indexes run to hundreds of MB. */
-const MB = 1024 * 1024;
-const IMPORT_MODEL: ImportKind = { what: "model", exts: [".pth"], maxBytes: 2048 * MB };
-const IMPORT_INDEX: ImportKind = { what: "index", exts: [".index"], maxBytes: 4096 * MB };
-const IMPORT_PORTRAIT: ImportKind = { what: "portrait", exts: [".jpg", ".jpeg", ".png", ".webp"], maxBytes: 25 * MB };
-const IMPORT_DEMO: ImportKind = { what: "demo", exts: [".mp3", ".wav", ".ogg", ".m4a"], maxBytes: 250 * MB };
 const VOICE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** The model every trained singing voice converts through. */

@@ -97,3 +97,64 @@ export function importSourceFile(path: string, kind: ImportKind): string {
   }
   return full;
 }
+
+/* ---------------------------------------------- user-picked folders and takes */
+
+/**
+ * One file or folder name as a directory listing gives it: no separator, no
+ * NUL, not empty, `.` or `..`. Looser than `isSafeSegment` (spaces, brackets
+ * and accents are fine), since this is for names already on disk, not ids.
+ */
+export function isPlainName(name: unknown): name is string {
+  return typeof name === "string" && name !== "" && name !== "." && name !== ".." && !/[\\/\0]/.test(name);
+}
+
+/**
+ * `dir/name` for a `name` read from a listing of `dir`, refused unless it is
+ * a plain name and the result sits strictly inside `dir`.
+ */
+export function resolveEntry(dir: string, name: string): string {
+  if (!isPlainName(name)) throw new ModelError(`'${name}' is not a valid file name.`);
+  const base = resolve(dir);
+  const full = resolve(base, name);
+  const rel = relative(base, full);
+  if (rel === "" || rel.startsWith("..") || isAbsolute(rel)) {
+    throw new ModelError(`'${name}' is not a valid file name.`);
+  }
+  return full;
+}
+
+/**
+ * A folder the user picked: a `checkLocalPath` path that is a directory. With
+ * `mayNotExist`, a path that does not exist yet passes too (a folder about to
+ * be created), but an existing file never does.
+ */
+export function checkLocalDir(path: string, opts: { mayNotExist?: boolean; what?: string } = {}): string {
+  const full = checkLocalPath(path);
+  const what = opts.what ?? "folder";
+  let isDir: boolean | null;
+  try {
+    isDir = statSync(full).isDirectory();
+  } catch {
+    isDir = null;
+  }
+  if (isDir === false || (isDir === null && !opts.mayNotExist)) {
+    throw new ModelError(`'${path}' is not a ${what} this server can read.`);
+  }
+  return full;
+}
+
+const MB = 1024 * 1024;
+
+/** What each file of an imported trained voice may be. RVC models and
+ *  Applio indexes run to hundreds of MB. */
+export const TRAINED_VOICE_IMPORT = {
+  model: { what: "model", exts: [".pth"], maxBytes: 2048 * MB },
+  index: { what: "index", exts: [".index"], maxBytes: 4096 * MB },
+  portrait: { what: "portrait", exts: [".jpg", ".jpeg", ".png", ".webp"], maxBytes: 25 * MB },
+  demo: { what: "demo", exts: [".mp3", ".wav", ".ogg", ".m4a"], maxBytes: 250 * MB },
+} as const satisfies Record<string, ImportKind>;
+
+/** One training take from a folder: a WAV, read whole, so capped like an
+ *  upload (`MAX_TRAINING_UPLOAD_BYTES` in routes/training.ts). */
+export const TRAINING_TAKE: ImportKind = { what: "take", exts: [".wav"], maxBytes: 1024 * MB };

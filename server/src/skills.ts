@@ -14,9 +14,10 @@
 
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { checkLocalDir, resolveInside } from "./safePath.js";
 import type { SkillInfo, SkillInstallResult, SkillTarget } from "./schemas.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -136,7 +137,15 @@ export function resolveTarget(target: string, path?: string | null, home?: strin
   const base = home ?? homedir();
   if (target === "dir") {
     if (!path) throw new Error("target 'dir' needs a path");
-    return path.startsWith("~") ? join(base, path.slice(1)) : resolve(path);
+    // A folder the caller picked, so it may be anywhere; checkLocalDir
+    // refuses `..` segments, NUL bytes, network and relative paths, and a
+    // path that is a file. It need not exist yet: install creates it.
+    // `~` is expanded by plain concatenation, not `join`, so a `~/../x` still
+    // carries its `..` into the check instead of having it normalised away.
+    const trimmed = path.trim();
+    const rest = trimmed.slice(1);
+    const expanded = !trimmed.startsWith("~") ? trimmed : !rest || /^[\\/]/.test(rest) ? base + rest : `${base}${sep}${rest}`;
+    return checkLocalDir(expanded, { mayNotExist: true, what: "folder" });
   }
   for (const t of TARGETS) {
     if (t.id === target) return join(base, ...t.relative.split("/"));
@@ -162,7 +171,9 @@ export function install(
     const name = skillName(dir);
     const dirName = dir.split(/[\\/]/).pop()!;
     if (wanted && !wanted.has(name) && !wanted.has(dirName)) continue;
-    const dest = join(destRoot, name);
+    // `name` comes from the bundled SKILL.md, but it is joined under a folder
+    // this call then deletes from: keep it to one name inside that folder.
+    const dest = resolveInside(destRoot, name, "skill name");
     rmSync(dest, { recursive: true, force: true });
     cpSync(dir, dest, {
       recursive: true,

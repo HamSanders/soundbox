@@ -15,6 +15,7 @@ to follow [Semantic Versioning](https://semver.org/).
 ### Security
 
 - **Audiobook find and replace refuses runaway patterns.** In regex mode, back-references and a repeated group that itself repeats (such as `(a+)+`) are turned down, and patterns are capped at 200 characters (plain text at 1,000). URL import now connects only to the exact address it checked, so a host name can't switch to a private address between the check and the connection.
+- **Hardened how Mirli starts audio.cpp and other helper programs.** The program to run is now always the resolved binary, never anything from a request. Lyrics, track names and seeds reach it only as literal arguments. Release tags are checked again where they become install paths. On Windows, `MIRLI_AUDIOCPP_BIN` pointing at a `.bat` or `.cmd` file is refused with a clear message; point it at the `.exe`.
 
 ## [0.8.0] - 2026-12-05
 

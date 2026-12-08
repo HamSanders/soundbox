@@ -26,7 +26,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, delimiter, join, sep } from "node:path";
+import { basename, delimiter, dirname, join, sep } from "node:path";
 
 import { defaultDataDir, getConfig } from "../config.js";
 import { DownloadError, downloadToFile } from "../download.js";
@@ -37,7 +37,9 @@ import {
   type Release,
   type ReleaseAsset,
 } from "./releaseInstall.js";
+import { checkArgs, checkExecutable } from "../childProcess.js";
 import { envVar } from "../env.js";
+import { isWithin } from "../pathGuards.js";
 import {
   UNKNOWN_VERSION,
   VERSION_FLAG_SINCE,
@@ -120,8 +122,23 @@ function installRoot(): string {
   return join(root, "bin", "audiocpp");
 }
 
-function versionDir(version: string): string {
-  return join(installRoot(), version);
+/**
+ * The directory a managed version lives in. `version` is a release tag that
+ * came back from GitHub, or a name read from `active.json` or the install
+ * root, so it is checked here, where it becomes a path, as well as where it
+ * came in: a plain directory name, and a path that stays inside the root.
+ * Exported for tests.
+ */
+export function versionDir(version: string): string {
+  const root = installRoot();
+  if (!isVersionDirName(version)) {
+    throw new InstallError(`'${version}' is not a usable audio.cpp version directory name.`);
+  }
+  const dir = join(root, version);
+  if (!isWithin(dir, root) || dirname(dir) !== root) {
+    throw new InstallError(`audio.cpp version '${version}' would install outside ${root}.`);
+  }
+  return dir;
 }
 
 async function isFile(path: string): Promise<boolean> {
@@ -208,6 +225,8 @@ export async function installedVersions(): Promise<string[]> {
   for (const entry of entries) {
     // A dot name is an install still being unpacked (see install()).
     if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
+    // Never a name versionDir() would refuse: those were not installed here.
+    if (!isVersionDirName(entry.name)) continue;
     const dir = join(root, entry.name);
     if (!(await isFile(join(dir, BINARY_NAME)))) continue;
     dirs.push({ name: entry.name, mtime: (await stat(dir)).mtimeMs });
@@ -284,7 +303,7 @@ export async function runtimeVersion(binary: string): Promise<RuntimeVersion> {
 }
 
 async function probeVersion(binary: string): Promise<RuntimeVersion> {
-  const { code, output } = await runCapture(binary, ["--version"], 15_000);
+  const { code, output } = await runCapture(dirname(binary), basename(binary), ["--version"], 15_000);
   const reported = code === 0 ? parseVersionOutput(output) : null;
   if (reported) return { version: reported, older_than: null };
   const tag = isManagedPath(binary) ? normalizeVersion(basename(join(binary, ".."))) : null;
@@ -293,14 +312,37 @@ async function probeVersion(binary: string): Promise<RuntimeVersion> {
   return UNKNOWN_VERSION;
 }
 
-/** Run a short command and collect stdout and stderr together. Never throws:
- *  a binary that will not start is an answer here (code -1). */
-function runCapture(cmd: string, args: string[], timeoutMs: number): Promise<{ code: number; output: string }> {
+/**
+ * Run the program `name` that sits in `dir`, from `dir`, and collect stdout
+ * and stderr together. Never throws: a binary that will not start is an
+ * answer here (code -1).
+ *
+ * The program is named relative to its own directory (`./audiocpp_cli`), with
+ * that directory as the working directory, which is where these binaries
+ * always ran from. So the program is one of the fixed binary names, and a
+ * release tag from GitHub only ever picks the directory, after versionDir()
+ * has checked it. No shell is involved. Exported for tests.
+ */
+export function runCapture(
+  dir: string,
+  name: string,
+  args: readonly string[],
+  timeoutMs: number,
+): Promise<{ code: number; output: string }> {
   return new Promise((resolve) => {
     let output = "";
     let child: ReturnType<typeof spawn>;
     try {
-      child = spawn(cmd, args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"], cwd: join(cmd, "..") });
+      if (name !== basename(name) || name === "." || name === "..") {
+        throw new Error(`'${name}' is not a plain file name.`);
+      }
+      const program = checkExecutable(`.${sep}${name}`);
+      child = spawn(program, checkArgs(args), {
+        shell: false,
+        windowsHide: true,
+        stdio: ["ignore", "pipe", "pipe"],
+        cwd: dir,
+      });
     } catch (exc) {
       resolve({ code: -1, output: String(exc) });
       return;
@@ -946,14 +988,14 @@ const SERVER_BINARY_NAME = process.platform === "win32" ? "audiocpp_server.exe" 
  * flag with "missing required --model", which still proves it runs.
  */
 export async function verifyRuntime(dir: string): Promise<string | null> {
-  const cli = await runCapture(join(dir, BINARY_NAME), ["--version"], 60_000);
+  const cli = await runCapture(dir, BINARY_NAME, ["--version"], 60_000);
   if (cli.code !== 0) {
     if (predatesVersionFlag(cli.output)) return null;
     return describeExit(BINARY_NAME, cli);
   }
   const server = join(dir, SERVER_BINARY_NAME);
   if (await isFile(server)) {
-    const res = await runCapture(server, ["--version"], 60_000);
+    const res = await runCapture(dir, SERVER_BINARY_NAME, ["--version"], 60_000);
     if (res.code !== 0) return describeExit(SERVER_BINARY_NAME, res);
   }
   return null;

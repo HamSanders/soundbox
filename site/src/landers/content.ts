@@ -58,11 +58,11 @@ export const LANDERS: Lander[] = [
   {
     slug: "elevenlabs",
     path: "alternatives/elevenlabs",
-    seoTitle: "A free, local ElevenLabs alternative | Mirli",
+    seoTitle: "Free Open-Source ElevenLabs Alternative, Runs Locally | Mirli",
     seoDescription:
       "Sound effects, speech and voice cloning from open-weight models on your own machine. No account, no credits, works offline. MIT licensed.",
     eyebrow: "Alternatives · ElevenLabs",
-    headline: "A free, local alternative to ElevenLabs",
+    headline: "A free, open-source alternative to ElevenLabs",
     lede: "Describe a sound and get a WAV. Read a script in a cloned voice. Everything runs on your own GPU, so there is no account, no credits and nothing to upload.",
     hero: "chip-ambience",
     shot: {
@@ -113,11 +113,11 @@ export const LANDERS: Lander[] = [
   {
     slug: "suno",
     path: "alternatives/suno",
-    seoTitle: "A free, local Suno alternative | Mirli",
+    seoTitle: "Open-Source Suno Alternative You Can Run Offline | Mirli",
     seoDescription:
       "Make instrumentals and songs with lyrics from open-weight music models on your own GPU. No account, no credits, works offline. MIT licensed.",
     eyebrow: "Alternatives · Suno",
-    headline: "A free, local alternative to Suno",
+    headline: "A free, open-source alternative to Suno",
     lede: "Write a style prompt for an instrumental, or add a lyric sheet for a song. The models run on your own machine, so there is no account, no credit meter and no queue.",
     hero: "song-own-machine",
     shot: {

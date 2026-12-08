@@ -178,6 +178,10 @@ function SoundBody({
         title={`${title} sound effect, free download | Mirli`}
         description={`Free ${name.toLowerCase()} sound effect: "${excerpt(sound.prompt, 100)}". ${seconds(take.duration_s)} MP3${sound.loop ? ", seamless loop" : ""}${sound.takes.length > 1 ? `, ${sound.takes.length} takes` : ""}. Free for commercial use, no credit needed.`}
         path={path}
+        // One page per sound is thousands of near-identical pages on a young
+        // domain, so they stay out of the index (and the sitemap) for now and
+        // the category pages carry the search terms. Links are still followed.
+        noindex
         image={coverCard(cover)}
         imageAlt={`Cover art for Mirli's ${name.toLowerCase()} sounds`}
         jsonLd={[

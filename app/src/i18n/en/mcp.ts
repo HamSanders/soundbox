@@ -9,14 +9,14 @@
  */
 export default {
   seo: {
-    title: "MCP server for local sound generation | Mirli",
+    title: "MCP Server for Audio Generation: SFX, Music, Speech | Mirli",
     description:
       "Connect Claude Code, Claude Desktop, Cursor or any MCP client to Mirli in one line. Sound effects, music and speech are generated on your own GPU and returned as absolute file paths. No API key, no account, no per-generation billing.",
     imageAlt: "The one command that connects Claude Code to Mirli's MCP server",
   },
   hero: {
     eyebrow: "MCP server",
-    title: "Give your agent a sound studio",
+    title: "An MCP server for audio generation",
     lede: "Sound effects, music and speech, generated on your own machine and handed back as file paths your agent can use. One line connects Claude, Cursor, VS Code, Codex or any MCP client.",
     /** The ticks under the lede. */
     facts: {

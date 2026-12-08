@@ -43,6 +43,8 @@ export interface SeoHeadProps {
    */
   image?: string;
   imageAlt?: string;
+  /** Keep the page out of search indexes. Only the site emits it, as above. */
+  noindex?: boolean;
 }
 
 function upsertMeta(attr: "name" | "property", key: string, content: string) {

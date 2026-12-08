@@ -49,6 +49,11 @@ export interface SeoHeadProps {
   image?: string;
   /** Alt text for the share card. Defaults to the site line when `image` is the default. */
   imageAlt?: string;
+  /**
+   * Keep the page out of search results but let crawlers follow its links.
+   * plugins/sitemap.ts also leaves such pages out of sitemap.xml.
+   */
+  noindex?: boolean;
   /** "website" unless this page is one article, which is to say a post. */
   type?: "website" | "article";
   /** Set on a blog post. Dates are YYYY-MM-DD. */
@@ -69,6 +74,7 @@ export function SeoHead({
   imageAlt,
   type = "website",
   article,
+  noindex = false,
 }: SeoHeadProps) {
   // Origin + deploy base + path, with the trailing slash the host serves the
   // page at (a slashless canonical points at a 301); empty without
@@ -89,6 +95,7 @@ export function SeoHead({
     <Head>
       <title>{title}</title>
       <meta name="description" content={description} />
+      {noindex && <meta name="robots" content="noindex,follow" />}
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content={type} />

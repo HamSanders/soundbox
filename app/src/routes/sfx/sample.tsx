@@ -116,6 +116,10 @@ function SampleBody({
         title={`${sample.title} sound effect | Mirli`}
         description={`${sample.title} sound effect: "${excerpt(sample.prompt, 90)}"${modelName ? `. Generated with ${modelName}` : ""}. Download the MP3, or make your own variation with Mirli, a free AI sound effects generator.`}
         path={`/sfx/${category.slug}/${sample.slug}`}
+        // One page per sound is thousands of near-identical pages on a young
+        // domain, so they stay out of the index (and the sitemap) for now and
+        // the category pages carry the search terms. Links are still followed.
+        noindex
         {...(category.coverImage
           ? {
               image: coverCard(category.coverImage),

@@ -16,7 +16,7 @@
  * and Bing Webmaster Tools until the site has a domain of its own.
  */
 
-import { readdirSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 function escapeXml(value: string): string {
@@ -36,6 +36,11 @@ function pageDirs(dir: string, rel = ""): string[] {
   return out;
 }
 
+/** A page that asks not to be indexed has no place in the sitemap. */
+function isNoindex(file: string): boolean {
+  return /<meta[^>]+name="robots"[^>]+content="[^"]*noindex/i.test(readFileSync(file, "utf8"));
+}
+
 /**
  * Write `<dir>/sitemap.xml`. `origin` is e.g. "https://hamsanders.github.io" and
  * `base` the build's base ("/" or "/soundbox/"). Without an origin it writes
@@ -48,6 +53,7 @@ export function writeSitemap(dir: string, origin: string, base: string): number 
   }
   const root = `${origin.replace(/\/+$/, "")}${base}`;
   const urls = pageDirs(dir)
+    .filter((rel) => !isNoindex(path.join(dir, rel, "index.html")))
     .sort((a, b) => (a.length === b.length ? a.localeCompare(b) : a.length - b.length))
     .map((rel) => `  <url><loc>${escapeXml(`${root}${rel}`)}</loc></url>`);
   writeFileSync(

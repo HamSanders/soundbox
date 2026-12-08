@@ -760,8 +760,8 @@ export function WelcomePage() {
       <main id="main">
         <Hero />
 
-        <ForAgents />
         <WhatItMakes />
+        <ForAgents />
         <Studio />
         <Audiobooks />
         <Compare />

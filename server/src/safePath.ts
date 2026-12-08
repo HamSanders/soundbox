@@ -5,7 +5,7 @@
  */
 
 import { statSync } from "node:fs";
-import { extname, isAbsolute, relative, resolve, sep } from "node:path";
+import { extname, isAbsolute, posix, relative, resolve, sep, win32 } from "node:path";
 
 import { ModelError } from "./errors.js";
 import { isUncPath } from "./pathGuards.js";
@@ -37,24 +37,63 @@ export function resolveInside(root: string, name: string, what = "name"): string
   return full;
 }
 
+/** Whether any segment of `raw` is `..`, also once percent-decoded. */
+function hasDotDotSegment(raw: string): boolean {
+  return raw.split(/[\\/]+/).some((seg) => {
+    if (seg === "..") return true;
+    try {
+      return decodeURIComponent(seg).split(/[\\/]+/).includes("..");
+    } catch {
+      return false;
+    }
+  });
+}
+
 /**
- * A file on this machine the user chose to import: an absolute local path
- * (no network share, no NUL) to a regular file with one of `exts`. Returns
- * the resolved path. Reading a file the user named is the point of an
- * import, so this cannot confine it to a folder; it pins down what kind of
- * file it may be.
+ * A full local path the user typed or picked: absolute, not a network share
+ * (see `isUncPath`), no `..` segment (plain or percent-encoded) and no NUL.
+ * Returns it resolved. Nothing touches the filesystem before these checks.
  */
-export function importSourceFile(path: string, exts: readonly string[], what: string): string {
-  if (!path || path.includes("\0")) throw new ModelError(`The ${what} path is not valid.`);
-  if (isUncPath(path)) throw new ModelError("Network paths aren't supported. Copy the file to this computer first.");
-  const full = resolve(path);
-  if (!exts.includes(extname(full).toLowerCase())) throw new ModelError(`The ${what} has to be ${exts.join(" or ")}.`);
-  let isFile = false;
-  try {
-    isFile = statSync(full).isFile();
-  } catch {
-    isFile = false;
+export function checkLocalPath(input: string, platform: NodeJS.Platform = process.platform): string {
+  const raw = typeof input === "string" ? input.trim() : "";
+  if (!raw) throw new ModelError("The path is empty.");
+  if (raw.includes("\0")) throw new ModelError("The path contains a NUL byte.");
+  if (isUncPath(raw, platform)) throw new ModelError("Network paths aren't supported. Copy the file to this computer first.");
+  if (hasDotDotSegment(raw)) throw new ModelError(`'${raw}' contains '..'. Give the full path instead.`);
+  const absolute = platform === "win32" ? win32.isAbsolute(raw) : posix.isAbsolute(raw);
+  if (!absolute) throw new ModelError(`'${raw}' is not a full path.`);
+  return resolve(raw);
+}
+
+/** What one import slot accepts: its file types and largest size. */
+export interface ImportKind {
+  what: string;
+  exts: readonly string[];
+  maxBytes: number;
+}
+
+/**
+ * A file on this machine the user chose to import: a `checkLocalPath` path
+ * to a regular file (not a folder or device) of one of `kind.exts`, no
+ * bigger than `kind.maxBytes`. Returns the resolved path. Reading a file the
+ * user named is the point of an import, so this cannot confine it to one
+ * folder; it pins down what the file may be.
+ */
+export function importSourceFile(path: string, kind: ImportKind): string {
+  const full = checkLocalPath(path);
+  if (!kind.exts.includes(extname(full).toLowerCase())) {
+    throw new ModelError(`The ${kind.what} has to be ${kind.exts.join(" or ")}.`);
   }
-  if (!isFile) throw new ModelError(`'${path}' is not a file this server can read.`);
+  let size: number | null = null;
+  try {
+    const st = statSync(full);
+    if (st.isFile()) size = st.size;
+  } catch {
+    size = null;
+  }
+  if (size === null) throw new ModelError(`'${path}' is not a file this server can read.`);
+  if (size > kind.maxBytes) {
+    throw new ModelError(`The ${kind.what} is larger than ${Math.round(kind.maxBytes / 1024 / 1024)} MB.`);
+  }
   return full;
 }

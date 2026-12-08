@@ -108,7 +108,7 @@ import { imageModelSpec } from "./image/catalog.js";
 import type { EnhanceCategory, EnhanceResult, ModelContext } from "./llm/enhance.js";
 import { getLogger } from "./logging.js";
 import { isUncPath, isWithin, samePath } from "./pathGuards.js";
-import { importSourceFile, resolveInside } from "./safePath.js";
+import { importSourceFile, resolveInside, type ImportKind } from "./safePath.js";
 import type {
   ModelSelfTest,
   AudioCppCatalogEntry,
@@ -364,9 +364,13 @@ function openDatabase(path: string, prune: boolean): Database {
 }
 
 /** The ids `randomUUID()` mints for voices. */
-/** What a trained voice's portrait and demo song may be (routes/training.ts offers the same). */
-const IMPORT_PORTRAIT_EXTS = [".jpg", ".jpeg", ".png", ".webp"];
-const IMPORT_DEMO_EXTS = [".mp3", ".wav", ".ogg", ".m4a"];
+/** What each file of an imported trained voice may be (routes/training.ts
+ *  offers the same types). RVC models and Applio indexes run to hundreds of MB. */
+const MB = 1024 * 1024;
+const IMPORT_MODEL: ImportKind = { what: "model", exts: [".pth"], maxBytes: 2048 * MB };
+const IMPORT_INDEX: ImportKind = { what: "index", exts: [".index"], maxBytes: 4096 * MB };
+const IMPORT_PORTRAIT: ImportKind = { what: "portrait", exts: [".jpg", ".jpeg", ".png", ".webp"], maxBytes: 25 * MB };
+const IMPORT_DEMO: ImportKind = { what: "demo", exts: [".mp3", ".wav", ".ogg", ".m4a"], maxBytes: 250 * MB };
 const VOICE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** The model every trained singing voice converts through. */
@@ -3360,10 +3364,10 @@ export class MirliService {
     if (voice.trained.status === "training") throw new ModelError(`'${voice.name}' is training. Wait for it, then import.`);
     const dir = this.trainedVoiceDir(voice.id);
     // The route checks these too; the service does not trust its caller.
-    const model = importSourceFile(files.model, [".pth"], "model");
-    const index = files.index ? importSourceFile(files.index, [".index"], "index") : null;
-    const portrait = files.portrait ? importSourceFile(files.portrait, IMPORT_PORTRAIT_EXTS, "portrait") : null;
-    const demo = files.demo ? importSourceFile(files.demo, IMPORT_DEMO_EXTS, "demo") : null;
+    const model = importSourceFile(files.model, IMPORT_MODEL);
+    const index = files.index ? importSourceFile(files.index, IMPORT_INDEX) : null;
+    const portrait = files.portrait ? importSourceFile(files.portrait, IMPORT_PORTRAIT) : null;
+    const demo = files.demo ? importSourceFile(files.demo, IMPORT_DEMO) : null;
     mkdirSync(dir, { recursive: true });
     await copyFile(model, join(dir, "model.pth"));
     await rm(join(dir, "model.index"), { force: true });

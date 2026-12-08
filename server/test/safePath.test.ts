@@ -14,7 +14,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.js";
 import { Config } from "../src/config.js";
 import { ModelError } from "../src/errors.js";
-import { importSourceFile, isSafeSegment, resolveInside } from "../src/safePath.js";
+import { checkLocalPath, importSourceFile, isSafeSegment, resolveInside } from "../src/safePath.js";
+import type { ImportKind } from "../src/safePath.js";
+
+const PTH: ImportKind = { what: "model", exts: [".pth"], maxBytes: 1024 };
 
 const TRAVERSALS = [
   "..",
@@ -66,19 +69,40 @@ describe("importSourceFile", () => {
   afterAll(() => rm(dir, { recursive: true, force: true }));
 
   it("accepts a local file with an allowed extension", () => {
-    expect(importSourceFile(join(dir, "voice.pth"), [".pth"], "model")).toBe(join(dir, "voice.pth"));
+    expect(importSourceFile(join(dir, "voice.pth"), PTH)).toBe(join(dir, "voice.pth"));
   });
 
   it("refuses the wrong kind of file, folders, missing files and NUL", () => {
-    expect(() => importSourceFile(join(dir, "notes.txt"), [".pth"], "model")).toThrow(/has to be .pth/);
-    expect(() => importSourceFile(join(dir, "folder.pth"), [".pth"], "model")).toThrow(/not a file/);
-    expect(() => importSourceFile(join(dir, "missing.pth"), [".pth"], "model")).toThrow(/not a file/);
-    expect(() => importSourceFile(`${join(dir, "voice.pth")}\0.pth`, [".pth"], "model")).toThrow(ModelError);
-    expect(() => importSourceFile("", [".pth"], "model")).toThrow(ModelError);
+    expect(() => importSourceFile(join(dir, "notes.txt"), PTH)).toThrow(/has to be .pth/);
+    expect(() => importSourceFile(join(dir, "folder.pth"), PTH)).toThrow(/not a file/);
+    expect(() => importSourceFile(join(dir, "missing.pth"), PTH)).toThrow(/not a file/);
+    expect(() => importSourceFile(`${join(dir, "voice.pth")}\0.pth`, PTH)).toThrow(ModelError);
+    expect(() => importSourceFile("", PTH)).toThrow(ModelError);
+  });
+
+  it("refuses a file over the size cap", () => {
+    writeFileSync(join(dir, "big.pth"), Buffer.alloc(2048));
+    expect(() => importSourceFile(join(dir, "big.pth"), PTH)).toThrow(/larger than/);
+  });
+
+  it("refuses relative paths and '..' segments, plain or encoded, before touching the disk", () => {
+    expect(() => importSourceFile("voice.pth", PTH)).toThrow(/not a full path/);
+    expect(() => importSourceFile(`${dir}/../x/voice.pth`, PTH)).toThrow(/contains '..'/);
+    expect(() => importSourceFile(`${dir}/%2e%2e/voice.pth`, PTH)).toThrow(/contains '..'/);
+    expect(() => importSourceFile(`${dir}\\..\\voice.pth`, PTH)).toThrow(/contains '\.\.'/);
+  });
+
+  it("checkLocalPath refuses UNC paths on Windows and relative or traversing paths anywhere", () => {
+    expect(() => checkLocalPath("\\\\host\\share\\v.pth", "win32")).toThrow(/Network paths/);
+    expect(() => checkLocalPath("//host/share/v.pth", "win32")).toThrow(/Network paths/);
+    expect(() => checkLocalPath("C:\\models\\..\\..\\x.pth", "win32")).toThrow(/contains/);
+    expect(() => checkLocalPath("models/v.pth", "linux")).toThrow(/not a full path/);
+    expect(() => checkLocalPath("/home/u/%2E%2E/v.pth", "linux")).toThrow(/contains/);
+    expect(checkLocalPath(resolve(dir, "voice.pth"))).toBe(resolve(dir, "voice.pth"));
   });
 
   it.runIf(process.platform === "win32")("refuses network shares on Windows", () => {
-    expect(() => importSourceFile("\\\\host\\share\\voice.pth", [".pth"], "model")).toThrow(/Network paths/);
+    expect(() => importSourceFile("\\\\host\\share\\voice.pth", PTH)).toThrow(/Network paths/);
   });
 });
 

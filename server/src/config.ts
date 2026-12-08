@@ -21,8 +21,26 @@ import {
 } from "./profiles.js";
 import { type AudioEndpoint, withEndpointDefaults } from "./endpoints/types.js";
 import { envVar } from "./env.js";
+import { ModelError } from "./errors.js";
+import { checkLocalDir } from "./safePath.js";
 
 export const APP_NAME = "mirli";
+
+/**
+ * A `sounds_dir` someone asked for, validated and normalised: a full path on
+ * this machine with no `..` segments (plain or percent-encoded), NUL bytes or
+ * network share, and a folder (or nothing yet: it is created), never a file.
+ * The folder may be anywhere, since the point of the setting is a different
+ * drive. Throws `ModelError` (a 400 at the API) otherwise.
+ */
+export function checkSoundsDir(value: string): string {
+  try {
+    return checkLocalDir(value, { mayNotExist: true });
+  } catch (err) {
+    if (err instanceof ModelError) throw new ModelError(`That sounds folder can't be used: ${err.message}`);
+    throw err;
+  }
+}
 /** From server/package.json, which sits one level above both src/ and dist/,
  *  so the same relative path works under tsx, vitest and the built server. */
 export const VERSION: string = (
@@ -557,6 +575,13 @@ export class Config {
       // rather than stored, so settings.json never holds a blank path.
       if (key === "sounds_dir" && typeof value === "string" && !value.trim()) {
         this.settings.sounds_dir = null;
+        continue;
+      }
+      // Anywhere on this machine is fine, but only as a plain full path:
+      // stored normalised, so `Paths` and everything after it sees exactly
+      // the folder that was checked.
+      if (key === "sounds_dir" && typeof value === "string") {
+        this.settings.sounds_dir = checkSoundsDir(value);
         continue;
       }
       // Same convention, for the opposite reason: "" is how Settings' "Run

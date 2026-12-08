@@ -43,6 +43,7 @@ import {
   retryLine,
   TransferRate,
 } from "../download.js";
+import { checkArgs, checkExecutable } from "../childProcess.js";
 import { CancelledJob, ModelError, StreamUnsupported } from "../errors.js";
 import {
   DEFAULT_SUPPORTS,
@@ -1747,6 +1748,7 @@ export class AudioCppModel {
   }
 
   private async command(
+    binary: string,
     weights: string,
     out: string,
     prompt: string,
@@ -1760,8 +1762,6 @@ export class AudioCppModel {
     edit: EditSpec | null,
     extraOptions: Record<string, string> = {},
   ): Promise<string[]> {
-    const binary = await findBinary();
-    if (binary === null) throw new ModelError("audiocpp_cli disappeared mid-generation.");
     const s = this.spec;
     const route = edit ? s.edit_routes[edit.kind] : null;
     if (edit && !route) {
@@ -1954,10 +1954,14 @@ export class AudioCppModel {
     );
     if (served?.audio) return decodeAudio(served.audio);
 
+    const binary = await findBinary();
+    if (binary === null) throw new ModelError("audiocpp_cli disappeared mid-generation.");
+
     const tmp = await mkdtemp(join(tmpdir(), "soundbox-audiocpp-"));
     try {
       const out = join(tmp, "out.wav");
       const cmd = await this.command(
+        binary,
         weights,
         out,
         prompt,
@@ -1972,7 +1976,7 @@ export class AudioCppModel {
         options.requestOptions ?? {},
       );
       progress?.(0.05, "Starting audio.cpp");
-      const tail = await runChild(cmd, progress);
+      const tail = await runChild(binary, programArgs(binary, cmd), progress);
 
       if (!(await isFile(out))) {
         throw new ModelError(`audio.cpp finished but wrote no audio.\n\n${tail}`);
@@ -2253,7 +2257,7 @@ export class AudioCppModel {
       }
 
       progress?.(0.05, "Starting audio.cpp");
-      const tail = await runChild(cmd, progress);
+      const tail = await runChild(binary, programArgs(binary, cmd), progress);
       if (!(await isFile(out))) {
         throw new ModelError(`audio.cpp finished but wrote no audio.\n\n${tail}`);
       }
@@ -2353,7 +2357,7 @@ export class AudioCppModel {
       });
 
       progress?.(0.05, "Starting audio.cpp");
-      const tail = await runChild(cmd, progress);
+      const tail = await runChild(binary, programArgs(binary, cmd), progress);
       if (!(await isFile(out))) {
         throw new ModelError(`audio.cpp finished but wrote no audio.\n\n${tail}`);
       }
@@ -2430,7 +2434,7 @@ export class AudioCppModel {
         "--metrics",
       ];
       progress?.(0.05, "Starting audio.cpp");
-      const tail = await runChild(cmd, progress);
+      const tail = await runChild(binary, programArgs(binary, cmd), progress);
 
       const files = (await readdir(outDir)).filter((f) => f.toLowerCase().endsWith(".wav")).sort();
       if (!files.length) {
@@ -2467,7 +2471,8 @@ export class AudioCppModel {
       // Always the CPU: the GPU belongs to the speech model that just read the
       // line, and taking it would mean unloading that model and loading it back.
       await runChild(
-        [binary, "--task", "asr", "--family", this.spec.family, "--model", weights,
+        binary,
+        ["--task", "asr", "--family", this.spec.family, "--model", weights,
           "--backend", "cpu", "--audio", wavPath, "--text-out", textOut],
         undefined,
         timeoutS,
@@ -2521,7 +2526,7 @@ export class AudioCppModel {
       ];
       if (language) cmd.push("--language", language);
       progress?.(0.05, "Starting audio.cpp");
-      const tail = await runChild(cmd, progress);
+      const tail = await runChild(binary, programArgs(binary, cmd), progress);
       let text: string;
       try {
         text = await readFile(textOut, "utf8");
@@ -2555,11 +2560,26 @@ ${tail}`);
     if (weights === null) throw new ModelError("Download the weights first.");
     const binary = (await findBinary())!;
     return await runChild(
-      [binary, "--inspect", "--family", this.spec.family, "--model", weights],
+      binary,
+      ["--inspect", "--family", this.spec.family, "--model", weights],
       undefined,
       120,
     );
   }
+}
+
+/**
+ * The arguments of a command line the builders above return whole, minus the
+ * program. The program is passed to runChild() separately, from the binary
+ * findBinary() resolved, so nothing in a request can stand in for it.
+ *
+ * Exported for tests.
+ */
+export function programArgs(binary: string, cmd: readonly string[]): string[] {
+  if (cmd[0] !== binary) {
+    throw new ModelError("Internal error: an audio.cpp command line does not start with the binary.");
+  }
+  return cmd.slice(1);
 }
 
 /** How often the CLI watchdog checks for cancellation and the deadline. */
@@ -2585,7 +2605,8 @@ const CHILD_LINE_CAP = 64 * 1024;
  * Exported for tests.
  */
 export function runChild(
-  cmd: string[],
+  file: string,
+  args: readonly string[],
   progress?: ProgressFn,
   timeoutS: number = GENERATE_TIMEOUT_S,
 ): Promise<string> {
@@ -2593,8 +2614,22 @@ export function runChild(
   const deadline = Date.now() + timeoutS * 1000;
   const recent: string[] = [];
 
+  // Checked before the promise, so a bad program or argument is a plain
+  // rejection rather than a child that never starts.
+  let program: string;
+  let argv: string[];
+  try {
+    program = checkExecutable(file);
+    argv = checkArgs(args);
+  } catch (exc) {
+    return Promise.reject(new ModelError(String((exc as Error).message)));
+  }
+
   return new Promise<string>((resolve, reject) => {
-    const child = spawn(cmd[0]!, cmd.slice(1), {
+    // No shell: `program` is the binary findBinary() resolved, and every
+    // request value is one literal entry of `argv`.
+    const child = spawn(program, argv, {
+      shell: false,
       windowsHide: true, // keeps a console window from flashing up per generation
       stdio: ["ignore", "pipe", "pipe"],
       env: withEspeakEnv(),

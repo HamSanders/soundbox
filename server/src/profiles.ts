@@ -69,13 +69,29 @@ const DEFAULT_RECORD: ProfileRecord = {
  * punctuation, or entirely non-Latin) falls back to a stable "profile"
  * stem, which `uniqueId` then numbers.
  */
+const SLUG_MAX = 40;
+const SLUG_INPUT_MAX = 1000;
+
 export function slugify(name: string): string {
-  const slug = name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
+  // Built in one linear pass (no regex): runs of anything outside [a-z0-9]
+  // collapse to a single dash, with none at either end. The input is capped
+  // first, since only the first 40 characters of the slug survive anyway.
+  const lower = name.slice(0, SLUG_INPUT_MAX).toLowerCase();
+  let slug = "";
+  let gap = false;
+  for (const ch of lower) {
+    const keep = (ch >= "a" && ch <= "z") || (ch >= "0" && ch <= "9");
+    if (!keep) {
+      gap = slug.length > 0;
+      continue;
+    }
+    if (gap) slug += "-";
+    gap = false;
+    slug += ch;
+    if (slug.length >= SLUG_MAX) break;
+  }
+  slug = slug.slice(0, SLUG_MAX);
+  if (slug.endsWith("-")) slug = slug.slice(0, -1);
   return slug || "profile";
 }
 

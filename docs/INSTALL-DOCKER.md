@@ -34,7 +34,7 @@ Prebuilt images are amd64 only. On arm64, follow
 3. Download a model from the **Models** page, or from the command line:
 
    ```bash
-   docker compose exec soundbox soundbox pull audiocpp-stable-audio-3-sfx
+   docker compose exec soundbox mirli pull audiocpp-stable-audio-3-sfx
    ```
 
 The container keeps its data in two volumes, described in the

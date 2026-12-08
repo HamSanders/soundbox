@@ -20,7 +20,7 @@ import {
 
 const tools: AgentTool[] = [
   {
-    name: "soundbox.set_character_voice",
+    name: "mirli.set_character_voice",
     description: "Give a character a voice. More words here.",
     inputSchema: {
       properties: { book_id: {}, character: {}, voice_id: {}, model_id: {}, create: { type: "boolean" } },
@@ -28,12 +28,12 @@ const tools: AgentTool[] = [
     },
   },
   {
-    name: "soundbox.render_audiobook",
+    name: "mirli.render_audiobook",
     description: "Voice a book or chapter.",
     inputSchema: { properties: { book_id: {}, chapter_id: {}, paragraph_ids: {}, overwrite: {} }, required: ["book_id"] },
   },
   {
-    name: "soundbox.add_bed",
+    name: "mirli.add_bed",
     description: "Put a bed under a chapter.",
     inputSchema: {
       properties: {
@@ -49,36 +49,36 @@ const tools: AgentTool[] = [
     },
   },
   {
-    name: "soundbox.update_line",
+    name: "mirli.update_line",
     description: "Change a line.",
     inputSchema: { properties: { line_id: {}, text: {}, muted: { type: "boolean" } }, required: ["line_id"] },
   },
   {
-    name: "soundbox.delete_line",
+    name: "mirli.delete_line",
     description: "Delete a line.",
     inputSchema: { properties: { line_id: {} }, required: ["line_id"] },
   },
   {
-    name: "soundbox.get_audiobook",
+    name: "mirli.get_audiobook",
     description: "Read a book.",
     inputSchema: { properties: { book_id: {}, chapter_id: {} }, required: ["book_id"] },
   },  {
-    name: "soundbox.cast_paragraphs",
+    name: "mirli.cast_paragraphs",
     description: "Have a character read paragraphs.",
     inputSchema: { properties: { book_id: {}, paragraph_ids: {}, character: {} }, required: ["book_id", "paragraph_ids", "character"] },
   },
   {
-    name: "soundbox.split_paragraph",
+    name: "mirli.split_paragraph",
     description: "Split a paragraph.",
     inputSchema: { properties: { book_id: {}, paragraph_id: {}, before: {}, at: {} }, required: ["book_id", "paragraph_id"] },
   },
   {
-    name: "soundbox.edit_chapter",
+    name: "mirli.edit_chapter",
     description: "Change a chapter.",
     inputSchema: { properties: { book_id: {}, chapter_id: {}, title: {}, included: { type: "boolean" } }, required: ["book_id", "chapter_id"] },
   },
   {
-    name: "soundbox.add_chapter",
+    name: "mirli.add_chapter",
     description: "Add a chapter.",
     inputSchema: { properties: { book_id: {}, title: {}, position: {} }, required: ["book_id", "title"] },
   },
@@ -117,11 +117,11 @@ const ctx: AgentContext = {
 
 describe("riskOf", () => {
   it("reads without asking, and asks for everything else", () => {
-    expect(riskOf("soundbox.get_audiobook")).toBe("read");
-    expect(riskOf("soundbox.list_voices")).toBe("read");
-    expect(riskOf("soundbox.set_character_voice")).toBe("write");
-    expect(riskOf("soundbox.render_audiobook")).toBe("costly");
-    expect(riskOf("soundbox.delete_line")).toBe("destructive");
+    expect(riskOf("mirli.get_audiobook")).toBe("read");
+    expect(riskOf("mirli.list_voices")).toBe("read");
+    expect(riskOf("mirli.set_character_voice")).toBe("write");
+    expect(riskOf("mirli.render_audiobook")).toBe("costly");
+    expect(riskOf("mirli.delete_line")).toBe("destructive");
     // A tool added later asks first until someone classes it.
     expect(riskOf("soundbox.something_new")).toBe("write");
   });
@@ -155,13 +155,13 @@ describe("routing", () => {
 
   it("offers only casting when the request is about who reads paragraphs", () => {
     expect(toolsFor(tools, ["text", "voices"], "Mrs. Bennet reads the third paragraph").map((t) => t.name)).toEqual([
-      "soundbox.cast_paragraphs",
+      "mirli.cast_paragraphs",
     ]);
     expect(parseGroups("export", "Leave the Imprint chapter out of the export")).toEqual(["chapters"]);
   });
 
   it("offers only the routed tools", () => {
-    expect(toolsFor(tools, ["voicing"]).map((t) => t.name)).toEqual(["soundbox.render_audiobook"]);
+    expect(toolsFor(tools, ["voicing"]).map((t) => t.name)).toEqual(["mirli.render_audiobook"]);
     expect(toolsFor(tools, ["answer"])).toEqual([]);
   });
 });
@@ -170,7 +170,7 @@ describe("buildAgentMessages", () => {
   it("shows short names, headings, the routed tools and their key arguments only", () => {
     const msgs = buildAgentMessages("put rain under this chapter", [], tools, ctx, ["sound", "text"]);
     const system = msgs[0]!.content;
-    expect(system).toContain("soundbox.add_bed(book_id, chapter_id, kind?: music|ambience|sfx, prompt?): Put a bed under a chapter.");
+    expect(system).toContain("mirli.add_bed(book_id, chapter_id, kind?: music|ambience|sfx, prompt?): Put a bed under a chapter.");
     expect(system).not.toContain("mode?");
     expect(system).not.toContain("seed?");
     expect(system).not.toContain("set_character_voice");
@@ -214,10 +214,10 @@ describe("parseAgentPlan", () => {
 
   it("turns short names, bare numbers and voice names back into ids", () => {
     const p = plan([
-      { tool: "soundbox.set_character_voice", arguments: { book_id: "B", character: "narrator", voice_id: "V2" } },
+      { tool: "mirli.set_character_voice", arguments: { book_id: "B", character: "narrator", voice_id: "V2" } },
       { tool: "render_audiobook", arguments: { chapter_id: "c2" } },
-      { tool: "soundbox.update_line", arguments: { line_id: "3", text: "Quoth she." } },
-      { tool: "soundbox.set_character_voice", arguments: { book_id: "B", character: "Mr. Bennet", voice_id: "Mara" } },
+      { tool: "mirli.update_line", arguments: { line_id: "3", text: "Quoth she." } },
+      { tool: "mirli.set_character_voice", arguments: { book_id: "B", character: "Mr. Bennet", voice_id: "Mara" } },
     ]);
     expect(p.dropped).toEqual([]);
     expect(p.calls.map((c) => c.arguments)).toEqual([
@@ -232,10 +232,10 @@ describe("parseAgentPlan", () => {
   it("drops placeholder optional arguments and coerces quoted booleans", () => {
     const p = plan([
       {
-        tool: "soundbox.add_bed",
+        tool: "mirli.add_bed",
         arguments: { book_id: "B", chapter_id: "C1", kind: "ambience", prompt: "quiet rain", seed: "none", mode: "", paragraph_id: null },
       },
-      { tool: "soundbox.update_line", arguments: { line_id: "P3", muted: "true" } },
+      { tool: "mirli.update_line", arguments: { line_id: "P3", muted: "true" } },
     ]);
     expect(p.calls[0]!.arguments).toEqual({ book_id: "book-uuid", chapter_id: "ch-1", kind: "ambience", prompt: "quiet rain" });
     expect(p.calls[1]!.arguments).toEqual({ line_id: "p-3", muted: true });
@@ -244,8 +244,8 @@ describe("parseAgentPlan", () => {
   it("adds a character the book lacks, and reads a voice given as the narrator as the narrator", () => {
     const p = plan(
       [
-        { tool: "soundbox.set_character_voice", arguments: { book_id: "B", character: "Lydia", voice_id: "V1" } },
-        { tool: "soundbox.set_character_voice", arguments: { book_id: "B", character: "Tobias", voice_id: "V2" } },
+        { tool: "mirli.set_character_voice", arguments: { book_id: "B", character: "Lydia", voice_id: "V1" } },
+        { tool: "mirli.set_character_voice", arguments: { book_id: "B", character: "Tobias", voice_id: "V2" } },
       ],
       "Lydia gets Mara, and I want Tobias to narrate",
     );
@@ -259,9 +259,9 @@ describe("parseAgentPlan", () => {
     const p = plan(
       [
         // The excerpt as shown, cut with "…".
-        { tool: "soundbox.update_line", arguments: { line_id: "P2", text: "It is a truth universally acknowledged, that a…" } },
+        { tool: "mirli.update_line", arguments: { line_id: "P2", text: "It is a truth universally acknowledged, that a…" } },
         // Four words in place of the whole paragraph.
-        { tool: "soundbox.update_line", arguments: { line_id: "P2", text: "It is a truth" } },
+        { tool: "mirli.update_line", arguments: { line_id: "P2", text: "It is a truth" } },
       ],
       "Fix the typo in the second paragraph: make it start with 'It is a truth'",
     );
@@ -272,7 +272,7 @@ describe("parseAgentPlan", () => {
     ]);
     // Asked for new wording outright, a short replacement is fine.
     const ok = plan(
-      [{ tool: "soundbox.update_line", arguments: { line_id: "P2", text: "Mr. Bennet said nothing." } }],
+      [{ tool: "mirli.update_line", arguments: { line_id: "P2", text: "Mr. Bennet said nothing." } }],
       "Change the second paragraph to say: Mr. Bennet said nothing.",
     );
     expect(ok.calls).toHaveLength(1);
@@ -281,13 +281,13 @@ describe("parseAgentPlan", () => {
   it("drops tools it wasn't offered, ids it wasn't shown, and missing arguments", () => {
     const p = plan([
       { tool: "soundbox.launch_rocket", arguments: {} },
-      { tool: "soundbox.set_character_voice", arguments: { book_id: "other-book", character: "x", voice_id: "V1" } },
-      { tool: "soundbox.set_character_voice", arguments: { book_id: "B", character: "x", voice_id: "V9" } },
-      { tool: "soundbox.set_character_voice", arguments: { book_id: "B", character: "x" } },
-      { tool: "soundbox.render_audiobook", arguments: { paragraph_ids: ["P1", "P9"] } },
-      { tool: "soundbox.delete_line", arguments: { line_id: "P2" } },
+      { tool: "mirli.set_character_voice", arguments: { book_id: "other-book", character: "x", voice_id: "V1" } },
+      { tool: "mirli.set_character_voice", arguments: { book_id: "B", character: "x", voice_id: "V9" } },
+      { tool: "mirli.set_character_voice", arguments: { book_id: "B", character: "x" } },
+      { tool: "mirli.render_audiobook", arguments: { paragraph_ids: ["P1", "P9"] } },
+      { tool: "mirli.delete_line", arguments: { line_id: "P2" } },
     ]);
-    expect(p.calls).toEqual([{ tool: "soundbox.delete_line", arguments: { line_id: "p-2" }, risk: "destructive" }]);
+    expect(p.calls).toEqual([{ tool: "mirli.delete_line", arguments: { line_id: "p-2" }, risk: "destructive" }]);
     expect(p.dropped.map((d) => d.reason)).toEqual([
       "not a tool offered for this request",
       "book_id other-book is not one shown to it",
@@ -299,40 +299,40 @@ describe("parseAgentPlan", () => {
 
   it("finds the chapter a request names by title, over the model's C number", () => {
     // In a book titled "I", "II", the model took "chapter II" for C2.
-    const p = plan([{ tool: "soundbox.edit_chapter", arguments: { book_id: "B", chapter_id: "C1", title: "The Second" } }], "Rename chapter II to The Second");
+    const p = plan([{ tool: "mirli.edit_chapter", arguments: { book_id: "B", chapter_id: "C1", title: "The Second" } }], "Rename chapter II to The Second");
     expect(p.calls[0]!.arguments.chapter_id).toBe("ch-2");
-    const v = plan([{ tool: "soundbox.edit_chapter", arguments: { book_id: "B", chapter_id: "II", title: "x" } }], "rename it");
+    const v = plan([{ tool: "mirli.edit_chapter", arguments: { book_id: "B", chapter_id: "II", title: "x" } }], "rename it");
     expect(v.calls[0]!.arguments.chapter_id).toBe("ch-2");
   });
 
   it("takes a paragraph from the request's ordinal when the model's isn't one, and resolves numbers", () => {
-    const p = plan([{ tool: "soundbox.cast_paragraphs", arguments: { book_id: "B", paragraph_ids: ["C2"], character: "Mr. Bennet" } }], "Mr. Bennet reads the third paragraph");
+    const p = plan([{ tool: "mirli.cast_paragraphs", arguments: { book_id: "B", paragraph_ids: ["C2"], character: "Mr. Bennet" } }], "Mr. Bennet reads the third paragraph");
     expect(p.calls[0]!.arguments.paragraph_ids).toEqual(["p-3"]);
-    const n = plan([{ tool: "soundbox.delete_line", arguments: { line_id: 2 } }]);
+    const n = plan([{ tool: "mirli.delete_line", arguments: { line_id: 2 } }]);
     expect(n.calls[0]!.arguments.line_id).toBe("p-2");
   });
 
   it("moves a split to the paragraph holding its words", () => {
-    const p = plan([{ tool: "soundbox.split_paragraph", arguments: { book_id: "B", paragraph_id: "P1", before: "that a single man" } }]);
+    const p = plan([{ tool: "mirli.split_paragraph", arguments: { book_id: "B", paragraph_id: "P1", before: "that a single man" } }]);
     expect(p.calls[0]!.arguments.paragraph_id).toBe("p-2");
   });
 
   it("drops an unasked included and a position past the end", () => {
-    const e = plan([{ tool: "soundbox.edit_chapter", arguments: { book_id: "B", chapter_id: "C1", title: "One", included: false } }], "rename the first chapter to One");
+    const e = plan([{ tool: "mirli.edit_chapter", arguments: { book_id: "B", chapter_id: "C1", title: "One", included: false } }], "rename the first chapter to One");
     expect(e.calls[0]!.arguments).not.toHaveProperty("included");
-    const left = plan([{ tool: "soundbox.edit_chapter", arguments: { book_id: "B", chapter_id: "C1", included: false } }], "leave chapter I out of the export");
+    const left = plan([{ tool: "mirli.edit_chapter", arguments: { book_id: "B", chapter_id: "C1", included: false } }], "leave chapter I out of the export");
     expect(left.calls[0]!.arguments.included).toBe(false);
-    const add = plan([{ tool: "soundbox.add_chapter", arguments: { book_id: "B", title: "Epilogue", position: 2252 } }]);
+    const add = plan([{ tool: "mirli.add_chapter", arguments: { book_id: "B", title: "Epilogue", position: 2252 } }]);
     expect(add.calls[0]!.arguments).not.toHaveProperty("position");
   });
 
   it("gives a voice's name, in a request about narrating, to the narrator when casting too", () => {
-    const p = plan([{ tool: "soundbox.cast_paragraphs", arguments: { book_id: "B", paragraph_ids: ["P3"], character: "Mara" } }], "The narrator reads the third paragraph");
+    const p = plan([{ tool: "mirli.cast_paragraphs", arguments: { book_id: "B", paragraph_ids: ["P3"], character: "Mara" } }], "The narrator reads the third paragraph");
     expect(p.calls[0]!.arguments.character).toBe("narrator");
   });
 
   it("never shows a reply that says the work is done over a card that waits", () => {
-    const p = plan([{ tool: "soundbox.delete_line", arguments: { line_id: "P1" } }], "", "The first paragraph has been deleted.");
+    const p = plan([{ tool: "mirli.delete_line", arguments: { line_id: "P1" } }], "", "The first paragraph has been deleted.");
     expect(p.reply).toBe("Here's what I'd do. Nothing changes until you accept.");
   });
 
@@ -342,6 +342,6 @@ describe("parseAgentPlan", () => {
   });
 
   it("writes a signature with the arguments worth showing", () => {
-    expect(signature(tools[1]!)).toBe("soundbox.render_audiobook(book_id, chapter_id?)");
+    expect(signature(tools[1]!)).toBe("mirli.render_audiobook(book_id, chapter_id?)");
   });
 });

@@ -155,4 +155,4 @@ trash again. This endpoint returns only the common errors.
 ## What's next
 
 - [Restore from the Trash](./LIBRARY.md#restore-from-the-trash) in the app.
-- [`soundbox.list_trash` and `soundbox.restore_from_trash`](./MCP-SOUNDS.md#soundboxlist_trash) for an agent.
+- [`mirli.list_trash` and `mirli.restore_from_trash`](./MCP-SOUNDS.md#soundboxlist_trash) for an agent.

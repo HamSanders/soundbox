@@ -3,7 +3,7 @@
  *
  * Shared by every "Download" on the site: the home page's hero button, its
  * platform picker and `/download`. The installer filenames carry the version
- * (`Soundbox_0.4.1_x64-setup.exe`), so nothing here hardcodes one. Pages
+ * (`Mirli_0.9.0_x64-setup.exe`; `Soundbox_…` up to 0.8.0), so nothing here hardcodes one. Pages
  * prerender with a link that always works (`/download`, or GitHub's
  * `releases/latest`), then `useInstallers` asks the GitHub API for the latest
  * release once per tab and swaps in the direct file links.

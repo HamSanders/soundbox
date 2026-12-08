@@ -39,7 +39,7 @@ export default {
   },
   path: {
     title: "What comes back is a path",
-    body: "Every result from <code>soundbox.generate</code> carries an absolute filesystem path to a WAV on your disk. The agent has no base64 to decode, no signed URL that expires, and no id to exchange for bytes in a second call. Its next step is ordinary shell work:",
+    body: "Every result from <code>mirli.generate</code> carries an absolute filesystem path to a WAV on your disk. The agent has no base64 to decode, no signed URL that expires, and no id to exchange for bytes in a second call. Its next step is ordinary shell work:",
     copy: "Copy the ffmpeg example",
     why: "This works because the agent and Mirli run on the same machine and share a filesystem.",
   },
@@ -72,7 +72,7 @@ export default {
       voices: {
         title: "Voices",
         intro:
-          "Spoken words take a separate path: soundbox.generate will not say them. speak is the one-off read. Put anything you want to keep and rework in a story.",
+          "Spoken words take a separate path: mirli.generate will not say them. speak is the one-off read. Put anything you want to keep and rework in a story.",
       },
       stories: {
         title: "Stories",

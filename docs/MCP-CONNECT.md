@@ -24,7 +24,7 @@ A generic `mcpServers` entry, as most clients read it:
 ```json title="mcp.json"
 {
   "mcpServers": {
-    "soundbox": {
+    "mirli": {
       "type": "http",
       "url": "http://127.0.0.1:17494/mcp"
     }
@@ -66,7 +66,7 @@ second copy of a model on the GPU, and its calls appear on the **Agents** page t
 ```json title="mcp.json"
 {
   "mcpServers": {
-    "soundbox": {
+    "mirli": {
       "command": "node",
       "args": ["<CHECKOUT>/server/dist/mcp/stdio.js"]
     }
@@ -80,7 +80,7 @@ for the running install.
 | Property | Behaviour |
 |---|---|
 | Build | The file exists only after `npm run build` (or `npm run build --workspace server`). A fresh clone does not have it |
-| Path | Absolute. `npx soundbox-mcp` fails because the package is private, and a bare `soundbox-mcp` fails because the bin is linked only into the checkout's own `node_modules/.bin`, which is not on the `PATH` an editor starts MCP servers with |
+| Path | Absolute. `npx mirli-mcp` fails because the package is private, and a bare `mirli-mcp` fails because the bin is linked only into the checkout's own `node_modules/.bin`, which is not on the `PATH` an editor starts MCP servers with |
 | Tools | Six: `generate`, `enhance_prompt`, `list_models`, `list_sounds`, `get_sound`, `delete_sound`. `separate`, speech, stories and the studio are HTTP only |
 | Results | A sound is the HTTP API's object, with a `file` URL such as `/files/<SOUND_ID>.wav` and no absolute path |
 
@@ -99,7 +99,7 @@ When the server is started with an access token, `/mcp` requires it like every o
 ```json title=".mcp.json"
 {
   "mcpServers": {
-    "soundbox": {
+    "mirli": {
       "type": "http",
       "url": "http://127.0.0.1:17494/mcp",
       "headers": {

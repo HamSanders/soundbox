@@ -139,7 +139,7 @@ dónde está el WAV.
 Abre Mirli y luego añádelo a tu cliente.
 
 ```bash
-claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp
+claude mcp add --transport http mirli http://127.0.0.1:17494/mcp
 ```
 
 Cursor y otros clientes MCP aceptan `{ "type": "http", "url": "http://127.0.0.1:17494/mcp" }`.
@@ -180,7 +180,7 @@ activados por defecto:
 VibeVoice 1.5B, MiDashengLM-Gen, HTDemucs 6-stem y Chatterbox Turbo también se
 han ejecutado de principio a fin; el resto se marca como no verificado hasta que
 alguien informe. Los 19 añadidos en octubre de 2026 necesitan audio.cpp 0.9.2 o
-posterior (`soundbox model install audiocpp` descarga la última versión).
+posterior (`mirli model install audiocpp` descarga la última versión).
 
 </details>
 

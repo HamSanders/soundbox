@@ -20,9 +20,9 @@
  *     `TangoFlux Base` and `AudioGen Medium` — Python-era models that are not in
  *     the audio.cpp catalog at all. A product shot naming models the /models page
  *     does not list is worse than no product shot.
- *   - The Agents page showed `uv run soundbox-mcp` as the stdio bridge command.
+ *   - The Agents page showed `uv run mirli-mcp` as the stdio bridge command.
  *     `uv` is Python tooling and had to go, but the fix is not `npx
- *     soundbox-mcp` either — `soundbox-mcp` is a private package, so npx
+ *     mirli-mcp` either — `mirli-mcp` is a private package, so npx
  *     cannot resolve it, and `npm install` only links the bin into the
  *     checkout's own `node_modules/.bin`, off any editor's spawn `PATH`. The
  *     real command is by absolute path — `node

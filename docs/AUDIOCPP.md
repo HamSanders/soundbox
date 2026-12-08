@@ -20,7 +20,7 @@ dependency, adapter or environment. See
 
 ## How Mirli picks a build
 
-`soundbox model install audiocpp` downloads the release asset for your OS
+`mirli model install audiocpp` downloads the release asset for your OS
 and GPU, then verifies and caches it like the other
 [engines](./INSTALL-ENGINES.md). It selects CUDA, Metal, Vulkan and CPU
 builds. It does not select AMD ROCm (HIP) builds; for those, see

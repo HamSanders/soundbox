@@ -1,5 +1,6 @@
 /**
- * The `soundbox` and `soundbox-mcp` bins have to exist before a build.
+ * The `mirli` and `mirli-mcp` bins (and their old names, `soundbox` and
+ * `soundbox-mcp`) have to exist before a build.
  *
  * npm links a bin only when its target is on disk at install time. Pointed at
  * `dist/`, which a fresh clone does not have, the first `npm install` linked
@@ -51,7 +52,7 @@ describe("bin launchers", () => {
     writeFileSync(join(dir, "dist", rel), source);
   };
 
-  it.each(["soundbox.js", "soundbox-mcp.js"])("%s says to build when dist is missing", (launcher) => {
+  it.each(["mirli.js", "mirli-mcp.js", "soundbox.js", "soundbox-mcp.js"])("%s says to build when dist is missing", (launcher) => {
     const r = run(launcher);
     expect(r.status).toBe(1);
     expect(r.stderr).toContain("npm run build");
@@ -76,5 +77,27 @@ describe("bin launchers", () => {
     const r = run("soundbox-mcp.js");
     expect(r.status).toBe(0);
     expect(r.stdout.trim()).toBe("bridge started");
+  });
+  it.each(["mirli.js", "soundbox.js"])("%s runs the built CLI with the caller's arguments", (launcher) => {
+    built("cli.js", "console.log(JSON.stringify(process.argv.slice(2)));");
+    const r = run(launcher, ["model", "list", "--json"]);
+    expect(r.status).toBe(0);
+    expect(JSON.parse(r.stdout)).toEqual(["model", "list", "--json"]);
+  });
+
+  it.each(["mirli-mcp.js", "soundbox-mcp.js"])("%s starts the bridge", (launcher) => {
+    built("mcp/stdio.js", "export async function main() { console.log('bridge started'); }");
+    const r = run(launcher);
+    expect(r.status).toBe(0);
+    expect(r.stdout.trim()).toBe("bridge started");
+  });
+});
+
+describe("old command names", () => {
+  it("installs mirli as the primary command and keeps soundbox as an alias", () => {
+    expect(bins.mirli).toBe("./bin/mirli.js");
+    expect(bins["mirli-mcp"]).toBe("./bin/mirli-mcp.js");
+    expect(bins.soundbox).toBe("./bin/soundbox.js");
+    expect(bins["soundbox-mcp"]).toBe("./bin/soundbox-mcp.js");
   });
 });

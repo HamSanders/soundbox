@@ -81,7 +81,7 @@ COPY server/package.json ./server/package.json
 COPY server/skills ./server/skills
 COPY LICENSE ./
 
-# `soundbox pull …`, `soundbox list` and friends from `docker exec`.
+# `mirli pull …`, `mirli list` and friends from `docker exec`.
 RUN printf '#!/bin/sh\nexec node /opt/soundbox/server/dist/cli.js "$@"\n' > /usr/local/bin/soundbox \
  && chmod +x /usr/local/bin/soundbox \
  && mkdir -p /data/models \

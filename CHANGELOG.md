@@ -6,6 +6,12 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **`mirli` is the command now.** The CLI installs as `mirli` and the stdio bridge as `mirli-mcp`; `soundbox` and `soundbox-mcp` still work as the same programs. The Docker image has both.
+- **MCP tools are `mirli.*`.** `mirli.generate`, `mirli.speak` and the rest. Calls to the old `soundbox.*` names still work, so existing agent setups and skills keep running, but only the new names are listed. The setup snippets on the Agents page and in the docs now name the server `mirli`, so new installs show up as `mcp__mirli__…` in Claude Code. If you allow-listed `mcp__soundbox__…` tools, add the new names.
+- **Installers are named `Mirli_<version>_…`.** For example `Mirli_0.9.0_x64-setup.exe`. The app still installs to the same folder and updates in place.
+
 ## [0.8.0] - 2026-12-05
 
 ### Added

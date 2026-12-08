@@ -97,7 +97,7 @@ function ModelBody({ model }: { model: ModelContent }) {
       other.spec.family !== model.spec.family,
   ).slice(0, 8);
 
-  const pullCommand = `soundbox pull ${model.catalogId}`;
+  const pullCommand = `mirli pull ${model.catalogId}`;
 
   return (
     <>
@@ -266,7 +266,7 @@ function ModelBody({ model }: { model: ModelContent }) {
             <CopyButton value={pullCommand} label="Copy command" />
           </div>
           <pre className="overflow-x-auto px-3 py-3 text-xs leading-relaxed">
-            <code className="font-mono">{`soundbox model install audiocpp\n${pullCommand}`}</code>
+            <code className="font-mono">{`mirli model install audiocpp\n${pullCommand}`}</code>
           </pre>
         </div>
         <ul className="text-muted-foreground mt-4 max-w-2xl list-disc space-y-2 pl-5 text-sm leading-relaxed">

@@ -168,7 +168,7 @@ function isManagedPath(path: string): boolean {
 
 /**
  * Env override, then the managed install, then PATH — same order
- * `audiocpp.ts`'s `findBinary()` uses, so an install via `soundbox model
+ * `audiocpp.ts`'s `findBinary()` uses, so an install via `mirli model
  * install llm` or a hand-set env var both work without restarting.
  */
 export async function findBinary(): Promise<string | null> {

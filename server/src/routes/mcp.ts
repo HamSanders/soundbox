@@ -64,7 +64,7 @@ export function registerMcp(
     });
   });
 
-  /** Used by the stdio bridge (`soundbox-mcp`) to report a call it is proxying,
+  /** Used by the stdio bridge (`mirli-mcp`) to report a call it is proxying,
    *  so it appears alongside HTTP calls on the Agents page. */
   app.post("/api/mcp/calls", async (request, reply) => {
     const call = mcpCallSchema.parse(request.body) as McpCall;

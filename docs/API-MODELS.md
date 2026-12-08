@@ -52,7 +52,7 @@ The model endpoints return this object:
 | `status` | Meaning |
 |---|---|
 | `not_installed` | No weights on disk |
-| `needs_runtime` | Weights downloaded, audio.cpp runtime missing. **Install runtime** on the Models page, `soundbox model install audiocpp` or [installing the runtime](./API-AUDIOCPP.md#install-the-audiocpp-runtime) fixes it; there is nothing to download again |
+| `needs_runtime` | Weights downloaded, audio.cpp runtime missing. **Install runtime** on the Models page, `mirli model install audiocpp` or [installing the runtime](./API-AUDIOCPP.md#install-the-audiocpp-runtime) fixes it; there is nothing to download again |
 | `incomplete` | Part of the weights is on disk, not enough to run. Downloading again fetches the rest |
 | `downloading` | A download job is running |
 | `installed` | Ready to load |

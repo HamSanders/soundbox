@@ -14,18 +14,18 @@ The skills under `server/skills/` are instruction files an agent reads to prompt
 
 | Target | Folder | Install from |
 |---|---|---|
-| Claude Code | `~/.claude/skills/` | `soundbox skills install`, or the **Agents** page |
-| Cursor | `~/.cursor/skills/` | `soundbox skills install --target cursor`, or the **Agents** page |
-| Codex | `~/.codex/skills/` | `soundbox skills install --target codex`, or the **Agents** page |
+| Claude Code | `~/.claude/skills/` | `mirli skills install`, or the **Agents** page |
+| Cursor | `~/.cursor/skills/` | `mirli skills install --target cursor`, or the **Agents** page |
+| Codex | `~/.codex/skills/` | `mirli skills install --target codex`, or the **Agents** page |
 
-The **Agents** page's **Install all skills** button calls `POST /api/mcp/skills/install`. `soundbox skills list`
+The **Agents** page's **Install all skills** button calls `POST /api/mcp/skills/install`. `mirli skills list`
 prints what is bundled and what is installed. An install overwrites earlier copies.
 
 The CLI commands, one per line:
 
 ```bash
-soundbox skills install
-soundbox skills install --target cursor
+mirli skills install
+mirli skills install --target cursor
 soundbox skills list
 ```
 

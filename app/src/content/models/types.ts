@@ -130,7 +130,7 @@ export interface ModelContent {
    *  URL should not carry it. */
   slug: string;
   /** The catalog id, which is what the CLI and API want. Shown on the page so
-   *  a reader can copy it straight into `soundbox pull`. */
+   *  a reader can copy it straight into `mirli pull`. */
   catalogId: string;
   name: string;
   vendor: string;

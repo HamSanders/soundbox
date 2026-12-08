@@ -7,26 +7,26 @@ export it. A book is a list of chapters, and each chapter is a story, so the [st
 
 | Tool | Description |
 |---|---|
-| [`soundbox.create_audiobook`](#soundboxcreate_audiobook) | Start an empty book |
-| [`soundbox.import_manuscript`](#soundboximport_manuscript) | Make a book from a file, text or web page |
-| [`soundbox.list_audiobooks`](#soundboxlist_audiobooks) | List books |
-| [`soundbox.get_audiobook`](#soundboxget_audiobook) | Read a book, and a chapter's paragraphs |
-| [`soundbox.delete_audiobook`](#soundboxdelete_audiobook) | Move a book to the trash |
-| [`soundbox.set_character_voice`](#soundboxset_character_voice) | Give a character, or the narrator, a voice |
-| [`soundbox.add_pronunciation`](#soundboxadd_pronunciation) | Say how a word is read |
-| [`soundbox.edit_paragraph`](#soundboxedit_paragraph) | Change one paragraph |
-| [`soundbox.cast_paragraphs`](#soundboxcast_paragraphs) | Give paragraphs to a character |
-| [`soundbox.lock_paragraphs`](#soundboxlock_paragraphs) | Lock or unlock paragraphs |
-| [`soundbox.split_paragraph`](#soundboxsplit_paragraph) | Split a paragraph in two |
-| [`soundbox.merge_paragraphs`](#soundboxmerge_paragraphs) | Join a paragraph with the next |
-| [`soundbox.find_replace`](#soundboxfind_replace) | Find and replace across a book |
-| [`soundbox.add_chapter`](#soundboxadd_chapter) | Add a chapter |
-| [`soundbox.edit_chapter`](#soundboxedit_chapter) | Rename, change the kind of, or exclude a chapter |
-| [`soundbox.move_chapter`](#soundboxmove_chapter) | Move a chapter |
-| [`soundbox.delete_chapter`](#soundboxdelete_chapter) | Delete a chapter for good |
-| [`soundbox.render_audiobook`](#soundboxrender_audiobook) | Voice a book, a chapter or paragraphs |
-| [`soundbox.add_bed`](#soundboxadd_bed) | Put music, ambience or a sound effect under a chapter |
-| [`soundbox.master_and_export_audiobook`](#soundboxmaster_and_export_audiobook) | Master and write the finished files |
+| [`mirli.create_audiobook`](#soundboxcreate_audiobook) | Start an empty book |
+| [`mirli.import_manuscript`](#soundboximport_manuscript) | Make a book from a file, text or web page |
+| [`mirli.list_audiobooks`](#soundboxlist_audiobooks) | List books |
+| [`mirli.get_audiobook`](#soundboxget_audiobook) | Read a book, and a chapter's paragraphs |
+| [`mirli.delete_audiobook`](#soundboxdelete_audiobook) | Move a book to the trash |
+| [`mirli.set_character_voice`](#soundboxset_character_voice) | Give a character, or the narrator, a voice |
+| [`mirli.add_pronunciation`](#soundboxadd_pronunciation) | Say how a word is read |
+| [`mirli.edit_paragraph`](#soundboxedit_paragraph) | Change one paragraph |
+| [`mirli.cast_paragraphs`](#soundboxcast_paragraphs) | Give paragraphs to a character |
+| [`mirli.lock_paragraphs`](#soundboxlock_paragraphs) | Lock or unlock paragraphs |
+| [`mirli.split_paragraph`](#soundboxsplit_paragraph) | Split a paragraph in two |
+| [`mirli.merge_paragraphs`](#soundboxmerge_paragraphs) | Join a paragraph with the next |
+| [`mirli.find_replace`](#soundboxfind_replace) | Find and replace across a book |
+| [`mirli.add_chapter`](#soundboxadd_chapter) | Add a chapter |
+| [`mirli.edit_chapter`](#soundboxedit_chapter) | Rename, change the kind of, or exclude a chapter |
+| [`mirli.move_chapter`](#soundboxmove_chapter) | Move a chapter |
+| [`mirli.delete_chapter`](#soundboxdelete_chapter) | Delete a chapter for good |
+| [`mirli.render_audiobook`](#soundboxrender_audiobook) | Voice a book, a chapter or paragraphs |
+| [`mirli.add_bed`](#soundboxadd_bed) | Put music, ambience or a sound effect under a chapter |
+| [`mirli.master_and_export_audiobook`](#soundboxmaster_and_export_audiobook) | Master and write the finished files |
 
 ## Shared behaviour
 
@@ -51,7 +51,7 @@ they wait.
 
 ## Books
 
-### `soundbox.create_audiobook`
+### `mirli.create_audiobook`
 
 Creates an empty book with one chapter. To start from a manuscript, use `import_manuscript` instead.
 
@@ -69,7 +69,7 @@ Creates an empty book with one chapter. To start from a manuscript, use `import_
 
 **Errors:** none beyond validation.
 
-### `soundbox.import_manuscript`
+### `mirli.import_manuscript`
 
 Turns a manuscript into a book. Chapters are detected, front and back matter marked, and the cover and metadata kept
 where the file has them, as the app's import does.
@@ -85,7 +85,7 @@ where the file has them, as the app's import does.
 
 Example arguments, a book from an EPUB:
 
-```json title="soundbox.import_manuscript arguments"
+```json title="mirli.import_manuscript arguments"
 {
   "path": "/home/me/books/lighthouse.epub",
   "narrator_voice_id": "<VOICE_ID>",
@@ -98,7 +98,7 @@ Example arguments, a book from an EPUB:
 **Errors:** not exactly one of `path`, `text` and `url`; a relative path; a file type Mirli does not import; no file
 at the path; a file over 200 MB; and the import's own errors, such as a DRM-protected file or a private address.
 
-### `soundbox.list_audiobooks`
+### `mirli.list_audiobooks`
 
 Lists every book with how much of it is voiced. Takes no arguments. Books in the trash are left out.
 
@@ -106,7 +106,7 @@ Lists every book with how much of it is voiced. Takes no arguments. Books in the
 
 **Errors:** none.
 
-### `soundbox.get_audiobook`
+### `mirli.get_audiobook`
 
 Reads a book's chapters, cast and progress. With `chapter_id`, also that chapter's paragraphs.
 
@@ -123,7 +123,7 @@ Reads a book's chapters, cast and progress. With `chapter_id`, also that chapter
 
 **Errors:** `Book not found`; `Chapter not found`.
 
-### `soundbox.delete_audiobook`
+### `mirli.delete_audiobook`
 
 Moves a book to the trash with its chapters and voiced audio. It leaves `list_audiobooks` and is deleted for good
 after 30 days. [`restore_from_trash`](./MCP-SOUNDS.md#soundboxrestore_from_trash) with `kind` `book` brings it back.
@@ -138,7 +138,7 @@ after 30 days. [`restore_from_trash`](./MCP-SOUNDS.md#soundboxrestore_from_trash
 
 ## Cast and pronunciation
 
-### `soundbox.set_character_voice`
+### `mirli.set_character_voice`
 
 Gives a character a voice. Every paragraph of theirs follows, and voiced ones become `stale`.
 
@@ -155,7 +155,7 @@ the book.
 
 **Errors:** `No character '<NAME>' in this book. Known: <NAMES>. Pass create: true to add one.`
 
-### `soundbox.add_pronunciation`
+### `mirli.add_pronunciation`
 
 Adds a rule for how a word or phrase is read. Rules apply top to bottom and the first match wins. Paragraphs the rule
 changes become `stale`.
@@ -175,7 +175,7 @@ changes become `stale`.
 
 ## Paragraphs
 
-### `soundbox.edit_paragraph`
+### `mirli.edit_paragraph`
 
 Changes one paragraph. New text marks a voiced paragraph `stale`. A locked paragraph keeps its take.
 
@@ -191,7 +191,7 @@ Changes one paragraph. New text marks a voiced paragraph `stale`. A locked parag
 
 **Errors:** none of the four fields given; an unknown character (the error lists the book's); `Paragraph not found`.
 
-### `soundbox.cast_paragraphs`
+### `mirli.cast_paragraphs`
 
 Has a character read these paragraphs, which take that character's voice.
 
@@ -205,7 +205,7 @@ Has a character read these paragraphs, which take that character's voice.
 
 **Errors:** an unknown character, with the names the book has; add one with `set_character_voice` and `create: true`.
 
-### `soundbox.lock_paragraphs`
+### `mirli.lock_paragraphs`
 
 Locks paragraphs so rendering, find and replace, and re-voicing leave them alone, or unlocks them.
 
@@ -219,7 +219,7 @@ Locks paragraphs so rendering, find and replace, and re-voicing leave them alone
 
 **Errors:** `Paragraph not found`.
 
-### `soundbox.split_paragraph`
+### `mirli.split_paragraph`
 
 Splits a paragraph's text in two. The new paragraph keeps the reader. It works on text, so unlike
 [`split_line`](./MCP-STORIES.md#soundboxsplit_line), which cuts a clip at a time, it works on a paragraph that is not
@@ -237,7 +237,7 @@ voiced yet.
 **Errors:** neither `before` nor `at`; `before` text that is not in the paragraph (the error quotes the paragraph); text
 where the paragraph already starts; a locked paragraph; a pause.
 
-### `soundbox.merge_paragraphs`
+### `mirli.merge_paragraphs`
 
 Joins a paragraph and the one after it into one paragraph.
 
@@ -251,7 +251,7 @@ began.
 
 **Errors:** `Paragraph not found`; no paragraph after it; either of the two is a pause, not a spoken paragraph.
 
-### `soundbox.find_replace`
+### `mirli.find_replace`
 
 Replaces text across a book, or some of its chapters. Locked paragraphs are skipped and counted.
 
@@ -271,7 +271,7 @@ Replaces text across a book, or some of its chapters. Locked paragraphs are skip
 
 ## Chapters
 
-### `soundbox.add_chapter`
+### `mirli.add_chapter`
 
 Adds a chapter, empty or from text.
 
@@ -286,7 +286,7 @@ Adds a chapter, empty or from text.
 
 **Errors:** `Book not found`.
 
-### `soundbox.edit_chapter`
+### `mirli.edit_chapter`
 
 Changes a chapter's title, kind, or whether it is included.
 
@@ -302,7 +302,7 @@ Changes a chapter's title, kind, or whether it is included.
 
 **Errors:** none of the three fields given; `Chapter not found`.
 
-### `soundbox.move_chapter`
+### `mirli.move_chapter`
 
 Moves a chapter to a position in the book.
 
@@ -316,7 +316,7 @@ Moves a chapter to a position in the book.
 
 **Errors:** `No chapter <CHAPTER_ID> in this book.`
 
-### `soundbox.delete_chapter`
+### `mirli.delete_chapter`
 
 Deletes a chapter, its paragraphs and their voiced audio for good. It does not go to the trash, and a book keeps at
 least one chapter.
@@ -332,7 +332,7 @@ least one chapter.
 
 ## Voicing and export
 
-### `soundbox.render_audiobook`
+### `mirli.render_audiobook`
 
 Voices every unvoiced paragraph of a book, one chapter, or chosen paragraphs, each on its reader's voice. Locked
 paragraphs are never redone. Blocks until the run finishes unless `wait` is `false`, with a progress notification as
@@ -352,7 +352,7 @@ the book. When the timeout is reached first, a `note` says the run is still goin
 
 **Errors:** `Book not found`.
 
-### `soundbox.add_bed`
+### `mirli.add_bed`
 
 Adds a music or ambience bed, or a sound effect at a paragraph, to a chapter, from a library sound or a prompt. The bed
 lands on its own track in the chapter's story. Beds loop to the chapter's length, fade, and duck under the narration
@@ -383,7 +383,7 @@ A `prompt` **blocks** while the bed is generated, for up to 15 minutes. A bed th
 
 **Errors:** neither `sound_id` nor `prompt`; no suitable model installed; the generation failed.
 
-### `soundbox.master_and_export_audiobook`
+### `mirli.master_and_export_audiobook`
 
 Masters each chapter (ACX loudness and peak by default), checks it against the ACX numbers, and writes the files.
 **Blocks** until the export is written.

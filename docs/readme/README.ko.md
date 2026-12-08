@@ -133,7 +133,7 @@ https://github.com/HamSanders/soundbox/blob/main/docs/INSTALL-AGENT.md
 Mirli를 실행한 다음 클라이언트에 추가하세요.
 
 ```bash
-claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp
+claude mcp add --transport http mirli http://127.0.0.1:17494/mcp
 ```
 
 Cursor 등 다른 MCP 클라이언트에는 `{ "type": "http", "url": "http://127.0.0.1:17494/mcp" }`를 넣으면 됩니다.
@@ -173,7 +173,7 @@ Python을 설정할 필요가 없습니다. 처음부터 끝까지 검증되어 
 VibeVoice 1.5B, MiDashengLM-Gen, HTDemucs 6스템, Chatterbox Turbo도 처음부터
 끝까지 실행해 봤습니다. 나머지는 누군가 결과를 알려 줄 때까지 미검증으로
 표시됩니다. 2026년 10월에 추가된 19개는 audio.cpp 0.9.2 이상이 필요합니다
-(`soundbox model install audiocpp`로 최신 버전을 받을 수 있습니다).
+(`mirli model install audiocpp`로 최신 버전을 받을 수 있습니다).
 
 </details>
 

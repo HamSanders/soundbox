@@ -75,7 +75,7 @@ const developers: Messages["developers"] = {
         when: "Linux 桌面、开发环境或 arm64。需要 Node 22.12+ 和 git。CLI 没有发布到 npm。",
         steps: [
           "克隆、构建、为这台机器安装 audio.cpp 运行时，然后启动服务器：",
-          "`npx soundbox` 会在 17494 端口启动服务器，并在同一地址提供网页应用。`npx soundbox --help` 会列出所有子命令。",
+          "`npx mirli` 会在 17494 端口启动服务器，并在同一地址提供网页应用。`npx mirli --help` 会列出所有子命令。",
         ],
       },
     },
@@ -130,8 +130,8 @@ const developers: Messages["developers"] = {
       "上面配置中的服务器名称（`soundbox`）只是客户端这边的标签；无论你叫它什么，工具名都是 `soundbox.*`。",
       "生成是串行的：一块 GPU，一次一个任务。并行调用会排队。想对同一个想法要多个版本，用 `variations`。",
       "工具调用会等到音频写入磁盘后，再返回绝对文件路径，所以通过 MCP 不需要轮询任务 ID。",
-      "许可证按模型区分。`soundbox.list_models` 会把 `commercial_use` 报告为 yes、conditional 或 no；为商业项目生成前请先检查。",
-      "服务器附带可选的智能体技能：`soundbox skills install` 会把它们复制到 `~/.claude/skills/`（加 `--target cursor` 则复制到 `~/.cursor/skills/`）。",
+      "许可证按模型区分。`mirli.list_models` 会把 `commercial_use` 报告为 yes、conditional 或 no；为商业项目生成前请先检查。",
+      "服务器附带可选的智能体技能：`mirli skills install` 会把它们复制到 `~/.claude/skills/`（加 `--target cursor` 则复制到 `~/.cursor/skills/`）。",
     ],
   },
   tools: {
@@ -192,7 +192,7 @@ const developers: Messages["developers"] = {
     },
     { label: "没有 GPU", value: "能用，但很慢：在 GPU 上几秒钟的片段，在 CPU 上要几分钟。" },
     { label: "磁盘", value: "每个模型的权重在 1 到 10 GB 之间，位于 `~/.mirli/models`。" },
-    { label: "片段长度", value: "`duration_s` 为 0.5–300，并受限于每个模型自己的 `max_duration_s`（见 `soundbox.list_models`）。" },
+    { label: "片段长度", value: "`duration_s` 为 0.5–300，并受限于每个模型自己的 `max_duration_s`（见 `mirli.list_models`）。" },
     { label: "并发", value: "一块 GPU 一次只运行一个任务，其余排队。流式传输从不排队，GPU 忙时返回 `409`。" },
     { label: "长时间生成", value: "`/api/render` 会一直保持请求打开。如果前面有超时约 100 秒的代理，请改用 `/api/generate` 并跟踪任务。" },
     { label: "平台", value: "提供 Windows 10/11 x64、macOS 和 Linux x64（AppImage、.deb）的桌面安装包。Linux arm64 需从源码或通过 Docker 运行。Docker 镜像仅支持 amd64。" },

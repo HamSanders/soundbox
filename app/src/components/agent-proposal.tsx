@@ -18,39 +18,39 @@ import { useAssistantStore, type AgentProposal, type AgentStepStatus } from "@/l
 
 /** What a tool does, in the words of someone using the app. */
 const TOOL_WORDS: Record<string, string> = {
-  "soundbox.set_character_voice": "Set a character's voice",
-  "soundbox.add_pronunciation": "Add a pronunciation",
-  "soundbox.render_audiobook": "Voice the text",
-  "soundbox.master_and_export_audiobook": "Master and export the book",
-  "soundbox.add_bed": "Add a bed",
-  "soundbox.edit_paragraph": "Change a paragraph",
-  "soundbox.cast_paragraphs": "Change who reads paragraphs",
-  "soundbox.lock_paragraphs": "Lock paragraphs",
-  "soundbox.split_paragraph": "Split a paragraph",
-  "soundbox.merge_paragraphs": "Merge two paragraphs",
-  "soundbox.find_replace": "Find and replace",
-  "soundbox.add_chapter": "Add a chapter",
-  "soundbox.edit_chapter": "Change a chapter",
-  "soundbox.move_chapter": "Move a chapter",
-  "soundbox.delete_chapter": "Delete a chapter",
-  "soundbox.update_line": "Change a line",
-  "soundbox.delete_line": "Delete a paragraph",
-  "soundbox.split_line": "Split a paragraph",
-  "soundbox.add_lines": "Add lines",
-  "soundbox.mix_track": "Change a lane's mix",
-  "soundbox.remove_track": "Remove a lane",
-  "soundbox.add_device": "Add an effect",
-  "soundbox.set_device": "Change an effect",
-  "soundbox.remove_device": "Remove an effect",
-  "soundbox.generate": "Make a sound",
-  "soundbox.speak": "Speak lines",
-  "soundbox.speak_story": "Voice a story",
-  "soundbox.create_audiobook": "Create an audiobook",
-  "soundbox.import_manuscript": "Import a manuscript",
-  "soundbox.get_audiobook": "Read the book",
-  "soundbox.list_voices": "List your voices",
-  "soundbox.list_audiobooks": "List your audiobooks",
-  "soundbox.delete_sound": "Delete a sound",
+  "mirli.set_character_voice": "Set a character's voice",
+  "mirli.add_pronunciation": "Add a pronunciation",
+  "mirli.render_audiobook": "Voice the text",
+  "mirli.master_and_export_audiobook": "Master and export the book",
+  "mirli.add_bed": "Add a bed",
+  "mirli.edit_paragraph": "Change a paragraph",
+  "mirli.cast_paragraphs": "Change who reads paragraphs",
+  "mirli.lock_paragraphs": "Lock paragraphs",
+  "mirli.split_paragraph": "Split a paragraph",
+  "mirli.merge_paragraphs": "Merge two paragraphs",
+  "mirli.find_replace": "Find and replace",
+  "mirli.add_chapter": "Add a chapter",
+  "mirli.edit_chapter": "Change a chapter",
+  "mirli.move_chapter": "Move a chapter",
+  "mirli.delete_chapter": "Delete a chapter",
+  "mirli.update_line": "Change a line",
+  "mirli.delete_line": "Delete a paragraph",
+  "mirli.split_line": "Split a paragraph",
+  "mirli.add_lines": "Add lines",
+  "mirli.mix_track": "Change a lane's mix",
+  "mirli.remove_track": "Remove a lane",
+  "mirli.add_device": "Add an effect",
+  "mirli.set_device": "Change an effect",
+  "mirli.remove_device": "Remove an effect",
+  "mirli.generate": "Make a sound",
+  "mirli.speak": "Speak lines",
+  "mirli.speak_story": "Voice a story",
+  "mirli.create_audiobook": "Create an audiobook",
+  "mirli.import_manuscript": "Import a manuscript",
+  "mirli.get_audiobook": "Read the book",
+  "mirli.list_voices": "List your voices",
+  "mirli.list_audiobooks": "List your audiobooks",
+  "mirli.delete_sound": "Delete a sound",
 };
 
 const RISK_BADGE: Record<string, string | undefined> = {
@@ -63,7 +63,7 @@ const RISK_BADGE: Record<string, string | undefined> = {
 const CONTEXT_ARGS = new Set(["book_id", "story_id"]);
 
 function humanize(tool: string): string {
-  const words = tool.replace(/^soundbox\./, "").replace(/_/g, " ");
+  const words = tool.replace(/^(mirli|soundbox)\./, "").replace(/_/g, " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 

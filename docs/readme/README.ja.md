@@ -101,7 +101,7 @@ https://github.com/HamSanders/soundbox/blob/main/docs/INSTALL-AGENT.md
 Mirli を起動してから、クライアントに追加します。
 
 ```bash
-claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp
+claude mcp add --transport http mirli http://127.0.0.1:17494/mcp
 ```
 
 Cursor などの MCP クライアントでは `{ "type": "http", "url": "http://127.0.0.1:17494/mcp" }` を指定します。あとは「このゲームにドアを閉める音とコイン取得の音を追加して」「この 3 行を 2 人のキャラクターで読み上げて」「20 秒のロード画面用ループを作って」のように頼むだけです。エージェントは、サウンド、音声、マルチトラックのストーリー、開いているスタジオを扱う 27 のツールと、3 つのスキル `soundbox-sfx`、`soundbox-sound-pass`、`soundbox-voice-story` を使えます。全ツール、stdio ブリッジ、スキルについては [docs/MCP.md](../../docs/MCP.md) をご覧ください。
@@ -131,7 +131,7 @@ Cursor などの MCP クライアントでは `{ "type": "http", "url": "http://
 | ステム分離 | 4 | HTDemucs (4 ステムと 6 ステム)、BS-RoFormer、Mel-Band RoFormer |
 | 声質変換 | 4 | RVC、Seed-VC、MioCodec、MeanVC2 |
 
-VibeVoice 1.5B、MiDashengLM-Gen、HTDemucs 6 ステム、Chatterbox Turbo もエンドツーエンドで実行済みです。それ以外は、誰かから報告があるまで未検証と表示しています。2026 年 10 月に追加した 19 モデルには audio.cpp 0.9.2 以降が必要です (`soundbox model install audiocpp` で最新版を取得できます)。
+VibeVoice 1.5B、MiDashengLM-Gen、HTDemucs 6 ステム、Chatterbox Turbo もエンドツーエンドで実行済みです。それ以外は、誰かから報告があるまで未検証と表示しています。2026 年 10 月に追加した 19 モデルには audio.cpp 0.9.2 以降が必要です (`mirli model install audiocpp` で最新版を取得できます)。
 
 </details>
 

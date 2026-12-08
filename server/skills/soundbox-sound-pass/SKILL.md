@@ -37,13 +37,13 @@ Ask the user to approve/edit the table (or proceed if they said "just do it").
 
 ## 2. Pre-flight
 
-- `soundbox.list_models` → pick the loaded model; flag `commercial_use` if
+- `mirli.list_models` → pick the loaded model; flag `commercial_use` if
   the project looks commercial.
-- `soundbox.list_sounds(q=…)` for anything generic (`click`, `whoosh`) — reuse.
+- `mirli.list_sounds(q=…)` for anything generic (`click`, `whoosh`) — reuse.
 
 ## 3. Generate
 
-Call `soundbox.generate` per row, in order, `tags=[<project-name>, <kind>]`.
+Call `mirli.generate` per row, in order, `tags=[<project-name>, <kind>]`.
 Sets: `variations=N`. Loops: ask for `steady`, `even`, `no events` in the prompt
 so the loop point isn't obvious. Report progress every few sounds — generation
 takes seconds to a minute each.

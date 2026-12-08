@@ -30,7 +30,7 @@ const mcp: Messages["mcp"] = {
   },
   path: {
     title: "Yang dikembalikan adalah path",
-    body: "Setiap hasil dari <code>soundbox.generate</code> membawa path absolut ke file WAV di disk Anda. Agen tidak perlu mendekode base64, tidak ada URL bertanda tangan yang kedaluwarsa, dan tidak ada id yang harus ditukar dengan data di panggilan kedua. Langkah berikutnya hanyalah pekerjaan shell biasa:",
+    body: "Setiap hasil dari <code>mirli.generate</code> membawa path absolut ke file WAV di disk Anda. Agen tidak perlu mendekode base64, tidak ada URL bertanda tangan yang kedaluwarsa, dan tidak ada id yang harus ditukar dengan data di panggilan kedua. Langkah berikutnya hanyalah pekerjaan shell biasa:",
     copy: "Salin contoh ffmpeg",
     why: "Ini bisa terjadi karena agen dan Mirli berjalan di komputer yang sama dan berbagi sistem file.",
   },
@@ -61,7 +61,7 @@ const mcp: Messages["mcp"] = {
       voices: {
         title: "Ucapan",
         intro:
-          "Kata-kata yang diucapkan punya jalur tersendiri: soundbox.generate tidak akan mengucapkannya. speak untuk pembacaan sekali jalan. Taruh apa pun yang ingin disimpan dan diolah ulang di dalam story.",
+          "Kata-kata yang diucapkan punya jalur tersendiri: mirli.generate tidak akan mengucapkannya. speak untuk pembacaan sekali jalan. Taruh apa pun yang ingin disimpan dan diolah ulang di dalam story.",
       },
       stories: {
         title: "Story",

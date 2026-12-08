@@ -506,14 +506,14 @@ export class LlmService {
     if (!binaryPath) {
       throw new ModelError(
         "The prompt-assistant engine isn't installed. Install it from the Models page, " +
-          "or run `soundbox model install llm`.",
+          "or run `mirli model install llm`.",
       );
     }
     const modelsDir = this.config.paths.models;
     if (!(await isDownloaded(modelsDir, spec))) {
       throw new ModelError(
         `${spec.name} isn't downloaded yet. Download it from the Models page, or run ` +
-          `\`soundbox model install llm --model ${spec.id}\`.`,
+          `\`mirli model install llm --model ${spec.id}\`.`,
       );
     }
     const modelPath = weightsPath(modelsDir, spec);

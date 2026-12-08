@@ -52,10 +52,10 @@ instead.
 
 ## The audio.cpp runtime is not installed
 
-If `soundbox model status audiocpp` says not installed, install it:
+If `mirli model status audiocpp` says not installed, install it:
 
 ```bash
-soundbox model install audiocpp
+mirli model install audiocpp
 ```
 
 To use a binary you built or downloaded instead, see

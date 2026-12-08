@@ -126,7 +126,7 @@ async function connect(server: McpServer): Promise<Client> {
   return client;
 }
 
-describe("soundbox.generate over MCP", () => {
+describe("mirli.generate over MCP", () => {
   let svc: MirliService;
   let dataDir: string;
   let client: Client;
@@ -156,7 +156,7 @@ describe("soundbox.generate over MCP", () => {
   it("sends progress before the result when the call carries a progressToken", async () => {
     const events: (Progress | "result")[] = [];
     const res = await client.callTool(
-      { name: "soundbox.generate", arguments: { prompt: "door slam", model: "fake" } },
+      { name: "mirli.generate", arguments: { prompt: "door slam", model: "fake" } },
       undefined,
       { onprogress: (p) => events.push(p) },
     );
@@ -181,7 +181,7 @@ describe("soundbox.generate over MCP", () => {
       seen,
     );
     const res = await client.callTool({
-      name: "soundbox.generate",
+      name: "mirli.generate",
       arguments: { prompt: "door slam", model: "fake" },
     });
     expect(res.isError).toBeFalsy();
@@ -191,7 +191,7 @@ describe("soundbox.generate over MCP", () => {
 
 /* ------------------------------------------------- through the stdio bridge */
 
-describe("soundbox.generate over the stdio bridge", () => {
+describe("mirli.generate over the stdio bridge", () => {
   let client: Client;
 
   beforeAll(async () => {
@@ -225,7 +225,7 @@ describe("soundbox.generate over the stdio bridge", () => {
   it("relays the server's job progress to the stdio client", async () => {
     const notes: Progress[] = [];
     const res = await client.callTool(
-      { name: "soundbox.generate", arguments: { prompt: "door slam", model: "fake" } },
+      { name: "mirli.generate", arguments: { prompt: "door slam", model: "fake" } },
       undefined,
       { onprogress: (p) => notes.push(p) },
     );

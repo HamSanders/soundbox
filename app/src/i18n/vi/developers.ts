@@ -75,7 +75,7 @@ const developers: Messages["developers"] = {
         when: "Máy Linux, phát triển, hoặc arm64. Cần Node 22.12+ và git. CLI không được phát hành lên npm.",
         steps: [
           "Clone, build, cài runtime audio.cpp cho máy này, rồi khởi động máy chủ:",
-          "`npx soundbox` khởi động máy chủ ở cổng 17494 và phục vụ ứng dụng web ở cùng địa chỉ. `npx soundbox --help` liệt kê các lệnh con.",
+          "`npx mirli` khởi động máy chủ ở cổng 17494 và phục vụ ứng dụng web ở cùng địa chỉ. `npx mirli --help` liệt kê các lệnh con.",
         ],
       },
     },
@@ -130,8 +130,8 @@ const developers: Messages["developers"] = {
       "Tên máy chủ trong các cấu hình ở trên (`soundbox`) chỉ là nhãn phía client; tên công cụ luôn là `soundbox.*` dù bạn đặt tên gì.",
       "Việc tạo được xếp hàng tuần tự: một GPU, mỗi lúc một job. Lệnh gọi song song sẽ phải chờ. Dùng `variations` để có nhiều phiên bản của cùng một ý tưởng.",
       "Lệnh gọi công cụ chờ cho đến khi âm thanh nằm trên đĩa và trả về đường dẫn file tuyệt đối, nên qua MCP không có job id nào phải theo dõi.",
-      "Giấy phép tính theo từng mô hình. `soundbox.list_models` báo `commercial_use` là yes, conditional hoặc no; hãy kiểm tra trước khi tạo cho công việc thương mại.",
-      "Máy chủ có kèm các agent skill tùy chọn: `soundbox skills install` chép chúng vào `~/.claude/skills/` (`--target cursor` cho `~/.cursor/skills/`).",
+      "Giấy phép tính theo từng mô hình. `mirli.list_models` báo `commercial_use` là yes, conditional hoặc no; hãy kiểm tra trước khi tạo cho công việc thương mại.",
+      "Máy chủ có kèm các agent skill tùy chọn: `mirli skills install` chép chúng vào `~/.claude/skills/` (`--target cursor` cho `~/.cursor/skills/`).",
     ],
   },
   tools: {
@@ -192,7 +192,7 @@ const developers: Messages["developers"] = {
     },
     { label: "Không có GPU", value: "Vẫn chạy, nhưng chậm: một đoạn mất vài giây trên GPU sẽ mất vài phút trên CPU." },
     { label: "Ổ đĩa", value: "Mỗi bộ trọng số mô hình nặng từ một đến mười gigabyte, nằm trong `~/.mirli/models`." },
-    { label: "Độ dài đoạn", value: "`duration_s` 0.5–300, bị giới hạn theo `max_duration_s` của từng mô hình (xem `soundbox.list_models`)." },
+    { label: "Độ dài đoạn", value: "`duration_s` 0.5–300, bị giới hạn theo `max_duration_s` của từng mô hình (xem `mirli.list_models`)." },
     { label: "Đồng thời", value: "Mỗi lúc một job trên một GPU; phần còn lại xếp hàng. Stream không bao giờ xếp hàng và trả `409` khi GPU bận." },
     { label: "Lượt tạo dài", value: "`/api/render` giữ yêu cầu mở. Nếu đứng sau proxy có timeout ~100 s, hãy dùng `/api/generate` và theo dõi job." },
     { label: "Nền tảng", value: "Bộ cài desktop cho Windows 10/11 x64, macOS và Linux x64 (AppImage, .deb). Linux arm64 chạy từ mã nguồn hoặc Docker. Image Docker chỉ có bản amd64." },

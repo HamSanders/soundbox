@@ -5,20 +5,20 @@ saved story and need nothing open. The open-studio tools work on a live studio t
 
 | Tool | Description |
 |---|---|
-| [`soundbox.open_in_studio`](#soundboxopen_in_studio) | Lay a sound out on a new timeline |
-| [`soundbox.mix_track`](#soundboxmix_track) | Name, mute, solo or set the level of a lane |
-| [`soundbox.remove_track`](#soundboxremove_track) | Delete a lane and its clips |
-| [`soundbox.add_device`](#soundboxadd_device) | Add a device to a lane's rack |
-| [`soundbox.set_device`](#soundboxset_device) | Change or bypass a device |
-| [`soundbox.remove_device`](#soundboxremove_device) | Remove a device |
-| [`soundbox.studio_context`](#soundboxstudio_context) | Read the open studio |
-| [`soundbox.studio_apply`](#soundboxstudio_apply) | Edit the open studio |
+| [`mirli.open_in_studio`](#soundboxopen_in_studio) | Lay a sound out on a new timeline |
+| [`mirli.mix_track`](#soundboxmix_track) | Name, mute, solo or set the level of a lane |
+| [`mirli.remove_track`](#soundboxremove_track) | Delete a lane and its clips |
+| [`mirli.add_device`](#soundboxadd_device) | Add a device to a lane's rack |
+| [`mirli.set_device`](#soundboxset_device) | Change or bypass a device |
+| [`mirli.remove_device`](#soundboxremove_device) | Remove a device |
+| [`mirli.studio_context`](#soundboxstudio_context) | Read the open studio |
+| [`mirli.studio_apply`](#soundboxstudio_apply) | Edit the open studio |
 
 `track_index` runs from −16 to 16 on every tool. An unknown `story_id` fails with `No story with id <STORY_ID>`.
 
 ## Arrangement
 
-### `soundbox.open_in_studio`
+### `mirli.open_in_studio`
 
 Lays a library sound out on a new story's timeline, split into stems on separate lanes where possible, and blocks until
 the split is done. Stems the sound already has are reused.
@@ -34,7 +34,7 @@ the split is done. Stems the sound already has are reused.
 
 **Errors:** the split failed; nothing was opened.
 
-### `soundbox.mix_track`
+### `mirli.mix_track`
 
 Sets one lane's name, mute, solo or level. These belong to the lane, not to its clips. With any lane soloed, only
 soloed lanes are heard.
@@ -51,7 +51,7 @@ soloed lanes are heard.
 
 **Errors:** `No story with id <STORY_ID>`.
 
-### `soundbox.remove_track`
+### `mirli.remove_track`
 
 Deletes a lane and every clip on it. The lanes numbered after it each shift by one to close the gap.
 
@@ -64,7 +64,7 @@ Deletes a lane and every clip on it. The lanes numbered after it each shift by o
 
 **Errors:** `No story with id <STORY_ID>`.
 
-### `soundbox.add_device`
+### `mirli.add_device`
 
 Adds a device to a lane's rack at its defaults, with any `params` applied.
 
@@ -79,7 +79,7 @@ Adds a device to a lane's rack at its defaults, with any `params` applied.
 
 Example arguments, a compressor on lane 2 with two knobs changed:
 
-```json title="soundbox.add_device arguments"
+```json title="mirli.add_device arguments"
 {
   "story_id": "<STORY_ID>",
   "track_index": 2,
@@ -97,7 +97,7 @@ rendered into `export_story`'s mixdown.
 
 **Errors:** a knob the device does not have (the error lists its knobs).
 
-### `soundbox.set_device`
+### `mirli.set_device`
 
 Changes a device's knobs, bypasses it, or both.
 
@@ -114,7 +114,7 @@ Changes a device's knobs, bypasses it, or both.
 **Errors:** neither `params` nor `bypassed` passed; no such device (the error lists the chain); a kind with several
 devices on the lane (the error lists their ids); an unknown knob.
 
-### `soundbox.remove_device`
+### `mirli.remove_device`
 
 Removes one device from a lane's chain.
 
@@ -133,7 +133,7 @@ Removes one device from a lane's chain.
 These need Mirli open in a browser or the desktop app with a studio showing. The server asks that page and waits a few
 seconds for its answer.
 
-### `soundbox.studio_context`
+### `mirli.studio_context`
 
 Reads what an open studio shows.
 
@@ -148,7 +148,7 @@ cast to.
 **Errors:** no studio open; the named story is not open in a studio; several studios open and no `story_id` (the error
 lists them); the page sent a context the server cannot read.
 
-### `soundbox.studio_apply`
+### `mirli.studio_apply`
 
 Applies edits to an open studio through its own controls, so they land on the user's undo stack.
 

@@ -15,9 +15,9 @@ Model weights are downloaded from the **Models** page on first use.
 
 | System | Installer |
 |---|---|
-| Windows | `Soundbox_<VERSION>_x64-setup.exe` |
+| Windows | `Mirli_<VERSION>_x64-setup.exe` (0.8.0 and older: `Soundbox_…`) |
 | macOS | `.dmg`: `aarch64` for Apple silicon, `x64` for Intel |
-| Linux (x64) | `Soundbox_<VERSION>_amd64.AppImage`, or a `.deb` for Debian and Ubuntu |
+| Linux (x64) | `Mirli_<VERSION>_amd64.AppImage`, or a `.deb` for Debian and Ubuntu |
 
 From 0.8.0 the macOS app is signed and notarized. The Windows installer is not signed yet, so its first launch asks for confirmation:
 

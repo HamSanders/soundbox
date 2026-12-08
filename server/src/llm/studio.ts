@@ -142,7 +142,7 @@ export type StudioAction =
    * line append after the last, which is what writing a script means and what
    * `SegmentCreate` already does.
    *
-   * The same shape MCP's `soundbox.add_lines` takes, deliberately: an agent
+   * The same shape MCP's `mirli.add_lines` takes, deliberately: an agent
    * driving Mirli from outside and the assistant inside it should not have
    * two different ideas of what a script is.
    */

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * CLI entry point: the `soundbox` binary.
+ * CLI entry point: the `mirli` binary (also installed as `soundbox`, its old name).
  *
  * Subcommand names, output text and exit codes are stable so docs and muscle
  * memory keep working.
@@ -74,7 +74,7 @@ async function skillsMain(argv: string[]): Promise<number> {
     return 0;
   }
   if (cmd !== "install") {
-    return fail("error: soundbox skills: expected one of list, path, install");
+    return fail("error: mirli skills: expected one of list, path, install");
   }
   const { values, positionals } = parseArgs({
     args: argv.slice(1),
@@ -98,7 +98,7 @@ async function skillsMain(argv: string[]): Promise<number> {
 async function modelMain(argv: string[]): Promise<number> {
   const cmd = argv[0];
   if (cmd !== "install" && cmd !== "status") {
-    return fail("error: soundbox model: expected one of install, status");
+    return fail("error: mirli model: expected one of install, status");
   }
   const { values, positionals } = parseArgs({
     args: argv.slice(1),
@@ -113,7 +113,7 @@ async function modelMain(argv: string[]): Promise<number> {
   const target = positionals[0];
   if (target === "audiocpp") return await audiocppModelMain(cmd, values);
   if (target === "llm") return await llmModelMain(cmd, values);
-  return fail("error: soundbox model: expected one of 'audiocpp', 'llm'");
+  return fail("error: mirli model: expected one of 'audiocpp', 'llm'");
 }
 
 /** How a resolved binary is described in `status` output. A managed install
@@ -132,7 +132,7 @@ async function audiocppModelMain(
   if (cmd === "status") {
     const s = await audiocppBinary.status();
     if (!s.installed) {
-      console.log("audio.cpp: not installed. Run `soundbox model install audiocpp`.");
+      console.log("audio.cpp: not installed. Run `mirli model install audiocpp`.");
       return 1;
     }
     console.log(`audio.cpp: ${binaryLabel(s)} (${s.backend}) -> ${s.path}`);
@@ -152,10 +152,10 @@ async function audiocppModelMain(
   }
 }
 
-/** `soundbox model install llm` installs the engine AND the default catalog
+/** `mirli model install llm` installs the engine AND the default catalog
  *  model in one command — a working prompt assistant, not just a binary. Pass
  *  `--engine-only` to skip the weights (e.g. to pick a different model with
- *  `soundbox model download llm:<id>` afterwards). */
+ *  `mirli model download llm:<id>` afterwards). */
 async function llmModelMain(
   cmd: "install" | "status",
   values: { version?: string; backend?: string; "engine-only"?: boolean; model?: string },
@@ -165,7 +165,7 @@ async function llmModelMain(
   if (cmd === "status") {
     const s = await llamaServerBinary.status();
     if (!s.installed) {
-      console.log("llm engine: not installed. Run `soundbox model install llm`.");
+      console.log("llm engine: not installed. Run `mirli model install llm`.");
     } else {
       console.log(`llm engine: ${binaryLabel(s)} (${s.backend}) -> ${s.path}`);
     }
@@ -223,7 +223,7 @@ function modelModel(modelId: string): audiocpp.AudioCppModel {
   const spec = audiocpp.catalogById().get(modelId);
   if (spec === undefined) {
     process.stderr.write(
-      `error: unknown model '${modelId}'. Run \`soundbox list\` to see the catalog.\n`,
+      `error: unknown model '${modelId}'. Run \`mirli list\` to see the catalog.\n`,
     );
     throw new ExitCode(1);
   }
@@ -254,7 +254,7 @@ async function listMain(): Promise<number> {
 
 async function pullMain(argv: string[]): Promise<number> {
   const modelId = argv[0];
-  if (!modelId) return fail("error: soundbox pull: model_id is required");
+  if (!modelId) return fail("error: mirli pull: model_id is required");
   const eng = modelModel(modelId);
   if (await eng.isDownloaded()) {
     console.log(`${modelId} is already downloaded.`);
@@ -271,7 +271,7 @@ async function pullMain(argv: string[]): Promise<number> {
 
 async function rmMain(argv: string[]): Promise<number> {
   const modelId = argv[0];
-  if (!modelId) return fail("error: soundbox rm: model_id is required");
+  if (!modelId) return fail("error: mirli rm: model_id is required");
   const eng = modelModel(modelId);
   const weightsDir = eng.weightsDir();
   if (!existsSync(weightsDir)) {
@@ -308,7 +308,7 @@ async function runMain(argv: string[]): Promise<number> {
   });
   const [modelId, prompt] = positionals;
   if (!modelId || prompt === undefined) {
-    return fail("error: soundbox run: model_id and prompt are required");
+    return fail("error: mirli run: model_id and prompt are required");
   }
   // parseArgs has no numeric types, so the conversions argparse did for us
   // happen here; NaN would silently become a bad flag value downstream.
@@ -416,7 +416,7 @@ async function enhanceMain(argv: string[]): Promise<number> {
     allowPositionals: true,
   });
   const prompt = positionals.join(" ");
-  if (!prompt) return fail("error: soundbox enhance: a prompt is required");
+  if (!prompt) return fail("error: mirli enhance: a prompt is required");
   const n = Number(values.n);
   if (!Number.isInteger(n) || n < 1 || n > 5) return fail("error: --n must be an integer 1-5");
 
@@ -442,8 +442,8 @@ async function enhanceMain(argv: string[]): Promise<number> {
 
 /* ------------------------------------------------------------------ server */
 
-const USAGE = `usage: soundbox [--host HOST] [--port PORT] [--data-dir DIR] [--no-ui]
-                [--profile NAME] [--log-level LEVEL] [--version]
+const USAGE = `usage: mirli [--host HOST] [--port PORT] [--data-dir DIR] [--no-ui]
+             [--profile NAME] [--log-level LEVEL] [--version]
 
 Mirli: local sound-effects generation server (HTTP + MCP).
 
@@ -455,12 +455,14 @@ Mirli: local sound-effects generation server (HTTP + MCP).
   --log-level  debug|info|warning|error|critical (default: MIRLI_LOG_LEVEL,
                else info)
 
-Also: \`soundbox model install audiocpp\` to install the audio.cpp runtime,
-\`soundbox pull|list|rm|run|ps\` to manage audio.cpp models without the server
-or app running, \`soundbox model install llm\` to install the local prompt
-assistant (engine + default model), \`soundbox enhance "prompt" [--n N]
+Also: \`mirli model install audiocpp\` to install the audio.cpp runtime,
+\`mirli pull|list|rm|run|ps\` to manage audio.cpp models without the server
+or app running, \`mirli model install llm\` to install the local prompt
+assistant (engine + default model), \`mirli enhance "prompt" [--n N]
 [--category sfx|music]\` to rewrite a prompt via a running server, and
-\`soundbox skills list|install|path\` for bundled agent skills.`;
+\`mirli skills list|install|path\` for bundled agent skills.
+
+\`soundbox\` is the old name for this command and still works.`;
 
 async function serveMain(argv: string[]): Promise<number> {
   const { values } = parseArgs({
@@ -477,7 +479,7 @@ async function serveMain(argv: string[]): Promise<number> {
     },
   });
   if (values.version) {
-    console.log(`soundbox ${VERSION}`);
+    console.log(`mirli ${VERSION}`);
     return 0;
   }
   if (values.help) {

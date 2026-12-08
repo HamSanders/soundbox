@@ -48,7 +48,7 @@ people.
    Code:
 
    ```bash
-   claude mcp add --transport http soundbox https://<HOST>/mcp \
+   claude mcp add --transport http mirli https://<HOST>/mcp \
      --header "Authorization: Bearer $MIRLI_API_TOKEN"
    ```
 

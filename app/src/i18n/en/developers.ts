@@ -95,7 +95,7 @@ export default {
         when: "Linux desktops, development, or arm64. Needs Node 22.12+ and git. The CLI is not published to npm.",
         steps: [
           "Clone, build, install the audio.cpp runtime for this machine, and start the server:",
-          "`npx soundbox` starts the server on port 17494 and serves the web app at the same address. `npx soundbox --help` lists the subcommands.",
+          "`npx mirli` starts the server on port 17494 and serves the web app at the same address. `npx mirli --help` lists the subcommands.",
         ],
       },
     },
@@ -157,8 +157,8 @@ export default {
       "The server name in the configs above (`soundbox`) is the client-side label; the tool names are `soundbox.*` whatever you call it.",
       "Generation is serialised: one GPU, one job at a time. Parallel calls queue. Use `variations` for several takes of one idea.",
       "Tool calls block until the audio is on disk and return absolute file paths, so there is no job id to poll over MCP.",
-      "Licences are per model. `soundbox.list_models` reports `commercial_use` as yes, conditional or no; check it before generating for commercial work.",
-      "Optional agent skills ship with the server: `soundbox skills install` copies them to `~/.claude/skills/` (`--target cursor` for `~/.cursor/skills/`).",
+      "Licences are per model. `mirli.list_models` reports `commercial_use` as yes, conditional or no; check it before generating for commercial work.",
+      "Optional agent skills ship with the server: `mirli skills install` copies them to `~/.claude/skills/` (`--target cursor` for `~/.cursor/skills/`).",
     ],
   },
   tools: {
@@ -222,7 +222,7 @@ export default {
     },
     { label: "No GPU", value: "Works, slowly: a clip that takes seconds on a GPU takes minutes on the CPU." },
     { label: "Disk", value: "Model weights are one to ten gigabytes each, under `~/.mirli/models`." },
-    { label: "Clip length", value: "`duration_s` 0.5–300, clamped to each model's own `max_duration_s` (see `soundbox.list_models`)." },
+    { label: "Clip length", value: "`duration_s` 0.5–300, clamped to each model's own `max_duration_s` (see `mirli.list_models`)." },
     { label: "Concurrency", value: "One job at a time on one GPU; the rest queue. Streams never queue and answer `409` when the GPU is busy." },
     { label: "Long renders", value: "`/api/render` holds the request open. Behind a proxy with a ~100 s timeout, use `/api/generate` and follow the job." },
     { label: "Platforms", value: "Desktop installers for Windows 10/11 x64, macOS and Linux x64 (AppImage, .deb). Linux arm64 runs from source or Docker. Docker images are amd64 only." },

@@ -702,7 +702,7 @@ export const demoMcpTools: Omit<McpToolInfo, "calls">[] = (
     ["studio_apply", "Edit the open studio"],
     ["search_docs", "Search Mirli's documentation"],
   ] as const
-).map(([name, title]) => ({ name: `soundbox.${name}`, title, description: title }));
+).map(([name, title]) => ({ name: `mirli.${name}`, title, description: title }));
 
 /** One call an agent made, `min` minutes ago. */
 export interface DemoMcpCall {

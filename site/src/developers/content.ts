@@ -101,7 +101,7 @@ export const INSTALL: InstallPath[] = [
       },
       {
         text: "The audio.cpp runtime is already in the image. Pull a model inside the container:",
-        code: "docker exec soundbox soundbox pull audiocpp-stable-audio-3-sfx",
+        code: "docker exec soundbox mirli pull audiocpp-stable-audio-3-sfx",
         lang: "bash",
       },
       {
@@ -120,12 +120,12 @@ export const INSTALL: InstallPath[] = [
 cd soundbox
 npm install
 npm run build
-npx soundbox model install audiocpp
-npx soundbox`,
+npx mirli model install audiocpp
+npx mirli`,
         lang: "bash",
       },
       {
-        text: "`npx soundbox` starts the server on port 17494 and serves the web app at the same address. `npx soundbox --help` lists the subcommands.",
+        text: "`npx mirli` starts the server on port 17494 and serves the web app at the same address. `npx mirli --help` lists the subcommands.",
       },
     ],
   },
@@ -168,7 +168,7 @@ export const CLIENTS: ClientConfig[] = [
     id: "claude-code",
     client: "Claude Code",
     where: "Run in a terminal",
-    code: `claude mcp add --transport http soundbox ${MCP_URL}`,
+    code: `claude mcp add --transport http mirli ${MCP_URL}`,
     lang: "bash",
     note: 'Add `--scope user` to make it available in every project. With an access token, add `--header "Authorization: Bearer <token>"`.',
     source: "https://code.claude.com/docs/en/mcp",
@@ -189,7 +189,7 @@ export const CLIENTS: ClientConfig[] = [
     id: "vscode",
     client: "VS Code",
     where: "Run in a terminal",
-    code: `code --add-mcp '${JSON.stringify({ name: "soundbox", type: "http", url: MCP_URL })}'`,
+    code: `code --add-mcp '${JSON.stringify({ name: "mirli", type: "http", url: MCP_URL })}'`,
     lang: "bash",
     file: {
       where: "`.vscode/mcp.json`",
@@ -198,7 +198,7 @@ export const CLIENTS: ClientConfig[] = [
     },
     install: {
       label: "Add to VS Code",
-      href: `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: "soundbox", type: "http", url: MCP_URL }))}`,
+      href: `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: "mirli", type: "http", url: MCP_URL }))}`,
     },
     source: "https://code.visualstudio.com/docs/agents/reference/mcp-configuration",
   },
@@ -206,9 +206,9 @@ export const CLIENTS: ClientConfig[] = [
     id: "codex",
     client: "Codex CLI",
     where: "Run in a terminal",
-    code: `codex mcp add soundbox --url ${MCP_URL}`,
+    code: `codex mcp add mirli --url ${MCP_URL}`,
     lang: "bash",
-    file: { where: "`~/.codex/config.toml`", code: `[mcp_servers.soundbox]
+    file: { where: "`~/.codex/config.toml`", code: `[mcp_servers.mirli]
 url = "${MCP_URL}"`, lang: "toml" },
     source: "https://learn.chatgpt.com/docs/extend/mcp?surface=cli",
   },
@@ -216,7 +216,7 @@ url = "${MCP_URL}"`, lang: "toml" },
     id: "gemini",
     client: "Gemini CLI",
     where: "Run in a terminal",
-    code: `gemini mcp add --transport http soundbox ${MCP_URL}`,
+    code: `gemini mcp add --transport http mirli ${MCP_URL}`,
     lang: "bash",
     file: {
       where: "`~/.gemini/settings.json` (`httpUrl` is Streamable HTTP; `url` would mean SSE)",
@@ -257,8 +257,8 @@ export const MCP_NOTES: string[] = [
   "The server name in the configs above (`soundbox`) is the client-side label; the tool names are `soundbox.*` whatever you call it.",
   "Generation is serialised: one GPU, one job at a time. Parallel calls queue. Use `variations` for several takes of one idea.",
   "Tool calls block until the audio is on disk and return absolute file paths, so there is no job id to poll over MCP.",
-  "Licences are per model. `soundbox.list_models` reports `commercial_use` as yes, conditional or no; check it before generating for commercial work.",
-  "Optional agent skills ship with the server: `soundbox skills install` copies them to `~/.claude/skills/` (`--target cursor` for `~/.cursor/skills/`).",
+  "Licences are per model. `mirli.list_models` reports `commercial_use` as yes, conditional or no; check it before generating for commercial work.",
+  "Optional agent skills ship with the server: `mirli skills install` copies them to `~/.claude/skills/` (`--target cursor` for `~/.cursor/skills/`).",
 ];
 
 export interface CurlExample {
@@ -332,7 +332,7 @@ export const LIMITS: { label: string; value: string }[] = [
   },
   { label: "No GPU", value: "Works, slowly: a clip that takes seconds on a GPU takes minutes on the CPU." },
   { label: "Disk", value: "Model weights are one to ten gigabytes each, under `~/.mirli/models`." },
-  { label: "Clip length", value: "`duration_s` 0.5–300, clamped to each model's own `max_duration_s` (see `soundbox.list_models`)." },
+  { label: "Clip length", value: "`duration_s` 0.5–300, clamped to each model's own `max_duration_s` (see `mirli.list_models`)." },
   { label: "Concurrency", value: "One job at a time on one GPU; the rest queue. Streams never queue and answer `409` when the GPU is busy." },
   { label: "Long renders", value: "`/api/render` holds the request open. Behind a proxy with a ~100 s timeout, use `/api/generate` and follow the job." },
   { label: "Platforms", value: "Desktop installers for Windows 10/11 x64, macOS and Linux x64 (AppImage, .deb). Linux arm64 runs from source or Docker. Docker images are amd64 only." },

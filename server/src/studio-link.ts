@@ -39,7 +39,7 @@ export function resolveStudio(svc: MirliService, storyId?: string | null): strin
     if (!open.includes(storyId)) {
       throw new StudioNotOpenError(
         `Story ${storyId} is not open in a studio. Ask the user to open it ` +
-          "(soundbox.open_in_studio or the story tools return a link), or use " +
+          "(mirli.open_in_studio or the story tools return a link), or use " +
           "the story tools, which work on the saved story without a studio.",
       );
     }
@@ -49,7 +49,7 @@ export function resolveStudio(svc: MirliService, storyId?: string | null): strin
   if (open.length === 0) {
     throw new StudioNotOpenError(
       "No studio is open in Mirli. Ask the user to open one, or work on a saved " +
-        "story with the story tools (soundbox.list_stories, soundbox.get_story).",
+        "story with the story tools (mirli.list_stories, mirli.get_story).",
     );
   }
   const titles = open
@@ -133,7 +133,7 @@ export const STUDIO_ACTIONS_HELP = [
   "Any clip action takes `select` instead of `clip_id` to mean many clips: " +
     '{"scope":"all"|"selected"}, {"from_track":N}, {"matching":"vocal"} (label ' +
     "contains), combined with AND.",
-  "Use only track numbers, clip ids and voice ids from soundbox.studio_context; " +
+  "Use only track numbers, clip ids and voice ids from mirli.studio_context; " +
     "anything else is dropped. add_clip may name the next free lane; " +
     "generate_clip with an unknown lane goes on the next free one.",
 ].join("\n");

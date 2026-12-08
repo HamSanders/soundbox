@@ -1,6 +1,6 @@
 ---
 name: soundbox-sfx
-description: Generate sound effects, foley and ambience locally through the Mirli (formerly Soundbox) MCP server (soundbox.generate / list_sounds / list_models). Use whenever the user wants a sound effect, game SFX, UI sound, ambience bed or any non-spoken audio, or asks to "make a sound", "add sound effects", "generate a whoosh/impact/click". Produces WAV files on disk with absolute paths.
+description: Generate sound effects, foley and ambience locally through the Mirli (formerly Soundbox) MCP server (mirli.generate / list_sounds / list_models). Use whenever the user wants a sound effect, game SFX, UI sound, ambience bed or any non-spoken audio, or asks to "make a sound", "add sound effects", "generate a whoosh/impact/click". Produces WAV files on disk with absolute paths.
 ---
 
 # Mirli: generate sound effects through MCP
@@ -14,11 +14,11 @@ absolute `path`.
 
 | Tool | Use it for |
 |---|---|
-| `soundbox.list_models` | Which models are installed/loaded, their max clip length and **licence** |
-| `soundbox.list_sounds` | Search the library — the sound may already exist |
-| `soundbox.generate` | Make new sounds; blocks until the file is written (seconds to ~1 min) |
-| `soundbox.get_sound` | Re-fetch a sound's path/metadata by id |
-| `soundbox.delete_sound` | Remove a bad take (only when the user asks) |
+| `mirli.list_models` | Which models are installed/loaded, their max clip length and **licence** |
+| `mirli.list_sounds` | Search the library — the sound may already exist |
+| `mirli.generate` | Make new sounds; blocks until the file is written (seconds to ~1 min) |
+| `mirli.get_sound` | Re-fetch a sound's path/metadata by id |
+| `mirli.delete_sound` | Remove a bad take (only when the user asks) |
 
 If a tool errors with "Cannot reach the Mirli server", tell the user to
 start it by opening the Mirli app — do not try to install
@@ -26,9 +26,9 @@ or run models yourself.
 
 ## Workflow
 
-1. **Search first.** `soundbox.list_sounds(q=<key nouns>)`. If a hit fits,
+1. **Search first.** `mirli.list_sounds(q=<key nouns>)`. If a hit fits,
    return its `path` — don't regenerate what exists.
-2. **Check the model once per session.** `soundbox.list_models`; note which
+2. **Check the model once per session.** `mirli.list_models`; note which
    is `loaded` (fastest) and its `commercial_use`. If the user's project is
    commercial and the loaded model says `no`, say so before generating and
    pick a `yes`/`conditional` model if one is installed.
@@ -74,6 +74,6 @@ Only after the prompt is right, use `variations` to get options.
 
 Spoken words are a different set of tools, not a different prompt. For a line
 of dialogue, a narration, or a whole scripted scene, use the voice tools —
-`soundbox.list_voices`, `soundbox.speak`, and the story tools — and see the
-`soundbox-voice-story` skill. `soundbox.generate` will not say words; asking it
+`mirli.list_voices`, `mirli.speak`, and the story tools — and see the
+`soundbox-voice-story` skill. `mirli.generate` will not say words; asking it
 to produce "a man saying hello" gets you a texture, not speech.

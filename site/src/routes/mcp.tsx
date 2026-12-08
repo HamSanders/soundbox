@@ -91,7 +91,7 @@ function ExampleTranscript() {
   const t = useMessages().mcp.example;
   const calls: { tool: string; args?: string; result: string }[] = [
     {
-      tool: "soundbox.generate",
+      tool: "mirli.generate",
       args: 'prompt: "heavy wooden door slamming in a stone corridor", duration_s: 3',
       result: "C:\\Users\\you\\.soundbox\\sounds\\9f1c2ae4….wav",
     },

@@ -30,7 +30,7 @@ const mcp: Messages["mcp"] = {
   },
   path: {
     title: "返回的是一个路径",
-    body: "<code>soundbox.generate</code> 的每个结果都带有一个指向你磁盘上 WAV 文件的绝对路径。智能体不需要解码 base64，没有会过期的签名 URL，也不用再调用一次拿 ID 换数据。它的下一步就是普通的 shell 操作：",
+    body: "<code>mirli.generate</code> 的每个结果都带有一个指向你磁盘上 WAV 文件的绝对路径。智能体不需要解码 base64，没有会过期的签名 URL，也不用再调用一次拿 ID 换数据。它的下一步就是普通的 shell 操作：",
     copy: "复制 ffmpeg 示例",
     why: "之所以能这样，是因为智能体和 Mirli 运行在同一台电脑上，共享同一个文件系统。",
   },
@@ -61,7 +61,7 @@ const mcp: Messages["mcp"] = {
       voices: {
         title: "语音",
         intro:
-          "说话走的是另一条路径：soundbox.generate 不会把文字念出来。speak 用于一次性朗读。想保留和反复修改的内容，就放进 story。",
+          "说话走的是另一条路径：mirli.generate 不会把文字念出来。speak 用于一次性朗读。想保留和反复修改的内容，就放进 story。",
       },
       stories: {
         title: "Story",

@@ -1,7 +1,7 @@
 /**
- * soundbox.list_models tells an agent what each model can do.
+ * mirli.list_models tells an agent what each model can do.
  *
- * The server's instructions and the soundbox.generate schema both send agents
+ * The server's instructions and the mirli.generate schema both send agents
  * to `supports.lyrics` / `supports.extend` / `supports.cover` in list_models
  * before they pass `lyrics` or an `edit`. The summary left `supports` out, so
  * the check they were told to make had nothing to read. Driven through a real
@@ -23,7 +23,7 @@ import { build as buildStdio } from "../src/mcp/stdio.js";
 import { DEFAULT_SUPPORTS } from "../src/schemas.js";
 import { MirliService } from "../src/service.js";
 
-/** What an agent has to be able to read before calling soundbox.generate. */
+/** What an agent has to be able to read before calling mirli.generate. */
 const KEYS = ["negative_prompt", "seed", "lyrics", "extend", "cover", "repaint"] as const;
 
 async function connect(server: McpServer): Promise<Client> {
@@ -34,7 +34,7 @@ async function connect(server: McpServer): Promise<Client> {
 }
 
 async function listModels(client: Client): Promise<any[]> {
-  const res = (await client.callTool({ name: "soundbox.list_models", arguments: {} })) as {
+  const res = (await client.callTool({ name: "mirli.list_models", arguments: {} })) as {
     content: { type: string; text: string }[];
     isError?: boolean;
   };
@@ -43,7 +43,7 @@ async function listModels(client: Client): Promise<any[]> {
   return JSON.parse(text);
 }
 
-describe("soundbox.list_models over MCP", () => {
+describe("mirli.list_models over MCP", () => {
   let svc: MirliService;
   let dataDir: string;
   let client: Client;
@@ -96,7 +96,7 @@ describe("soundbox.list_models over MCP", () => {
   });
 });
 
-describe("soundbox.list_models over the stdio bridge", () => {
+describe("mirli.list_models over the stdio bridge", () => {
   let client: Client;
 
   beforeAll(async () => {

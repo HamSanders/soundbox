@@ -6,17 +6,17 @@ time and, once read, a sound. For the order an agent calls them in, see
 
 | Tool | Description |
 |---|---|
-| [`soundbox.list_voices`](#soundboxlist_voices) | List saved voices |
-| [`soundbox.speak`](#soundboxspeak) | Read a line or a dialogue into one sound |
-| [`soundbox.create_story`](#soundboxcreate_story) | Start a story |
-| [`soundbox.list_stories`](#soundboxlist_stories) | List stories |
-| [`soundbox.get_story`](#soundboxget_story) | Read a story |
-| [`soundbox.add_lines`](#soundboxadd_lines) | Add lines, pauses or sounds |
-| [`soundbox.update_line`](#soundboxupdate_line) | Edit or move a line |
-| [`soundbox.speak_story`](#soundboxspeak_story) | Read every silent line |
-| [`soundbox.delete_line`](#soundboxdelete_line) | Delete a line |
-| [`soundbox.split_line`](#soundboxsplit_line) | Split a voiced line in two |
-| [`soundbox.export_story`](#soundboxexport_story) | Mix a story to one sound |
+| [`mirli.list_voices`](#soundboxlist_voices) | List saved voices |
+| [`mirli.speak`](#soundboxspeak) | Read a line or a dialogue into one sound |
+| [`mirli.create_story`](#soundboxcreate_story) | Start a story |
+| [`mirli.list_stories`](#soundboxlist_stories) | List stories |
+| [`mirli.get_story`](#soundboxget_story) | Read a story |
+| [`mirli.add_lines`](#soundboxadd_lines) | Add lines, pauses or sounds |
+| [`mirli.update_line`](#soundboxupdate_line) | Edit or move a line |
+| [`mirli.speak_story`](#soundboxspeak_story) | Read every silent line |
+| [`mirli.delete_line`](#soundboxdelete_line) | Delete a line |
+| [`mirli.split_line`](#soundboxsplit_line) | Split a voiced line in two |
+| [`mirli.export_story`](#soundboxexport_story) | Mix a story to one sound |
 
 ## Shared behaviour
 
@@ -50,7 +50,7 @@ Changing a delivery does not re-read a line.
 
 ## Voices
 
-### `soundbox.list_voices`
+### `mirli.list_voices`
 
 Lists the saved voices a line can be cast to. Takes no arguments.
 
@@ -58,7 +58,7 @@ Lists the saved voices a line can be cast to. Takes no arguments.
 
 **Errors:** none.
 
-### `soundbox.speak`
+### `mirli.speak`
 
 Reads one line, or a dialogue, into one finished sound in the library, and blocks until the audio is on disk.
 
@@ -77,7 +77,7 @@ Reads one line, or a dialogue, into one finished sound in the library, and block
 
 ## Stories
 
-### `soundbox.create_story`
+### `mirli.create_story`
 
 Creates an empty story.
 
@@ -90,7 +90,7 @@ Creates an empty story.
 
 **Errors:** none.
 
-### `soundbox.list_stories`
+### `mirli.list_stories`
 
 Lists stories, most recently worked on first.
 
@@ -102,7 +102,7 @@ Lists stories, most recently worked on first.
 
 **Errors:** none.
 
-### `soundbox.get_story`
+### `mirli.get_story`
 
 Reads a story with every line and every touched lane.
 
@@ -118,7 +118,7 @@ are read-only over MCP.
 
 **Errors:** `No story with id <STORY_ID>`.
 
-### `soundbox.add_lines`
+### `mirli.add_lines`
 
 Appends lines to a story.
 
@@ -139,7 +139,7 @@ An entry without `start_s` starts where its track's last clip ends. A spoken lin
 
 Example arguments, two cast lines with a pause between them:
 
-```json title="soundbox.add_lines arguments"
+```json title="mirli.add_lines arguments"
 {
   "story_id": "<STORY_ID>",
   "lines": [
@@ -164,7 +164,7 @@ Example arguments, two cast lines with a pause between them:
 
 **Errors:** `No story with id <STORY_ID>`.
 
-### `soundbox.update_line`
+### `mirli.update_line`
 
 Changes one line. Changing `text` or `delivery` does not re-read it.
 
@@ -185,7 +185,7 @@ Changes one line. Changing `text` or `delivery` does not re-read it.
 
 **Errors:** `No line with id <LINE_ID>`.
 
-### `soundbox.speak_story`
+### `mirli.speak_story`
 
 Reads every line that has no audio yet, one line at a time, and blocks until all are read.
 
@@ -199,7 +199,7 @@ Reads every line that has no audio yet, one line at a time, and blocks until all
 
 **Errors:** a read failed, or ran past 15 minutes for one line.
 
-### `soundbox.delete_line`
+### `mirli.delete_line`
 
 Removes one line from its story. The sound it used stays in the library.
 
@@ -211,7 +211,7 @@ Removes one line from its story. The sound it used stays in the library.
 
 **Errors:** `No line with id <LINE_ID>`.
 
-### `soundbox.split_line`
+### `mirli.split_line`
 
 Cuts a voiced line into two clips. The text stays with the first.
 
@@ -224,7 +224,7 @@ Cuts a voiced line into two clips. The text stays with the first.
 
 **Errors:** the line has not been read yet; `at_s` falls outside the clip; the line's audio is missing.
 
-### `soundbox.export_story`
+### `mirli.export_story`
 
 Mixes the arrangement to one sound, honouring each clip's position, trim, gain and mute, and blocks until it is on
 disk. Devices on the lanes are not applied.

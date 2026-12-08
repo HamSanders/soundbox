@@ -61,7 +61,7 @@ describe("MCP default model", () => {
   let listed: ModelInfo[] = [];
 
   async function generate(): Promise<{ text: string; isError: boolean }> {
-    const res = (await client.callTool({ name: "soundbox.generate", arguments: { prompt: "a door" } })) as {
+    const res = (await client.callTool({ name: "mirli.generate", arguments: { prompt: "a door" } })) as {
       content: { text: string }[];
       isError?: boolean;
     };
@@ -104,13 +104,13 @@ describe("MCP default model", () => {
     expect(res.text).toMatch(/never picked by default/);
   });
 
-  describe("soundbox.speak", () => {
+  describe("mirli.speak", () => {
     const tts = (id: string, metered: boolean): ModelInfo =>
       ({ ...base(id, metered), task: "tts", category: "speech" }) as ModelInfo;
 
     async function speak(voiceId?: string): Promise<string> {
       const res = (await client.callTool({
-        name: "soundbox.speak",
+        name: "mirli.speak",
         arguments: { lines: [{ text: "hello", ...(voiceId ? { voice_id: voiceId } : {}) }] },
       })) as { content: { text: string }[] };
       return res.content.map((c) => c.text).join("");

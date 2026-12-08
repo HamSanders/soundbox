@@ -32,7 +32,7 @@ export interface McpToolArg {
 }
 
 export interface McpToolDoc {
-  /** Wire name, e.g. "soundbox.generate". */
+  /** Wire name, e.g. "mirli.generate". */
   name: string;
   /** Title from the server's MCP_TOOLS table. */
   title: string;
@@ -57,7 +57,7 @@ export const MCP_TOOL_GROUPS: { id: McpToolGroup; title: string; intro: string }
     id: "voices",
     title: "Voices",
     intro:
-      "Spoken words take a separate path: soundbox.generate will not say them. speak is the one-off read. Put anything you want to keep and rework in a story.",
+      "Spoken words take a separate path: mirli.generate will not say them. speak is the one-off read. Put anything you want to keep and rework in a story.",
   },
   {
     id: "stories",
@@ -88,7 +88,7 @@ export const MCP_TOOL_GROUPS: { id: McpToolGroup; title: string; intro: string }
 export const MCP_TOOLS: McpToolDoc[] = [
   /* ------------------------------------------------------------- sounds */
   {
-    name: "soundbox.generate",
+    name: "mirli.generate",
     title: "Generate a sound effect",
     blurb:
       "Renders one or more sounds from a text description and saves them to the library. Blocks until the audio is on disk.",
@@ -125,7 +125,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.enhance_prompt",
+    name: "mirli.enhance_prompt",
     title: "Rewrite a prompt for a sound model",
     blurb:
       "Turns a vague prompt (“scary sound”) into a concrete one, optionally several. Requires the local prompt assistant to be enabled; if it is off, the tool says so.",
@@ -147,7 +147,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.list_models",
+    name: "mirli.list_models",
     title: "List sound models",
     blurb:
       "Available models with status, licence and what each one supports: lyrics, a negative prompt, a seed, and the extend, cover and repaint edits. Also lists each speech model's delivery options. A misspelled option is ignored silently, with no error.",
@@ -155,7 +155,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     args: [],
   },
   {
-    name: "soundbox.list_sounds",
+    name: "mirli.list_sounds",
     title: "Search the sound library",
     blurb: "Search what has already been made. Call it before generating; the sound may already exist.",
     group: "sounds",
@@ -167,14 +167,14 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.get_sound",
+    name: "mirli.get_sound",
     title: "Get one sound",
     blurb: "Fetch a single sound by id, including its absolute file path.",
     group: "sounds",
     args: [{ name: "sound_id", type: "string", required: true }],
   },
   {
-    name: "soundbox.separate",
+    name: "mirli.separate",
     title: "Split a sound into stems",
     blurb:
       "Splits a sound into vocals, drums, bass and other, each saved as its own sound with its own path. You can keep some and merge the rest back into one sound: the original minus the stems you kept.",
@@ -192,7 +192,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.delete_sound",
+    name: "mirli.delete_sound",
     title: "Delete a sound",
     blurb: "Moves a sound to the trash. It leaves the library and is deleted for good after 30 days unless restored.",
     group: "sounds",
@@ -200,7 +200,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     args: [{ name: "sound_id", type: "string", required: true }],
   },
   {
-    name: "soundbox.list_trash",
+    name: "mirli.list_trash",
     title: "List the trash",
     blurb:
       "The sounds, sessions and audiobooks in the trash, newest first, each with when it was deleted and when it will be deleted for good.",
@@ -208,20 +208,20 @@ export const MCP_TOOLS: McpToolDoc[] = [
     args: [],
   },
   {
-    name: "soundbox.restore_from_trash",
+    name: "mirli.restore_from_trash",
     title: "Restore from the trash",
     blurb:
       "Brings a sound, session or audiobook back as it was. A session returns with its sounds, a book with its chapters and audio.",
     group: "sounds",
     args: [
       { name: "kind", type: '"sound" | "session" | "book"', required: true },
-      { name: "id", type: "string", required: true, note: "From soundbox.list_trash, or the id that was deleted." },
+      { name: "id", type: "string", required: true, note: "From mirli.list_trash, or the id that was deleted." },
     ],
   },
 
   /* ------------------------------------------------------------- voices */
   {
-    name: "soundbox.list_voices",
+    name: "mirli.list_voices",
     title: "List saved voices",
     blurb:
       "The voices a script can be read in. Call it before writing one, so lines can be cast to real voice ids.",
@@ -229,7 +229,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     args: [],
   },
   {
-    name: "soundbox.speak",
+    name: "mirli.speak",
     title: "Speak a line or a dialogue",
     blurb:
       "Reads text aloud in a saved voice and saves it to the library. Pass one line, or several with different voices. Blocks until the audio is on disk.",
@@ -259,7 +259,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
 
   /* ------------------------------------------------------------ stories */
   {
-    name: "soundbox.create_story",
+    name: "mirli.create_story",
     title: "Start a story",
     blurb: "Creates the empty script everything else in this group operates on.",
     group: "stories",
@@ -273,14 +273,14 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.list_stories",
+    name: "mirli.list_stories",
     title: "List stories",
     blurb: "Existing stories, most recently worked on first.",
     group: "stories",
     args: [{ name: "limit", type: "integer", note: "1–200, default 20." }],
   },
   {
-    name: "soundbox.get_story",
+    name: "mirli.get_story",
     title: "Read a story",
     blurb:
       "Returns the whole script line by line: text, voice, timing, and whether each line has been voiced yet. Use it to inspect what the agent built.",
@@ -288,7 +288,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     args: [{ name: "story_id", type: "string", required: true }],
   },
   {
-    name: "soundbox.add_lines",
+    name: "mirli.add_lines",
     title: "Add lines to a story",
     blurb:
       "Appends spoken lines, pauses, or existing library sounds to the script. Add many at once; give a line its own delivery if it should be read differently.",
@@ -304,7 +304,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.update_line",
+    name: "mirli.update_line",
     title: "Edit or arrange a line",
     blurb:
       "Changes a line's words, voice, delivery, or where it sits in time. Changing words or delivery means the line has to be re-read before it is heard.",
@@ -332,7 +332,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.speak_story",
+    name: "mirli.speak_story",
     title: "Voice a story",
     blurb:
       "Reads every line that has no audio yet, in its assigned voice and on that voice's model, one at a time. This is the slowest tool.",
@@ -353,7 +353,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.delete_line",
+    name: "mirli.delete_line",
     title: "Delete a line",
     blurb: "Removes one line from a story. Its audio stays in the library.",
     group: "stories",
@@ -361,7 +361,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     args: [{ name: "line_id", type: "string", required: true }],
   },
   {
-    name: "soundbox.split_line",
+    name: "mirli.split_line",
     title: "Split a line in two",
     blurb:
       "Cuts a voiced line at a point in its own audio, giving two clips. The words stay with the first half, because Mirli cannot tell which words fell on either side of the cut.",
@@ -372,7 +372,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.export_story",
+    name: "mirli.export_story",
     title: "Mix a story down",
     blurb:
       "Mixes the whole arrangement to one sound, honouring where each clip sits, its trim, its gain, and whether it is muted.",
@@ -383,7 +383,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
 
   /* -------------------------------------------------------- arrangement */
   {
-    name: "soundbox.open_in_studio",
+    name: "mirli.open_in_studio",
     title: "Open a sound in the studio",
     blurb:
       "Lays a library sound out on a timeline, split into stems on separate tracks where that is possible. If the sound already has stems, it reuses them.",
@@ -404,7 +404,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.mix_track",
+    name: "mirli.mix_track",
     title: "Mute, solo or set a track's level",
     blurb: "Controls one lane of a story. These settings belong to the lane; the clips on it keep their own.",
     group: "arrangement",
@@ -418,7 +418,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.add_device",
+    name: "mirli.add_device",
     title: "Add an effect to a track",
     blurb:
       "Puts a compressor, EQ, reverb, delay, distortion, gate, limiter or autotune on one lane's rack. The studio shows it as it lands, and the export renders it.",
@@ -433,7 +433,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.set_device",
+    name: "mirli.set_device",
     title: "Turn a device's knobs",
     blurb:
       "Changes a device already on a lane, or bypasses it and keeps its settings. Values past a knob's range land at its end, and the result says which did.",
@@ -447,9 +447,9 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.remove_device",
+    name: "mirli.remove_device",
     title: "Take an effect off a track",
-    blurb: "Removes one device from a lane's chain. Bypass it with soundbox.set_device to keep its settings instead.",
+    blurb: "Removes one device from a lane's chain. Bypass it with mirli.set_device to keep its settings instead.",
     group: "arrangement",
     args: [
       { name: "story_id", type: "string", required: true },
@@ -458,10 +458,10 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.remove_track",
+    name: "mirli.remove_track",
     title: "Remove a track",
     blurb:
-      "Deletes a lane and the clips on it; lanes above slide down. Call soundbox.get_story first if you are not certain what is on it.",
+      "Deletes a lane and the clips on it; lanes above slide down. Call mirli.get_story first if you are not certain what is on it.",
     group: "arrangement",
     destructive: true,
     args: [
@@ -472,7 +472,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
 
   /* ------------------------------------------------------------- studio */
   {
-    name: "soundbox.studio_context",
+    name: "mirli.studio_context",
     title: "Read the open studio",
     blurb:
       "Returns what the open studio shows: lanes with their effects, every clip with its id and label, the playhead, the selection and the voices a line can be cast to. Read it before studio_apply.",
@@ -480,7 +480,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     args: [{ name: "story_id", type: "string", note: "Omit when only one studio is open." }],
   },
   {
-    name: "soundbox.studio_apply",
+    name: "mirli.studio_apply",
     title: "Edit the open studio",
     blurb:
       "Applies edits through the studio's own controls: mute, rename, move, fade, recast, write and read lines, effects, a generated take on a lane, panels. One action can cover many clips with select. Invented ids are dropped.",
@@ -494,7 +494,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.search_docs",
+    name: "mirli.search_docs",
     title: "Search Mirli's documentation",
     blurb:
       "Finds the sections of Mirli's README and docs that answer a question, with their source file, so an agent quotes the manual instead of guessing.",
@@ -507,7 +507,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
 
   /* --------------------------------------------------------- audiobooks */
   {
-    name: "soundbox.create_audiobook",
+    name: "mirli.create_audiobook",
     title: "Start an audiobook",
     blurb: "Creates an empty book with one chapter. Each chapter is a story, so the story tools work on it as well.",
     group: "audiobooks",
@@ -519,7 +519,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.import_manuscript",
+    name: "mirli.import_manuscript",
     title: "Import a manuscript as a book",
     blurb:
       "Builds a book from an EPUB, PDF, DOCX, TXT, Markdown or HTML file, from pasted text, or from a web page, with chapters detected and front and back matter marked.",
@@ -532,14 +532,14 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.list_audiobooks",
+    name: "mirli.list_audiobooks",
     title: "List audiobooks",
     blurb: "Every book, with how much of it is voiced.",
     group: "audiobooks",
     args: [],
   },
   {
-    name: "soundbox.get_audiobook",
+    name: "mirli.get_audiobook",
     title: "Read an audiobook",
     blurb:
       "A book's chapters, cast and progress. With a chapter id, also that chapter's paragraphs and whether each is voiced, stale or locked.",
@@ -550,16 +550,16 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.delete_audiobook",
+    name: "mirli.delete_audiobook",
     title: "Delete an audiobook",
     blurb:
-      "Moves a book to the trash with its chapters and voiced audio. soundbox.restore_from_trash brings it back within 30 days.",
+      "Moves a book to the trash with its chapters and voiced audio. mirli.restore_from_trash brings it back within 30 days.",
     group: "audiobooks",
     destructive: true,
     args: [{ name: "book_id", type: "string", required: true }],
   },
   {
-    name: "soundbox.set_character_voice",
+    name: "mirli.set_character_voice",
     title: "Cast a character",
     blurb: "Gives a character a voice, and every paragraph of theirs follows. The name narrator sets the default voice.",
     group: "audiobooks",
@@ -570,7 +570,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.add_pronunciation",
+    name: "mirli.add_pronunciation",
     title: "Add a pronunciation rule",
     blurb:
       "Says how a word should be read: a respelling, or IPA or CMU phonemes where the model supports them. Paragraphs it changes are marked stale.",
@@ -583,7 +583,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.render_audiobook",
+    name: "mirli.render_audiobook",
     title: "Voice an audiobook",
     blurb: "Voices every unvoiced paragraph of a book, a chapter, or chosen paragraphs. Locked paragraphs are never redone.",
     group: "audiobooks",
@@ -596,7 +596,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.master_and_export_audiobook",
+    name: "mirli.master_and_export_audiobook",
     title: "Master and export an audiobook",
     blurb:
       "Masters each chapter, checks it against the ACX numbers, and writes MP3, WAV, FLAC or M4B. Returns the path and any failed checks.",
@@ -610,7 +610,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.add_bed",
+    name: "mirli.add_bed",
     title: "Put music or ambience under a chapter",
     blurb:
       "Adds a music or ambience bed, or a sound effect at a paragraph, from a library sound or a prompt. Beds loop to the chapter's length and duck under the narration on export.",
@@ -625,7 +625,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.edit_paragraph",
+    name: "mirli.edit_paragraph",
     title: "Edit a paragraph",
     blurb:
       "Changes one paragraph's text, who reads it, its lock, or whether it is a heading. New text marks a voiced paragraph stale. Use it rather than update_line for a book.",
@@ -640,7 +640,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.cast_paragraphs",
+    name: "mirli.cast_paragraphs",
     title: "Give paragraphs to a character",
     blurb:
       "Gives a set of paragraphs to one character, so they take that character's voice. An unknown name is refused with the names the book has.",
@@ -652,7 +652,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.lock_paragraphs",
+    name: "mirli.lock_paragraphs",
     title: "Lock or unlock paragraphs",
     blurb: "Locks paragraphs so rendering and find and replace leave them alone, or unlocks them.",
     group: "audiobooks",
@@ -663,7 +663,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.split_paragraph",
+    name: "mirli.split_paragraph",
     title: "Split a paragraph",
     blurb:
       "Splits a paragraph in two, at the words that start the second half or at a character offset. Works on the text, so the paragraph need not be voiced yet.",
@@ -676,7 +676,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.merge_paragraphs",
+    name: "mirli.merge_paragraphs",
     title: "Merge a paragraph with the next",
     blurb: "Joins a paragraph with the one after it.",
     group: "audiobooks",
@@ -686,7 +686,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.find_replace",
+    name: "mirli.find_replace",
     title: "Find and replace in a book",
     blurb:
       "Replaces text across a book or chosen chapters, skipping locked paragraphs. A dry run counts the matches without changing anything.",
@@ -702,7 +702,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.add_chapter",
+    name: "mirli.add_chapter",
     title: "Add a chapter",
     blurb: "Adds a chapter, optionally with its text, which is split into paragraphs the way an import is.",
     group: "audiobooks",
@@ -714,7 +714,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.edit_chapter",
+    name: "mirli.edit_chapter",
     title: "Rename or change a chapter",
     blurb:
       "Renames a chapter, marks it as front or back matter, credits or the retail sample, or leaves it out of render and export.",
@@ -731,7 +731,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.move_chapter",
+    name: "mirli.move_chapter",
     title: "Move a chapter",
     blurb: "Moves a chapter to another place in the book.",
     group: "audiobooks",
@@ -742,7 +742,7 @@ export const MCP_TOOLS: McpToolDoc[] = [
     ],
   },
   {
-    name: "soundbox.delete_chapter",
+    name: "mirli.delete_chapter",
     title: "Delete a chapter",
     blurb:
       "Deletes a chapter, its paragraphs and their voiced audio. It does not go to the trash, and a book keeps at least one chapter.",

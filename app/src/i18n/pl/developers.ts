@@ -75,7 +75,7 @@ const developers: Messages["developers"] = {
         when: "Linux na komputerze, praca nad kodem albo arm64. Wymaga Node 22.12+ i gita. CLI nie jest opublikowane w npm.",
         steps: [
           "Sklonuj, zbuduj, zainstaluj środowisko audio.cpp dla tego komputera i uruchom serwer:",
-          "`npx soundbox` uruchamia serwer na porcie 17494 i serwuje aplikację webową pod tym samym adresem. `npx soundbox --help` wypisuje podpolecenia.",
+          "`npx mirli` uruchamia serwer na porcie 17494 i serwuje aplikację webową pod tym samym adresem. `npx mirli --help` wypisuje podpolecenia.",
         ],
       },
     },
@@ -130,8 +130,8 @@ const developers: Messages["developers"] = {
       "Nazwa serwera w konfiguracjach powyżej (`soundbox`) to etykieta po stronie klienta; narzędzia nazywają się `soundbox.*` niezależnie od tego, jak go nazwiesz.",
       "Generowanie jest szeregowe: jedno GPU, jedno zadanie naraz. Równoległe wywołania czekają w kolejce. Użyj `variations`, żeby dostać kilka wersji jednego pomysłu.",
       "Wywołania narzędzi czekają, aż dźwięk będzie na dysku, i zwracają bezwzględne ścieżki plików, więc przez MCP nie trzeba odpytywać o identyfikator zadania.",
-      "Licencje są osobne dla każdego modelu. `soundbox.list_models` zwraca `commercial_use` jako yes, conditional albo no; sprawdź to przed generowaniem do pracy komercyjnej.",
-      "Razem z serwerem dostajesz opcjonalne skille dla agentów: `soundbox skills install` kopiuje je do `~/.claude/skills/` (`--target cursor` dla `~/.cursor/skills/`).",
+      "Licencje są osobne dla każdego modelu. `mirli.list_models` zwraca `commercial_use` jako yes, conditional albo no; sprawdź to przed generowaniem do pracy komercyjnej.",
+      "Razem z serwerem dostajesz opcjonalne skille dla agentów: `mirli skills install` kopiuje je do `~/.claude/skills/` (`--target cursor` dla `~/.cursor/skills/`).",
     ],
   },
   tools: {
@@ -192,7 +192,7 @@ const developers: Messages["developers"] = {
     },
     { label: "Bez GPU", value: "Działa, ale wolno: klip, który na GPU zajmuje sekundy, na CPU zajmuje minuty." },
     { label: "Dysk", value: "Wagi modeli mają od jednego do dziesięciu gigabajtów każdy, w `~/.mirli/models`." },
-    { label: "Długość klipu", value: "`duration_s` 0.5–300, ograniczone do `max_duration_s` danego modelu (zobacz `soundbox.list_models`)." },
+    { label: "Długość klipu", value: "`duration_s` 0.5–300, ograniczone do `max_duration_s` danego modelu (zobacz `mirli.list_models`)." },
     { label: "Współbieżność", value: "Jedno zadanie naraz na jednym GPU; reszta czeka w kolejce. Strumienie nigdy nie trafiają do kolejki i odpowiadają `409`, gdy GPU jest zajęte." },
     { label: "Długie generowanie", value: "`/api/render` trzyma zapytanie otwarte. Za proxy z limitem czasu ~100 s użyj `/api/generate` i śledź zadanie." },
     { label: "Platformy", value: "Instalatory na Windows 10/11 x64, macOS i Linux x64 (AppImage, .deb). Linux arm64 ze źródeł albo przez Dockera. Obrazy Dockera są tylko dla amd64." },

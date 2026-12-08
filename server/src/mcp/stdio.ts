@@ -8,7 +8,7 @@
  *
  * Configure it as:
  *
- *     { "mcpServers": { "soundbox": {
+ *     { "mcpServers": { "mirli": {
  *         "command": "node",
  *         "args": ["/absolute/path/to/soundbox/server/dist/mcp/stdio.js"] } } }
  *
@@ -33,10 +33,11 @@ import { DEFAULT_HOST, DEFAULT_PORT, VERSION } from "../config.js";
 import { ProgressReporter } from "./progress.js";
 import { MCP_INSTRUCTIONS, summariseSupports, TOOL_ANNOTATIONS } from "./server.js";
 import { envVar } from "../env.js";
+import { aliasLegacyToolNames } from "./names.js";
 
 const BASE_URL = envVar("MIRLI_URL") || `http://${DEFAULT_HOST}:${DEFAULT_PORT}`;
 const NOT_RUNNING =
-  `Cannot reach the Mirli server at ${BASE_URL}. Start it with \`npx soundbox\` ` +
+  `Cannot reach the Mirli server at ${BASE_URL}. Start it with \`npx mirli\` ` +
   `(or open the Mirli app), then try again. Set MIRLI_URL if it listens elsewhere.`;
 
 /** Generation is slow by nature; a short timeout here would look like a bug. */
@@ -150,10 +151,10 @@ export function build(): McpServer {
   };
 
   mcp.registerTool(
-    "soundbox.enhance_prompt",
+    "mirli.enhance_prompt",
     {
       title: "Rewrite a prompt for a sound model",
-      annotations: TOOL_ANNOTATIONS["soundbox.enhance_prompt"],
+      annotations: TOOL_ANNOTATIONS["mirli.enhance_prompt"],
       description:
         "Rewrite a short or abstract prompt into a concrete, descriptive one, " +
         "grounded in the target model's own prompting conventions if you pass " +
@@ -166,11 +167,11 @@ export function build(): McpServer {
         model: z
           .string()
           .optional()
-          .describe("The model id you intend to pass to soundbox.generate."),
+          .describe("The model id you intend to pass to mirli.generate."),
       },
     },
     async ({ prompt, n, category, lyrics, model }) =>
-      await report("soundbox.enhance_prompt", { prompt, n, category, model }, clientOf(), async () => {
+      await report("mirli.enhance_prompt", { prompt, n, category, model }, clientOf(), async () => {
         try {
           const body = await request("POST", "/api/enhance", {
             json: { prompt, n, category, lyrics, model },
@@ -185,10 +186,10 @@ export function build(): McpServer {
   );
 
   mcp.registerTool(
-    "soundbox.generate",
+    "mirli.generate",
     {
       title: "Generate a sound effect",
-      annotations: TOOL_ANNOTATIONS["soundbox.generate"],
+      annotations: TOOL_ANNOTATIONS["mirli.generate"],
       description: "Generate sound effects and save them to the Mirli library.",
       inputSchema: {
         prompt: z
@@ -242,7 +243,7 @@ export function build(): McpServer {
       let model: string | undefined = args.model;
       const client = clientOf();
       return await report(
-        "soundbox.generate",
+        "mirli.generate",
         {
           prompt, duration_s, model, negative_prompt, seed, variations, tags, lyrics, track_name,
           source_sound_id, edit, edit_options,
@@ -317,16 +318,16 @@ export function build(): McpServer {
   );
 
   mcp.registerTool(
-    "soundbox.list_models",
+    "mirli.list_models",
     {
       title: "List sound models",
-      annotations: TOOL_ANNOTATIONS["soundbox.list_models"],
+      annotations: TOOL_ANNOTATIONS["mirli.list_models"],
       description:
         "List models with status, licence and `supports` (which of lyrics, negative_prompt, " +
         "seed and the extend / cover / repaint edits each one takes). Check commercial use terms.",
     },
     async () =>
-      await report("soundbox.list_models", {}, clientOf(), async () => {
+      await report("mirli.list_models", {}, clientOf(), async () => {
         const models = await request("GET", "/api/models");
         return json(
           models.map((e: any) => ({
@@ -345,10 +346,10 @@ export function build(): McpServer {
   );
 
   mcp.registerTool(
-    "soundbox.list_sounds",
+    "mirli.list_sounds",
     {
       title: "Search the sound library",
-      annotations: TOOL_ANNOTATIONS["soundbox.list_sounds"],
+      annotations: TOOL_ANNOTATIONS["mirli.list_sounds"],
       description: "Search previously generated sounds before generating something new.",
       inputSchema: {
         q: z.string().optional(),
@@ -358,7 +359,7 @@ export function build(): McpServer {
       },
     },
     async ({ q, tag, voice_id, limit }) =>
-      await report("soundbox.list_sounds", { q, tag, voice_id, limit }, clientOf(), async (rep) => {
+      await report("mirli.list_sounds", { q, tag, voice_id, limit }, clientOf(), async (rep) => {
         const page = await request("GET", "/api/sounds", {
           params: { q, tag, voice_id, limit },
         });
@@ -369,38 +370,39 @@ export function build(): McpServer {
   );
 
   mcp.registerTool(
-    "soundbox.get_sound",
+    "mirli.get_sound",
     {
       title: "Get one sound",
-      annotations: TOOL_ANNOTATIONS["soundbox.get_sound"],
+      annotations: TOOL_ANNOTATIONS["mirli.get_sound"],
       description: "Fetch a single sound by id.",
       inputSchema: { sound_id: z.string() },
     },
     async ({ sound_id }) =>
-      await report("soundbox.get_sound", { sound_id }, clientOf(), async (rep) => {
+      await report("mirli.get_sound", { sound_id }, clientOf(), async (rep) => {
         rep.sound_ids = [sound_id];
         return json(await request("GET", `/api/sounds/${sound_id}`));
       }),
   );
 
   mcp.registerTool(
-    "soundbox.delete_sound",
+    "mirli.delete_sound",
     {
       title: "Delete a sound",
-      annotations: TOOL_ANNOTATIONS["soundbox.delete_sound"],
+      annotations: TOOL_ANNOTATIONS["mirli.delete_sound"],
       description:
         "Move a sound to the trash. It leaves the library and is deleted for " +
-        "good after 30 days; soundbox.restore_from_trash brings it back.",
+        "good after 30 days; mirli.restore_from_trash brings it back.",
       inputSchema: { sound_id: z.string() },
     },
     async ({ sound_id }) =>
-      await report("soundbox.delete_sound", { sound_id }, clientOf(), async (rep) => {
+      await report("mirli.delete_sound", { sound_id }, clientOf(), async (rep) => {
         rep.sound_ids = [sound_id];
         await request("DELETE", `/api/sounds/${sound_id}`);
         return { content: [{ type: "text" as const, text: `Deleted ${sound_id}` }] };
       }),
   );
 
+  aliasLegacyToolNames(mcp);
   return mcp;
 }
 
@@ -408,7 +410,7 @@ export async function main(): Promise<void> {
   await build().connect(new StdioServerTransport());
 }
 
-// Only when launched as the `soundbox-mcp` binary, not when imported by tests.
+// Only when launched as the `mirli-mcp` binary, not when imported by tests.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await main();
 }

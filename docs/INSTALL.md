@@ -43,7 +43,7 @@ The commands are the same on Windows, macOS and Linux.
 4. Install the audio.cpp runtime:
 
    ```bash
-   npx soundbox model install audiocpp
+   npx mirli model install audiocpp
    ```
 
    Mirli downloads the build for your OS and GPU and verifies its checksum.
@@ -51,13 +51,13 @@ The commands are the same on Windows, macOS and Linux.
 5. Download the sound-effects model, which needs no account:
 
    ```bash
-   npx soundbox pull audiocpp-stable-audio-3-sfx
+   npx mirli pull audiocpp-stable-audio-3-sfx
    ```
 
 6. Optional: Render a test sound without starting the server:
 
    ```bash
-   npx soundbox run audiocpp-stable-audio-3-sfx "glass breaking" --out test.wav
+   npx mirli run audiocpp-stable-audio-3-sfx "glass breaking" --out test.wav
    ```
 
    A file named `test.wav` appears in the current folder.
@@ -65,7 +65,7 @@ The commands are the same on Windows, macOS and Linux.
 7. Start the server:
 
    ```bash
-   npx soundbox
+   npx mirli
    ```
 
    The server prints the app's address, `http://127.0.0.1:17494`, and the
@@ -75,7 +75,7 @@ The commands are the same on Windows, macOS and Linux.
 
 > [!NOTE]
 > To skip the build, run the TypeScript source with
-> `npx tsx server/src/cli.ts` in place of `npx soundbox`. It takes the same
+> `npx tsx server/src/cli.ts` in place of `npx mirli`. It takes the same
 > subcommands. The rest of these pages write `soundbox` for either one.
 
 ## Check which GPU backend is in use

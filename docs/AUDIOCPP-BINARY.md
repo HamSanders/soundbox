@@ -36,7 +36,7 @@ with.
 2. Check which binary Mirli resolved:
 
    ```bash
-   soundbox model status audiocpp
+   mirli model status audiocpp
    ```
 
    It reports `external (env)` for the variable, or `external (PATH)` for a
@@ -45,7 +45,7 @@ with.
 3. Restart the server.
 
 The prompt-assistant engine works the same way through
-`MIRLI_LLAMA_SERVER_BIN`; check it with `soundbox model status llm`. The
+`MIRLI_LLAMA_SERVER_BIN`; check it with `mirli model status llm`. The
 order Mirli searches in is listed in
 [Resolution order](./INSTALL-ENGINES.md#resolution-order).
 
@@ -70,9 +70,9 @@ compare backends:
 3. Check the `device` field of `GET /api/health`. It shows the backend in
    force.
 
-`soundbox model status audiocpp` shows the detected backend and ignores this
+`mirli model status audiocpp` shows the detected backend and ignores this
 variable. The variable does not change which build is downloaded; for that,
-pass `--backend` to `soundbox model install audiocpp`.
+pass `--backend` to `mirli model install audiocpp`.
 
 ## What's next
 

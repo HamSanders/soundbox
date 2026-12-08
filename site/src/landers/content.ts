@@ -276,7 +276,7 @@ export const LANDERS: Lander[] = [
       {
         question: "How does the agent connect?",
         answer:
-          `Start Mirli, then add it to your client with one command: claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp. Cursor and other MCP clients take the same URL. The agent gets ${MCP_TOOLS.length} tools for sounds, speech, multi-track stories and audiobooks.`,
+          `Start Mirli, then add it to your client with one command: claude mcp add --transport http mirli http://127.0.0.1:17494/mcp. Cursor and other MCP clients take the same URL. The agent gets ${MCP_TOOLS.length} tools for sounds, speech, multi-track stories and audiobooks.`,
       },
       {
         question: "Can I ship these sounds in a commercial game?",

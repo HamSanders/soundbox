@@ -244,9 +244,13 @@ jobs:
             ${{ env.FIRST_LAUNCH_NOTE }}
           releaseDraft: true
           prerelease: ${{ contains(github.ref_name, '-') }}
-          # The Store installer gets its own asset name and leaves latest.json
-          # alone, so it never replaces the regular installer or its update.
-          releaseAssetNamePattern: ${{ matrix.store && '[name]_[version]_[arch]_microsoft-store[setup][ext]' || '' }}
+          # Assets are named Mirli_* although productName is still "Soundbox":
+          # productName keys the Windows install folder and the updater, so it
+          # stays until an NSIS hook can move existing installs. latest.json
+          # is written from these uploaded names. The Store installer gets its
+          # own asset name and leaves latest.json alone, so it never replaces
+          # the regular installer or its update.
+          releaseAssetNamePattern: ${{ matrix.store && 'Mirli_[version]_[arch]_microsoft-store[setup][ext]' || 'Mirli_[version]_[arch][setup][ext]' }}
           uploadUpdaterJson: ${{ !matrix.store }}
           args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/tauri.bundle.conf.json ${{ env.SIGNED_ARGS }} ${{ env.SIGN_ARGS }} ${{ env.UPDATER_ARGS }} ${{ matrix.store && '--config src-tauri/tauri.microsoftstore.conf.json' || '' }}
 

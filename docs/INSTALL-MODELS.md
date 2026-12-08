@@ -24,7 +24,7 @@ the same downloader.
 2. Download a model's weights:
 
    ```bash
-   soundbox pull <MODEL_ID>
+   mirli pull <MODEL_ID>
    ```
 
    Replace `<MODEL_ID>` with an id from the list, such as
@@ -64,7 +64,7 @@ Mirli needs your Hugging Face token. Mirli cannot accept the terms for you.
 3. In the app, go to **Settings > Models & engines > Hugging Face token** and
    paste the token. Alternatively, set `HF_TOKEN` in the server's
    environment.
-4. Run `soundbox pull <MODEL_ID>` again.
+4. Run `mirli pull <MODEL_ID>` again.
 
 The server stores the token in its `settings.json` and never returns it over
 the API.
@@ -73,7 +73,7 @@ the API.
 
 If a download stops partway, the partial file is kept.
 
-1. Run `soundbox pull <MODEL_ID>` again, or on the **Models** page, click
+1. Run `mirli pull <MODEL_ID>` again, or on the **Models** page, click
    **Repair** on the model.
 
    The download continues from where it stopped.

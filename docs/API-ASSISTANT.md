@@ -296,7 +296,7 @@ A successful response is `200 OK` with the plan:
   "reply": "I'll lock the first paragraph of Chapter One.",
   "calls": [
     {
-      "tool": "soundbox.lock_paragraphs",
+      "tool": "mirli.lock_paragraphs",
       "arguments": {
         "book_id": "<BOOK_ID>",
         "paragraph_ids": ["<PARAGRAPH_ID>"],
@@ -339,7 +339,7 @@ This request runs the call planned above:
 
 ```bash
 curl -X POST "http://127.0.0.1:17494/api/agent/run"   -H 'Content-Type: application/json'   -d '{
-    "tool": "soundbox.lock_paragraphs",
+    "tool": "mirli.lock_paragraphs",
     "arguments": {
       "book_id": "<BOOK_ID>",
       "paragraph_ids": ["<PARAGRAPH_ID>"],

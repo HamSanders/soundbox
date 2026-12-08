@@ -23,6 +23,7 @@ import { audiobooks } from "../audiobook/service.js";
 import { call, getAudiobook } from "../mcp/audiobook.js";
 import { callLocalTool, localTools } from "../mcp/local-client.js";
 import type { MirliService } from "../service.js";
+import { canonicalToolName, TOOL_NAME_RE } from "../mcp/names.js";
 
 const planSchema = z.object({
   instruction: z.string().trim().min(1).max(2000),
@@ -38,7 +39,7 @@ const planSchema = z.object({
 });
 
 const runSchema = z.object({
-  tool: z.string().regex(/^soundbox\.[a-z_]+$/, "tool must be a soundbox.* tool name"),
+  tool: z.string().regex(TOOL_NAME_RE, "tool must be a mirli.* tool name").transform(canonicalToolName),
   arguments: z.record(z.string(), z.unknown()).default({}),
 });
 
@@ -150,7 +151,7 @@ async function inverseFor(
 ): Promise<Inverse> {
   const none: Inverse = () => null;
   switch (tool) {
-    case "soundbox.set_character_voice": {
+    case "mirli.set_character_voice": {
       const bookId = String(args.book_id ?? "");
       const who = String(args.character ?? "").trim();
       let view: BookView;
@@ -171,7 +172,7 @@ async function inverseFor(
       if (args.model_id !== undefined) back.model_id = match.model_id ?? null;
       return () => [{ tool, arguments: back }];
     }
-    case "soundbox.mix_track": {
+    case "mirli.mix_track": {
       const storyId = String(args.story_id ?? "");
       const index = Number(args.track_index);
       const row = svc.listTracks(storyId).find((t) => t.track_index === index);
@@ -180,24 +181,24 @@ async function inverseFor(
       for (const f of MIX_FIELDS) if (args[f] !== undefined) back[f] = was[f];
       return () => [{ tool, arguments: back }];
     }
-    case "soundbox.update_line": {
+    case "mirli.update_line": {
       const seg = svc.getSegment(String(args.line_id ?? ""));
       if (!seg || args.delivery !== undefined) return none;
       const back: Record<string, unknown> = { line_id: seg.id };
       for (const f of LINE_FIELDS) if (args[f] !== undefined) back[f] = seg[f] ?? null;
       return () => [{ tool, arguments: back }];
     }
-    case "soundbox.add_device":
+    case "mirli.add_device":
       return (result) => {
         const device = (result as { device?: unknown } | null)?.device;
         return typeof device === "string"
           ? [{
-              tool: "soundbox.remove_device",
+              tool: "mirli.remove_device",
               arguments: { story_id: args.story_id, track_index: args.track_index, device },
             }]
           : null;
       };
-    case "soundbox.set_device": {
+    case "mirli.set_device": {
       const storyId = String(args.story_id ?? "");
       const index = Number(args.track_index);
       const row = svc.listTracks(storyId).find((t) => t.track_index === index);
@@ -208,11 +209,11 @@ async function inverseFor(
         arguments: { story_id: storyId, track_index: index, device: device.id, params: device.params, bypassed: device.bypassed },
       }];
     }
-    case "soundbox.delete_sound":
-      return () => [{ tool: "soundbox.restore_from_trash", arguments: { kind: "sound", id: args.sound_id } }];
-    case "soundbox.delete_audiobook":
-      return () => [{ tool: "soundbox.restore_from_trash", arguments: { kind: "book", id: args.book_id } }];
-    case "soundbox.edit_paragraph": {
+    case "mirli.delete_sound":
+      return () => [{ tool: "mirli.restore_from_trash", arguments: { kind: "sound", id: args.sound_id } }];
+    case "mirli.delete_audiobook":
+      return () => [{ tool: "mirli.restore_from_trash", arguments: { kind: "book", id: args.book_id } }];
+    case "mirli.edit_paragraph": {
       const p = audiobooks(svc).getParagraph(String(args.paragraph_id ?? ""));
       if (!p) return none;
       const back: Record<string, unknown> = { book_id: args.book_id, paragraph_id: p.id };
@@ -222,11 +223,11 @@ async function inverseFor(
       if (args.is_heading !== undefined) back.is_heading = p.is_heading;
       return () => [{ tool, arguments: back }];
     }
-    case "soundbox.cast_paragraphs":
-    case "soundbox.lock_paragraphs": {
+    case "mirli.cast_paragraphs":
+    case "mirli.lock_paragraphs": {
       // Grouped by what each paragraph was, one call per group.
       const ids = Array.isArray(args.paragraph_ids) ? args.paragraph_ids.map(String) : [];
-      const field = tool === "soundbox.cast_paragraphs" ? "character" : "locked";
+      const field = tool === "mirli.cast_paragraphs" ? "character" : "locked";
       const groups = new Map<string, string[]>();
       for (const id of ids) {
         const p = audiobooks(svc).getParagraph(id);
@@ -240,19 +241,19 @@ async function inverseFor(
           arguments: { book_id: args.book_id, paragraph_ids, [field]: field === "locked" ? was === "true" : was },
         }));
     }
-    case "soundbox.split_paragraph":
+    case "mirli.split_paragraph":
       return (result) => {
         const first = (result as { first?: { paragraph_id?: string } } | null)?.first?.paragraph_id;
-        return first ? [{ tool: "soundbox.merge_paragraphs", arguments: { book_id: args.book_id, paragraph_id: first } }] : null;
+        return first ? [{ tool: "mirli.merge_paragraphs", arguments: { book_id: args.book_id, paragraph_id: first } }] : null;
       };
-    case "soundbox.merge_paragraphs":
+    case "mirli.merge_paragraphs":
       return (result) => {
         const at = (result as { split_at?: number } | null)?.split_at;
         return typeof at === "number" && at > 0
-          ? [{ tool: "soundbox.split_paragraph", arguments: { book_id: args.book_id, paragraph_id: args.paragraph_id, at } }]
+          ? [{ tool: "mirli.split_paragraph", arguments: { book_id: args.book_id, paragraph_id: args.paragraph_id, at } }]
           : null;
       };
-    case "soundbox.find_replace": {
+    case "mirli.find_replace": {
       if (args.dry_run) return none;
       // What it would change, and what those paragraphs say now.
       let changed: { segment_id: string }[];
@@ -274,16 +275,16 @@ async function inverseFor(
       if (before.length === 0 || before.length > 200) return none;
       return () =>
         before.map((b) => ({
-          tool: "soundbox.edit_paragraph",
+          tool: "mirli.edit_paragraph",
           arguments: { book_id: args.book_id, paragraph_id: b.id, text: b.text },
         }));
     }
-    case "soundbox.add_chapter":
+    case "mirli.add_chapter":
       return (result) => {
         const id = (result as { chapter_id?: string } | null)?.chapter_id;
-        return id ? [{ tool: "soundbox.delete_chapter", arguments: { book_id: args.book_id, chapter_id: id } }] : null;
+        return id ? [{ tool: "mirli.delete_chapter", arguments: { book_id: args.book_id, chapter_id: id } }] : null;
       };
-    case "soundbox.edit_chapter": {
+    case "mirli.edit_chapter": {
       const c = audiobooks(svc).getChapter(String(args.chapter_id ?? ""));
       if (!c) return none;
       const back: Record<string, unknown> = { book_id: args.book_id, chapter_id: c.id };
@@ -292,7 +293,7 @@ async function inverseFor(
       if (args.included !== undefined) back.included = c.included;
       return () => [{ tool, arguments: back }];
     }
-    case "soundbox.move_chapter": {
+    case "mirli.move_chapter": {
       const c = audiobooks(svc).getChapter(String(args.chapter_id ?? ""));
       if (!c) return none;
       return () => [{ tool, arguments: { book_id: args.book_id, chapter_id: c.id, position: c.position } }];
@@ -316,7 +317,7 @@ export function registerAgent(app: FastifyInstance, svc: MirliService): void {
     // A book's own text reaches the model, so a manuscript could talk it
     // into proposing a read of some other file. A server that may not touch
     // its own disk (sandboxed, see capabilities.ts) refuses that here.
-    if (req.tool === "soundbox.import_manuscript" && req.arguments.path && !svc.capabilities.filesystem) {
+    if (req.tool === "mirli.import_manuscript" && req.arguments.path && !svc.capabilities.filesystem) {
       throw new HttpError(403, "This server does not read files from its own disk. Paste the text or give a web address.");
     }
     const inverse = await inverseFor(svc, req.tool, req.arguments);

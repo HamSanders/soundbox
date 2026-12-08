@@ -59,7 +59,7 @@ export interface McpClient {
   docs: string;
 }
 
-const SERVER_NAME = "soundbox";
+const SERVER_NAME = "mirli";
 
 /* `btoa` exists in browsers and in Node 16+, which covers both the SSG build
    and the app. The payloads are ASCII, so no UTF-8 dance is needed. */
@@ -129,7 +129,7 @@ export function mcpClients(url: string): McpClient[] {
       steps: [
         "Leave Mirli running, and install Node.js if you do not have it. The config below runs `mcp-remote`, a small open-source bridge that turns Desktop's stdio connection into HTTP calls to Mirli.",
         "In Claude Desktop, open Settings → Developer → Edit Config. That opens `claude_desktop_config.json`.",
-        "Merge the config below into the file. If `mcpServers` already exists, add the `soundbox` key to it; do not replace the object.",
+        "Merge the config below into the file. If `mcpServers` already exists, add the `mirli` key to it; do not replace the object.",
         "Quit Claude Desktop completely and reopen it. Config is read at startup, and closing the window does not quit the app.",
       ],
       configPaths: [
@@ -447,7 +447,7 @@ export function mcpClients(url: string): McpClient[] {
         "Add the block below to your Continue config, or save it as a file in `.continue/mcpServers/`.",
         "Switch the chat to Agent mode.",
       ],
-      configPaths: [{ label: "This workspace", path: ".continue/mcpServers/soundbox.yaml" }],
+      configPaths: [{ label: "This workspace", path: ".continue/mcpServers/mirli.yaml" }],
       verify: "The tools list in Agent mode includes the `soundbox` tools.",
       caveats: [
         "A standalone file in `.continue/mcpServers/` also needs top-level `name`, `version` and `schema` keys.",

@@ -41,7 +41,7 @@ soundbox
 
 ```powershell title="Windows"
 $env:MIRLI_DATA_DIR = "C:\mirli"
-npx soundbox
+npx mirli
 ```
 
 ## Loudness and MP3

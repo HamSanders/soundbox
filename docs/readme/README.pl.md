@@ -133,7 +133,7 @@ niekomercyjnej, a na koniec wygenerować jeden dźwięk i powiedzieć ci, gdzie 
 Uruchom Mirli, a potem dodaj je do swojego klienta.
 
 ```bash
-claude mcp add --transport http soundbox http://127.0.0.1:17494/mcp
+claude mcp add --transport http mirli http://127.0.0.1:17494/mcp
 ```
 
 Cursor i inne klienty MCP przyjmują `{ "type": "http", "url": "http://127.0.0.1:17494/mcp" }`.
@@ -173,7 +173,7 @@ do końca i włączone domyślnie:
 VibeVoice 1.5B, MiDashengLM-Gen, HTDemucs 6-stem i Chatterbox Turbo także zostały
 uruchomione od początku do końca; pozostałe są oznaczone jako niezweryfikowane,
 dopóki ktoś ich nie zgłosi. 19 modeli dodanych w październiku 2026 wymaga
-audio.cpp 0.9.2 lub nowszego (`soundbox model install audiocpp` pobiera najnowszą wersję).
+audio.cpp 0.9.2 lub nowszego (`mirli model install audiocpp` pobiera najnowszą wersję).
 
 </details>
 

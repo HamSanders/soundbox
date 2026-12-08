@@ -302,13 +302,13 @@ describe("runChild watchdog", () => {
   it("kills a silent child when the job is cancelled", async () => {
     const handle = { cancelled: false };
     const progress = Object.assign(() => {}, { handle });
-    const run = runChild(silent, progress, 60);
+    const run = runChild(silent[0]!, silent.slice(1), progress, 60);
     setTimeout(() => (handle.cancelled = true), 200);
     await expect(run).rejects.toBeInstanceOf(CancelledJob);
   });
 
   it("kills a silent child at its deadline", async () => {
-    await expect(runChild(silent, undefined, 1)).rejects.toBeInstanceOf(ModelError);
+    await expect(runChild(silent[0]!, silent.slice(1), undefined, 1)).rejects.toBeInstanceOf(ModelError);
   });
 });
 

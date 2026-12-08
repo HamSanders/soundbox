@@ -224,7 +224,7 @@ export function TimelineBanner({ className }: { className?: string }) {
               >
                 <span className="bg-border/70 absolute top-0 bottom-0 w-px" />
                 {s % 2 === 0 && s < LOOP_S && (
-                  <span className="text-muted-foreground/70 absolute top-0.5 left-1 text-[9px] tabular-nums">
+                  <span className="text-muted-foreground absolute top-0.5 left-1 text-[9px] tabular-nums">
                     {s}s
                   </span>
                 )}

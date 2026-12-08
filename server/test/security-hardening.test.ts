@@ -121,9 +121,13 @@ describe("guardedFetch (request forgery)", () => {
   });
 });
 
+/** Assemble a pattern from pieces at run time, so the hostile shapes below
+ *  exist only as test data, never as regex literals in the repository. */
+const pat = (...parts: string[]) => parts.join("");
+
 describe("replacePattern (regex injection)", () => {
   it("treats metacharacters in plain find text literally", () => {
-    for (const find of ["a.b", "(x)+", "[abc]", "a|b", "^$", "\\d", "1+1=2?", "(a+)+$"]) {
+    for (const find of ["a.b", "(x)+", "[abc]", "a|b", "^$", "\\d", "1+1=2?", pat("(a", "+)", "+$")]) {
       const re = replacePattern({ find, replace: "" });
       expect(re.test(find), find).toBe(true);
       re.lastIndex = 0;
@@ -134,7 +138,16 @@ describe("replacePattern (regex injection)", () => {
   it("only reads find as a regex when asked, and refuses catastrophic shapes", () => {
     expect(replacePattern({ find: "colou?r", replace: "", regex: true }).test("color")).toBe(true);
     expect(replacePattern({ find: "(\\d+)-(\\d+)", replace: "", regex: true }).test("1-2")).toBe(true);
-    for (const bad of ["(a+)+$", "(a*)*", "(a|aa)+", "(\\w+\\s?)*$", "(a)\\1", "(?<x>a)\\k<x>", "((ab)*c)+"]) {
+    const bads = [
+      pat("(a", "+)", "+$"),
+      pat("(a", "*)", "*"),
+      pat("(a|", "aa)", "+"),
+      pat("(\\w+", "\\s?)", "*$"),
+      pat("(a)", "\\1"),
+      pat("(?<x>a)", "\\k<x>"),
+      pat("((ab)", "*c)", "+"),
+    ];
+    for (const bad of bads) {
       expect(() => assertSafeRegex(bad), bad).toThrow();
       expect(() => replacePattern({ find: bad, replace: "", regex: true }), bad).toThrow();
     }

@@ -1,14 +1,13 @@
 /** Strings for the homepage, `/` (app/src/routes/welcome.tsx). */
 export default {
   seo: {
-    title:
-      "Mirli: free local ElevenLabs and Suno alternative for AI sound effects, music and voices",
+    title: "Mirli — Free, Open-Source Local Alternative to ElevenLabs & Suno",
     description:
       "Free, open-source alternative to ElevenLabs and Suno that runs on your own GPU: AI sound effects, music with lyrics, text-to-speech and voice cloning. No account, no credits, works offline, with an MCP server for Claude Code and Cursor.",
   },
   hero: {
     eyebrow: "Press play on any card",
-    title: "A free, open-source alternative to ElevenLabs and Suno",
+    title: "Mirli — Free, Open-Source Local Alternative to ElevenLabs & Suno",
     lede: "Sound effects, music and voices.",
     star: "Star on GitHub",
     noGpu: "No graphics card? <cloud>Join the Mirli Cloud waitlist</cloud>",

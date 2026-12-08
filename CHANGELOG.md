@@ -12,6 +12,10 @@ to follow [Semantic Versioning](https://semver.org/).
 - **MCP tools are `mirli.*`.** `mirli.generate`, `mirli.speak` and the rest. Calls to the old `soundbox.*` names still work, so existing agent setups and skills keep running, but only the new names are listed. The setup snippets on the Agents page and in the docs now name the server `mirli`, so new installs show up as `mcp__mirli__…` in Claude Code. If you allow-listed `mcp__soundbox__…` tools, add the new names.
 - **Installers are named `Mirli_<version>_…`.** For example `Mirli_0.9.0_x64-setup.exe`. The app still installs to the same folder and updates in place.
 
+### Security
+
+- **Audiobook find and replace refuses runaway patterns.** In regex mode, back-references and a repeated group that itself repeats (such as `(a+)+`) are turned down, and patterns are capped at 200 characters (plain text at 1,000). URL import now connects only to the exact address it checked, so a host name can't switch to a private address between the check and the connection.
+
 ## [0.8.0] - 2026-12-05
 
 ### Added

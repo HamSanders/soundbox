@@ -22,7 +22,7 @@ import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-http";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import { MeterProvider, PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
-import { BatchSpanProcessor, NodeTracerProvider } from "@opentelemetry/sdk-trace-node";
+import { BatchSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
 import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from "@opentelemetry/semantic-conventions";
 
 import type { Config } from "./config.js";
@@ -115,7 +115,7 @@ interface Metrics {
 
 /**
  * Bridges MCP call telemetry to a real OTLP/HTTP collector — traces on
- * `/v1/traces`, metrics on `/v1/metrics`. `@opentelemetry/sdk-trace-node` and
+ * `/v1/traces`, metrics on `/v1/metrics`. `@opentelemetry/sdk-trace` and
  * the OTLP HTTP exporters are ordinary dependencies of this package (see
  * `package.json`), not an optional extra: there's nothing for a Node user to
  * separately install, so wiring an endpoint in Settings is enough to start
@@ -124,7 +124,7 @@ interface Metrics {
 export class OtelBridge {
   status: OtelStatus;
   private readonly config: Config;
-  private tracerProvider: NodeTracerProvider | null = null;
+  private tracerProvider: TracerProvider | null = null;
   private meterProvider: MeterProvider | null = null;
   private tracer = trace.getTracer(SERVICE_NAME, VERSION);
   private metrics: Metrics | null = null;
@@ -157,17 +157,19 @@ export class OtelBridge {
         [ATTR_SERVICE_VERSION]: VERSION,
       });
 
-      const tracerProvider = new NodeTracerProvider({
+      const tracerProvider = new TracerProvider({
         resource,
         spanProcessors: [
-          new BatchSpanProcessor(
-            new OTLPTraceExporter({ url: `${endpoint.replace(/\/$/, "")}/v1/traces` }),
-          ),
+          new BatchSpanProcessor({
+            exporter: new OTLPTraceExporter({ url: `${endpoint.replace(/\/$/, "")}/v1/traces` }),
+          }),
         ],
       });
-      tracerProvider.register();
+      // Taken from this provider, not the global one: the global can only be
+      // set once, so after a Settings change it would still point at the
+      // provider teardown() just shut down.
       this.tracerProvider = tracerProvider;
-      this.tracer = trace.getTracer(SERVICE_NAME, VERSION);
+      this.tracer = tracerProvider.getTracer(SERVICE_NAME, VERSION);
 
       const meterProvider = new MeterProvider({
         resource,
@@ -207,6 +209,7 @@ export class OtelBridge {
     this.meterProvider?.shutdown().catch(() => {});
     this.tracerProvider = null;
     this.meterProvider = null;
+    this.tracer = trace.getTracer(SERVICE_NAME, VERSION);
     this.metrics = null;
   }
 

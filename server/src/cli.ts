@@ -85,7 +85,10 @@ async function skillsMain(argv: string[]): Promise<number> {
     allowPositionals: true,
   });
   try {
-    const result = skills.install(values.target, values.path ?? null, positionals.length ? positionals : null);
+    // A relative --path means the shell's working directory; the install
+    // itself only takes full paths.
+    const path = values.path && !values.path.trim().startsWith("~") ? resolve(values.path) : values.path;
+    const result = skills.install(values.target, path ?? null, positionals.length ? positionals : null);
     console.log(`Installed ${result.installed.join(", ")} -> ${result.dest}`);
     return 0;
   } catch (exc) {

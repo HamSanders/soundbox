@@ -4,7 +4,7 @@
 
 import type { FastifyInstance } from "fastify";
 
-import { NULLABLE_SETTINGS, type SettingsData } from "../config.js";
+import { NULLABLE_SETTINGS, type SettingsData, checkSoundsDir } from "../config.js";
 import { settingsPatchSchema } from "../schemas.js";
 import type { MirliService } from "../service.js";
 import { intQuery } from "./helpers.js";
@@ -30,6 +30,11 @@ export function registerSettings(app: FastifyInstance, svc: MirliService): void 
       // so a client that sends every field still saves the rest.
       if (locked.includes(key)) continue;
       (patch as Record<string, unknown>)[key] = value;
+    }
+    // Checked here, before the service creates or moves anything there; ""
+    // still means "back to the default".
+    if (typeof patch.sounds_dir === "string" && patch.sounds_dir.trim()) {
+      patch.sounds_dir = checkSoundsDir(patch.sounds_dir);
     }
     return svc.updateSettings(patch);
   });

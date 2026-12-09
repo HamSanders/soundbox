@@ -44,6 +44,7 @@ async function argv(
   const fn = (model as unknown as { command: (...a: unknown[]) => Promise<string[]> }).command;
   return await fn.call(
     model,
+    process.env.MIRLI_AUDIOCPP_BIN, // the binary, resolved by the caller
     "weights.gguf",
     "out.wav",
     "late night rap",

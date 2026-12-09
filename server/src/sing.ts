@@ -29,6 +29,7 @@ import { basename, dirname, join } from "node:path";
 
 import * as dsp from "./audio/dsp.js";
 import { detectPitch } from "./audio/pitch.js";
+import { checkArgs, checkExecutable } from "./childProcess.js";
 import { envVar } from "./env.js";
 import { ModelError } from "./errors.js";
 import type { JobHandle } from "./jobs.js";
@@ -150,10 +151,24 @@ export interface SingDeps {
 
 /* ------------------------------------------------------------------ helpers */
 
-/** Run a command to the end and keep all of its output. */
-function run(cmd: string[], timeoutS = 900): Promise<{ code: number; out: string }> {
+/**
+ * Run a program to the end and keep all of its output.
+ *
+ * `file` is always a fixed name or the binary findBinary() resolved, never
+ * request text; the lyrics and paths a job carries go in `args`, one literal
+ * argument each, and no shell sees them. Exported for tests.
+ */
+export function run(file: string, args: readonly string[], timeoutS = 900): Promise<{ code: number; out: string }> {
+  let program: string;
+  let argv: string[];
+  try {
+    program = checkExecutable(file);
+    argv = checkArgs(args);
+  } catch (exc) {
+    return Promise.reject(new ModelError((exc as Error).message));
+  }
   return new Promise((resolve, reject) => {
-    const child = spawn(cmd[0]!, cmd.slice(1), { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(program, argv, { shell: false, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
     let out = "";
     child.stdout.on("data", (d) => (out += d.toString()));
     child.stderr.on("data", (d) => (out += d.toString()));
@@ -170,7 +185,7 @@ function run(cmd: string[], timeoutS = 900): Promise<{ code: number; out: string
 }
 
 async function ffmpeg(...args: string[]): Promise<void> {
-  const { code, out } = await run(["ffmpeg", "-v", "error", "-y", ...args]);
+  const { code, out } = await run("ffmpeg", ["-v", "error", "-y", ...args]);
   if (code !== 0) throw new ModelError(`ffmpeg failed: ${out.slice(-600)}`);
 }
 
@@ -242,7 +257,8 @@ export function octaveShift(fromHz: number, toHz: number): number {
 async function freeVramMb(): Promise<number | null> {
   try {
     const { code, out } = await run(
-      ["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+      "nvidia-smi",
+      ["--query-gpu=memory.free", "--format=csv,noheader,nounits"],
       10,
     );
     if (code !== 0) return null;
@@ -288,7 +304,7 @@ export async function runSing(
     "qwen3-forced-aligner-0.6b-q8_0.gguf",
   );
   const be = backend();
-  const cli = (...args: string[]) => run([bin, ...args, "--backend", be]);
+  const cli = (...args: string[]) => run(bin, [...args, "--backend", be]);
 
   const tmp = await mkdtemp(join(tmpdir(), "mirli-sing-"));
   try {

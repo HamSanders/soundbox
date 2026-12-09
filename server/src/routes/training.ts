@@ -11,18 +11,38 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { extname, join, resolve } from "node:path";
+import { extname, join } from "node:path";
 
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 
 import * as dsp from "../audio/dsp.js";
-import { isUncPath } from "../pathGuards.js";
+import { ModelError } from "../errors.js";
+import {
+  TRAINED_VOICE_IMPORT,
+  TRAINING_TAKE,
+  checkLocalDir,
+  importSourceFile,
+  isSafeSegment,
+  resolveEntry,
+  resolveInside,
+} from "../safePath.js";
 import { trainVoiceRequestSchema, trainedVoiceCreateSchema } from "../schemas.js";
 import type { MirliService } from "../service.js";
 import { HttpError } from "./helpers.js";
 
 type IdParams = { Params: { voice_id: string } };
+
+/** Run a path check from safePath.ts, turning its refusal into a 422: the
+ *  path is the wrong thing, not a broken request. */
+function pathCheck<T>(check: () => T): T {
+  try {
+    return check();
+  } catch (err) {
+    if (err instanceof ModelError) throw new HttpError(422, err.message);
+    throw err;
+  }
+}
 
 /** One training clip can be a whole take: 12 minutes of 48 kHz stereo 24-bit
  *  is about 200 MB, so this route takes far more than a reference clip. */
@@ -112,11 +132,9 @@ export function registerTraining(app: FastifyInstance, svc: MirliService): void 
   app.post<IdParams>("/api/voices/:voice_id/training-clips/folder", async (request) => {
     if (svc.getVoice(request.params.voice_id) === null) throw new HttpError(404, "Voice not found");
     const { path } = folderSchema.parse(request.body);
-    if (isUncPath(path)) throw new HttpError(422, "Network paths aren't supported. Copy the takes to this computer first.");
-    const dir = resolve(path);
+    const dir = pathCheck(() => checkLocalDir(path));
     let names: string[];
     try {
-      if (!statSync(dir).isDirectory()) throw new Error("not a folder");
       names = readdirSync(dir).filter((n) => extname(n).toLowerCase() === ".wav").sort();
     } catch {
       throw new HttpError(422, `'${path}' is not a folder this server can read.`);
@@ -127,7 +145,10 @@ export function registerTraining(app: FastifyInstance, svc: MirliService): void 
     let voice = svc.getVoice(request.params.voice_id)!;
     for (const name of names) {
       try {
-        voice = svc.addTrainingClip(request.params.voice_id, dsp.readWav(join(dir, name)));
+        // A regular .wav file inside the folder, no bigger than an upload:
+        // readWav reads it whole.
+        const take = importSourceFile(resolveEntry(dir, name), TRAINING_TAKE);
+        voice = svc.addTrainingClip(request.params.voice_id, dsp.readWav(take));
         added.push(name);
       } catch (err) {
         skipped.push({ file: name, reason: err instanceof Error ? err.message : String(err) });
@@ -147,39 +168,39 @@ export function registerTraining(app: FastifyInstance, svc: MirliService): void 
     // A folder from Applio or RVC: the voice model is the .pth that is not a
     // G_/D_ training checkpoint, and the index the one Applio names "added_".
     if (!req.model_path && req.folder_path) {
-      if (isUncPath(req.folder_path)) throw new HttpError(422, "Network paths aren't supported. Copy the folder to this computer first.");
-      const dir = resolve(req.folder_path);
+      const folder = req.folder_path;
+      const dir = pathCheck(() => checkLocalDir(folder));
       let names: string[];
       try {
         names = readdirSync(dir);
       } catch {
         throw new HttpError(422, `'${req.folder_path}' is not a folder this server can read.`);
       }
-      const pths = names.filter((n) => extname(n).toLowerCase() === ".pth" && !/^[GD]_/.test(n));
+      // Regular files only: a folder named `x.pth` is not a model.
+      const fileSize = (n: string): number | null => {
+        try {
+          const st = statSync(resolveEntry(dir, n));
+          return st.isFile() ? st.size : null;
+        } catch {
+          return null;
+        }
+      };
+      const pths = names.filter((n) => extname(n).toLowerCase() === ".pth" && !/^[GD]_/.test(n) && fileSize(n) !== null);
       if (!pths.length) throw new HttpError(422, "There is no voice model (.pth) in that folder.");
-      const indexes = names.filter((n) => extname(n).toLowerCase() === ".index");
-      const pick = pths.sort((a, b) => statSync(join(dir, b)).size - statSync(join(dir, a)).size)[0]!;
-      req.model_path = join(dir, pick);
-      req.index_path ??= indexes.length ? join(dir, indexes.find((n) => n.startsWith("added_")) ?? indexes[0]!) : null;
+      const indexes = names.filter((n) => extname(n).toLowerCase() === ".index" && fileSize(n) !== null);
+      const pick = pths.sort((a, b) => fileSize(b)! - fileSize(a)!)[0]!;
+      req.model_path = resolveEntry(dir, pick);
+      req.index_path ??= indexes.length ? resolveEntry(dir, indexes.find((n) => n.startsWith("added_")) ?? indexes[0]!) : null;
     }
     if (!req.model_path) throw new HttpError(422, "Give the model file or the folder it is in.");
-    const check = (path: string | null | undefined, exts: string[], what: string): string | null => {
-      if (!path) return null;
-      if (isUncPath(path)) throw new HttpError(422, "Network paths aren't supported. Copy the file to this computer first.");
-      const full = resolve(path);
-      if (!exts.includes(extname(full).toLowerCase())) throw new HttpError(422, `The ${what} has to be ${exts.join(" or ")}.`);
-      try {
-        if (!statSync(full).isFile()) throw new Error("not a file");
-      } catch {
-        throw new HttpError(422, `'${path}' is not a file this server can read.`);
-      }
-      return full;
-    };
+    // Each slot has a type: an allowed extension, a regular file, a size cap.
+    const check = (path: string | null | undefined, slot: keyof typeof TRAINED_VOICE_IMPORT): string | null =>
+      path ? pathCheck(() => importSourceFile(path, TRAINED_VOICE_IMPORT[slot])) : null;
     return svc.importTrainedModel(request.params.voice_id, {
-      model: check(req.model_path, [".pth"], "model")!,
-      index: check(req.index_path, [".index"], "index"),
-      portrait: check(req.portrait_path, [".jpg", ".jpeg", ".png", ".webp"], "portrait"),
-      demo: check(req.demo_path, [".mp3", ".wav", ".ogg", ".m4a"], "demo"),
+      model: check(req.model_path, "model")!,
+      index: check(req.index_path, "index"),
+      portrait: check(req.portrait_path, "portrait"),
+      demo: check(req.demo_path, "demo"),
       f0_median_hz: req.f0_median_hz ?? null,
       epochs: req.epochs ?? null,
       dataset_s: req.dataset_s ?? null,
@@ -189,8 +210,22 @@ export function registerTraining(app: FastifyInstance, svc: MirliService): void 
   /** A trained voice's portrait or demo song, for its card. */
   app.get<{ Params: { voice_id: string; what: string } }>("/api/voices/:voice_id/:what(portrait|demo)", async (request, reply) => {
     const what = request.params.what as "portrait" | "demo";
-    const path = svc.trainedVoiceAsset(request.params.voice_id, what);
-    if (!path) throw new HttpError(404, `No ${what}`);
+    // The id names a folder under the voice-models directory: refuse anything
+    // that is not one plain segment before it reaches the filesystem.
+    const voiceId = request.params.voice_id;
+    if (!isSafeSegment(voiceId)) throw new HttpError(404, "Voice not found");
+    const found = svc.trainedVoiceAsset(voiceId, what);
+    if (!found) throw new HttpError(404, `No ${what}`);
+    const name = found.split(/[\\/]/).pop()!;
+    let path: string;
+    try {
+      // Re-derived under the voice-models folder, and held to what an import
+      // would have accepted for this slot: its types, a regular file, its cap.
+      const dir = resolveInside(svc.config.paths.voiceModels, voiceId, "voice id");
+      path = importSourceFile(resolveInside(dir, name, "file name"), TRAINED_VOICE_IMPORT[what]);
+    } catch {
+      throw new HttpError(404, `No ${what}`);
+    }
     const types: Record<string, string> = {
       ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp",
       ".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg", ".m4a": "audio/mp4",

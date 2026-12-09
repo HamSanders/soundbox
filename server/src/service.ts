@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 import { constants as fsConstants, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { copyFile, mkdtemp, rename, rm, unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, join, resolve, extname } from "node:path";
+import { basename, dirname, join, resolve, extname } from "node:path";
 
 import * as dsp from "./audio/dsp.js";
 import * as qa from "./audio/qa.js";
@@ -108,6 +108,7 @@ import { imageModelSpec } from "./image/catalog.js";
 import type { EnhanceCategory, EnhanceResult, ModelContext } from "./llm/enhance.js";
 import { getLogger } from "./logging.js";
 import { isUncPath, isWithin, samePath } from "./pathGuards.js";
+import { TRAINED_VOICE_IMPORT, importSourceFile, resolveInside } from "./safePath.js";
 import type {
   ModelSelfTest,
   AudioCppCatalogEntry,
@@ -361,6 +362,12 @@ function openDatabase(path: string, prune: boolean): Database {
   return db;
 }
 
+/** What each file of an imported trained voice may be: the same kinds
+ *  routes/training.ts checks against (see `TRAINED_VOICE_IMPORT`). */
+const IMPORT_MODEL = TRAINED_VOICE_IMPORT.model;
+const IMPORT_INDEX = TRAINED_VOICE_IMPORT.index;
+const IMPORT_PORTRAIT = TRAINED_VOICE_IMPORT.portrait;
+const IMPORT_DEMO = TRAINED_VOICE_IMPORT.demo;
 /** The ids `randomUUID()` mints for voices. */
 const VOICE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -3050,7 +3057,7 @@ export class MirliService {
    */
   private trainedVoiceDir(voiceId: string): string {
     if (!VOICE_ID.test(voiceId)) throw new ModelError(`'${voiceId}' is not a voice id.`);
-    return join(this.config.paths.voiceModels, voiceId);
+    return resolveInside(this.config.paths.voiceModels, voiceId, "voice id");
   }
 
   private activeJob(jobId: string | null | undefined): string | null {
@@ -3337,19 +3344,24 @@ export class MirliService {
   ): Promise<Voice> {
     const voice = this.trainedVoice(voiceId);
     if (voice.trained.status === "training") throw new ModelError(`'${voice.name}' is training. Wait for it, then import.`);
-    const dir = this.trainedVoiceDir(voiceId);
+    const dir = this.trainedVoiceDir(voice.id);
+    // The route checks these too; the service does not trust its caller.
+    const model = importSourceFile(files.model, IMPORT_MODEL);
+    const index = files.index ? importSourceFile(files.index, IMPORT_INDEX) : null;
+    const portrait = files.portrait ? importSourceFile(files.portrait, IMPORT_PORTRAIT) : null;
+    const demo = files.demo ? importSourceFile(files.demo, IMPORT_DEMO) : null;
     mkdirSync(dir, { recursive: true });
-    await copyFile(files.model, join(dir, "model.pth"));
+    await copyFile(model, join(dir, "model.pth"));
     await rm(join(dir, "model.index"), { force: true });
-    if (files.index) await copyFile(files.index, join(dir, "model.index"));
-    for (const [what, from] of [["portrait", files.portrait], ["demo", files.demo]] as const) {
+    if (index) await copyFile(index, join(dir, "model.index"));
+    for (const [what, from] of [["portrait", portrait], ["demo", demo]] as const) {
       for (const old of readdirSync(dir).filter((n) => n.startsWith(`${what}.`))) await rm(join(dir, old), { force: true });
-      if (from) await copyFile(from, join(dir, `${what}${extname(from).toLowerCase()}`));
+      if (from) await copyFile(from, resolveInside(dir, `${what}${extname(from).toLowerCase()}`, "file name"));
     }
     // The portrait is the voice's avatar too, wherever a voice is shown.
-    if (files.portrait) {
-      const name = `voice-${voiceId}${extname(files.portrait).toLowerCase()}`;
-      await copyFile(files.portrait, join(this.config.paths.artwork, name));
+    if (portrait) {
+      const name = `voice-${voice.id}${extname(portrait).toLowerCase()}`;
+      await copyFile(portrait, resolveInside(this.config.paths.artwork, name, "artwork name"));
       const previous = this.db.setVoiceArtwork(voiceId, name);
       if (previous && previous !== name) await this.image.deleteArtwork(previous);
     }
@@ -3358,7 +3370,7 @@ export class MirliService {
       f0_median_hz: files.f0_median_hz ?? null,
       sample_rate: files.sample_rate ?? 40000,
       epochs: files.epochs ?? null,
-      has_index: Boolean(files.index),
+      has_index: index !== null,
       dataset_s: files.dataset_s ?? null,
       train_s: null,
       trained_at: now(),
@@ -3378,6 +3390,9 @@ export class MirliService {
 
   /** A trained voice's portrait or demo song, if it has one. */
   trainedVoiceAsset(voiceId: string, what: "portrait" | "demo"): string | null {
+    // The id comes straight from the URL: anything that is not a voice id
+    // has no asset, rather than an error.
+    if (!VOICE_ID.test(voiceId)) return null;
     const dir = this.trainedVoiceDir(voiceId);
     if (!existsSync(dir)) return null;
     const name = readdirSync(dir).find((n) => n.startsWith(`${what}.`));
@@ -4153,7 +4168,8 @@ export class MirliService {
     // The directory is made now rather than on first switch, so the profile
     // has a real `data_dir` to show in the UI and the failure (a read-only
     // disk, a bad --data-dir) surfaces here rather than mid-switch.
-    mkdirSync(profileRoot(this.config.base, record.id), { recursive: true });
+    const root = profileRoot(this.config.base, record.id);
+    mkdirSync(resolveInside(dirname(root), record.id, "profile id"), { recursive: true });
     writeRegistry(this.config.base, {
       ...registry,
       profiles: [...registry.profiles, record],

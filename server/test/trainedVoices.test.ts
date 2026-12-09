@@ -521,6 +521,24 @@ describe("trained singing voices", { timeout: 30_000 }, () => {
     expect(del.statusCode).toBe(204);
     expect(existsSync(join(dataDir, "voice-models", id))).toBe(false);
   });
+
+  it("imports a model and portrait into the voice's own folder, and refuses the wrong file kind", async () => {
+    const id = await create("Imported");
+    const src = join(dataDir, "import-src");
+    mkdirSync(src, { recursive: true });
+    writeFileSync(join(src, "voice.pth"), "pth");
+    writeFileSync(join(src, "face.PNG"), "png");
+    const ok = await app.inject({
+      method: "POST",
+      url: `/api/voices/${id}/import-model`,
+      payload: { model_path: join(src, "voice.pth"), portrait_path: join(src, "face.PNG") },
+    });
+    expect(ok.statusCode).toBe(200);
+    expect(existsSync(join(dataDir, "voice-models", id, "model.pth"))).toBe(true);
+    expect(existsSync(join(dataDir, "voice-models", id, "portrait.png"))).toBe(true);
+    expect((await app.inject({ url: `/api/voices/${id}/portrait` })).statusCode).toBe(200);
+    await expect(app.soundbox.importTrainedModel(id, { model: join(src, "face.PNG") })).rejects.toThrow(/has to be .pth/);
+  });
 });
 
 describe("singing-voice training is off unless MIRLI_SING=1", () => {

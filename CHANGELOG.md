@@ -6,6 +6,8 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-09
+
 ### Fixed
 
 - **The macOS app is signed and notarized.** It opens like any other downloaded app, without the trip to System Settings → Privacy & Security. The 0.8.0 Mac downloads weren't, despite what its notes said. The Windows installer is still unsigned.
@@ -539,7 +541,8 @@ Initial public release, MIT-licensed. Everything below is new.
   `SOUNDBOX_ALLOWED_HOSTS`), and requires JSON or an `X-Soundbox` header on
   mutating API requests.
 
-[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/HamSanders/soundbox/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/HamSanders/soundbox/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/HamSanders/soundbox/compare/v0.7.3...v0.8.0
 [0.7.3]: https://github.com/HamSanders/soundbox/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/HamSanders/soundbox/compare/v0.7.1...v0.7.2

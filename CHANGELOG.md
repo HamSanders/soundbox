@@ -6,6 +6,24 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The macOS app is signed and notarized.** It opens like any other downloaded app, without the trip to System Settings → Privacy & Security. The 0.8.0 Mac downloads weren't, despite what its notes said. The Windows installer is still unsigned.
+- **Changing the OpenTelemetry endpoint in Settings takes effect.** Traces used to keep going to the old endpoint until Mirli restarted.
+- **The Docker image loads the OpenTelemetry versions it was built with.** It could drop some of the server's packages and fall back to older copies.
+
+### Changed
+
+- **Dependencies updated**, including React 19.3, OpenTelemetry 3 and the Tauri dialog plugin.
+
+### Security
+
+- **Audiobook find and replace refuses runaway patterns.** In regex mode, back-references and a repeated group that itself repeats (such as `(a+)+`) are turned down, and patterns are capped at 200 characters (plain text at 1,000). URL import now connects only to the exact address it checked, so a host name can't switch to a private address between the check and the connection.
+- **Hardened how Mirli starts audio.cpp and other helper programs.** The program to run is now always the resolved binary, never anything from a request. Lyrics, track names and seeds reach it only as literal arguments. Release tags are checked again where they become install paths. On Windows, `MIRLI_AUDIOCPP_BIN` pointing at a `.bat` or `.cmd` file is refused with a clear message; point it at the `.exe`.
+- **Trained voices and profiles stay in their own folders.** A voice id or profile name from a request can no longer name a folder outside the data directory. Importing a voice model checks each file first: a full path on this computer, the right file type (`.pth`, `.index`, an image or an audio file), a real file and not a folder, and under a size limit (2 GB for a model, 4 GB for an index, 25 MB for a portrait, 250 MB for a demo).
+- **Folders you pick are checked the same way.** The sounds folder, a skills install folder, a folder of takes and a folder holding a voice model must be full paths on this computer with no `..` in them (encoded or not), and a folder rather than a file. Each take in a folder has to be a `.wav` file of at most 1 GB; anything else is skipped with the reason.
+
+
 ## [0.8.0] - 2026-12-05
 
 ### Added
@@ -37,8 +55,8 @@ to follow [Semantic Versioning](https://semver.org/).
 - **Speech is checked against its script.** With a transcription model (Qwen3-ASR) installed, Mirli transcribes each spoken line on the CPU and compares it with what you wrote. A line that comes back garbled gets a second take, the same as a silent one.
 
 ### Changed
--- **The macOS app is signed and notarized.** It opens like any other downloaded app, without the trip to System Settings → Privacy & Security. The Windows installer is still unsigned.
- **Loudness normalising now stops at -1 dBTP.** Before, a loud, peaky sound could be normalised to within 0.1 dB of full scale, then clip once it was made into an MP3 or played in a browser. Those sounds now come out up to about a decibel quieter.
+
+- **Loudness normalising now stops at -1 dBTP.** Before, a loud, peaky sound could be normalised to within 0.1 dB of full scale, then clip once it was made into an MP3 or played in a browser. Those sounds now come out up to about a decibel quieter.
 - **Every MCP tool says whether it only reads, adds, or changes data.** The 27 tools now carry MCP annotations (`readOnlyHint`, `destructiveHint`), so an agent client can run lookups without asking and ask before a delete. The stdio bridge's six tools carry the same ones.
 - **A sound's page has the same header as a music track's or a voice's:** a squircle cover as tall as the words beside it, the kicker, title, details line, prompt and actions. The extra play button above the waveform is gone; the waveform player plays.
 - **The home page leads with the agent section.** "Let your coding agent make the sounds" now comes right after the hero, and the game audio page links the Claude Code + Godot walkthrough from its sound-pass point.

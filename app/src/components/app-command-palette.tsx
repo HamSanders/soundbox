@@ -45,6 +45,7 @@ const PAGES: { label: string; to: string }[] = [
   { label: "Go to Dashboard", to: "/dashboard" },
   { label: "Go to Generate", to: "/chat" },
   { label: "Go to Console", to: "/console" },
+  { label: "Go to Tools", to: "/tools" },
   { label: "Go to Library", to: "/library" },
   { label: "Go to SFX", to: "/library/sfx" },
   { label: "Go to Music", to: "/library/music" },

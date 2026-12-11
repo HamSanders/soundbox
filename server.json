@@ -6,7 +6,7 @@
   "description": "Local AI sound effects, music, speech and voice cloning on your own computer. Returns WAV paths.",
   "websiteUrl": "https://mirli.app/developers/",
   "repository": {
-    "url": "https://github.com/HamSanders/soundbox",
+    "url": "https://github.com/mirli-ai/soundbox",
     "source": "github"
   },
   "packages": [

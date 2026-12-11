@@ -11,13 +11,15 @@ import { explanation, LABEL, run, subject } from "./scam-guard.mjs";
 
 const verdict = (text) => detect(text).verdict;
 
-test("own hosts: mirli.app and the HamSanders account, nothing that only looks like them", () => {
+test("own hosts: mirli.app and the mirli-ai and HamSanders accounts, nothing that only looks like them", () => {
   for (const own of [
     "https://mirli.app/download/",
     "https://www.mirli.app/install.ps1",
     "mirli.app/install.sh",
     "https://github.com/HamSanders/soundbox/releases/download/v0.6.2/Soundbox_0.6.2_x64-setup.exe",
     "https://github.com/hamsanders/soundbox",
+    "https://github.com/mirli-ai/soundbox/releases/download/v0.8.0/Mirli_0.8.0_x64-setup.exe",
+    "https://raw.githubusercontent.com/mirli-ai/soundbox/main/scripts/x.sh",
     "https://raw.githubusercontent.com/HamSanders/soundbox/main/scripts/x.sh",
     "http://127.0.0.1:17494/api/health",
     "http://localhost:17494/api/health",
@@ -29,6 +31,8 @@ test("own hosts: mirli.app and the HamSanders account, nothing that only looks l
     "https://notmirli.app/x",
     "https://github.com/HamSanders-fix/soundbox/releases/download/v1/setup.exe",
     "https://github.com/someone/soundbox/releases/download/v1/setup.exe",
+    "https://github.com/mirli-ai-fix/soundbox/releases/download/v1/setup.exe",
+    "https://github.com/mirli-ai/soundbox/files/123456/fix.zip",
     "https://github.com.example.net/HamSanders/soundbox",
     "https://github.com/HamSanders@example.com/x.ps1",
     "https://mirli.app@example.com/x.ps1",

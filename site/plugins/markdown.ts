@@ -343,7 +343,7 @@ function withSlash(url: string): string {
 }
 
 /** Where a doc that is not a page of the site can still be read. */
-const GITHUB_DOCS = "https://github.com/HamSanders/soundbox/blob/main/docs";
+const GITHUB_DOCS = "https://github.com/mirli-ai/soundbox/blob/main/docs";
 
 /**
  * The docs that are pages, read from the imports in `src/docs/pages.ts` so the

@@ -180,9 +180,9 @@ The first load is slow. On the same RTX 5080 with audio.cpp 0.9.2, a
 ## Try it
 
 Install Mirli from the
-[latest release](https://github.com/HamSanders/soundbox/releases/latest),
+[latest release](https://github.com/mirli-ai/soundbox/releases/latest),
 connect Claude Code with the command above, and give it the sentence from this
 post or one about your own game.
-[docs/MCP.md](https://github.com/HamSanders/soundbox/blob/main/docs/MCP.md)
+[docs/MCP.md](https://github.com/mirli-ai/soundbox/blob/main/docs/MCP.md)
 lists the tools, the `soundbox-sound-pass` skill that reads a project and works out which sounds it
 needs, and the stdio bridge for clients that don't speak HTTP.

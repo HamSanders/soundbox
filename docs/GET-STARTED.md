@@ -16,7 +16,7 @@ If you are not sure your computer qualifies, check the [system requirements](./R
 ## Install Mirli
 
 Download the installer from the [Mirli download page](https://mirli.app/download/), which picks the right one for
-your system. Linux packages are on the [latest release](https://github.com/HamSanders/soundbox/releases/latest)
+your system. Linux packages are on the [latest release](https://github.com/mirli-ai/soundbox/releases/latest)
 page. Mirli used to be called Soundbox, and the installer files still carry that name.
 
 The installers are not signed yet, so your system asks you to confirm the first launch.

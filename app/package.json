@@ -3,13 +3,13 @@
   "private": true,
   "version": "0.8.0",
   "license": "MIT",
-  "homepage": "https://github.com/HamSanders/soundbox#readme",
+  "homepage": "https://github.com/mirli-ai/soundbox#readme",
   "bugs": {
-    "url": "https://github.com/HamSanders/soundbox/issues"
+    "url": "https://github.com/mirli-ai/soundbox/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/HamSanders/soundbox.git",
+    "url": "https://github.com/mirli-ai/soundbox.git",
     "directory": "app"
   },
   "type": "module",

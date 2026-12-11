@@ -43,7 +43,7 @@ function hostOf(url: string): string {
 
 function answer(
   latest: string | null,
-  url = "https://github.com/HamSanders/soundbox/releases/tag/v9.9.9",
+  url = "https://github.com/mirli-ai/soundbox/releases/tag/v9.9.9",
   stars: unknown = undefined,
 ) {
   return vi.fn(async () => new Response(JSON.stringify({ latest, url, stars }), { status: 200 }));
@@ -261,7 +261,7 @@ describe("the endpoint", () => {
       if (hostOf(url) === "github.com") {
         return new Response(null, {
           status: 302,
-          headers: { location: "https://github.com/HamSanders/soundbox/releases/tag/v0.5.1" },
+          headers: { location: "https://github.com/mirli-ai/soundbox/releases/tag/v0.5.1" },
         });
       }
       if (hostOf(url) === "api.github.com") {
@@ -287,7 +287,7 @@ describe("the endpoint", () => {
     const res = await handle(new Request("https://mirli.app/api/update?v=0.4.1&p=win32-x64"), d);
     expect(await res.json()).toEqual({
       latest: "0.5.1",
-      url: "https://github.com/HamSanders/soundbox/releases/tag/v0.5.1",
+      url: "https://github.com/mirli-ai/soundbox/releases/tag/v0.5.1",
       stars: 1284,
     });
     expect(res.headers.get("cache-control")).toBe("no-store");

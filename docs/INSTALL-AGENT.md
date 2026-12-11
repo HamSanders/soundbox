@@ -6,7 +6,7 @@ this into the agent to start:
 
 ```text
 Install Mirli on this machine and confirm it works, following
-https://github.com/HamSanders/soundbox/blob/main/docs/INSTALL-AGENT.md
+https://github.com/mirli-ai/soundbox/blob/main/docs/INSTALL-AGENT.md
 ```
 
 Mirli runs entirely on the user's machine. The server listens on
@@ -55,7 +55,7 @@ HTTP API, which is documented in full in [API.md](API.md).
      installed, build and start the server:
 
      ```bash
-     git clone https://github.com/HamSanders/soundbox
+     git clone https://github.com/mirli-ai/soundbox
      cd soundbox
      npm install
      npm run build

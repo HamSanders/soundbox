@@ -29,6 +29,7 @@ const TITLES: Record<string, string> = {
   "/library/music": "Music",
   "/library/speech": "Text to Speech",
   "/studio": "Studio",
+  "/tools": "Tools",
   "/voice/lab": "Voice Lab",
   "/voice/convert": "Convert Vocals",
   "/voice/singing": "Singing Voices",
@@ -66,7 +67,10 @@ function SoundCrumb({ id }: { id: string }) {
 /** Where you are: "Mirli / Library / Rain on tin". Shared by the page
  *  header (web) and the window title bar (desktop). */
 export function Breadcrumb({ className }: { className?: string }) {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  // A tool opened from the Tools grid keeps the way back in its crumb, as
+  // Comfy's open app keeps "All apps" (routes/tools.tsx sets the state).
+  const fromTools = (state as { fromTools?: boolean } | null)?.fromTools === true;
   // The header sits beside <Routes>, not inside the matched Route, so
   // useParams() can't see :id here — read it off the pathname directly.
   const soundId = pathname.startsWith("/sounds/") ? pathname.slice("/sounds/".length) : null;
@@ -111,6 +115,14 @@ export function Breadcrumb({ className }: { className?: string }) {
       ) : (
         <>
           <span aria-hidden="true">/</span>
+          {fromTools && pathname !== "/tools" && (
+            <>
+              <Link to="/tools" className="hover:text-foreground">
+                Tools
+              </Link>
+              <span aria-hidden="true">/</span>
+            </>
+          )}
           <span className="text-foreground font-medium">{TITLES[pathname] ?? "Mirli"}</span>
         </>
       )}

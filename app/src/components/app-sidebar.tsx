@@ -22,6 +22,7 @@ import {
   FolderIcon,
   HomeIcon,
   InfoIcon,
+  LayoutGridIcon,
   LibraryIcon,
   ChartNoAxesGanttIcon,
   MicIcon,
@@ -161,6 +162,9 @@ const NAV_SAMPLES: NavItem[] = [
     hue: "sfx",
     match: /^\/(create|library\/(music|sfx|speech))(\/|$)/,
   },
+  // Every tool on one page (routes/tools.tsx). Between the verb and the
+  // shelf: it is the long way to the same making that Create is the short way to.
+  { to: "/tools", label: "Tools", icon: LayoutGridIcon, end: true, hue: "studio" },
   { to: "/library", label: "Library", icon: LibraryIcon, end: true, hue: "sfx" },
 ];
 

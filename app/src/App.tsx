@@ -63,6 +63,7 @@ const SingingVoicesIndexPage = lazy(() =>
 const ConvertVocalsPage = lazy(() =>
   import("@/routes/convert-vocals").then((m) => ({ default: m.ConvertVocalsPage })),
 );
+const ToolsPage = lazy(() => import("@/routes/tools").then((m) => ({ default: m.ToolsPage })));
 const ModelsPage = lazy(() => import("@/routes/models").then((m) => ({ default: m.ModelsPage })));
 const AgentsPage = lazy(() => import("@/routes/agents").then((m) => ({ default: m.AgentsPage })));
 const SettingsPage = lazy(() => import("@/routes/settings").then((m) => ({ default: m.SettingsPage })));
@@ -285,6 +286,8 @@ function AppShellReady() {
                 it's where a Projects sidebar/list entry deep-links to
                 (`/library?project=…`), spanning every category rather than
                 just one. */}
+            {/* Every tool on one page: see routes/tools.tsx and lib/tools.ts. */}
+            <Route path="/tools" element={<ToolsPage />} />
             <Route path="/create" element={<CreateRedirect />} />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/library/sfx" element={<SfxLibraryPage />} />

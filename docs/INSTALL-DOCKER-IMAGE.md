@@ -7,8 +7,8 @@ see [Run Mirli in Docker](./INSTALL-DOCKER.md).
 
 | Tag | Contents |
 |---|---|
-| `ghcr.io/hamsanders/soundbox:latest` | CPU build, amd64. About 3.5 GB. |
-| `ghcr.io/hamsanders/soundbox:cuda` | NVIDIA build. About 10 GB, most of it the CUDA runtime. |
+| `ghcr.io/mirli-ai/soundbox:latest` | CPU build, amd64. About 3.5 GB. |
+| `ghcr.io/mirli-ai/soundbox:cuda` | NVIDIA build. About 10 GB, most of it the CUDA runtime. |
 | `:v<VERSION>`, for example `:v0.4.0` | A release, CPU build. |
 | `:v<VERSION>-cuda`, for example `:v0.4.0-cuda` | A release, NVIDIA build. |
 
@@ -79,7 +79,7 @@ a proxy name, list it:
 ```bash
 docker run -d -p 127.0.0.1:17494:17494 -v soundbox-data:/data \
   -e MIRLI_ALLOWED_HOSTS=mirli.lan,192.168.1.20:17494 \
-  ghcr.io/hamsanders/soundbox:latest
+  ghcr.io/mirli-ai/soundbox:latest
 ```
 
 A proxy that rewrites `Host` to `127.0.0.1` also passes, but forwarding the
@@ -94,5 +94,5 @@ refused, after DNS and on every redirect. To import from a host on your own
 network, list it in `MIRLI_IMPORT_PRIVATE_HOSTS`, or use `*` for any host:
 
 ```bash
-docker run -d -p 127.0.0.1:17494:17494 -v soundbox-data:/data   -e MIRLI_IMPORT_PRIVATE_HOSTS=wiki.example.lan   ghcr.io/hamsanders/soundbox:latest
+docker run -d -p 127.0.0.1:17494:17494 -v soundbox-data:/data   -e MIRLI_IMPORT_PRIVATE_HOSTS=wiki.example.lan   ghcr.io/mirli-ai/soundbox:latest
 ```

@@ -14,7 +14,7 @@
  *
  * Naming: the product is Mirli. The identifiers that kept the old name are
  * written as code everywhere: the `soundbox.*` tools, the `soundbox` CLI,
- * the `X-Soundbox` header and the `ghcr.io/hamsanders/soundbox` image. They
+ * the `X-Soundbox` header and the `ghcr.io/mirli-ai/soundbox` image. They
  * are what an agent has to type. Environment variables are written `MIRLI_*`;
  * the server still reads the old `SOUNDBOX_*` names, which the page says once.
  *
@@ -27,7 +27,7 @@ import type { DeveloperFacts, McpToolFact } from "../../plugins/developer-facts"
 export const REPO = "https://github.com/mirli-ai/soundbox";
 export const BASE_URL = "http://127.0.0.1:17494";
 export const MCP_URL = `${BASE_URL}/mcp`;
-export const IMAGE = "ghcr.io/hamsanders/soundbox";
+export const IMAGE = "ghcr.io/mirli-ai/soundbox";
 
 export const PAGE = {
   path: "/developers",

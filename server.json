@@ -12,7 +12,7 @@
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/hamsanders/soundbox:v0.8.0",
+      "identifier": "ghcr.io/mirli-ai/soundbox:v0.8.0",
       "transport": {
         "type": "streamable-http",
         "url": "http://localhost:17494/mcp"

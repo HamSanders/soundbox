@@ -14,7 +14,7 @@ Mirli generates sound effects, music and speech locally from open-weight
 models. The product was called Soundbox, and many identifiers keep that
 name on purpose: the `soundbox` CLI and npm workspace names, the
 `soundbox.*` MCP tools, the `X-Soundbox` header, `soundbox.db` and the
-`ghcr.io/hamsanders/soundbox` image. Do not rename them; agents and scripts
+`ghcr.io/mirli-ai/soundbox` image. Do not rename them; agents and scripts
 out in the world type them. Environment variables are `MIRLI_*`, and the
 server still accepts the old `SOUNDBOX_*` names (`server/src/env.ts`); the
 data directory is `~/.mirli`, or an existing `~/.soundbox` from before the

@@ -12,7 +12,7 @@
 
 services:
   soundbox:
-    image: ghcr.io/hamsanders/soundbox:cuda
+    image: ghcr.io/mirli-ai/soundbox:cuda
     deploy:
       resources:
         reservations:

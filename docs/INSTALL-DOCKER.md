@@ -28,7 +28,7 @@ Prebuilt images are amd64 only. On arm64, follow
    docker compose up -d
    ```
 
-   Compose pulls `ghcr.io/hamsanders/soundbox:latest` and starts it.
+   Compose pulls `ghcr.io/mirli-ai/soundbox:latest` and starts it.
 
 2. Open `http://localhost:17494`.
 3. Download a model from the **Models** page, or from the command line:
@@ -56,7 +56,7 @@ The container keeps its data in two volumes, described in the
    docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d
    ```
 
-   Compose pulls `ghcr.io/hamsanders/soundbox:cuda`.
+   Compose pulls `ghcr.io/mirli-ai/soundbox:cuda`.
 
 For AMD and Intel GPUs, build a Vulkan image; see the
 [build arguments](./INSTALL-DOCKER-IMAGE.md#build-arguments).
@@ -68,7 +68,7 @@ To start the CPU image with `docker run`:
 ```bash
 docker run -d --name soundbox -p 127.0.0.1:17494:17494 \
   -v soundbox-data:/data -v soundbox-models:/data/models \
-  ghcr.io/hamsanders/soundbox:latest
+  ghcr.io/mirli-ai/soundbox:latest
 ```
 
 For the CUDA image, add `--gpus all` after `-d` and use the `:cuda` tag.

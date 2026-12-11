@@ -22,7 +22,7 @@
 
 services:
   soundbox:
-    image: ghcr.io/hamsanders/soundbox:latest
+    image: ghcr.io/mirli-ai/soundbox:latest
     restart: unless-stopped
     ports:
       - "127.0.0.1:17494:17494"

@@ -41,7 +41,7 @@ const JSON_VERSION = /("version"\s*:\s*")([^"]+)(")/;
 
 const CARGO_TOML = /^(\[package\][\s\S]*?^version\s*=\s*")([^"]+)(")/m;
 /** The image tag in server.json's OCI package: `…/soundbox:v0.5.0`. */
-const OCI_TAG = /("identifier"\s*:\s*"ghcr\.io\/hamsanders\/soundbox:v)([^"]+)(")/;
+const OCI_TAG = /("identifier"\s*:\s*"ghcr\.io\/mirli-ai\/soundbox:v)([^"]+)(")/;
 
 const CARGO_LOCK = /(\[\[package\]\]\r?\nname = "soundbox-desktop"\r?\nversion = ")([^"]+)(")/;
 

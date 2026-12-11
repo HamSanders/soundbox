@@ -179,7 +179,7 @@ flow) and `mcp-publisher publish`. To check the result, query
 **What Mirli does.**
 
 - **`server.json`:** added at the repo root. It declares one `oci` package,
-  `ghcr.io/hamsanders/soundbox:v<version>`, whose transport is
+  `ghcr.io/mirli-ai/soundbox:v<version>`, whose transport is
   `streamable-http` at `http://localhost:17494/mcp`.
 - **`Dockerfile`:** now carries the matching `LABEL`.
 - **Version:** `scripts/version.mjs` keeps `server.json`'s version and image

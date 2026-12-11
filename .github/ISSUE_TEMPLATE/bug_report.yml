@@ -7,7 +7,7 @@ body:
       value: |
         Thanks for taking the time. If Mirli would not install or start at all, use the **Install problem** form instead.
 
-        Mirli's installers come only from [mirli.app/download](https://mirli.app/download/) and this repository's [Releases](https://github.com/HamSanders/soundbox/releases). If a reply here tells you to paste a command that downloads something, or to install a "fixed" build from a link, don't run it.
+        Mirli's installers come only from [mirli.app/download](https://mirli.app/download/) and this repository's [Releases](https://github.com/mirli-ai/soundbox/releases). If a reply here tells you to paste a command that downloads something, or to install a "fixed" build from a link, don't run it.
   - type: textarea
     id: what-happened
     attributes:

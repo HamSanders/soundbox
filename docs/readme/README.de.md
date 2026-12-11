@@ -14,7 +14,7 @@ steuern. Kein Konto, keine Credits, funktioniert offline. MIT-lizenziert.
 
 [English](../../README.md) · [Español](README.es.md) · **Deutsch** · [Português (Brasil)](README.pt-br.md) · [简体中文](README.zh-cn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [Polski](README.pl.md)
 
-[![Neuestes Release](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
+[![Neuestes Release](https://img.shields.io/github/v/release/mirli-ai/soundbox?label=release)](https://github.com/mirli-ai/soundbox/releases/latest)
 [![MIT-Lizenz](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![MCP-Server](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -102,7 +102,7 @@ Die [Download-Seite](https://mirli.app/de/download/) wählt den Installer für d
 | **Windows** 10 und 11 (x64) | [`Soundbox_x.y.z_x64-setup.exe`](https://mirli.app/de/download/) |
 | **macOS**, Apple Silicon | [`Soundbox_x.y.z_aarch64.dmg`](https://mirli.app/de/download/) |
 | **macOS**, Intel | [`Soundbox_x.y.z_x64.dmg`](https://mirli.app/de/download/) |
-| **Linux** x64 (glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` oder `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
+| **Linux** x64 (glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` oder `.deb`](https://github.com/mirli-ai/soundbox/releases/latest) |
 
 Der Installer bringt seine eigene Runtime mit. Die Builds sind noch nicht
 signiert, deshalb musst du den ersten Start bestätigen ([wo](../../docs/DESKTOP.md#installation)).
@@ -124,7 +124,7 @@ Füg das in Claude Code, Cursor oder Codex ein:
 
 ```text
 Installiere Mirli auf diesem Rechner und prüfe, ob es läuft. Folge dabei
-https://github.com/HamSanders/soundbox/blob/main/docs/INSTALL-AGENT.md
+https://github.com/mirli-ai/soundbox/blob/main/docs/INSTALL-AGENT.md
 ```
 
 Die Anleitung weist den Agenten an, zuerst GPU und VRAM zu prüfen, dir vor jedem
@@ -209,7 +209,7 @@ veröffentlichst, was ein Modell erzeugt hat.
 Braucht Node 22.12 oder neuer. Kein Python, kein CUDA-Toolkit.
 
 ```bash
-git clone https://github.com/HamSanders/soundbox
+git clone https://github.com/mirli-ai/soundbox
 cd soundbox
 npm install
 npm run dev
@@ -284,11 +284,11 @@ schließen, und es wurde nichts hochgeladen.
 
 ## Star-Verlauf
 
-<a href="https://www.star-history.com/#HamSanders/soundbox&Date">
+<a href="https://www.star-history.com/#mirli-ai/soundbox&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date" />
-   <img alt="Diagramm mit dem Star-Verlauf von HamSanders/soundbox" src="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date" />
+   <img alt="Diagramm mit dem Star-Verlauf von mirli-ai/soundbox" src="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date" />
  </picture>
 </a>
 

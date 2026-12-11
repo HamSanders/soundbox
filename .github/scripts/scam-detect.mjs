@@ -23,7 +23,7 @@ const OWN_HOSTS = ["mirli.app"];
 
 /** GitHub hosts where only paths under these accounts are Mirli's. */
 const GITHUB_HOSTS = new Set(["github.com", "raw.githubusercontent.com"]);
-const OWN_GITHUB_ACCOUNTS = new Set(["hamsanders"]);
+const OWN_GITHUB_ACCOUNTS = new Set(["mirli-ai", "hamsanders"]);
 
 /**
  * Paths under a repository that hold files any visitor can upload: an issue

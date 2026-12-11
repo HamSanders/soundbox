@@ -28,7 +28,7 @@ import { TOURS, tourById, type Tour } from "./index";
 import { runTour } from "./run";
 import { useTourStore } from "./store";
 
-const CHANGELOG_URL = "https://github.com/HamSanders/soundbox/blob/main/CHANGELOG.md";
+const CHANGELOG_URL = "https://github.com/mirli-ai/soundbox/blob/main/CHANGELOG.md";
 
 /** Start a tour: here if this page has it, otherwise on the page it needs. */
 export function useStartTour() {

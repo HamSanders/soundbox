@@ -37,7 +37,7 @@ export function track(name: string, params: Params = {}): void {
   window.gtag("event", name, { page_path: window.location.pathname, ...params });
 }
 
-const REPO = "github.com/hamsanders/soundbox";
+const REPO = "github.com/mirli-ai/soundbox";
 
 function platformOf(url: URL): string {
   const file = url.pathname.split("/").pop()?.toLowerCase() ?? "";

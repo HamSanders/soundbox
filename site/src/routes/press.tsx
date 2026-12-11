@@ -237,7 +237,7 @@ const LINKS: { id: LinkId; href: string; internal?: boolean }[] = [
 
 /** The addresses and version the films' end cards carry (see the note). */
 const OLD_ADDRESS = "github.com/Gadurp1/soundbox";
-const NEW_ADDRESS = "github.com/HamSanders/soundbox";
+const NEW_ADDRESS = "github.com/mirli-ai/soundbox";
 const TECH_FILM_VERSION = "v0.2.0";
 
 /* ------------------------------------------------------------------ parts */

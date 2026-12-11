@@ -270,13 +270,13 @@ last until the bed is laid out again.
 with beds:
 
 - ACX retail samples must not contain music
-  ([ACX, via research §8](https://github.com/HamSanders/soundbox/blob/main/docs/audiobooks/research-elevenlabs.md#8-real-world-audiobook-production-standards)).
+  ([ACX, via research §8](https://github.com/mirli-ai/soundbox/blob/main/docs/audiobooks/research-elevenlabs.md#8-real-world-audiobook-production-standards)).
   When a retail sample is exported, beds are left out by default.
 - A bed that plays through a whole chapter fills the pauses, so the ACX
   noise-floor check measures the bed rather than silence.
 - Some distribution routes accept narration only; for example, ElevenLabs
   leaves music and SFX out of its ElevenReader exports
-  ([research §3](https://github.com/HamSanders/soundbox/blob/main/docs/audiobooks/research-elevenlabs.md#3-audio)).
+  ([research §3](https://github.com/mirli-ai/soundbox/blob/main/docs/audiobooks/research-elevenlabs.md#3-audio)).
 
 The export dialog shows these warnings and has an **Include beds** toggle for
 each export.
@@ -364,7 +364,7 @@ are estimates at about 155 words a minute.
 
 Features only, from ElevenLabs' public documentation as reviewed on
 2026-11-20. Every ElevenLabs entry is sourced in
-[research-elevenlabs.md](https://github.com/HamSanders/soundbox/blob/main/docs/audiobooks/research-elevenlabs.md). "Not found"
+[research-elevenlabs.md](https://github.com/mirli-ai/soundbox/blob/main/docs/audiobooks/research-elevenlabs.md). "Not found"
 means the reviewed sources do not describe it, not that it does not exist.
 
 | Feature | ElevenLabs Audiobooks / Studio / ElevenReader | Mirli |

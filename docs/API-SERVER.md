@@ -216,7 +216,7 @@ A successful response is `200 OK` with the update status:
   "current": "0.6.4",
   "latest": "0.7.0",
   "available": true,
-  "url": "https://github.com/HamSanders/soundbox/releases/tag/v0.7.0",
+  "url": "https://github.com/mirli-ai/soundbox/releases/tag/v0.7.0",
   "checked_at": "2026-11-29T09:12:44.000Z",
   "stars": 1284,
   "endpoint": "https://mirli.app/api/update",

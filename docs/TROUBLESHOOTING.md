@@ -99,7 +99,7 @@ start-up log records only what happens before the window opens.
 
 ## Report a bug
 
-Open an issue on [GitHub](https://github.com/HamSanders/soundbox/issues) and include:
+Open an issue on [GitHub](https://github.com/mirli-ai/soundbox/issues) and include:
 
 - What you did, and what you expected to happen.
 - The text from **Copy diagnostic** on the failure card, if there was one.

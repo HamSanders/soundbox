@@ -40,7 +40,7 @@ import { DomUtils, parseDocument } from "htmlparser2";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(root, "src", "audiobook", "classics", "classics.json");
 const SE = "https://standardebooks.org/ebooks";
-const UA = "Mirli classics catalogue builder (+https://github.com/HamSanders/soundbox)";
+const UA = "Mirli classics catalogue builder (+https://github.com/mirli-ai/soundbox)";
 
 /**
  * The works. `sections` are element ids in the Standard Ebooks single-page

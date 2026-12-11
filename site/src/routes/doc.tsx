@@ -23,8 +23,8 @@ import { AUDIENCES, audienceOf, docBySlug, pagesInOrder, type DocPage } from "..
 import { DocHtml } from "../docs/doc-html";
 import { SignalChain } from "../docs/islands/signal-chain";
 
-const GITHUB_EDIT = "https://github.com/HamSanders/soundbox/blob/main/docs";
-const GITHUB_RAW = "https://github.com/HamSanders/soundbox/raw/main/docs";
+const GITHUB_EDIT = "https://github.com/mirli-ai/soundbox/blob/main/docs";
+const GITHUB_RAW = "https://github.com/mirli-ai/soundbox/raw/main/docs";
 /** plugins/crawlers.ts writes each doc's `index.md` only on a root build, so
  *  the dev server and a sub-path build (GitHub Pages) have none to link to. */
 const HAS_MARKDOWN_MIRRORS = !import.meta.env.DEV && import.meta.env.BASE_URL === "/";

@@ -15,7 +15,7 @@ herhangi bir MCP ajanının onu yönetmesine izin verin. Hesap yok, kredi yok,
 
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-br.md) · [简体中文](README.zh-cn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Türkçe** · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [Polski](README.pl.md)
 
-[![En son sürüm](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
+[![En son sürüm](https://img.shields.io/github/v/release/mirli-ai/soundbox?label=release)](https://github.com/mirli-ai/soundbox/releases/latest)
 [![MIT lisansı](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![MCP sunucusu](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -102,7 +102,7 @@ kullanabilirsiniz.
 | **Windows** 10 ve 11 (x64) | [`Soundbox_x.y.z_x64-setup.exe`](https://mirli.app/tr/download/) |
 | **macOS**, Apple silicon | [`Soundbox_x.y.z_aarch64.dmg`](https://mirli.app/tr/download/) |
 | **macOS**, Intel | [`Soundbox_x.y.z_x64.dmg`](https://mirli.app/tr/download/) |
-| **Linux** x64 (glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` ya da `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
+| **Linux** x64 (glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` ya da `.deb`](https://github.com/mirli-ai/soundbox/releases/latest) |
 
 Yükleyici kendi çalışma ortamını içinde taşır. Sürümler henüz imzalı değil, bu
 yüzden ilk açılışta onay istenir ([nerede](../../docs/DESKTOP.md#installation)). SFX'i
@@ -124,7 +124,7 @@ Bunu Claude Code, Cursor ya da Codex'e yapıştırın:
 
 ```text
 Mirli'yi bu bilgisayara kur ve çalıştığını doğrula; şu rehberi izle:
-https://github.com/HamSanders/soundbox/blob/main/docs/INSTALL-AGENT.md
+https://github.com/mirli-ai/soundbox/blob/main/docs/INSTALL-AGENT.md
 ```
 
 Rehber ajana önce GPU'yu ve VRAM'i kontrol etmesini, her modeli indirmeden önce
@@ -208,7 +208,7 @@ okuyun.
 Node 22.12 ya da daha yenisi gerekir. Python yok, CUDA araç seti yok.
 
 ```bash
-git clone https://github.com/HamSanders/soundbox
+git clone https://github.com/mirli-ai/soundbox
 cd soundbox
 npm install
 npm run dev
@@ -283,11 +283,11 @@ hesap yok ve hiçbir şey yüklenmedi.
 
 ## Yıldız geçmişi
 
-<a href="https://www.star-history.com/#HamSanders/soundbox&Date">
+<a href="https://www.star-history.com/#mirli-ai/soundbox&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date" />
-   <img alt="HamSanders/soundbox için yıldız geçmişi grafiği" src="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date" />
+   <img alt="mirli-ai/soundbox için yıldız geçmişi grafiği" src="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date" />
  </picture>
 </a>
 

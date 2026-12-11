@@ -7,10 +7,10 @@ build it. There is no paid support and no guaranteed response time.
 
 | You have | Go to |
 |---|---|
-| A question, an idea, or something to show | [Discussions](https://github.com/HamSanders/soundbox/discussions) |
-| Mirli won't install, start or update | [New issue → Install problem](https://github.com/HamSanders/soundbox/issues/new/choose) |
-| Something is broken once it runs | [New issue → Bug report](https://github.com/HamSanders/soundbox/issues/new/choose) |
-| A model to propose, or one that misbehaves | [New issue → Model report](https://github.com/HamSanders/soundbox/issues/new/choose) |
+| A question, an idea, or something to show | [Discussions](https://github.com/mirli-ai/soundbox/discussions) |
+| Mirli won't install, start or update | [New issue → Install problem](https://github.com/mirli-ai/soundbox/issues/new/choose) |
+| Something is broken once it runs | [New issue → Bug report](https://github.com/mirli-ai/soundbox/issues/new/choose) |
+| A model to propose, or one that misbehaves | [New issue → Model report](https://github.com/mirli-ai/soundbox/issues/new/choose) |
 | A security problem | Privately, as [SECURITY.md](SECURITY.md) describes. Not a public issue. |
 
 Before you ask, these answer most questions: the [README](README.md),
@@ -26,7 +26,7 @@ forms ask for both.
 
 Mirli's installers come from two places only: <https://mirli.app/download/>
 and this repository's
-[Releases](https://github.com/HamSanders/soundbox/releases). If a reply to
+[Releases](https://github.com/mirli-ai/soundbox/releases). If a reply to
 your issue tells you to paste a command that downloads something, or to
 install a "fixed" build from a link, don't run it, whoever seems to have
 posted it. An automatic check hides the obvious ones and labels the rest

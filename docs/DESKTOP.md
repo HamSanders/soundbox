@@ -10,7 +10,7 @@ launch, how to check a download, and how updates work. To build the app, see
 
 The [download page](https://mirli.app/download/) picks the right installer
 for the system. Every installer is also attached to the
-[latest release](https://github.com/HamSanders/soundbox/releases/latest).
+[latest release](https://github.com/mirli-ai/soundbox/releases/latest).
 Model weights are downloaded from the **Models** page on first use.
 
 | System | Installer |

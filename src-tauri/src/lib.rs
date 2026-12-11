@@ -449,7 +449,7 @@ mod tests {
 
     #[test]
     fn web_pages_elsewhere_go_to_the_browser() {
-        assert!(off("https://github.com/HamSanders/soundbox"));
+        assert!(off("https://github.com/mirli-ai/soundbox"));
         assert!(off("https://cloud.mirli.app/?src=app-bar"));
         assert!(off("http://example.com/"));
     }

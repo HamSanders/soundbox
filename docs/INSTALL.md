@@ -22,7 +22,7 @@ The commands are the same on Windows, macOS and Linux.
 1. Clone the repository and go into it:
 
    ```bash
-   git clone https://github.com/HamSanders/soundbox
+   git clone https://github.com/mirli-ai/soundbox
    cd soundbox
    ```
 

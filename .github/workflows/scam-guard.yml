@@ -3,7 +3,7 @@ name: Scam guard
 # Looks at new and edited issues and comments from people who cannot push
 # here, for text that tells readers to download and run something: a
 # PowerShell `irm … | iex`, a `curl … | sh`, a "fixed installer" on some other
-# host. Mirli's own hosts (mirli.app, github.com/HamSanders) are allowed.
+# host. Mirli's own hosts (mirli.app, github.com/mirli-ai, github.com/HamSanders) are allowed.
 #
 # A sure match is taken out of view (a comment is minimised, an issue's lines
 # are replaced), labelled `possible-scam` and explained in a reply. An unsure

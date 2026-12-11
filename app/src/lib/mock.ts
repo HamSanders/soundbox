@@ -1372,7 +1372,7 @@ const MOCK_ENDPOINT_PRESETS: EndpointPreset[] = [
     id: "soundbox-music",
     label: "Another Mirli — music",
     hint: "A Mirli on another machine, such as a GPU box, through its /api/render route. Change the host and model, and put its access token in the key field.",
-    docs_url: "https://github.com/HamSanders/soundbox/blob/main/docs/API-GENERATE.md#render-and-wait",
+    docs_url: "https://github.com/mirli-ai/soundbox/blob/main/docs/API-GENERATE.md#render-and-wait",
     hosted: false,
     pricing_url: "",
     endpoint: {

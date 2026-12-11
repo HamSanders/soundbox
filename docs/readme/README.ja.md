@@ -10,7 +10,7 @@ AI による効果音の生成、作曲と歌の生成、音声合成、ボイ�
 
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-br.md) · [简体中文](README.zh-cn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · **日本語** · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [Polski](README.pl.md)
 
-[![最新リリース](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
+[![最新リリース](https://img.shields.io/github/v/release/mirli-ai/soundbox?label=release)](https://github.com/mirli-ai/soundbox/releases/latest)
 [![MIT ライセンス](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![MCP サーバー](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -72,7 +72,7 @@ AI による効果音の生成、作曲と歌の生成、音声合成、ボイ�
 | **Windows** 10 / 11 (x64) | [`Soundbox_x.y.z_x64-setup.exe`](https://mirli.app/ja/download/) |
 | **macOS**、Apple シリコン | [`Soundbox_x.y.z_aarch64.dmg`](https://mirli.app/ja/download/) |
 | **macOS**、Intel | [`Soundbox_x.y.z_x64.dmg`](https://mirli.app/ja/download/) |
-| **Linux** x64 (glibc 2.35 以降) | [`Soundbox_x.y.z_amd64.AppImage` または `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
+| **Linux** x64 (glibc 2.35 以降) | [`Soundbox_x.y.z_amd64.AppImage` または `.deb`](https://github.com/mirli-ai/soundbox/releases/latest) |
 
 インストーラーには必要なランタイムが含まれています。ビルドにはまだ署名がないため、初回起動時に確認を求められます ([詳しく](../../docs/DESKTOP.md#installation))。SFX を開き、素材、動作、空間を書いて生成してください。最初のモデルは選んだときにダウンロードされ、その前にライセンスが表示されます。
 
@@ -91,7 +91,7 @@ Claude Code、Cursor、Codex に次を貼り付けてください:
 
 ```text
 Install Mirli on this machine and confirm it works, following
-https://github.com/HamSanders/soundbox/blob/main/docs/INSTALL-AGENT.md
+https://github.com/mirli-ai/soundbox/blob/main/docs/INSTALL-AGENT.md
 ```
 
 このガイドはエージェントに対して、まず GPU と VRAM を確認すること、各モデルのサイズとライセンスをダウンロード前にあなたに見せること、非商用ライセンスにあなたの代わりに同意しないこと、そして最後に音を 1 つ生成して WAV の場所を伝えることを指示しています。
@@ -159,7 +159,7 @@ VibeVoice 1.5B、MiDashengLM-Gen、HTDemucs 6 ステム、Chatterbox Turbo も�
 Node 22.12 以降が必要です。Python も CUDA Toolkit も不要です。
 
 ```bash
-git clone https://github.com/HamSanders/soundbox
+git clone https://github.com/mirli-ai/soundbox
 cd soundbox
 npm install
 npm run dev
@@ -215,11 +215,11 @@ OpenAI のベース URL を設定できるものなら、Mirli を音声に使�
 
 ## スターの推移
 
-<a href="https://www.star-history.com/#HamSanders/soundbox&Date">
+<a href="https://www.star-history.com/#mirli-ai/soundbox&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date" />
-   <img alt="HamSanders/soundbox のスター数の推移グラフ" src="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date" />
+   <img alt="mirli-ai/soundbox のスター数の推移グラフ" src="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date" />
  </picture>
 </a>
 

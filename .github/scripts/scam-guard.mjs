@@ -31,7 +31,7 @@ const RANK = { clean: 0, label: 1, hide: 2 };
 const worse = (a, b) => (RANK[a] >= RANK[b] ? a : b);
 
 const DOWNLOADS = "https://mirli.app/download/";
-const RELEASES = "https://github.com/HamSanders/soundbox/releases";
+const RELEASES = "https://github.com/mirli-ai/soundbox/releases";
 
 export function explanation(kind) {
   const what =

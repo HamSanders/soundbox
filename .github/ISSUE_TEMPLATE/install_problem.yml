@@ -5,9 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        [docs/DESKTOP.md](https://github.com/HamSanders/soundbox/blob/main/docs/DESKTOP.md) covers the first-launch warnings on Windows and macOS and the Linux graphics workarounds, and [docs/INSTALL-TROUBLESHOOTING.md](https://github.com/HamSanders/soundbox/blob/main/docs/INSTALL-TROUBLESHOOTING.md) has a troubleshooting page for source builds. Worth a look first.
+        [docs/DESKTOP.md](https://github.com/mirli-ai/soundbox/blob/main/docs/DESKTOP.md) covers the first-launch warnings on Windows and macOS and the Linux graphics workarounds, and [docs/INSTALL-TROUBLESHOOTING.md](https://github.com/mirli-ai/soundbox/blob/main/docs/INSTALL-TROUBLESHOOTING.md) has a troubleshooting page for source builds. Worth a look first.
 
-        Mirli's installers come only from [mirli.app/download](https://mirli.app/download/) and this repository's [Releases](https://github.com/HamSanders/soundbox/releases). If a reply here tells you to paste a command that downloads something, or to install a "fixed" build from a link, don't run it.
+        Mirli's installers come only from [mirli.app/download](https://mirli.app/download/) and this repository's [Releases](https://github.com/mirli-ai/soundbox/releases). If a reply here tells you to paste a command that downloads something, or to install a "fixed" build from a link, don't run it.
   - type: dropdown
     id: stage
     attributes:

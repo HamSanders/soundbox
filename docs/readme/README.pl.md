@@ -14,7 +14,7 @@ lub dowolnemu agentowi MCP. Bez konta, bez kredytów, działa offline. Licencja 
 
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-br.md) · [简体中文](README.zh-cn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · **Polski**
 
-[![Najnowsze wydanie](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
+[![Najnowsze wydanie](https://img.shields.io/github/v/release/mirli-ai/soundbox?label=release)](https://github.com/mirli-ai/soundbox/releases/latest)
 [![Licencja MIT](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![Serwer MCP](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -99,7 +99,7 @@ w chmurze, podłącz własny klucz ElevenLabs lub fal przez niestandardowe endpo
 | **Windows** 10 i 11 (x64) | [`Soundbox_x.y.z_x64-setup.exe`](https://mirli.app/pl/download/) |
 | **macOS**, Apple silicon | [`Soundbox_x.y.z_aarch64.dmg`](https://mirli.app/pl/download/) |
 | **macOS**, Intel | [`Soundbox_x.y.z_x64.dmg`](https://mirli.app/pl/download/) |
-| **Linux** x64 (glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` lub `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
+| **Linux** x64 (glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` lub `.deb`](https://github.com/mirli-ai/soundbox/releases/latest) |
 
 Instalator ma własne środowisko uruchomieniowe. Wersje nie są jeszcze podpisane,
 więc przy pierwszym uruchomieniu system poprosi o potwierdzenie ([gdzie](../../docs/DESKTOP.md#installation)).
@@ -121,7 +121,7 @@ Wklej to do Claude Code, Cursor albo Codex:
 
 ```text
 Install Mirli on this machine and confirm it works, following
-https://github.com/HamSanders/soundbox/blob/main/docs/INSTALL-AGENT.md
+https://github.com/mirli-ai/soundbox/blob/main/docs/INSTALL-AGENT.md
 ```
 
 Przewodnik każe agentowi najpierw sprawdzić GPU i VRAM, pokazać ci rozmiar
@@ -203,7 +203,7 @@ co stworzył model.
 Wymaga Node 22.12 lub nowszego. Bez Pythona, bez CUDA Toolkit.
 
 ```bash
-git clone https://github.com/HamSanders/soundbox
+git clone https://github.com/mirli-ai/soundbox
 cd soundbox
 npm install
 npm run dev
@@ -277,11 +277,11 @@ i nic nie zostało wysłane.
 
 ## Historia gwiazdek
 
-<a href="https://www.star-history.com/#HamSanders/soundbox&Date">
+<a href="https://www.star-history.com/#mirli-ai/soundbox&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date" />
-   <img alt="Wykres historii gwiazdek HamSanders/soundbox" src="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date" />
+   <img alt="Wykres historii gwiazdek mirli-ai/soundbox" src="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date" />
  </picture>
 </a>
 

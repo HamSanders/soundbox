@@ -28,7 +28,7 @@
  * request from the counter.
  */
 
-const REPO = "HamSanders/soundbox";
+const REPO = "mirli-ai/soundbox";
 const PLATFORMS = new Set(["win32-x64", "darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64"]);
 const VERSION_RE = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 const LATEST_TTL_MS = 5 * 60 * 1000;

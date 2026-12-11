@@ -14,7 +14,7 @@
 
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-br.md) · [简体中文](README.zh-cn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · **한국어** · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [Polski](README.pl.md)
 
-[![Latest release](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/mirli-ai/soundbox?label=release)](https://github.com/mirli-ai/soundbox/releases/latest)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![MCP server](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -99,7 +99,7 @@ HTTP API, 그리고 OpenAI 호환 `/v1/audio/speech`와
 | **Windows** 10 및 11(x64) | [`Soundbox_x.y.z_x64-setup.exe`](https://mirli.app/ko/download/) |
 | **macOS**, Apple silicon | [`Soundbox_x.y.z_aarch64.dmg`](https://mirli.app/ko/download/) |
 | **macOS**, Intel | [`Soundbox_x.y.z_x64.dmg`](https://mirli.app/ko/download/) |
-| **Linux** x64(glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` 또는 `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
+| **Linux** x64(glibc 2.35+) | [`Soundbox_x.y.z_amd64.AppImage` 또는 `.deb`](https://github.com/mirli-ai/soundbox/releases/latest) |
 
 설치 프로그램에는 자체 런타임이 들어 있습니다. 빌드에 아직 서명이 없어서 처음
 실행할 때 확인을 요청합니다([어디서?](../../docs/DESKTOP.md#installation)). SFX를 열고
@@ -121,7 +121,7 @@ Claude Code, Cursor, Codex에 다음을 붙여 넣으세요.
 
 ```text
 Install Mirli on this machine and confirm it works, following
-https://github.com/HamSanders/soundbox/blob/main/docs/INSTALL-AGENT.md
+https://github.com/mirli-ai/soundbox/blob/main/docs/INSTALL-AGENT.md
 ```
 
 이 가이드는 에이전트에게 먼저 GPU와 VRAM을 확인하고, 모델을 다운로드하기 전에
@@ -203,7 +203,7 @@ VibeVoice 1.5B, MiDashengLM-Gen, HTDemucs 6스템, Chatterbox Turbo도 처음부
 Node 22.12 이상이 필요합니다. Python도 CUDA 툴킷도 필요 없습니다.
 
 ```bash
-git clone https://github.com/HamSanders/soundbox
+git clone https://github.com/mirli-ai/soundbox
 cd soundbox
 npm install
 npm run dev
@@ -277,11 +277,11 @@ audio.cpp는 Metal에서 실행됩니다.
 
 ## Star 기록
 
-<a href="https://www.star-history.com/#HamSanders/soundbox&Date">
+<a href="https://www.star-history.com/#mirli-ai/soundbox&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date" />
-   <img alt="HamSanders/soundbox의 Star 기록 차트" src="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date" />
+   <img alt="mirli-ai/soundbox의 Star 기록 차트" src="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date" />
  </picture>
 </a>
 

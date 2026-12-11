@@ -10,7 +10,7 @@
 
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-br.md) · **简体中文** · [Français](README.fr.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [Polski](README.pl.md)
 
-[![最新版本](https://img.shields.io/github/v/release/HamSanders/soundbox?label=release)](https://github.com/HamSanders/soundbox/releases/latest)
+[![最新版本](https://img.shields.io/github/v/release/mirli-ai/soundbox?label=release)](https://github.com/mirli-ai/soundbox/releases/latest)
 [![MIT 许可证](https://img.shields.io/badge/licence-MIT-2ea44f)](../../LICENSE)
 [![MCP 服务器](https://img.shields.io/badge/MCP-27%20tools-6b4fbb)](../../docs/MCP.md)
 [![Patreon](https://img.shields.io/badge/Patreon-support-f96854?logo=patreon&logoColor=white)](https://patreon.com/soundboxai)
@@ -72,7 +72,7 @@
 | **Windows** 10 和 11（x64） | [`Soundbox_x.y.z_x64-setup.exe`](https://mirli.app/zh-cn/download/) |
 | **macOS**，Apple 芯片 | [`Soundbox_x.y.z_aarch64.dmg`](https://mirli.app/zh-cn/download/) |
 | **macOS**，Intel | [`Soundbox_x.y.z_x64.dmg`](https://mirli.app/zh-cn/download/) |
-| **Linux** x64（glibc 2.35+） | [`Soundbox_x.y.z_amd64.AppImage` 或 `.deb`](https://github.com/HamSanders/soundbox/releases/latest) |
+| **Linux** x64（glibc 2.35+） | [`Soundbox_x.y.z_amd64.AppImage` 或 `.deb`](https://github.com/mirli-ai/soundbox/releases/latest) |
 
 安装包自带运行时。安装包目前还没有签名，所以首次启动时需要你确认（[在哪里确认](../../docs/DESKTOP.md#installation)）。打开 SFX，描述材质、动作和空间，然后生成：第一个模型会在你选择时下载，下载前会先显示它的许可证。
 
@@ -91,7 +91,7 @@ Docker 和从源码运行（包括 Linux arm64）见[从源码运行](#从源码
 
 ```text
 Install Mirli on this machine and confirm it works, following
-https://github.com/HamSanders/soundbox/blob/main/docs/INSTALL-AGENT.md
+https://github.com/mirli-ai/soundbox/blob/main/docs/INSTALL-AGENT.md
 ```
 
 这份指南会让智能体先检查 GPU 和显存，在下载每个模型前向你展示它的大小和许可证，绝不替你接受非商用许可证，最后生成一个声音，并告诉你 WAV 文件在哪里。
@@ -159,7 +159,7 @@ VibeVoice 1.5B、MiDashengLM-Gen、HTDemucs 6 轨和 Chatterbox Turbo 也已端�
 需要 Node 22.12 或更新版本。不需要 Python，也不需要 CUDA 工具包。
 
 ```bash
-git clone https://github.com/HamSanders/soundbox
+git clone https://github.com/mirli-ai/soundbox
 cd soundbox
 npm install
 npm run dev
@@ -215,11 +215,11 @@ curl -X POST http://127.0.0.1:17494/api/generate \
 
 ## Star 历史
 
-<a href="https://www.star-history.com/#HamSanders/soundbox&Date">
+<a href="https://www.star-history.com/#mirli-ai/soundbox&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date" />
-   <img alt="HamSanders/soundbox 的 Star 历史图表" src="https://api.star-history.com/svg?repos=HamSanders/soundbox&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date" />
+   <img alt="mirli-ai/soundbox 的 Star 历史图表" src="https://api.star-history.com/svg?repos=mirli-ai/soundbox&type=Date" />
  </picture>
 </a>
 

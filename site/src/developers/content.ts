@@ -24,7 +24,7 @@
 
 import type { DeveloperFacts, McpToolFact } from "../../plugins/developer-facts";
 
-export const REPO = "https://github.com/HamSanders/soundbox";
+export const REPO = "https://github.com/mirli-ai/soundbox";
 export const BASE_URL = "http://127.0.0.1:17494";
 export const MCP_URL = `${BASE_URL}/mcp`;
 export const IMAGE = "ghcr.io/hamsanders/soundbox";
@@ -339,11 +339,11 @@ export const LIMITS: { label: string; value: string }[] = [
 ];
 
 export const DOCS: { label: string; path: string; blurb: string }[] = [
-  { label: "Installing with a coding agent", path: "https://github.com/HamSanders/soundbox/blob/main/docs/INSTALL-AGENT.md", blurb: "The step-by-step guide written for an agent." },
+  { label: "Installing with a coding agent", path: "https://github.com/mirli-ai/soundbox/blob/main/docs/INSTALL-AGENT.md", blurb: "The step-by-step guide written for an agent." },
   { label: "Install", path: "/docs/install", blurb: "The CLI, audio.cpp backends, models, Docker, access tokens, every env var." },
   { label: "MCP reference", path: "/docs/mcp", blurb: "Every tool with arguments, the stdio bridge, telemetry, skills." },
   { label: "HTTP API", path: "/docs/api", blurb: "Every route, request rules, job and model shapes." },
-  { label: "Streaming speech", path: "https://github.com/HamSanders/soundbox/blob/main/docs/STREAMING.md", blurb: "SSE and raw PCM speech streams, with client examples." },
+  { label: "Streaming speech", path: "https://github.com/mirli-ai/soundbox/blob/main/docs/STREAMING.md", blurb: "SSE and raw PCM speech streams, with client examples." },
   { label: "audio.cpp", path: "/docs/audiocpp", blurb: "The native engine, its backends and how to choose one." },
   { label: "Models", path: "/models", blurb: "Every model it runs, with its licence." },
 ];

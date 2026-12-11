@@ -41,11 +41,11 @@ fix changes what people see. Add it on the release PR's branch at step 3 of
 
 ### Screens
 
-![Asking the audiobook assistant for two changes and accepting the plan](https://raw.githubusercontent.com/HamSanders/soundbox/v0.8.0/site/public/docs/gifs/audiobook-assistant.gif)
+![Asking the audiobook assistant for two changes and accepting the plan](https://raw.githubusercontent.com/mirli-ai/soundbox/v0.8.0/site/public/docs/gifs/audiobook-assistant.gif)
 
 | | |
 |---|---|
-| ![The audiobook editor with its cast](https://raw.githubusercontent.com/HamSanders/soundbox/v0.8.0/site/public/product/app-audiobook-cast.webp) | ![The Trash with Restore](https://raw.githubusercontent.com/HamSanders/soundbox/v0.8.0/site/public/product/app-trash.webp) |
+| ![The audiobook editor with its cast](https://raw.githubusercontent.com/mirli-ai/soundbox/v0.8.0/site/public/product/app-audiobook-cast.webp) | ![The Trash with Restore](https://raw.githubusercontent.com/mirli-ai/soundbox/v0.8.0/site/public/product/app-trash.webp) |
 | **Audiobooks.** Cast, voice, master, export. | **Trash.** 30 days to change your mind. |
 
 ### Added
@@ -53,7 +53,7 @@ fix changes what people see. Add it on the release PR's branch at step 3 of
 
 - **Absolute URLs, pinned to the tag.** The section is copied into the GitHub
   Release as it is, and a release body can't resolve a relative path.
-  `raw.githubusercontent.com/HamSanders/soundbox/vX.Y.Z/...` exists from the
+  `raw.githubusercontent.com/mirli-ai/soundbox/vX.Y.Z/...` exists from the
   moment the tag does, and keeps showing that version's screens later.
 - **Images from the repo, never pasted in.** Take them with
   `scripts/capture-media.mjs` (stills) or `--gifs` (clips) so they come from

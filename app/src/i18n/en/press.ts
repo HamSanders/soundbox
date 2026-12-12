@@ -50,7 +50,7 @@ export default {
   },
   films: {
     title: "Films",
-    body: "Five short films, one idea each, voiced by Mirli's starter voices with captions burned in. Use them whole or cut down in coverage of Mirli, and a credit is appreciated. Each is an H.264 MP4 under 10 MB, which X accepts as it is.",
+    body: "Five short films, one idea each. Use them whole or cut down in coverage of Mirli, and a credit is appreciated. Each is an H.264 MP4 under 10 MB, which X accepts as it is.",
     vertical: "Vertical",
     poster: "Poster",
     /** The films, by id: the title and what each one is good for. */
@@ -68,27 +68,27 @@ export default {
       music: {
         title: "Write a song",
         goodFor:
-          "A folk song made from a style line and a lyric sheet, then played in the library with the lyrics on screen.",
+          "\"Sunday Coat\" from our music page, opened up in the studio: stems, effects, a piano roll and the final mix.",
       },
       claude: {
         title: "Just ask Claude",
         goodFor:
-          "Claude scores a two-voice scene and adds sound effects with Mirli's MCP tools. Captions name each tool as it is used.",
+          "A Claude chat installs the Mirli plugin and builds the Scrooge scene from A Christmas Carol, voices first, then the sounds around them.",
       },
       audiobooks: {
         title: "From manuscript to audiobook",
         goodFor:
-          "A short chapter read by three voices, Atlas, Juno and Otis, playing in the audiobook editor.",
+          "A Christmas Carol in the book editor, read by a narrator, Scrooge and Fred.",
       },
       voicesVertical: {
         title: "Meet the cast (vertical)",
         goodFor:
-          "The same eight voices, cut for Shorts, Reels and TikTok.",
+          "A quick hello from all eight voices, cut for Shorts, Reels and TikTok.",
       },
       musicVertical: {
         title: "Write a song (vertical)",
         goodFor:
-          "The same song, cut for Shorts, Reels and TikTok.",
+          "The \"Sunday Coat\" chorus pulled apart and put back together in 18 seconds.",
       },
     },
   },

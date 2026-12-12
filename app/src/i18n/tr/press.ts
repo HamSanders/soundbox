@@ -52,7 +52,7 @@ const press: Messages["press"] = {
   },
   films: {
     title: "Filmler",
-    body: "Her biri tek bir fikri anlatan beş kısa film. Mirli'nin başlangıç sesleri seslendirdi, altyazılar görüntüye gömülü. Mirli'yle ilgili haberlerde tamamını ya da kısaltılmış hâlini kullanın; kaynak belirtirseniz seviniriz. Her biri 10 MB'nin altında, X'in olduğu gibi kabul ettiği bir H.264 MP4 dosyasıdır.",
+    body: "Her biri tek bir fikri anlatan beş kısa film. Mirli'yle ilgili haberlerde tamamını ya da kısaltılmış hâlini kullanın; kaynak belirtirseniz seviniriz. Her biri 10 MB'nin altında, X'in olduğu gibi kabul ettiği bir H.264 MP4 dosyasıdır.",
     vertical: "Dikey",
     poster: "Poster",
     /** The films, by id: the title and what each one is good for. */
@@ -70,27 +70,27 @@ const press: Messages["press"] = {
       music: {
         title: "Bir şarkı yazın",
         goodFor:
-          "Bir tarz satırından ve sözlerden üretilen bir folk şarkısı; ardından sözleri ekrandayken kitaplıkta çalar.",
+          "Müzik sayfamızdaki \"Sunday Coat\" stüdyoda açılıyor: stem'ler, efektler, piano roll ve son miks.",
       },
       claude: {
         title: "Claude'a söylemeniz yeter",
         goodFor:
-          "Claude, Mirli'nin MCP araçlarıyla iki sesli bir sahneye müzik yapar ve ses efektleri ekler. Altyazılar kullanılan her aracın adını verir.",
+          "Bir Claude sohbeti Mirli eklentisini kuruyor ve A Christmas Carol'daki Scrooge sahnesini hazırlıyor: önce sesler, sonra çevrelerindeki efektler.",
       },
       audiobooks: {
         title: "Taslaktan sesli kitaba",
         goodFor:
-          "Üç sesin, Atlas, Juno ve Otis'in okuduğu kısa bir bölüm; sesli kitap düzenleyicisinde çalar.",
+          "A Christmas Carol kitap düzenleyicisinde; anlatıcı, Scrooge ve Fred okuyor.",
       },
       voicesVertical: {
         title: "Kadroyla tanışın (dikey)",
         goodFor:
-          "Aynı sekiz ses, Shorts, Reels ve TikTok için kurgulanmış hâliyle.",
+          "Sekiz sesin hepsinden kısa bir merhaba; Shorts, Reels ve TikTok için kurgulandı.",
       },
       musicVertical: {
         title: "Bir şarkı yazın (dikey)",
         goodFor:
-          "Aynı şarkı, Shorts, Reels ve TikTok için kurgulanmış hâliyle.",
+          "\"Sunday Coat\"in nakaratı 18 saniyede parçalarına ayrılıp yeniden birleşiyor.",
       },
     },
   },

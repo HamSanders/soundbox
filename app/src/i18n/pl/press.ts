@@ -52,7 +52,7 @@ const press: Messages["press"] = {
   },
   films: {
     title: "Filmy",
-    body: "Pięć krótkich filmów, każdy o jednej rzeczy, czytanych głosami startowymi Mirli, z wtopionymi napisami. Używaj ich w całości albo skróconych w materiałach o Mirli, a wzmianka o źródle będzie mile widziana. Każdy to plik MP4 H.264 poniżej 10 MB, który X przyjmuje bez przeróbek.",
+    body: "Pięć krótkich filmów, każdy o jednej rzeczy. Używaj ich w całości albo skróconych w materiałach o Mirli, a wzmianka o źródle będzie mile widziana. Każdy to plik MP4 H.264 poniżej 10 MB, który X przyjmuje bez przeróbek.",
     vertical: "Pionowy",
     poster: "Plakat",
     /** The films, by id: the title and what each one is good for. */
@@ -70,27 +70,27 @@ const press: Messages["press"] = {
       music: {
         title: "Napisz piosenkę",
         goodFor:
-          "Folkowa piosenka z jednej linijki stylu i tekstu, potem odtwarzana w bibliotece z tekstem na ekranie.",
+          "„Sunday Coat” z naszej strony z muzyką, otwarte w studiu: stemy, efekty, piano roll i gotowy miks.",
       },
       claude: {
         title: "Po prostu poproś Claude'a",
         goodFor:
-          "Claude pisze muzykę do sceny na dwa głosy i dodaje efekty dźwiękowe narzędziami MCP Mirli. Napisy podają nazwę każdego narzędzia, gdy jest używane.",
+          "Rozmowa z Claude'em instaluje wtyczkę Mirli i buduje scenę ze Scrooge'em z A Christmas Carol: najpierw głosy, potem dźwięki wokół nich.",
       },
       audiobooks: {
         title: "Od rękopisu do audiobooka",
         goodFor:
-          "Krótki rozdział czytany przez trzy głosy, Atlasa, Juno i Otisa, odtwarzany w edytorze audiobooków.",
+          "A Christmas Carol w edytorze książek, czytają narrator, Scrooge i Fred.",
       },
       voicesVertical: {
         title: "Poznaj obsadę (pionowy)",
         goodFor:
-          "Te same osiem głosów, zmontowane pod Shorts, Reels i TikToka.",
+          "Szybkie „cześć” od wszystkich ośmiu głosów, zmontowane pod Shorts, Reels i TikToka.",
       },
       musicVertical: {
         title: "Napisz piosenkę (pionowy)",
         goodFor:
-          "Ta sama piosenka, zmontowana pod Shorts, Reels i TikToka.",
+          "Refren „Sunday Coat” rozłożony na części i złożony z powrotem w 18 sekund.",
       },
     },
   },

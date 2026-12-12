@@ -52,7 +52,7 @@ const press: Messages["press"] = {
   },
   films: {
     title: "Videos",
-    body: "Cinco videos cortos, cada uno con una sola idea, narrados por las voces de inicio de Mirli y con subtítulos incrustados. Úsalos completos o recortados para hablar de Mirli, y se agradece que se cite la fuente. Cada uno es un MP4 H.264 de menos de 10 MB, que X acepta tal cual.",
+    body: "Cinco videos cortos, cada uno con una sola idea. Úsalos completos o recortados para hablar de Mirli, y se agradece que se cite la fuente. Cada uno es un MP4 H.264 de menos de 10 MB, que X acepta tal cual.",
     vertical: "Vertical",
     poster: "Póster",
     /** The films, by id: the title and what each one is good for. */
@@ -70,27 +70,27 @@ const press: Messages["press"] = {
       music: {
         title: "Escribe una canción",
         goodFor:
-          "Una canción folk creada a partir de una línea de estilo y una letra, que luego suena en la biblioteca con la letra en pantalla.",
+          "«Sunday Coat», de nuestra página de música, abierta en el estudio: stems, efectos, un piano roll y la mezcla final.",
       },
       claude: {
         title: "Pídeselo a Claude",
         goodFor:
-          "Claude pone música a una escena de dos voces y añade efectos de sonido con las herramientas MCP de Mirli. Los subtítulos nombran cada herramienta cuando se usa.",
+          "Un chat de Claude instala el plugin de Mirli y monta la escena de Scrooge de A Christmas Carol: primero las voces, luego los sonidos que las rodean.",
       },
       audiobooks: {
         title: "Del manuscrito al audiolibro",
         goodFor:
-          "Un capítulo corto leído por tres voces, Atlas, Juno y Otis, que suena en el editor de audiolibros.",
+          "A Christmas Carol en el editor de libros, leído por un narrador, Scrooge y Fred.",
       },
       voicesVertical: {
         title: "Conoce al elenco (vertical)",
         goodFor:
-          "Las mismas ocho voces, en un montaje para Shorts, Reels y TikTok.",
+          "Un saludo rápido de las ocho voces, montado para Shorts, Reels y TikTok.",
       },
       musicVertical: {
         title: "Escribe una canción (vertical)",
         goodFor:
-          "La misma canción, en un montaje para Shorts, Reels y TikTok.",
+          "El estribillo de «Sunday Coat», desmontado y vuelto a montar en 18 segundos.",
       },
     },
   },

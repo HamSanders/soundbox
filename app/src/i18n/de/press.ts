@@ -52,7 +52,7 @@ const press: Messages["press"] = {
   },
   films: {
     title: "Filme",
-    body: "Fünf kurze Filme mit je einer Idee, gesprochen von Mirlis Starterstimmen, mit eingebrannten Untertiteln. Verwende sie ganz oder gekürzt in Berichten über Mirli, über eine Quellenangabe freuen wir uns. Jeder ist ein H.264-MP4 unter 10 MB, das X unverändert annimmt.",
+    body: "Fünf kurze Filme mit je einer Idee. Verwende sie ganz oder gekürzt in Berichten über Mirli, über eine Quellenangabe freuen wir uns. Jeder ist ein H.264-MP4 unter 10 MB, das X unverändert annimmt.",
     vertical: "Hochformat",
     poster: "Poster",
     /** The films, by id: the title and what each one is good for. */
@@ -70,27 +70,27 @@ const press: Messages["press"] = {
       music: {
         title: "Schreib einen Song",
         goodFor:
-          "Ein Folksong aus einer Stilzeile und einem Songtext, danach in der Bibliothek abgespielt, mit dem Text im Bild.",
+          "„Sunday Coat“ von unserer Musikseite, im Studio geöffnet: Stems, Effekte, eine Piano Roll und der fertige Mix.",
       },
       claude: {
         title: "Frag einfach Claude",
         goodFor:
-          "Claude vertont eine Szene mit zwei Stimmen und ergänzt Soundeffekte mit Mirlis MCP-Tools. Die Untertitel nennen jedes Tool, sobald es benutzt wird.",
+          "Ein Claude-Chat installiert das Mirli-Plugin und baut die Scrooge-Szene aus A Christmas Carol, erst die Stimmen, dann die Geräusche drumherum.",
       },
       audiobooks: {
         title: "Vom Manuskript zum Hörbuch",
         goodFor:
-          "Ein kurzes Kapitel, gelesen von drei Stimmen, Atlas, Juno und Otis, abgespielt im Hörbuch-Editor.",
+          "A Christmas Carol im Bucheditor, gelesen von einem Erzähler, Scrooge und Fred.",
       },
       voicesVertical: {
         title: "Das ist die Besetzung (Hochformat)",
         goodFor:
-          "Dieselben acht Stimmen, geschnitten für Shorts, Reels und TikTok.",
+          "Ein kurzes Hallo von allen acht Stimmen, geschnitten für Shorts, Reels und TikTok.",
       },
       musicVertical: {
         title: "Schreib einen Song (Hochformat)",
         goodFor:
-          "Derselbe Song, geschnitten für Shorts, Reels und TikTok.",
+          "Der Refrain von „Sunday Coat“, in 18 Sekunden zerlegt und wieder zusammengesetzt.",
       },
     },
   },

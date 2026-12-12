@@ -52,7 +52,7 @@ const press: Messages["press"] = {
   },
   films: {
     title: "Phim",
-    body: "Năm phim ngắn, mỗi phim một ý, do các giọng khởi đầu của Mirli lồng tiếng và có sẵn phụ đề trong hình. Dùng nguyên bản hoặc cắt ngắn khi đưa tin về Mirli, và rất cảm ơn nếu bạn ghi nguồn. Mỗi phim là MP4 H.264 dưới 10 MB, X nhận nguyên như vậy.",
+    body: "Năm phim ngắn, mỗi phim một ý. Dùng nguyên bản hoặc cắt ngắn khi đưa tin về Mirli, và rất cảm ơn nếu bạn ghi nguồn. Mỗi phim là MP4 H.264 dưới 10 MB, X nhận nguyên như vậy.",
     vertical: "Dọc",
     poster: "Ảnh bìa",
     /** The films, by id: the title and what each one is good for. */
@@ -70,27 +70,27 @@ const press: Messages["press"] = {
       music: {
         title: "Viết một bài hát",
         goodFor:
-          "Một bài folk tạo từ một dòng phong cách và lời viết sẵn, rồi phát trong thư viện với lời hiện trên màn hình.",
+          "\"Sunday Coat\" từ trang nhạc của chúng tôi, mở trong studio: stem, hiệu ứng, piano roll và bản mix cuối.",
       },
       claude: {
         title: "Cứ nhờ Claude",
         goodFor:
-          "Claude soạn nhạc nền cho một cảnh có hai giọng và thêm hiệu ứng âm thanh bằng các công cụ MCP của Mirli. Phụ đề nêu tên từng công cụ khi nó được dùng.",
+          "Một cuộc trò chuyện với Claude cài plugin Mirli rồi dựng cảnh Scrooge trong A Christmas Carol: giọng đọc trước, âm thanh xung quanh sau.",
       },
       audiobooks: {
         title: "Từ bản thảo đến sách nói",
         goodFor:
-          "Một chương ngắn do ba giọng đọc, Atlas, Juno và Otis, phát trong trình soạn sách nói.",
+          "A Christmas Carol trong trình biên tập sách, do người dẫn chuyện, Scrooge và Fred đọc.",
       },
       voicesVertical: {
         title: "Gặp dàn giọng (dọc)",
         goodFor:
-          "Vẫn tám giọng đó, dựng cho Shorts, Reels và TikTok.",
+          "Lời chào nhanh từ cả tám giọng, dựng cho Shorts, Reels và TikTok.",
       },
       musicVertical: {
         title: "Viết một bài hát (dọc)",
         goodFor:
-          "Vẫn bài hát đó, dựng cho Shorts, Reels và TikTok.",
+          "Điệp khúc \"Sunday Coat\" được tách rời rồi ghép lại trong 18 giây.",
       },
     },
   },

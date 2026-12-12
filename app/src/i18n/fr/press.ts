@@ -52,7 +52,7 @@ const press: Messages["press"] = {
   },
   films: {
     title: "Films",
-    body: "Cinq courts films, une idée chacun, racontés par les voix de départ de Mirli, avec des sous-titres incrustés. Utilisez-les en entier ou raccourcis pour parler de Mirli ; une mention est appréciée. Chacun est un MP4 H.264 de moins de 10 Mo, que X accepte tel quel.",
+    body: "Cinq courts films, une idée chacun. Utilisez-les en entier ou raccourcis pour parler de Mirli ; une mention est appréciée. Chacun est un MP4 H.264 de moins de 10 Mo, que X accepte tel quel.",
     vertical: "Vertical",
     poster: "Affiche",
     /** The films, by id: the title and what each one is good for. */
@@ -70,27 +70,27 @@ const press: Messages["press"] = {
       music: {
         title: "Écrivez une chanson",
         goodFor:
-          "Une chanson folk créée à partir d'une ligne de style et de paroles, puis jouée dans la bibliothèque avec les paroles à l'écran.",
+          "« Sunday Coat », tirée de notre page musique, ouverte dans le studio : stems, effets, piano roll et mixage final.",
       },
       claude: {
         title: "Demandez à Claude",
         goodFor:
-          "Claude met en musique une scène à deux voix et ajoute des effets sonores avec les outils MCP de Mirli. Les sous-titres nomment chaque outil au moment où il sert.",
+          "Une conversation Claude installe le plugin Mirli et construit la scène de Scrooge dans A Christmas Carol : les voix d'abord, puis les sons autour.",
       },
       audiobooks: {
         title: "Du manuscrit au livre audio",
         goodFor:
-          "Un court chapitre lu par trois voix, Atlas, Juno et Otis, joué dans l'éditeur de livres audio.",
+          "A Christmas Carol dans l'éditeur de livres, lu par un narrateur, Scrooge et Fred.",
       },
       voicesVertical: {
         title: "Découvrez les voix (vertical)",
         goodFor:
-          "Les huit mêmes voix, dans un montage pour Shorts, Reels et TikTok.",
+          "Un bonjour rapide des huit voix, monté pour Shorts, Reels et TikTok.",
       },
       musicVertical: {
         title: "Écrivez une chanson (vertical)",
         goodFor:
-          "La même chanson, dans un montage pour Shorts, Reels et TikTok.",
+          "Le refrain de « Sunday Coat », démonté et remonté en 18 secondes.",
       },
     },
   },

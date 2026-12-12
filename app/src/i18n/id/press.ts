@@ -52,7 +52,7 @@ const press: Messages["press"] = {
   },
   films: {
     title: "Film",
-    body: "Lima film pendek, masing-masing dengan satu gagasan, disuarakan oleh suara awal Mirli dengan teks yang sudah tertanam di gambar. Pakai utuh atau dipotong untuk liputan tentang Mirli, dan pencantuman kredit sangat kami hargai. Setiap film berformat MP4 H.264 di bawah 10 MB, yang diterima X apa adanya.",
+    body: "Lima film pendek, masing-masing dengan satu gagasan. Pakai utuh atau dipotong untuk liputan tentang Mirli, dan pencantuman kredit sangat kami hargai. Setiap film berformat MP4 H.264 di bawah 10 MB, yang diterima X apa adanya.",
     vertical: "Vertikal",
     poster: "Poster",
     /** The films, by id: the title and what each one is good for. */
@@ -70,27 +70,27 @@ const press: Messages["press"] = {
       music: {
         title: "Tulis sebuah lagu",
         goodFor:
-          "Lagu folk yang dibuat dari satu baris gaya dan selembar lirik, lalu diputar di pustaka dengan lirik di layar.",
+          "\"Sunday Coat\" dari halaman musik kami, dibuka di studio: stem, efek, piano roll, dan mix akhirnya.",
       },
       claude: {
         title: "Minta saja ke Claude",
         goodFor:
-          "Claude membuat musik latar untuk adegan dua suara dan menambahkan efek suara dengan alat MCP Mirli. Teks menyebut nama setiap alat saat dipakai.",
+          "Sebuah chat Claude memasang plugin Mirli dan menyusun adegan Scrooge dari A Christmas Carol: suara tokohnya dulu, lalu bunyi di sekitarnya.",
       },
       audiobooks: {
         title: "Dari naskah ke buku audio",
         goodFor:
-          "Satu bab pendek yang dibacakan tiga suara, Atlas, Juno, dan Otis, diputar di editor buku audio.",
+          "A Christmas Carol di editor buku, dibacakan oleh narator, Scrooge, dan Fred.",
       },
       voicesVertical: {
         title: "Kenalan dengan para pengisi suara (vertikal)",
         goodFor:
-          "Delapan suara yang sama, dipotong untuk Shorts, Reels, dan TikTok.",
+          "Sapaan singkat dari kedelapan suara, dipotong untuk Shorts, Reels, dan TikTok.",
       },
       musicVertical: {
         title: "Tulis sebuah lagu (vertikal)",
         goodFor:
-          "Lagu yang sama, dipotong untuk Shorts, Reels, dan TikTok.",
+          "Reff \"Sunday Coat\" diurai lalu disatukan lagi dalam 18 detik.",
       },
     },
   },

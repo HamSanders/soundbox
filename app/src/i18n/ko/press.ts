@@ -52,7 +52,7 @@ const press: Messages["press"] = {
   },
   films: {
     title: "영상",
-    body: "한 편에 한 가지 주제만 담은 짧은 영상 다섯 편으로, Mirli의 스타터 음성이 내레이션을 맡았고 자막이 화면에 입혀져 있습니다. Mirli를 다루는 콘텐츠에 통째로 쓰거나 잘라서 쓰셔도 되며, 출처를 밝혀 주시면 감사하겠습니다. 모두 10 MB 미만의 H.264 MP4로, X에 그대로 올릴 수 있습니다.",
+    body: "한 편에 한 가지 주제만 담은 짧은 영상 다섯 편입니다. Mirli를 다루는 콘텐츠에 통째로 쓰거나 잘라서 쓰셔도 되며, 출처를 밝혀 주시면 감사하겠습니다. 모두 10 MB 미만의 H.264 MP4로, X에 그대로 올릴 수 있습니다.",
     vertical: "세로형",
     poster: "포스터",
     /** The films, by id: the title and what each one is good for. */
@@ -70,27 +70,27 @@ const press: Messages["press"] = {
       music: {
         title: "노래 한 곡 쓰기",
         goodFor:
-          "스타일 한 줄과 가사로 포크송을 만들고, 라이브러리에서 재생합니다. 가사가 화면에 나옵니다.",
+          "음악 페이지의 'Sunday Coat'를 스튜디오에서 열었습니다. 스템, 이펙트, 피아노 롤, 최종 믹스까지 나옵니다.",
       },
       claude: {
         title: "Claude에게 맡기세요",
         goodFor:
-          "Claude가 Mirli의 MCP 도구로 두 음성이 나오는 장면에 음악을 붙이고 효과음을 더합니다. 자막에 사용한 도구 이름이 나옵니다.",
+          "Claude 채팅에서 Mirli 플러그인을 설치하고 A Christmas Carol의 스크루지 장면을 만듭니다. 목소리가 먼저, 주변 소리가 그다음입니다.",
       },
       audiobooks: {
         title: "원고에서 오디오북까지",
         goodFor:
-          "짧은 한 챕터를 Atlas, Juno, Otis 세 음성이 읽고, 오디오북 편집기에서 재생합니다.",
+          "책 편집기에서 연 A Christmas Carol. 내레이터, 스크루지, 프레드가 읽습니다.",
       },
       voicesVertical: {
         title: "출연진을 소개합니다(세로형)",
         goodFor:
-          "같은 여덟 음성을 Shorts, Reels, TikTok용으로 편집했습니다.",
+          "여덟 음성이 모두 짧게 인사합니다. Shorts, Reels, TikTok용으로 편집했습니다.",
       },
       musicVertical: {
         title: "노래 한 곡 쓰기(세로형)",
         goodFor:
-          "같은 노래를 Shorts, Reels, TikTok용으로 편집했습니다.",
+          "'Sunday Coat' 후렴을 18초 만에 나눴다가 다시 합칩니다.",
       },
     },
   },

@@ -52,7 +52,7 @@ const press: Messages["press"] = {
   },
   films: {
     title: "短片",
-    body: "五部短片，每部只讲一件事，由 Mirli 的预置声音配音，字幕已嵌入画面。报道 Mirli 时可以完整使用，也可以剪辑后使用，如能注明出处，我们会很感谢。每部都是小于 10 MB 的 H.264 MP4，X 可以直接接受。",
+    body: "五部短片，每部只讲一件事。报道 Mirli 时可以完整使用，也可以剪辑后使用，如能注明出处，我们会很感谢。每部都是小于 10 MB 的 H.264 MP4，X 可以直接接受。",
     vertical: "竖屏",
     poster: "海报",
     /** The films, by id: the title and what each one is good for. */
@@ -70,27 +70,27 @@ const press: Messages["press"] = {
       music: {
         title: "写一首歌",
         goodFor:
-          "用一行风格描述和一份歌词写出一首民谣，然后在资料库里播放，歌词显示在画面上。",
+          "我们音乐页面上的《Sunday Coat》，在 Studio 中打开：分轨、效果器、钢琴卷帘，直到最终混音。",
       },
       claude: {
         title: "交给 Claude 就行",
         goodFor:
-          "Claude 用 Mirli 的 MCP 工具为一场两个声音的戏配乐，再加上音效。字幕会标出用到的每个工具。",
+          "在 Claude 对话里安装 Mirli 插件，搭出 A Christmas Carol 中斯克鲁奇的一场戏：先配人声，再加周围的声音。",
       },
       audiobooks: {
         title: "从书稿到有声书",
         goodFor:
-          "一个短章节，由 Atlas、Juno 和 Otis 三个声音朗读，在有声书编辑器里播放。",
+          "书籍编辑器里的 A Christmas Carol，由旁白、斯克鲁奇和弗雷德朗读。",
       },
       voicesVertical: {
         title: "认识配音阵容（竖屏）",
         goodFor:
-          "同样的八个声音，为 Shorts、Reels 和 TikTok 剪辑。",
+          "八个声音快速打个招呼，为 Shorts、Reels 和 TikTok 剪辑。",
       },
       musicVertical: {
         title: "写一首歌（竖屏）",
         goodFor:
-          "同一首歌，为 Shorts、Reels 和 TikTok 剪辑。",
+          "《Sunday Coat》的副歌，18 秒拆开再合上。",
       },
     },
   },

@@ -52,7 +52,7 @@ const press: Messages["press"] = {
   },
   films: {
     title: "動画",
-    body: "1 本につきテーマを 1 つに絞った短い動画が 5 本あります。ナレーションは Mirli のスターターボイスで、字幕は映像に焼き込んであります。Mirli を紹介する記事や動画で、そのままでも編集してもお使いいただけます。クレジットを入れていただけるとうれしいです。どれも 10 MB 未満の H.264 MP4 で、X にそのまま投稿できます。",
+    body: "1 本につきテーマを 1 つに絞った短い動画が 5 本あります。Mirli を紹介する記事や動画で、そのままでも編集してもお使いいただけます。クレジットを入れていただけるとうれしいです。どれも 10 MB 未満の H.264 MP4 で、X にそのまま投稿できます。",
     vertical: "縦型",
     poster: "ポスター",
     /** The films, by id: the title and what each one is good for. */
@@ -70,27 +70,27 @@ const press: Messages["press"] = {
       music: {
         title: "歌を 1 曲作る",
         goodFor:
-          "スタイルの 1 行と歌詞からフォークソングを作り、ライブラリで再生します。歌詞は画面に出ます。",
+          "音楽ページの「Sunday Coat」をスタジオで開きます。ステム、エフェクト、ピアノロール、最後のミックスまで。",
       },
       claude: {
         title: "Claude に頼むだけ",
         goodFor:
-          "Claude が Mirli の MCP ツールで、2 人の声のシーンに音楽を付け、効果音を加えます。字幕には使ったツールの名前が出ます。",
+          "Claude のチャットで Mirli プラグインを入れ、『A Christmas Carol』のスクルージの場面を組み立てます。まず声、次に周りの音です。",
       },
       audiobooks: {
         title: "原稿からオーディオブックへ",
         goodFor:
-          "短い 1 章を Atlas、Juno、Otis の 3 つの声で読み、オーディオブックのエディターで再生します。",
+          "ブックエディターで開いた『A Christmas Carol』。ナレーター、スクルージ、フレッドが読みます。",
       },
       voicesVertical: {
         title: "キャストをご紹介 (縦型)",
         goodFor:
-          "同じ 8 つの声を、Shorts、Reels、TikTok 向けに編集したものです。",
+          "8 つの声がさっとごあいさつ。Shorts、Reels、TikTok 向けの編集です。",
       },
       musicVertical: {
         title: "歌を 1 曲作る (縦型)",
         goodFor:
-          "同じ曲を、Shorts、Reels、TikTok 向けに編集したものです。",
+          "「Sunday Coat」のサビを 18 秒でばらして、また組み立てます。",
       },
     },
   },

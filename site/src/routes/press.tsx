@@ -22,8 +22,7 @@
  *     films are cut on).
  *
  * The films are `mirli-*.mp4` in `site/public/media/`, each under 10 MB so it
- * fits an X upload, with a text-free poster in `site/public/press/`. A film
- * that is not recorded yet has no `file` in `FILMS` and shows as a slot.
+ * fits an X upload, with a poster in `site/public/press/`.
  *
  * Site-only, so no `AppTopNav` — the site's own `SiteHeader` wraps it.
  */
@@ -141,32 +140,32 @@ const FILMS: Film[] = [
     id: "music",
     src: "/media/mirli-music.mp4",
     poster: "/press/poster-music.jpg",
-    file: { seconds: 54, bytes: 4257375 },
+    file: { seconds: 57, bytes: 8307813 },
   },
   {
     id: "claude",
     src: "/media/mirli-claude.mp4",
     poster: "/press/poster-claude.jpg",
-    file: { seconds: 59, bytes: 4229676 },
+    file: { seconds: 59, bytes: 3570547 },
   },
   {
     id: "audiobooks",
     src: "/media/mirli-audiobooks.mp4",
     poster: "/press/poster-audiobooks.jpg",
-    file: { seconds: 37, bytes: 3495955 },
+    file: { seconds: 55, bytes: 2650775 },
   },
   {
     id: "voicesVertical",
     src: "/media/mirli-voices-vertical.mp4",
     poster: "/press/poster-voices-vertical.jpg",
-    file: { seconds: 45, bytes: 3944644 },
+    file: { seconds: 18, bytes: 1298813 },
     vertical: true,
   },
   {
     id: "musicVertical",
     src: "/media/mirli-music-vertical.mp4",
     poster: "/press/poster-music-vertical.jpg",
-    file: { seconds: 54, bytes: 3572652 },
+    file: { seconds: 18, bytes: 1048307 },
     vertical: true,
   },
 ];
@@ -307,9 +306,9 @@ function FilmCard({ film }: { film: Film }) {
   const frame = `${film.vertical ? "9:16" : "16:9"} · ${film.vertical ? "1080 × 1920" : "1920 × 1080"}`;
   return (
     <li className="border-border/60 flex min-w-0 flex-col overflow-hidden rounded-xl border">
-      /* Click to play, never autoplay: every one of these is about what it
+      {/* Click to play, never autoplay: every one of these is about what it
          sounds like, and a muted loop shows the wrong half. `preload="none"`
-         keeps the page at the weight of its posters. */
+         keeps the page at the weight of its posters. */}
       <video
         controls
         preload="none"

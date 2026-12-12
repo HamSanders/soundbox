@@ -56,7 +56,7 @@ const press: Messages["press"] = {
     vertical: "竖屏",
     poster: "海报",
     /** On a film's tile until its file is in. */
-    pending: "将随下一个版本录制",
+    pending: "即将推出",
     /** A film's planned length, until it is cut. `{length}` is like 0:45. */
     planned: "约 {length}",
     /** The films, by id: the title and what each one is good for. */

@@ -56,7 +56,7 @@ const press: Messages["press"] = {
     vertical: "Hochformat",
     poster: "Poster",
     /** On a film's tile until its file is in. */
-    pending: "Wird mit dem nächsten Release aufgenommen",
+    pending: "Demnächst",
     /** A film's planned length, until it is cut. `{length}` is like 0:45. */
     planned: "etwa {length}",
     /** The films, by id: the title and what each one is good for. */

@@ -56,7 +56,7 @@ const press: Messages["press"] = {
     vertical: "縦型",
     poster: "ポスター",
     /** On a film's tile until its file is in. */
-    pending: "次のリリースで収録します",
+    pending: "近日公開",
     /** A film's planned length, until it is cut. `{length}` is like 0:45. */
     planned: "約 {length}",
     /** The films, by id: the title and what each one is good for. */

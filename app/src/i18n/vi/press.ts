@@ -56,7 +56,7 @@ const press: Messages["press"] = {
     vertical: "Dọc",
     poster: "Ảnh bìa",
     /** On a film's tile until its file is in. */
-    pending: "Sẽ quay ở bản phát hành tới",
+    pending: "Sắp ra mắt",
     /** A film's planned length, until it is cut. `{length}` is like 0:45. */
     planned: "khoảng {length}",
     /** The films, by id: the title and what each one is good for. */

@@ -54,7 +54,7 @@ export default {
     vertical: "Vertical",
     poster: "Poster",
     /** On a film's tile until its file is in. */
-    pending: "Recorded on the next release",
+    pending: "Coming soon",
     /** A film's planned length, until it is cut. `{length}` is like 0:45. */
     planned: "about {length}",
     /** The films, by id: the title and what each one is good for. */

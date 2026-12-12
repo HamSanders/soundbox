@@ -55,41 +55,42 @@ const press: Messages["press"] = {
     body: "五部短片，每部只讲一件事，由 Mirli 的预置声音配音，字幕已嵌入画面。报道 Mirli 时可以完整使用，也可以剪辑后使用，如能注明出处，我们会很感谢。每部都是小于 10 MB 的 H.264 MP4，X 可以直接接受。",
     vertical: "竖屏",
     poster: "海报",
-    /** On a film's tile until its file is in. */
-    pending: "即将推出",
-    /** A film's planned length, until it is cut. `{length}` is like 0:45. */
-    planned: "约 {length}",
     /** The films, by id: the title and what each one is good for. */
     items: {
       tour: {
         title: "认识 Mirli",
-        goodFor: "一个声音、一段音乐和一个音效，依次做出来，再放到同一条时间线上。由 Atlas 旁白。",
+        goodFor:
+          "逐个界面带你看一遍应用：声音、音乐、音效、时间线、有声书和智能体。由 Atlas 旁白。",
       },
       voices: {
         title: "认识配音阵容",
-        goodFor: "八个预置声音逐一自我介绍，然后是克隆你自己声音的页面。",
+        goodFor:
+          "八个预置声音逐一自我介绍，每个一句话。Marisol 说西班牙语。",
       },
       music: {
         title: "写一首歌",
         goodFor:
-          "根据歌词写一首民谣，再换一种风格翻唱、延长、拆成分轨，并用钢琴卷帘演奏。只有字幕，没有旁白。",
+          "用一行风格描述和一份歌词写出一首民谣，然后在资料库里播放，歌词显示在画面上。",
       },
-      games: {
-        title: "为你的游戏做一场戏",
-        goodFor: "Claude Code 通过 MCP 生成三个声音和一句台词，并在一个小型 Godot 游戏里播放。",
+      claude: {
+        title: "交给 Claude 就行",
+        goodFor:
+          "Claude 用 Mirli 的 MCP 工具为一场两个声音的戏配乐，再加上音效。字幕会标出用到的每个工具。",
       },
       audiobooks: {
         title: "从书稿到有声书",
         goodFor:
-          "《麦琪的礼物》由三个声音分角色朗读，旁白下方垫着背景音乐，还有 ACX 检查和文字同步的播放。",
+          "一个短章节，由 Atlas、Juno 和 Otis 三个声音朗读，在有声书编辑器里播放。",
       },
       voicesVertical: {
         title: "认识配音阵容（竖屏）",
-        goodFor: "其中四个声音，为 Shorts、Reels 和 TikTok 剪辑。",
+        goodFor:
+          "同样的八个声音，为 Shorts、Reels 和 TikTok 剪辑。",
       },
       musicVertical: {
         title: "写一首歌（竖屏）",
-        goodFor: "同一部短片，去掉了钢琴卷帘部分，为 Shorts、Reels 和 TikTok 剪辑。",
+        goodFor:
+          "同一首歌，为 Shorts、Reels 和 TikTok 剪辑。",
       },
     },
   },
@@ -155,7 +156,7 @@ const press: Messages["press"] = {
       games: {
         title: "游戏开发者",
         body: "在自己的电脑上做出游戏需要的所有声音：脚步声、开关门、拾取物品、界面点击、循环环境音、菜单主题曲，还有用 Wren 这样的声音读出的角色台词。语音约 0.2 秒就能流式输出，可用于实时对白；带有游戏音效技能的智能体可以做出一整套音效并放进游戏项目，Mirli 博客上的 Godot 示例就是这样做的。",
-        film: "短片：为你的游戏做一场戏",
+        film: "短片：交给 Claude 就行",
         shots: "截图：智能体、音效",
       },
       video: {
@@ -179,7 +180,7 @@ const press: Messages["press"] = {
       developers: {
         title: "本地 AI 和智能体开发者",
         body: "{total} 个开放模型，一个应用，一套 API，全部通过原生 C++ 运行时运行，不需要 Python。一个带有 {tools} 个工具的 MCP 服务器，兼容 OpenAI 的语音路由，可在无界面机器上使用的 Docker，还有一份智能体自己就能照着做的安装指南。",
-        film: "短片：为你的游戏做一场戏",
+        film: "短片：交给 Claude 就行",
         shots: "截图：模型、智能体",
       },
     },

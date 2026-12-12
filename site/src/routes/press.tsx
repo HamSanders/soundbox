@@ -114,46 +114,59 @@ type LinkId = keyof PressMessages["links"]["items"];
 
 interface Film {
   id: FilmId;
-  /** Where the MP4 and its poster go. Set before the film exists. */
   src: string;
   poster: string;
-  /** The length the script is written to, in seconds. */
-  plannedSeconds: number;
+  /** The finished file: seconds from ffprobe, and its size. */
+  file: { seconds: number; bytes: number };
   vertical?: boolean;
-  /**
-   * The finished file: seconds from ffprobe, and its size. Leave it out until
-   * the MP4 and poster are in `site/public`; the card is a slot until then.
-   */
-  file?: { seconds: number; bytes: number };
 }
 
-/* The five films are recorded on the release that ships the starter voices
-   and the `mirli` names, so every screen in them says Mirli. To put one in:
-   add `mirli-<name>.mp4` to site/public/media and `poster-<name>.jpg` to
-   site/public/press, then give its entry here a `file`. */
+/* Made from a build of main with HyperFrames, so every screen in them says
+   Mirli. To add one: put `mirli-<name>.mp4` in site/public/media and
+   `poster-<name>.jpg` in site/public/press, then add its entry here. */
 const FILMS: Film[] = [
-  { id: "tour", src: "/media/mirli-tour.mp4", poster: "/press/poster-tour.jpg", plannedSeconds: 45 },
-  { id: "voices", src: "/media/mirli-voices.mp4", poster: "/press/poster-voices.jpg", plannedSeconds: 40 },
-  { id: "music", src: "/media/mirli-music.mp4", poster: "/press/poster-music.jpg", plannedSeconds: 50 },
-  { id: "games", src: "/media/mirli-games.mp4", poster: "/press/poster-games.jpg", plannedSeconds: 50 },
+  {
+    id: "tour",
+    src: "/media/mirli-tour.mp4",
+    poster: "/press/poster-tour.jpg",
+    file: { seconds: 41, bytes: 7474879 },
+  },
+  {
+    id: "voices",
+    src: "/media/mirli-voices.mp4",
+    poster: "/press/poster-voices.jpg",
+    file: { seconds: 48, bytes: 4221173 },
+  },
+  {
+    id: "music",
+    src: "/media/mirli-music.mp4",
+    poster: "/press/poster-music.jpg",
+    file: { seconds: 54, bytes: 4257375 },
+  },
+  {
+    id: "claude",
+    src: "/media/mirli-claude.mp4",
+    poster: "/press/poster-claude.jpg",
+    file: { seconds: 59, bytes: 4229676 },
+  },
   {
     id: "audiobooks",
     src: "/media/mirli-audiobooks.mp4",
     poster: "/press/poster-audiobooks.jpg",
-    plannedSeconds: 55,
+    file: { seconds: 37, bytes: 3495955 },
   },
   {
     id: "voicesVertical",
     src: "/media/mirli-voices-vertical.mp4",
     poster: "/press/poster-voices-vertical.jpg",
-    plannedSeconds: 30,
+    file: { seconds: 45, bytes: 3944644 },
     vertical: true,
   },
   {
     id: "musicVertical",
     src: "/media/mirli-music-vertical.mp4",
     poster: "/press/poster-music-vertical.jpg",
-    plannedSeconds: 30,
+    file: { seconds: 54, bytes: 3572652 },
     vertical: true,
   },
 ];
@@ -294,41 +307,31 @@ function FilmCard({ film }: { film: Film }) {
   const frame = `${film.vertical ? "9:16" : "16:9"} · ${film.vertical ? "1080 × 1920" : "1920 × 1080"}`;
   return (
     <li className="border-border/60 flex min-w-0 flex-col overflow-hidden rounded-xl border">
-      {film.file ? (
-        /* Click to play, never autoplay: every one of these is about what it
-           sounds like, and a muted loop shows the wrong half. `preload="none"`
-           keeps the page at the weight of its posters. */
-        <video
-          controls
-          preload="none"
-          playsInline
-          poster={assetUrl(film.poster)}
-          className={`${shape} w-full bg-dusk object-contain`}
-          aria-label={words.title}
-        >
-          <source src={assetUrl(film.src)} type="video/mp4" />
-        </video>
-      ) : (
-        <div className={`${shape} flex w-full items-center justify-center bg-dusk p-4 text-center`}>
-          <span className="label-caps text-[#a9a797]">{t.pending}</span>
-        </div>
-      )}
+      /* Click to play, never autoplay: every one of these is about what it
+         sounds like, and a muted loop shows the wrong half. `preload="none"`
+         keeps the page at the weight of its posters. */
+      <video
+        controls
+        preload="none"
+        playsInline
+        poster={assetUrl(film.poster)}
+        className={`${shape} w-full bg-dusk object-contain`}
+        aria-label={words.title}
+      >
+        <source src={assetUrl(film.src)} type="video/mp4" />
+      </video>
       <div className="flex flex-1 flex-col p-4">
         <h3 className="font-heading text-sm font-semibold tracking-tight">{words.title}</h3>
         <p className="text-muted-foreground mt-1 font-mono text-xs">
-          {film.file
-            ? `${formatLength(film.file.seconds)} · ${frame} · ${formatSize(film.file.bytes)}`
-            : `${fmt(t.planned, { length: formatLength(film.plannedSeconds) })} · ${frame}`}
+          {`${formatLength(film.file.seconds)} · ${frame} · ${formatSize(film.file.bytes)}`}
         </p>
         <p className="text-muted-foreground mt-2 flex-1 text-sm leading-relaxed">
           {words.goodFor}
         </p>
-        {film.file ? (
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
-            <DownloadLink href={film.src}>MP4</DownloadLink>
-            <DownloadLink href={film.poster}>{t.poster}</DownloadLink>
-          </div>
-        ) : null}
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+          <DownloadLink href={film.src}>MP4</DownloadLink>
+          <DownloadLink href={film.poster}>{t.poster}</DownloadLink>
+        </div>
       </div>
     </li>
   );

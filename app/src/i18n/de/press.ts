@@ -55,43 +55,42 @@ const press: Messages["press"] = {
     body: "Fünf kurze Filme mit je einer Idee, gesprochen von Mirlis Starterstimmen, mit eingebrannten Untertiteln. Verwende sie ganz oder gekürzt in Berichten über Mirli, über eine Quellenangabe freuen wir uns. Jeder ist ein H.264-MP4 unter 10 MB, das X unverändert annimmt.",
     vertical: "Hochformat",
     poster: "Poster",
-    /** On a film's tile until its file is in. */
-    pending: "Demnächst",
-    /** A film's planned length, until it is cut. `{length}` is like 0:45. */
-    planned: "etwa {length}",
     /** The films, by id: the title and what each one is good for. */
     items: {
       tour: {
         title: "Das ist Mirli",
         goodFor:
-          "Eine Stimme, ein Musikstück und ein Soundeffekt, nacheinander erzeugt und auf eine Timeline gelegt. Atlas erzählt.",
+          "Ein Gang durch die App, Bildschirm für Bildschirm: Stimmen, Musik, Soundeffekte, die Timeline, Hörbücher und Agenten. Atlas erzählt.",
       },
       voices: {
         title: "Das ist die Besetzung",
-        goodFor: "Die acht Starterstimmen stellen sich vor, danach die Seite, auf der du deine eigene klonst.",
+        goodFor:
+          "Die acht Starterstimmen stellen sich vor, jede mit einem Satz. Marisol spricht Spanisch.",
       },
       music: {
         title: "Schreib einen Song",
         goodFor:
-          "Ein Folksong aus einem Songtext, dann in einem anderen Stil gecovert, verlängert, in Stems zerlegt und über eine Pianorolle gespielt. Nur Untertitel.",
+          "Ein Folksong aus einer Stilzeile und einem Songtext, danach in der Bibliothek abgespielt, mit dem Text im Bild.",
       },
-      games: {
-        title: "Eine Szene für dein Spiel",
+      claude: {
+        title: "Frag einfach Claude",
         goodFor:
-          "Claude Code erstellt über MCP drei Sounds und eine Dialogzeile, und sie laufen in einem kleinen Godot-Spiel.",
+          "Claude vertont eine Szene mit zwei Stimmen und ergänzt Soundeffekte mit Mirlis MCP-Tools. Die Untertitel nennen jedes Tool, sobald es benutzt wird.",
       },
       audiobooks: {
         title: "Vom Manuskript zum Hörbuch",
         goodFor:
-          "The Gift of the Magi, verteilt auf drei Stimmen, mit einem Klangbett unter der Erzählung, dem ACX-Check und Wiedergabe mit mitlaufendem Text.",
+          "Ein kurzes Kapitel, gelesen von drei Stimmen, Atlas, Juno und Otis, abgespielt im Hörbuch-Editor.",
       },
       voicesVertical: {
         title: "Das ist die Besetzung (Hochformat)",
-        goodFor: "Vier der Stimmen, geschnitten für Shorts, Reels und TikTok.",
+        goodFor:
+          "Dieselben acht Stimmen, geschnitten für Shorts, Reels und TikTok.",
       },
       musicVertical: {
         title: "Schreib einen Song (Hochformat)",
-        goodFor: "Derselbe Film ohne die Pianorolle, geschnitten für Shorts, Reels und TikTok.",
+        goodFor:
+          "Derselbe Song, geschnitten für Shorts, Reels und TikTok.",
       },
     },
   },
@@ -157,7 +156,7 @@ const press: Messages["press"] = {
       games: {
         title: "Spieleentwickler",
         body: "Erstell jeden Sound, den ein Spiel braucht, auf deinem eigenen Rechner: Schritte, Türen, Pickups, UI-Klicks, Atmo-Loops, ein Menüthema und Figurenzeilen mit einer Stimme wie der von Wren. Sprache streamt für Live-Dialoge nach etwa 0,2 Sekunden, und ein Agent mit dem Skill für den Sound-Durchgang kann einen Satz Sounds erstellen und in ein Spielprojekt legen, wie das Godot-Beispiel im Mirli-Blog zeigt.",
-        film: "Film: Eine Szene für dein Spiel",
+        film: "Film: Frag einfach Claude",
         shots: "Screenshots: Agents, Soundeffekte",
       },
       video: {
@@ -181,7 +180,7 @@ const press: Messages["press"] = {
       developers: {
         title: "Entwickler für lokale KI und Agenten",
         body: "{total} offene Modelle hinter einer App und einer API, alle über eine native C++-Runtime ohne Python. Ein MCP-Server mit {tools} Tools, OpenAI-kompatible Sprachrouten, Docker für einen Rechner ohne Bildschirm und eine Installationsanleitung, der ein Agent allein folgen kann.",
-        film: "Film: Eine Szene für dein Spiel",
+        film: "Film: Frag einfach Claude",
         shots: "Screenshots: Models, Agents",
       },
     },

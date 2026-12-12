@@ -55,44 +55,42 @@ const press: Messages["press"] = {
     body: "Lima film pendek, masing-masing dengan satu gagasan, disuarakan oleh suara awal Mirli dengan teks yang sudah tertanam di gambar. Pakai utuh atau dipotong untuk liputan tentang Mirli, dan pencantuman kredit sangat kami hargai. Setiap film berformat MP4 H.264 di bawah 10 MB, yang diterima X apa adanya.",
     vertical: "Vertikal",
     poster: "Poster",
-    /** On a film's tile until its file is in. */
-    pending: "Segera hadir",
-    /** A film's planned length, until it is cut. `{length}` is like 0:45. */
-    planned: "sekitar {length}",
     /** The films, by id: the title and what each one is good for. */
     items: {
       tour: {
         title: "Kenalan dengan Mirli",
         goodFor:
-          "Satu suara, satu musik, dan satu efek suara, dibuat berurutan lalu disusun di satu timeline. Atlas yang menarasikan.",
+          "Berkeliling aplikasi, layar demi layar: suara, musik, efek suara, timeline, buku audio, dan agen. Atlas yang menarasikan.",
       },
       voices: {
         title: "Kenalan dengan para pengisi suara",
         goodFor:
-          "Delapan suara awal memperkenalkan diri, lalu halaman untuk mengkloning suara Anda sendiri.",
+          "Delapan suara awal memperkenalkan diri, masing-masing satu kalimat. Marisol berbahasa Spanyol.",
       },
       music: {
         title: "Tulis sebuah lagu",
         goodFor:
-          "Lagu folk dari selembar lirik, lalu di-cover dengan gaya lain, diperpanjang, dipisah menjadi stem, dan dimainkan dari piano roll. Hanya teks, tanpa narasi.",
+          "Lagu folk yang dibuat dari satu baris gaya dan selembar lirik, lalu diputar di pustaka dengan lirik di layar.",
       },
-      games: {
-        title: "Satu adegan untuk game Anda",
+      claude: {
+        title: "Minta saja ke Claude",
         goodFor:
-          "Claude Code membuat tiga suara dan satu baris dialog lewat MCP, lalu semuanya diputar di sebuah game Godot kecil.",
+          "Claude membuat musik latar untuk adegan dua suara dan menambahkan efek suara dengan alat MCP Mirli. Teks menyebut nama setiap alat saat dipakai.",
       },
       audiobooks: {
         title: "Dari naskah ke buku audio",
         goodFor:
-          "The Gift of the Magi dibagikan ke tiga suara, dengan musik latar di bawah narasi, pemeriksaan ACX, dan pemutaran sambil membaca teksnya.",
+          "Satu bab pendek yang dibacakan tiga suara, Atlas, Juno, dan Otis, diputar di editor buku audio.",
       },
       voicesVertical: {
         title: "Kenalan dengan para pengisi suara (vertikal)",
-        goodFor: "Empat dari delapan suara, dipotong untuk Shorts, Reels, dan TikTok.",
+        goodFor:
+          "Delapan suara yang sama, dipotong untuk Shorts, Reels, dan TikTok.",
       },
       musicVertical: {
         title: "Tulis sebuah lagu (vertikal)",
-        goodFor: "Film yang sama tanpa piano roll, dipotong untuk Shorts, Reels, dan TikTok.",
+        goodFor:
+          "Lagu yang sama, dipotong untuk Shorts, Reels, dan TikTok.",
       },
     },
   },
@@ -158,7 +156,7 @@ const press: Messages["press"] = {
       games: {
         title: "Developer game",
         body: "Buat semua suara yang dibutuhkan sebuah game di komputer Anda sendiri: langkah kaki, pintu, pickup, klik UI, ambience yang berulang, tema menu, dan dialog karakter dengan suara seperti Wren. Ucapan mengalir dalam sekitar 0,2 detik untuk dialog live, dan agen dengan skill sound pass game bisa membuat satu set suara dan memasukkannya ke proyek game, seperti yang ditunjukkan contoh Godot di blog Mirli.",
-        film: "Film: Satu adegan untuk game Anda",
+        film: "Film: Minta saja ke Claude",
         shots: "Tangkapan layar: Agen, Efek suara",
       },
       video: {
@@ -182,7 +180,7 @@ const press: Messages["press"] = {
       developers: {
         title: "Developer AI lokal dan agen",
         body: "{total} model terbuka di balik satu aplikasi dan satu API, semuanya berjalan lewat runtime C++ native tanpa Python. Server MCP dengan {tools} tool, rute ucapan yang kompatibel dengan OpenAI, Docker untuk mesin tanpa layar, dan panduan instalasi yang bisa diikuti agen sendiri.",
-        film: "Film: Satu adegan untuk game Anda",
+        film: "Film: Minta saja ke Claude",
         shots: "Tangkapan layar: Model, Agen",
       },
     },

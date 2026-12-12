@@ -55,43 +55,42 @@ const press: Messages["press"] = {
     body: "한 편에 한 가지 주제만 담은 짧은 영상 다섯 편으로, Mirli의 스타터 음성이 내레이션을 맡았고 자막이 화면에 입혀져 있습니다. Mirli를 다루는 콘텐츠에 통째로 쓰거나 잘라서 쓰셔도 되며, 출처를 밝혀 주시면 감사하겠습니다. 모두 10 MB 미만의 H.264 MP4로, X에 그대로 올릴 수 있습니다.",
     vertical: "세로형",
     poster: "포스터",
-    /** On a film's tile until its file is in. */
-    pending: "곧 공개",
-    /** A film's planned length, until it is cut. `{length}` is like 0:45. */
-    planned: "약 {length}",
     /** The films, by id: the title and what each one is good for. */
     items: {
       tour: {
         title: "Mirli를 소개합니다",
         goodFor:
-          "음성, 음악, 효과음을 하나씩 차례로 만들어 한 타임라인에 올립니다. 내레이션은 Atlas가 맡았습니다.",
+          "앱을 한 화면씩 둘러봅니다. 음성, 음악, 효과음, 타임라인, 오디오북, 에이전트 순서입니다. 내레이션은 Atlas가 맡았습니다.",
       },
       voices: {
         title: "출연진을 소개합니다",
-        goodFor: "스타터 음성 여덟 개가 자기소개를 하고, 이어서 내 음성을 복제하는 페이지가 나옵니다.",
+        goodFor:
+          "스타터 음성 여덟 개가 한 줄씩 자기소개를 합니다. Marisol은 스페인어로 말합니다.",
       },
       music: {
         title: "노래 한 곡 쓰기",
         goodFor:
-          "가사로 포크송을 만든 뒤 다른 스타일로 커버하고, 늘리고, 스템으로 나누고, 피아노 롤로 연주합니다. 내레이션 없이 자막만 있습니다.",
+          "스타일 한 줄과 가사로 포크송을 만들고, 라이브러리에서 재생합니다. 가사가 화면에 나옵니다.",
       },
-      games: {
-        title: "내 게임에 넣을 한 장면",
+      claude: {
+        title: "Claude에게 맡기세요",
         goodFor:
-          "Claude Code가 MCP로 소리 세 개와 대사 한 줄을 만들고, 작은 Godot 게임에서 재생합니다.",
+          "Claude가 Mirli의 MCP 도구로 두 음성이 나오는 장면에 음악을 붙이고 효과음을 더합니다. 자막에 사용한 도구 이름이 나옵니다.",
       },
       audiobooks: {
         title: "원고에서 오디오북까지",
         goodFor:
-          "오 헨리의 '크리스마스 선물'을 세 음성에 나눠 맡기고 내레이션 아래에 음악 베드를 깝니다. ACX 검사와 본문을 따라가며 듣는 재생도 나옵니다.",
+          "짧은 한 챕터를 Atlas, Juno, Otis 세 음성이 읽고, 오디오북 편집기에서 재생합니다.",
       },
       voicesVertical: {
         title: "출연진을 소개합니다(세로형)",
-        goodFor: "음성 네 개만 골라 Shorts, Reels, TikTok용으로 편집했습니다.",
+        goodFor:
+          "같은 여덟 음성을 Shorts, Reels, TikTok용으로 편집했습니다.",
       },
       musicVertical: {
         title: "노래 한 곡 쓰기(세로형)",
-        goodFor: "같은 영상에서 피아노 롤 부분을 빼고 Shorts, Reels, TikTok용으로 편집했습니다.",
+        goodFor:
+          "같은 노래를 Shorts, Reels, TikTok용으로 편집했습니다.",
       },
     },
   },
@@ -157,7 +156,7 @@ const press: Messages["press"] = {
       games: {
         title: "게임 개발자",
         body: "게임에 필요한 모든 소리를 내 컴퓨터에서 만듭니다. 발소리, 문, 아이템 획득, UI 클릭, 반복되는 앰비언스, 메뉴 테마곡, 그리고 Wren 같은 음성으로 읽는 캐릭터 대사까지. 음성은 약 0.2초 만에 스트리밍이 시작되어 실시간 대사에 쓸 수 있고, 게임 사운드 작업 스킬을 가진 에이전트는 소리 한 세트를 만들어 게임 프로젝트에 넣어 줍니다. Mirli 블로그의 Godot 예제가 그 과정을 보여 줍니다.",
-        film: "영상: 내 게임에 넣을 한 장면",
+        film: "영상: Claude에게 맡기세요",
         shots: "스크린샷: 에이전트, 효과음",
       },
       video: {
@@ -181,7 +180,7 @@ const press: Messages["press"] = {
       developers: {
         title: "로컬 AI와 에이전트 개발자",
         body: "공개 모델 {total}개를 앱 하나와 API 하나로 쓸 수 있고, 모두 Python 없이 네이티브 C++ 런타임으로 실행됩니다. 도구 {tools}개짜리 MCP 서버, OpenAI 호환 음성 경로, 헤드리스 장비용 Docker, 에이전트가 혼자 따라 할 수 있는 설치 가이드가 있습니다.",
-        film: "영상: 내 게임에 넣을 한 장면",
+        film: "영상: Claude에게 맡기세요",
         shots: "스크린샷: 모델, 에이전트",
       },
     },

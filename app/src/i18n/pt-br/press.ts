@@ -55,43 +55,42 @@ const press: Messages["press"] = {
     body: "Cinco filmes curtos, uma ideia em cada um, narrados pelas vozes iniciais do Mirli e com legendas embutidas. Use-os inteiros ou editados em matérias sobre o Mirli, e o crédito é bem-vindo. Cada um é um MP4 H.264 com menos de 10 MB, que o X aceita do jeito que está.",
     vertical: "Vertical",
     poster: "Pôster",
-    /** On a film's tile until its file is in. */
-    pending: "Em breve",
-    /** A film's planned length, until it is cut. `{length}` is like 0:45. */
-    planned: "cerca de {length}",
     /** The films, by id: the title and what each one is good for. */
     items: {
       tour: {
         title: "Conheça o Mirli",
         goodFor:
-          "Uma voz, uma música e um efeito sonoro, criados um depois do outro e colocados em uma só linha do tempo. Narração do Atlas.",
+          "Um passeio pelo app, tela por tela: vozes, música, efeitos sonoros, a linha do tempo, audiolivros e agentes. Narração do Atlas.",
       },
       voices: {
         title: "Conheça o elenco",
-        goodFor: "As oito vozes iniciais se apresentam, e depois vem a página para clonar a sua.",
+        goodFor:
+          "As oito vozes iniciais se apresentam, uma frase cada. A Marisol fala espanhol.",
       },
       music: {
         title: "Escreva uma canção",
         goodFor:
-          "Uma canção folk a partir de uma letra, depois um cover em outro estilo, estendida, separada em stems e tocada em um piano roll. Só legendas.",
+          "Uma canção folk criada a partir de uma linha de estilo e de uma letra, depois tocada na biblioteca com a letra na tela.",
       },
-      games: {
-        title: "Uma cena para o seu jogo",
+      claude: {
+        title: "É só pedir ao Claude",
         goodFor:
-          "O Claude Code cria três sons e uma fala de diálogo via MCP, e eles tocam em um pequeno jogo em Godot.",
+          "O Claude cria a trilha de uma cena com duas vozes e adiciona efeitos sonoros com as ferramentas MCP do Mirli. As legendas dizem o nome de cada ferramenta quando ela é usada.",
       },
       audiobooks: {
         title: "Do manuscrito ao audiolivro",
         goodFor:
-          "The Gift of the Magi distribuído entre três vozes, com uma base sob a narração, a verificação ACX e a reprodução com o texto acompanhando.",
+          "Um capítulo curto lido por três vozes, Atlas, Juno e Otis, tocando no editor de audiolivros.",
       },
       voicesVertical: {
         title: "Conheça o elenco (vertical)",
-        goodFor: "Quatro das vozes, em um corte para Shorts, Reels e TikTok.",
+        goodFor:
+          "As mesmas oito vozes, em um corte para Shorts, Reels e TikTok.",
       },
       musicVertical: {
         title: "Escreva uma canção (vertical)",
-        goodFor: "O mesmo filme sem o piano roll, em um corte para Shorts, Reels e TikTok.",
+        goodFor:
+          "A mesma canção, em um corte para Shorts, Reels e TikTok.",
       },
     },
   },
@@ -157,7 +156,7 @@ const press: Messages["press"] = {
       games: {
         title: "Desenvolvedores de jogos",
         body: "Crie na sua própria máquina todos os sons de que um jogo precisa: passos, portas, itens coletados, cliques de interface, ambiência em loop, um tema de menu e falas de personagens em uma voz como a da Wren. A fala sai em streaming em cerca de 0,2 segundo para diálogos ao vivo, e um agente com a skill de passada de som para jogos pode criar um conjunto de sons e colocá-los em um projeto de jogo, como mostra o exemplo em Godot no blog do Mirli.",
-        film: "Filme: Uma cena para o seu jogo",
+        film: "Filme: É só pedir ao Claude",
         shots: "Capturas de tela: Agentes, Efeitos sonoros",
       },
       video: {
@@ -181,7 +180,7 @@ const press: Messages["press"] = {
       developers: {
         title: "Desenvolvedores de IA local e de agentes",
         body: "{total} modelos abertos por trás de um só app e uma só API, todos rodando por um runtime nativo em C++, sem Python. Um servidor MCP com {tools} ferramentas, rotas de fala compatíveis com a OpenAI, Docker para uma máquina sem interface gráfica e um guia de instalação que um agente consegue seguir sozinho.",
-        film: "Filme: Uma cena para o seu jogo",
+        film: "Filme: É só pedir ao Claude",
         shots: "Capturas de tela: Modelos, Agentes",
       },
     },

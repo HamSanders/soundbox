@@ -53,43 +53,42 @@ export default {
     body: "Five short films, one idea each, voiced by Mirli's starter voices with captions burned in. Use them whole or cut down in coverage of Mirli, and a credit is appreciated. Each is an H.264 MP4 under 10 MB, which X accepts as it is.",
     vertical: "Vertical",
     poster: "Poster",
-    /** On a film's tile until its file is in. */
-    pending: "Coming soon",
-    /** A film's planned length, until it is cut. `{length}` is like 0:45. */
-    planned: "about {length}",
     /** The films, by id: the title and what each one is good for. */
     items: {
       tour: {
         title: "Meet Mirli",
         goodFor:
-          "A voice, a piece of music and a sound effect, made one after another and put on one timeline. Atlas narrates.",
+          "A walk through the app, one screen at a time: voices, music, sound effects, the timeline, audiobooks and agents. Atlas narrates.",
       },
       voices: {
         title: "Meet the cast",
-        goodFor: "The eight starter voices introduce themselves, then the page for cloning your own.",
+        goodFor:
+          "The eight starter voices introduce themselves, one line each. Marisol speaks Spanish.",
       },
       music: {
         title: "Write a song",
         goodFor:
-          "A folk song from a lyric sheet, then covered in another style, extended, split into stems and played from a piano roll. Captions only.",
+          "A folk song made from a style line and a lyric sheet, then played in the library with the lyrics on screen.",
       },
-      games: {
-        title: "A scene for your game",
+      claude: {
+        title: "Just ask Claude",
         goodFor:
-          "Claude Code makes three sounds and a line of dialogue over MCP, and they play in a small Godot game.",
+          "Claude scores a two-voice scene and adds sound effects with Mirli's MCP tools. Captions name each tool as it is used.",
       },
       audiobooks: {
         title: "From manuscript to audiobook",
         goodFor:
-          "The Gift of the Magi cast across three voices, with a bed under the narration, the ACX check and read-along playback.",
+          "A short chapter read by three voices, Atlas, Juno and Otis, playing in the audiobook editor.",
       },
       voicesVertical: {
         title: "Meet the cast (vertical)",
-        goodFor: "Four of the voices, cut for Shorts, Reels and TikTok.",
+        goodFor:
+          "The same eight voices, cut for Shorts, Reels and TikTok.",
       },
       musicVertical: {
         title: "Write a song (vertical)",
-        goodFor: "The same film without the piano roll, cut for Shorts, Reels and TikTok.",
+        goodFor:
+          "The same song, cut for Shorts, Reels and TikTok.",
       },
     },
   },
@@ -155,7 +154,7 @@ export default {
       games: {
         title: "Game developers",
         body: "Make every sound a game needs on your own machine: footsteps, doors, pickups, UI clicks, looping ambience, a menu theme, and character lines in a voice like Wren's. Speech streams in about 0.2 seconds for live dialogue, and an agent with the game sound pass skill can make a set of sounds and drop them into a game project, as the Godot example on the Mirli blog shows.",
-        film: "Film: A scene for your game",
+        film: "Film: Just ask Claude",
         shots: "Screenshots: Agents, Sound effects",
       },
       video: {
@@ -179,7 +178,7 @@ export default {
       developers: {
         title: "Local-AI and agent developers",
         body: "{total} open models behind one app and one API, all running through a native C++ runtime with no Python. An MCP server with {tools} tools, OpenAI-compatible speech routes, Docker for a headless box, and an install guide an agent can follow by itself.",
-        film: "Film: A scene for your game",
+        film: "Film: Just ask Claude",
         shots: "Screenshots: Models, Agents",
       },
     },

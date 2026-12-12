@@ -55,43 +55,42 @@ const press: Messages["press"] = {
     body: "1 本につきテーマを 1 つに絞った短い動画が 5 本あります。ナレーションは Mirli のスターターボイスで、字幕は映像に焼き込んであります。Mirli を紹介する記事や動画で、そのままでも編集してもお使いいただけます。クレジットを入れていただけるとうれしいです。どれも 10 MB 未満の H.264 MP4 で、X にそのまま投稿できます。",
     vertical: "縦型",
     poster: "ポスター",
-    /** On a film's tile until its file is in. */
-    pending: "近日公開",
-    /** A film's planned length, until it is cut. `{length}` is like 0:45. */
-    planned: "約 {length}",
     /** The films, by id: the title and what each one is good for. */
     items: {
       tour: {
         title: "Mirli をご紹介",
         goodFor:
-          "声、音楽、効果音を順に 1 つずつ作り、1 本のタイムラインに並べます。ナレーションは Atlas です。",
+          "アプリを 1 画面ずつ見ていきます。声、音楽、効果音、タイムライン、オーディオブック、エージェントの順です。ナレーションは Atlas です。",
       },
       voices: {
         title: "キャストをご紹介",
-        goodFor: "8 つのスターターボイスが自己紹介し、続いて自分の声をクローンするページを見せます。",
+        goodFor:
+          "8 つのスターターボイスが 1 行ずつ自己紹介します。Marisol はスペイン語で話します。",
       },
       music: {
         title: "歌を 1 曲作る",
         goodFor:
-          "歌詞からフォークソングを作り、別のスタイルでカバーし、長さを伸ばし、ステムに分け、ピアノロールから演奏します。字幕のみです。",
+          "スタイルの 1 行と歌詞からフォークソングを作り、ライブラリで再生します。歌詞は画面に出ます。",
       },
-      games: {
-        title: "ゲームのワンシーンを作る",
+      claude: {
+        title: "Claude に頼むだけ",
         goodFor:
-          "Claude Code が MCP で 3 つの音とセリフ 1 本を作り、小さな Godot のゲームで鳴らします。",
+          "Claude が Mirli の MCP ツールで、2 人の声のシーンに音楽を付け、効果音を加えます。字幕には使ったツールの名前が出ます。",
       },
       audiobooks: {
         title: "原稿からオーディオブックへ",
         goodFor:
-          "「賢者の贈り物」を 3 人の声に割り当て、ナレーションの下に BGM を敷きます。ACX チェックと、本文を追いながらの再生も見せます。",
+          "短い 1 章を Atlas、Juno、Otis の 3 つの声で読み、オーディオブックのエディターで再生します。",
       },
       voicesVertical: {
         title: "キャストをご紹介 (縦型)",
-        goodFor: "4 つの声に絞り、Shorts、Reels、TikTok 向けに編集したものです。",
+        goodFor:
+          "同じ 8 つの声を、Shorts、Reels、TikTok 向けに編集したものです。",
       },
       musicVertical: {
         title: "歌を 1 曲作る (縦型)",
-        goodFor: "同じ動画からピアノロールの部分を省き、Shorts、Reels、TikTok 向けに編集したものです。",
+        goodFor:
+          "同じ曲を、Shorts、Reels、TikTok 向けに編集したものです。",
       },
     },
   },
@@ -157,7 +156,7 @@ const press: Messages["press"] = {
       games: {
         title: "ゲーム開発者",
         body: "ゲームに必要な音をすべて自分のマシンで作れます。足音、ドア、アイテム取得、UI のクリック、ループする環境音、メニューのテーマ曲、そして Wren のような声で読むキャラクターのセリフ。音声は約 0.2 秒でストリーミングが始まるので、リアルタイムの会話にも使えます。ゲームのサウンドパスのスキルを持つエージェントなら、音を一式作ってゲームのプロジェクトに入れるところまでできます。Mirli ブログの Godot の例がその実例です。",
-        film: "動画: ゲームのワンシーンを作る",
+        film: "動画: Claude に頼むだけ",
         shots: "スクリーンショット: エージェント、効果音",
       },
       video: {
@@ -181,7 +180,7 @@ const press: Messages["press"] = {
       developers: {
         title: "ローカル AI とエージェントの開発者",
         body: "{total} のオープンなモデルを 1 つのアプリと 1 つの API で扱え、すべて Python なしのネイティブ C++ ランタイムで動きます。{tools} 種のツールを備えた MCP サーバー、OpenAI 互換の音声ルート、ヘッドレスマシン向けの Docker、エージェントが自力で進められるインストールガイドがそろっています。",
-        film: "動画: ゲームのワンシーンを作る",
+        film: "動画: Claude に頼むだけ",
         shots: "スクリーンショット: モデル、エージェント",
       },
     },

@@ -55,43 +55,42 @@ const press: Messages["press"] = {
     body: "Her biri tek bir fikri anlatan beş kısa film. Mirli'nin başlangıç sesleri seslendirdi, altyazılar görüntüye gömülü. Mirli'yle ilgili haberlerde tamamını ya da kısaltılmış hâlini kullanın; kaynak belirtirseniz seviniriz. Her biri 10 MB'nin altında, X'in olduğu gibi kabul ettiği bir H.264 MP4 dosyasıdır.",
     vertical: "Dikey",
     poster: "Poster",
-    /** On a film's tile until its file is in. */
-    pending: "Yakında",
-    /** A film's planned length, until it is cut. `{length}` is like 0:45. */
-    planned: "yaklaşık {length}",
     /** The films, by id: the title and what each one is good for. */
     items: {
       tour: {
         title: "Mirli ile tanışın",
         goodFor:
-          "Art arda üretilip tek bir zaman çizelgesine yerleştirilen bir ses, bir müzik parçası ve bir ses efekti. Anlatıcı Atlas.",
+          "Uygulamada ekran ekran bir gezinti: sesler, müzik, ses efektleri, zaman çizelgesi, sesli kitaplar ve ajanlar. Anlatıcı Atlas.",
       },
       voices: {
         title: "Kadroyla tanışın",
-        goodFor: "Sekiz başlangıç sesi kendini tanıtır, ardından kendi sesinizi klonladığınız sayfa gelir.",
+        goodFor:
+          "Sekiz başlangıç sesi birer cümleyle kendini tanıtır. Marisol İspanyolca konuşur.",
       },
       music: {
         title: "Bir şarkı yazın",
         goodFor:
-          "Sözlerden üretilen bir folk şarkısı; sonra başka bir tarzda cover'ı yapılır, uzatılır, stem'lerine ayrılır ve piyano rulosundan çalınır. Yalnızca altyazılı.",
+          "Bir tarz satırından ve sözlerden üretilen bir folk şarkısı; ardından sözleri ekrandayken kitaplıkta çalar.",
       },
-      games: {
-        title: "Oyununuz için bir sahne",
+      claude: {
+        title: "Claude'a söylemeniz yeter",
         goodFor:
-          "Claude Code, MCP üzerinden üç ses ve bir diyalog repliği üretir; bunlar küçük bir Godot oyununda çalar.",
+          "Claude, Mirli'nin MCP araçlarıyla iki sesli bir sahneye müzik yapar ve ses efektleri ekler. Altyazılar kullanılan her aracın adını verir.",
       },
       audiobooks: {
         title: "Taslaktan sesli kitaba",
         goodFor:
-          "Üç sese dağıtılmış The Gift of the Magi; anlatımın altında bir müzik altyapısı, ACX kontrolü ve metni takip ederek dinleme.",
+          "Üç sesin, Atlas, Juno ve Otis'in okuduğu kısa bir bölüm; sesli kitap düzenleyicisinde çalar.",
       },
       voicesVertical: {
         title: "Kadroyla tanışın (dikey)",
-        goodFor: "Seslerden dördü, Shorts, Reels ve TikTok için kurgulanmış hâliyle.",
+        goodFor:
+          "Aynı sekiz ses, Shorts, Reels ve TikTok için kurgulanmış hâliyle.",
       },
       musicVertical: {
         title: "Bir şarkı yazın (dikey)",
-        goodFor: "Aynı filmin piyano rulosu olmayan, Shorts, Reels ve TikTok için kurgulanmış hâli.",
+        goodFor:
+          "Aynı şarkı, Shorts, Reels ve TikTok için kurgulanmış hâliyle.",
       },
     },
   },
@@ -157,7 +156,7 @@ const press: Messages["press"] = {
       games: {
         title: "Oyun geliştiricileri",
         body: "Bir oyunun ihtiyaç duyduğu her sesi kendi bilgisayarınızda üretin: ayak sesleri, kapılar, toplanan eşyalar, arayüz tıklamaları, döngülü ortam sesleri, bir menü müziği ve Wren'inki gibi bir sesle karakter replikleri. Konuşma, canlı diyaloglar için yaklaşık 0,2 saniyede akmaya başlar. Oyun ses geçişi becerisine sahip bir ajan da bir dizi ses üretip bunları oyun projesine yerleştirebilir; Mirli blogundaki Godot örneği bunu gösteriyor.",
-        film: "Film: Oyununuz için bir sahne",
+        film: "Film: Claude'a söylemeniz yeter",
         shots: "Ekran görüntüleri: Ajanlar, Ses efektleri",
       },
       video: {
@@ -181,7 +180,7 @@ const press: Messages["press"] = {
       developers: {
         title: "Yerel yapay zekâ ve ajan geliştiricileri",
         body: "Tek bir uygulamanın ve tek bir API'nin arkasında {total} açık model; hepsi Python olmadan, yerel bir C++ çalışma ortamıyla çalışır. {tools} araçlı bir MCP sunucusu, OpenAI uyumlu konuşma rotaları, ekransız bir makine için Docker ve bir ajanın kendi başına izleyebileceği bir kurulum kılavuzu.",
-        film: "Film: Oyununuz için bir sahne",
+        film: "Film: Claude'a söylemeniz yeter",
         shots: "Ekran görüntüleri: Modeller, Ajanlar",
       },
     },

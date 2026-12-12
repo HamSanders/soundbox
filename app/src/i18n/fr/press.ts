@@ -55,43 +55,42 @@ const press: Messages["press"] = {
     body: "Cinq courts films, une idée chacun, racontés par les voix de départ de Mirli, avec des sous-titres incrustés. Utilisez-les en entier ou raccourcis pour parler de Mirli ; une mention est appréciée. Chacun est un MP4 H.264 de moins de 10 Mo, que X accepte tel quel.",
     vertical: "Vertical",
     poster: "Affiche",
-    /** On a film's tile until its file is in. */
-    pending: "Bientôt disponible",
-    /** A film's planned length, until it is cut. `{length}` is like 0:45. */
-    planned: "environ {length}",
     /** The films, by id: the title and what each one is good for. */
     items: {
       tour: {
         title: "Découvrez Mirli",
         goodFor:
-          "Une voix, un morceau de musique et un effet sonore, créés l'un après l'autre et posés sur une même timeline. Atlas assure la narration.",
+          "Un tour de l'application, écran par écran : voix, musique, effets sonores, timeline, livres audio et agents. Atlas assure la narration.",
       },
       voices: {
         title: "Découvrez les voix",
-        goodFor: "Les huit voix de départ se présentent, puis vient la page où cloner la vôtre.",
+        goodFor:
+          "Les huit voix de départ se présentent, une phrase chacune. Marisol parle espagnol.",
       },
       music: {
         title: "Écrivez une chanson",
         goodFor:
-          "Une chanson folk à partir de paroles, puis reprise dans un autre style, prolongée, séparée en stems et jouée depuis un piano roll. Sous-titres uniquement.",
+          "Une chanson folk créée à partir d'une ligne de style et de paroles, puis jouée dans la bibliothèque avec les paroles à l'écran.",
       },
-      games: {
-        title: "Une scène pour votre jeu",
+      claude: {
+        title: "Demandez à Claude",
         goodFor:
-          "Claude Code crée trois sons et une réplique via MCP, et on les entend dans un petit jeu Godot.",
+          "Claude met en musique une scène à deux voix et ajoute des effets sonores avec les outils MCP de Mirli. Les sous-titres nomment chaque outil au moment où il sert.",
       },
       audiobooks: {
         title: "Du manuscrit au livre audio",
         goodFor:
-          "The Gift of the Magi réparti entre trois voix, avec un fond sonore sous la narration, le contrôle ACX et la lecture avec le texte qui défile.",
+          "Un court chapitre lu par trois voix, Atlas, Juno et Otis, joué dans l'éditeur de livres audio.",
       },
       voicesVertical: {
         title: "Découvrez les voix (vertical)",
-        goodFor: "Quatre des voix, dans un montage pour Shorts, Reels et TikTok.",
+        goodFor:
+          "Les huit mêmes voix, dans un montage pour Shorts, Reels et TikTok.",
       },
       musicVertical: {
         title: "Écrivez une chanson (vertical)",
-        goodFor: "Le même film sans le piano roll, monté pour Shorts, Reels et TikTok.",
+        goodFor:
+          "La même chanson, dans un montage pour Shorts, Reels et TikTok.",
       },
     },
   },
@@ -157,7 +156,7 @@ const press: Messages["press"] = {
       games: {
         title: "Développeurs de jeux",
         body: "Créez sur votre propre machine tous les sons dont un jeu a besoin : bruits de pas, portes, objets ramassés, clics d'interface, ambiances en boucle, un thème de menu, et des répliques de personnages avec une voix comme celle de Wren. La voix arrive en streaming en 0,2 seconde environ pour les dialogues en direct, et un agent équipé de la skill de passe son pour un jeu peut créer une série de sons et les déposer dans un projet de jeu, comme le montre l'exemple Godot sur le blog de Mirli.",
-        film: "Film : Une scène pour votre jeu",
+        film: "Film : Demandez à Claude",
         shots: "Captures d'écran : Agents, Effets sonores",
       },
       video: {
@@ -181,7 +180,7 @@ const press: Messages["press"] = {
       developers: {
         title: "Développeurs d'IA locale et d'agents",
         body: "{total} modèles ouverts derrière une seule application et une seule API, tous exécutés par un runtime C++ natif, sans Python. Un serveur MCP doté de {tools} outils, des routes de synthèse vocale compatibles OpenAI, Docker pour une machine sans écran et un guide d'installation qu'un agent peut suivre tout seul.",
-        film: "Film : Une scène pour votre jeu",
+        film: "Film : Demandez à Claude",
         shots: "Captures d'écran : Modèles, Agents",
       },
     },

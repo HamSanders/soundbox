@@ -55,43 +55,42 @@ const press: Messages["press"] = {
     body: "Năm phim ngắn, mỗi phim một ý, do các giọng khởi đầu của Mirli lồng tiếng và có sẵn phụ đề trong hình. Dùng nguyên bản hoặc cắt ngắn khi đưa tin về Mirli, và rất cảm ơn nếu bạn ghi nguồn. Mỗi phim là MP4 H.264 dưới 10 MB, X nhận nguyên như vậy.",
     vertical: "Dọc",
     poster: "Ảnh bìa",
-    /** On a film's tile until its file is in. */
-    pending: "Sắp ra mắt",
-    /** A film's planned length, until it is cut. `{length}` is like 0:45. */
-    planned: "khoảng {length}",
     /** The films, by id: the title and what each one is good for. */
     items: {
       tour: {
         title: "Làm quen với Mirli",
         goodFor:
-          "Một giọng nói, một bản nhạc và một hiệu ứng âm thanh, tạo lần lượt rồi đặt lên cùng một dòng thời gian. Atlas dẫn chuyện.",
+          "Dạo một vòng ứng dụng, từng màn hình một: giọng nói, nhạc, hiệu ứng âm thanh, dòng thời gian, sách nói và agent. Atlas dẫn chuyện.",
       },
       voices: {
         title: "Gặp dàn giọng",
-        goodFor: "Tám giọng khởi đầu tự giới thiệu, sau đó là trang nhân bản giọng của chính bạn.",
+        goodFor:
+          "Tám giọng khởi đầu tự giới thiệu, mỗi giọng một câu. Marisol nói tiếng Tây Ban Nha.",
       },
       music: {
         title: "Viết một bài hát",
         goodFor:
-          "Một bài folk từ lời viết sẵn, rồi được cover theo phong cách khác, kéo dài, tách thành stem và chơi từ piano roll. Chỉ có phụ đề, không lời dẫn.",
+          "Một bài folk tạo từ một dòng phong cách và lời viết sẵn, rồi phát trong thư viện với lời hiện trên màn hình.",
       },
-      games: {
-        title: "Một cảnh cho game của bạn",
+      claude: {
+        title: "Cứ nhờ Claude",
         goodFor:
-          "Claude Code tạo ba âm thanh và một câu thoại qua MCP, và chúng phát trong một game Godot nhỏ.",
+          "Claude soạn nhạc nền cho một cảnh có hai giọng và thêm hiệu ứng âm thanh bằng các công cụ MCP của Mirli. Phụ đề nêu tên từng công cụ khi nó được dùng.",
       },
       audiobooks: {
         title: "Từ bản thảo đến sách nói",
         goodFor:
-          "The Gift of the Magi được phân vai cho ba giọng, có nhạc nền dưới lời dẫn, bước kiểm tra ACX và chế độ vừa nghe vừa đọc theo.",
+          "Một chương ngắn do ba giọng đọc, Atlas, Juno và Otis, phát trong trình soạn sách nói.",
       },
       voicesVertical: {
         title: "Gặp dàn giọng (dọc)",
-        goodFor: "Bốn trong số các giọng, dựng cho Shorts, Reels và TikTok.",
+        goodFor:
+          "Vẫn tám giọng đó, dựng cho Shorts, Reels và TikTok.",
       },
       musicVertical: {
         title: "Viết một bài hát (dọc)",
-        goodFor: "Cùng phim đó nhưng không có piano roll, dựng cho Shorts, Reels và TikTok.",
+        goodFor:
+          "Vẫn bài hát đó, dựng cho Shorts, Reels và TikTok.",
       },
     },
   },
@@ -157,7 +156,7 @@ const press: Messages["press"] = {
       games: {
         title: "Nhà phát triển game",
         body: "Tạo mọi âm thanh một game cần ngay trên máy của bạn: tiếng bước chân, tiếng cửa, tiếng nhặt đồ, tiếng bấm giao diện, âm nền lặp, nhạc menu, và lời thoại nhân vật bằng một giọng như Wren. Giọng nói phát ra sau khoảng 0.2 giây cho hội thoại trực tiếp, và một agent có kỹ năng làm âm thanh cho game có thể tạo cả bộ âm thanh rồi đưa vào dự án game, như ví dụ Godot trên blog của Mirli.",
-        film: "Phim: Một cảnh cho game của bạn",
+        film: "Phim: Cứ nhờ Claude",
         shots: "Ảnh chụp màn hình: Agent, Hiệu ứng âm thanh",
       },
       video: {
@@ -181,7 +180,7 @@ const press: Messages["press"] = {
       developers: {
         title: "Lập trình viên AI chạy tại máy và agent",
         body: "{total} mô hình mở sau một ứng dụng và một API, tất cả chạy qua một runtime C++ native, không cần Python. Một máy chủ MCP với {tools} công cụ, các route giọng nói tương thích OpenAI, Docker cho máy không màn hình, và một bản hướng dẫn cài đặt mà agent tự làm theo được.",
-        film: "Phim: Một cảnh cho game của bạn",
+        film: "Phim: Cứ nhờ Claude",
         shots: "Ảnh chụp màn hình: Mô hình, Agent",
       },
     },

@@ -55,43 +55,42 @@ const press: Messages["press"] = {
     body: "Pięć krótkich filmów, każdy o jednej rzeczy, czytanych głosami startowymi Mirli, z wtopionymi napisami. Używaj ich w całości albo skróconych w materiałach o Mirli, a wzmianka o źródle będzie mile widziana. Każdy to plik MP4 H.264 poniżej 10 MB, który X przyjmuje bez przeróbek.",
     vertical: "Pionowy",
     poster: "Plakat",
-    /** On a film's tile until its file is in. */
-    pending: "Wkrótce",
-    /** A film's planned length, until it is cut. `{length}` is like 0:45. */
-    planned: "około {length}",
     /** The films, by id: the title and what each one is good for. */
     items: {
       tour: {
         title: "Poznaj Mirli",
         goodFor:
-          "Głos, utwór muzyczny i efekt dźwiękowy, zrobione jeden po drugim i ułożone na jednej osi czasu. Narratorem jest Atlas.",
+          "Przejście przez aplikację, ekran po ekranie: głosy, muzyka, efekty dźwiękowe, oś czasu, audiobooki i agenci. Narratorem jest Atlas.",
       },
       voices: {
         title: "Poznaj obsadę",
-        goodFor: "Osiem głosów startowych przedstawia się po kolei, a potem strona do klonowania własnego.",
+        goodFor:
+          "Osiem głosów startowych przedstawia się po kolei, każdy jednym zdaniem. Marisol mówi po hiszpańsku.",
       },
       music: {
         title: "Napisz piosenkę",
         goodFor:
-          "Folkowa piosenka z tekstu, potem jej cover w innym stylu, przedłużenie, rozdzielenie na stemy i granie z piano rolla. Same napisy, bez lektora.",
+          "Folkowa piosenka z jednej linijki stylu i tekstu, potem odtwarzana w bibliotece z tekstem na ekranie.",
       },
-      games: {
-        title: "Scena do twojej gry",
+      claude: {
+        title: "Po prostu poproś Claude'a",
         goodFor:
-          "Claude Code robi przez MCP trzy dźwięki i kwestię dialogową, a potem słychać je w małej grze w Godocie.",
+          "Claude pisze muzykę do sceny na dwa głosy i dodaje efekty dźwiękowe narzędziami MCP Mirli. Napisy podają nazwę każdego narzędzia, gdy jest używane.",
       },
       audiobooks: {
         title: "Od rękopisu do audiobooka",
         goodFor:
-          "The Gift of the Magi obsadzone trzema głosami, z podkładem pod narracją, kontrolą ACX i odtwarzaniem z podążającym tekstem.",
+          "Krótki rozdział czytany przez trzy głosy, Atlasa, Juno i Otisa, odtwarzany w edytorze audiobooków.",
       },
       voicesVertical: {
         title: "Poznaj obsadę (pionowy)",
-        goodFor: "Cztery z głosów, zmontowane pod Shorts, Reels i TikToka.",
+        goodFor:
+          "Te same osiem głosów, zmontowane pod Shorts, Reels i TikToka.",
       },
       musicVertical: {
         title: "Napisz piosenkę (pionowy)",
-        goodFor: "Ten sam film bez piano rolla, zmontowany pod Shorts, Reels i TikToka.",
+        goodFor:
+          "Ta sama piosenka, zmontowana pod Shorts, Reels i TikToka.",
       },
     },
   },
@@ -157,7 +156,7 @@ const press: Messages["press"] = {
       games: {
         title: "Twórcy gier",
         body: "Zrób na własnym komputerze każdy dźwięk, którego potrzebuje gra: kroki, drzwi, zbierane przedmioty, kliknięcia interfejsu, zapętlony ambient, motyw do menu i kwestie postaci głosem takim jak Wren. Mowa strumieniuje się w około 0,2 sekundy, co wystarcza do dialogów na żywo, a agent ze skillem udźwiękowienia gry potrafi przygotować zestaw dźwięków i wrzucić je do projektu gry, co pokazuje przykład z Godotem na blogu Mirli.",
-        film: "Film: Scena do twojej gry",
+        film: "Film: Po prostu poproś Claude'a",
         shots: "Zrzuty ekranu: Agenci, Efekty dźwiękowe",
       },
       video: {
@@ -181,7 +180,7 @@ const press: Messages["press"] = {
       developers: {
         title: "Programiści lokalnego AI i agentów",
         body: "Otwarte modele (jest ich {total}) w jednej aplikacji i za jednym API, wszystkie uruchamiane przez natywne środowisko w C++, bez Pythona. Serwer MCP z narzędziami (jest ich {tools}), ścieżki mowy zgodne z OpenAI, Docker dla maszyny bez interfejsu graficznego i instrukcja instalacji, którą agent przejdzie sam.",
-        film: "Film: Scena do twojej gry",
+        film: "Film: Po prostu poproś Claude'a",
         shots: "Zrzuty ekranu: Modele, Agenci",
       },
     },
